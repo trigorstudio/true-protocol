@@ -18,6 +18,19 @@ test('le snippet embarqué ouvre une fenêtre TRUE au lieu de saisir la clé sur
   assert.equal(connectEmbed.includes('x-openrouter-key'), false);
 });
 
+test('le bouton embarqué reprend le même logo vectoriel que le site', () => {
+  const logo = readFileSync(new URL('../public/logo.svg', import.meta.url), 'utf8');
+  const path = logo.match(/<path d="([^"]+)"/)?.[1];
+  assert.ok(path);
+  assert.ok(connectEmbed.includes(`path.setAttribute('d', '${path}')`));
+  assert.match(connectEmbed, /logo\.setAttribute\('aria-hidden', 'true'\)/);
+  assert.match(connectEmbed, /button\.append\(createLogo\(\), 'Contribuer avec TRUE protocol'\)/);
+  assert.match(home, /<img src="\/logo\.svg"[^>]*alt=""/);
+  for (const page of [home, connectPage]) {
+    assert.match(page, /<link rel="icon" type="image\/svg\+xml" href="\/logo\.svg">/);
+  }
+});
+
 test('la fenêtre connect hébergée est compacte, sans texte inutile, avec directives, clé et bouton Contribute', () => {
   assert.match(connectEmbed, /width=500,height=460/);
   assert.match(connectPage, /<h1>Contribute with TRUE Protocol<\/h1>/);

@@ -1,5 +1,20 @@
 (() => {
   const scriptOrigin = document.currentScript?.src ? new URL(document.currentScript.src).origin : window.location.origin;
+  const svgNS = 'http://www.w3.org/2000/svg';
+
+  function createLogo() {
+    const logo = document.createElementNS(svgNS, 'svg');
+    logo.setAttribute('class', 'true-connect-logo');
+    logo.setAttribute('viewBox', '0 0 100 100');
+    logo.setAttribute('width', '22');
+    logo.setAttribute('height', '22');
+    logo.setAttribute('fill', '#79FFE1');
+    logo.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS(svgNS, 'path');
+    path.setAttribute('d', 'M25 8H69L94 33V70L69 94H25L6 74V41H38V84.4H52V74.6H66.7L80 61.3V39.6L66 25.6H9.8ZM52 41V59.2H61.1L64.6 55.7V45.9L59.7 41Z');
+    logo.append(path);
+    return logo;
+  }
 
   function injectStyles() {
     if (document.getElementById('true-connect-styles')) return;
@@ -7,8 +22,9 @@
     style.id = 'true-connect-styles';
     style.textContent = `
       true-connect{display:inline-block;font-family:Inter,system-ui,sans-serif}
-      .true-connect-button{border:1px solid #69f0c8;background:linear-gradient(135deg,#11271f,#173f34);color:#effff9;border-radius:12px;padding:.85rem 1.05rem;font-weight:750;font-size:1rem;cursor:pointer;box-shadow:0 0 0 1px rgba(121,255,225,.12),0 12px 30px rgba(0,0,0,.25)}
+      .true-connect-button{display:inline-flex;align-items:center;gap:.5rem;border:1px solid #69f0c8;background:linear-gradient(135deg,#11271f,#173f34);color:#effff9;border-radius:12px;padding:.85rem 1.05rem;font-weight:750;font-size:1rem;cursor:pointer;box-shadow:0 0 0 1px rgba(121,255,225,.12),0 12px 30px rgba(0,0,0,.25)}
       .true-connect-button:hover{filter:brightness(1.12)}
+      .true-connect-logo{flex:none}
     `;
     document.head.append(style);
   }
@@ -21,7 +37,7 @@
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'true-connect-button';
-      button.textContent = 'Contribuer avec TRUE protocol';
+      button.append(createLogo(), 'Contribuer avec TRUE protocol');
       button.addEventListener('click', () => {
         const params = new URLSearchParams();
         const projet = this.getAttribute('project');
