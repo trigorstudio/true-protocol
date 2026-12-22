@@ -493,16 +493,16 @@
         'un atlas open source de la biodiversité',
         'un guide collaboratif de droit numérique',
         'un catalogue de données publiques locales',
-      ].join(' • ');
+      ];
       const piste = document.createElement('span');
-      piste.className = 'directives-marquee-track';
-      const texte = document.createElement('span');
-      texte.textContent = exemples;
-      const copie = document.createElement('span');
-      copie.textContent = exemples;
-      copie.setAttribute('aria-hidden', 'true');
-      piste.append(texte, copie);
-      directivesSummary.className = 'directives-summary directives-marquee';
+      piste.className = 'project-ideas-track';
+      for (const [index, exemple] of [...exemples, exemples[0]].entries()) {
+        const texte = document.createElement('span');
+        texte.textContent = exemple;
+        if (index === exemples.length) texte.setAttribute('aria-hidden', 'true');
+        piste.append(texte);
+      }
+      directivesSummary.className = 'directives-summary project-ideas';
       directivesSummary.replaceChildren(piste);
       if (directivesToggle) directivesToggle.hidden = true;
       directivesZone.hidden = false;

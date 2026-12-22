@@ -504,19 +504,28 @@ pre { white-space: pre-wrap; background: #080c12; border-radius: 10px; padding: 
   line-height: 1.38;
   color: #dce6f5;
 }
-.directives-marquee {
+.project-ideas {
+  --idea-height: 2lh;
+  height: var(--idea-height);
   overflow: hidden;
-  mask-image: linear-gradient(to right, transparent, #000 .45rem, #000 calc(100% - .65rem), transparent);
 }
-.directives-marquee-track {
-  display: flex;
-  width: max-content;
-  white-space: nowrap;
-  animation: scroll-project-ideas 36s linear infinite;
+.project-ideas-track {
+  display: block;
+  animation: scroll-project-ideas 18s ease-in-out infinite;
 }
-.directives-marquee-track > span { padding-right: 2rem; }
+.project-ideas-track > span {
+  display: grid;
+  align-content: center;
+  height: var(--idea-height);
+}
 @keyframes scroll-project-ideas {
-  to { transform: translateX(-50%); }
+  0%, 14.44% { transform: translateY(0); }
+  16.67%, 31.11% { transform: translateY(calc(-1 * var(--idea-height))); }
+  33.33%, 47.78% { transform: translateY(calc(-2 * var(--idea-height))); }
+  50%, 64.44% { transform: translateY(calc(-3 * var(--idea-height))); }
+  66.67%, 81.11% { transform: translateY(calc(-4 * var(--idea-height))); }
+  83.33%, 97.78% { transform: translateY(calc(-5 * var(--idea-height))); }
+  100% { transform: translateY(calc(-6 * var(--idea-height))); }
 }
 .directives-meta {
   display: flex;
@@ -1038,19 +1047,12 @@ pre { white-space: pre-wrap; background: #080c12; border-radius: 10px; padding: 
 
 @media (max-width: 360px) {
   .widget-preview { height: 28rem; }
+  .project-ideas { --idea-height: 3lh; }
   .connect-head, .key-row, .connect-actions { flex-wrap: wrap; }
   .connect-shell h1 { white-space: normal; }
   .key-row input { flex-basis: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .directives-marquee { mask-image: none; }
-  .directives-marquee-track { display: inline; white-space: normal; animation: none; }
-  .directives-marquee-track > span { padding: 0; }
-  .directives-marquee-track > [aria-hidden="true"] { display: none; }
-  .widget-preview { height: 26rem; }
-}
-
-@media (prefers-reduced-motion: reduce) and (max-width: 440px) {
-  .widget-preview { height: 36rem; }
+  .project-ideas-track { animation: none; }
 }
