@@ -85,7 +85,6 @@ export function initSiteLanguage(doc, browser) {
       ));
     }, 1400);
   }
-  browser.TrueSiteI18n = { copy };
   for (const button of doc.querySelectorAll('[data-copy-target]')) {
     button.addEventListener('click', () => copy(button, doc.getElementById(button.dataset.copyTarget).textContent));
   }

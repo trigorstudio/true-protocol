@@ -65,8 +65,7 @@
     <p class="muted" data-i18n="verification"><span class="pipeline-verification" data-i18n="verificationHighlight">TRUE vérifie la demande, la production et le résultat,</span> pour que les contributions respectent un code de conduite.</p>
 
     <button class="configure-true-button" id="open-true-config" type="button">
-      <span class="site-brand-label"><img src="/logo.svg" width="22" height="22" alt=""><span data-i18n="configure">Configurez votre TRUE Protocole</span></span>
-      <small data-i18n="configureHint">(génère un true.md à mettre à la racine de votre projet)</small>
+      <span class="site-brand-label"><img src="/logo.svg" width="22" height="22" alt=""><span data-i18n="installProject">Installez TRUE Protocole sur votre projet</span></span>
     </button>
   </section>
 
@@ -98,26 +97,13 @@
 <dialog class="true-config-modal" id="true-config-modal" aria-labelledby="cfg-modal-title">
   <div class="cfg-shell">
     <div class="cfg-head">
-      <h2 id="cfg-modal-title" data-i18n="modalTitle">Configurer votre <code>true.md</code></h2>
+      <h2 id="cfg-modal-title" data-i18n="modalTitle">Préparer votre <code>true.md</code></h2>
       <button class="cfg-close" id="close-true-config" type="button" data-i18n="close">Fermer</button>
     </div>
     <div class="cfg-grid">
-      <div class="cfg-integration">
-        <h3 data-i18n="snippetTitle">Code à copier-coller</h3>
-        <div class="snippet-row">
-          <pre><code id="snippet">&lt;script async src="https://true-protocol.vercel.app/connect.js"&gt;&lt;/script&gt;
-&lt;true-connect repo="https://github.com/VOTRE_COMPTE/VOTRE_REPO"&gt;&lt;/true-connect&gt;</code></pre>
-          <button class="copy-button" type="button" data-copy-target="snippet" data-i18n="copyCode">Copier le code</button>
-        </div>
-        <p class="muted snippet-hint" data-i18n="snippetHint">Indiquez le lien GitHub de votre projet (avec un fichier <code>true.md</code> à la racine et l’application GitHub TRUE installée pour ouvrir les demandes de fusion).</p>
-        <section class="owner-setup" aria-labelledby="owner-setup-title">
-          <h3 id="owner-setup-title" data-i18n="setupTitle">Activer TRUE sur votre projet (aucune inscription)</h3>
-          <ol class="setup-steps">
-            <li data-i18n="setup1"><strong data-i18n="setupFile">Ajoutez un fichier <code>true.md</code> à la racine de votre dépôt GitHub</strong> — il fixe les règles de votre projet (PEGI, drapeaux, priorités, interdictions). Pour fusionner automatiquement les contributions validées, ajoutez <code lang="fr">Fusion automatique : oui</code> à ce fichier. Sinon, TRUE ouvre une demande de fusion à valider vous-même. <a data-i18n="example" href="https://github.com/trigorstudio/true-protocol/blob/main/examples/true.md">Exemple <code>true.md</code></a>.</li>
-            <li data-i18n="setup2"><strong><a data-i18n="setupInstall" href="https://github.com/apps/true-vibe-coding/installations/new">Autorisez l’application GitHub TRUE sur votre dépôt</a></strong> — elle permet à TRUE de lire votre <code>true.md</code> et d’ouvrir des demandes de fusion sur votre projet (<a data-i18n="permissions" href="https://github.com/trigorstudio/true-protocol/blob/main/app.yml">permissions de l’application</a>).</li>
-            <li data-i18n="setup3"><strong data-i18n="setupPaste">Collez le module ci-dessus avec le lien GitHub de votre dépôt</strong> — vos visiteurs peuvent contribuer immédiatement avec leur propre compte OpenRouter.</li>
-          </ol>
-        </section>
+      <div class="cfg-install">
+        <a class="button primary" href="https://github.com/apps/true-vibe-coding/installations/new" target="_blank" rel="noopener noreferrer" data-i18n="installApp">Installer l'application GitHub TRUE Protocole sur votre projet</a>
+        <p class="muted" data-i18n="installNote">L’installation active TRUE Protocole sur votre dépôt, mais n’ajoute pas le fichier automatiquement. Copiez l’aperçu ci-dessous dans un fichier <code>true.md</code> à la racine de votre dépôt.</p>
       </div>
       <div class="cfg-form">
         <label class="cfg-field">
@@ -157,31 +143,46 @@
           <legend data-i18n="flags">Catégories de contenu autorisées (cochez pour autoriser)</legend>
           <div class="cfg-flags" id="cfg-flags"></div>
         </fieldset>
-
-        <label class="cfg-field">
-          <span data-i18n="primaryRules">Directives principales (une règle par ligne)</span>
-          <textarea id="cfg-primordiales" rows="3" data-i18n-placeholder="primaryRulesHint" placeholder="Ex. Tout ajout doit enrichir le projet sans supprimer l’existant."></textarea>
-        </label>
-        <label class="cfg-field">
-          <span data-i18n="secondaryRules">Directives secondaires (une règle par ligne)</span>
-          <textarea id="cfg-secondaires" rows="2" data-i18n-placeholder="secondaryRulesHint" placeholder="Ex. Privilégier des ajouts légers et lisibles."></textarea>
-        </label>
-        <label class="cfg-field">
-          <span data-i18n="prohibitions">Interdictions (une règle par ligne)</span>
-          <textarea id="cfg-interdictions" rows="2" data-i18n-placeholder="prohibitionsHint" placeholder="Ex. Aucune publicité ni lien externe."></textarea>
-        </label>
       </div>
 
       <div class="cfg-preview">
         <div class="cfg-preview-head">
           <strong data-i18n="filePreview">Aperçu de votre <code>true.md</code></strong>
-          <div class="cfg-preview-actions">
-            <button class="copy-button" id="cfg-copy" type="button" data-i18n="copyFile">Copier true.md</button>
-            <button class="copy-button" id="cfg-download" type="button" data-i18n="download">Télécharger true.md</button>
-          </div>
+          <button class="copy-button" type="button" data-copy-target="cfg-output" data-i18n="copyFile">Copier true.md</button>
         </div>
         <p class="muted" data-i18n="fileLanguage">Le fichier généré utilise les libellés français reconnus par TRUE.</p>
         <pre lang="fr"><code id="cfg-output"></code></pre>
+      </div>
+      <div class="cfg-directives">
+        <label class="cfg-field">
+          <span data-i18n="primaryRules">Directives principales (une règle par ligne)</span>
+          <textarea id="cfg-primordiales" rows="3" data-i18n-placeholder="primaryRulesHint" placeholder="Ex. Ne supprimez aucune fonctionnalité existante."></textarea>
+        </label>
+        <label class="cfg-field">
+          <span data-i18n="secondaryRules">Directives secondaires (une règle par ligne)</span>
+          <textarea id="cfg-secondaires" rows="3" data-i18n-placeholder="secondaryRulesHint" placeholder="Ex. Documentez chaque nouvelle fonctionnalité avec un exemple."></textarea>
+        </label>
+        <label class="cfg-field">
+          <span data-i18n="prohibitions">Interdictions (une règle par ligne)</span>
+          <textarea id="cfg-interdictions" rows="3" data-i18n-placeholder="prohibitionsHint" placeholder="Ex. Aucune publicité ni lien externe."></textarea>
+        </label>
+      </div>
+      <div class="cfg-integration">
+        <h3 data-i18n="snippetTitle">Code à copier-coller</h3>
+        <div class="snippet-row">
+          <pre><code id="snippet">&lt;script async src="https://true-protocol.vercel.app/connect.js"&gt;&lt;/script&gt;
+&lt;true-connect repo="https://github.com/VOTRE_COMPTE/VOTRE_REPO"&gt;&lt;/true-connect&gt;</code></pre>
+          <button class="copy-button" type="button" data-copy-target="snippet" data-i18n="copyCode">Copier le code</button>
+        </div>
+        <p class="muted snippet-hint" data-i18n="snippetHint">Indiquez le lien GitHub de votre projet (avec un fichier <code>true.md</code> à la racine et l’application GitHub TRUE installée pour ouvrir les demandes de fusion).</p>
+        <section class="owner-setup" aria-labelledby="owner-setup-title">
+          <h3 id="owner-setup-title" data-i18n="setupTitle">Activer TRUE sur votre projet (aucune inscription)</h3>
+          <ol class="setup-steps">
+            <li data-i18n="setup1"><strong data-i18n="setupFile">Ajoutez un fichier <code>true.md</code> à la racine de votre dépôt GitHub</strong> — il fixe les règles de votre projet (PEGI, drapeaux, priorités, interdictions). Pour fusionner automatiquement les contributions validées, ajoutez <code lang="fr">Fusion automatique : oui</code> à ce fichier. Sinon, TRUE ouvre une demande de fusion à valider vous-même. <a data-i18n="example" href="https://github.com/trigorstudio/true-protocol/blob/main/examples/true.md">Exemple <code>true.md</code></a>.</li>
+            <li data-i18n="setup2"><strong><a data-i18n="setupInstall" href="https://github.com/apps/true-vibe-coding/installations/new">Autorisez l’application GitHub TRUE sur votre dépôt</a></strong> — elle permet à TRUE de lire votre <code>true.md</code> et d’ouvrir des demandes de fusion sur votre projet (<a data-i18n="permissions" href="https://github.com/trigorstudio/true-protocol/blob/main/app.yml">permissions de l’application</a>).</li>
+            <li data-i18n="setup3"><strong data-i18n="setupPaste">Collez le module ci-dessus avec le lien GitHub de votre dépôt</strong> — vos visiteurs peuvent contribuer immédiatement avec leur propre compte OpenRouter.</li>
+          </ol>
+        </section>
       </div>
     </div>
   </div>
