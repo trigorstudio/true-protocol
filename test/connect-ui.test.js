@@ -23,6 +23,7 @@ test('le bouton embarqué reprend le même logo vectoriel que le site', () => {
   const path = logo.match(/<path d="([^"]+)"/)?.[1];
   assert.ok(path);
   assert.ok(connectEmbed.includes(`path.setAttribute('d', '${path}')`));
+  assert.ok(connectPage.includes(`<path id="connect-logo-mark" d="${path}"/>`));
   assert.match(connectEmbed, /logo\.setAttribute\('aria-hidden', 'true'\)/);
   assert.match(connectEmbed, /button\.append\(createLogo\(\), 'Contribuer avec TRUE protocol'\)/);
   assert.match(home, /<img src="\/logo\.svg"[^>]*alt=""/);
@@ -33,13 +34,13 @@ test('le bouton embarqué reprend le même logo vectoriel que le site', () => {
 
 test('la fenêtre connect hébergée est compacte, sans texte inutile, avec directives, clé et bouton Contribute', () => {
   assert.match(connectEmbed, /width=500,height=460/);
-  assert.match(connectPage, /<h1>Contribute with TRUE Protocol<\/h1>/);
+  assert.match(connectPage, /<h1><svg[^>]*aria-hidden="true"><path id="connect-logo-mark"[^>]*\/><\/svg>Contribute with TRUE Protocol<\/h1>/);
   assert.equal(/Cette fenêtre est hébergée par TRUE/.test(connectPage), false, 'pas de paragraphe explicatif inutile');
   assert.equal(/<label[^>]*for="prompt"/.test(connectPage), false, 'pas de libellé Ce que vous voulez construire');
   assert.match(connectPage, /id="directives-zone"/);
   assert.match(connectPage, /id="directives-toggle"/);
   assert.match(connectPage, /id="prompt"/);
-  assert.match(connectPage, /id="work"[^>]*>Contribute<\/button>/);
+  assert.match(connectPage, /id="work"[^>]*><svg[^>]*fill="currentColor" aria-hidden="true"><use href="#connect-logo-mark"\/><\/svg><span id="work-label">Contribute<\/span><\/button>/);
   assert.match(connectPageScript, /Connect with OpenRouter/);
   assert.match(connectPageScript, /'key_label', 'TRUE protocol'/);
   assert.equal(/save\.textContent = 'Secure'/.test(connectPageScript), false, 'pas de bouton Secure');
@@ -80,6 +81,34 @@ test('la home présente le fonctionnement avant le bouton de configuration', () 
   assert.doesNotMatch(home, /Le site qui intègre le bouton TRUE Protocol n'a jamais accès aux clés OpenRouter des contributeurs\./);
   assert.match(page, /qui respectent un code de conduite\.<\/p>\s*<button[^>]*id="open-true-config"/);
   assert.doesNotMatch(page, /id="snippet"|Activer TRUE sur votre projet/);
+});
+
+test('la hauteur de l’aperçu suit uniquement les mesures valides de son iframe sandboxée', () => {
+  let listener;
+  const heights = [];
+  const preview = {
+    contentWindow: {},
+    style: { setProperty: (name, value) => heights.push([name, value]) },
+  };
+  const script = home.match(/<script>([\s\S]*?)<\/script>/)[1];
+  runInNewContext(script, {
+    document: {
+      querySelector: (selector) => selector === '.widget-preview' ? preview : null,
+      querySelectorAll: () => [],
+    },
+    window: { addEventListener: (type, callback) => { if (type === 'message') listener = callback; } },
+  });
+  const event = { source: preview.contentWindow, origin: 'null' };
+  const data = { type: 'true:demo-height', height: 258 };
+  listener({ ...event, data });
+  listener({ ...event, data: { ...data, height: 362 } });
+  listener({ ...event, data: null });
+  listener({ ...event, data: { ...data, height: 0 } });
+  listener({ ...event, data: { ...data, height: '300' } });
+  listener({ ...event, data: { ...data, type: 'true:merged' } });
+  listener({ ...event, data, source: {} });
+  listener({ ...event, data, origin: 'https://true-protocol.vercel.app' });
+  assert.deepEqual(heights, [['--widget-preview-height', '258px'], ['--widget-preview-height', '362px']]);
 });
 
 test('le configurateur contient le snippet copiable et les trois étapes d’activation', () => {
@@ -324,7 +353,7 @@ test('le mode aperçu avant ajout est coché par défaut et isole la preview dan
 
   const ids = new Map([
     'repo', 'key-zone', 'prompt', 'work', 'status', 'ctx-zone', 'ctx-state',
-    'preview-mode', 'preview-mode-label', 'preview-zone',
+    'preview-mode', 'preview-mode-label', 'preview-zone', 'work-label',
     'directives-zone', 'directives-summary', 'directives-badges', 'directives-details', 'directives-toggle',
   ].map((id) => [id, element('div')]));
   ids.get('preview-mode').checked = true;
@@ -442,7 +471,7 @@ test('le mode aperçu avant ajout est coché par défaut et isole la preview dan
 
   // Par défaut : aperçu avant ajout
   assert.equal(ids.get('preview-mode-label').textContent, 'Aperçu avant ajout');
-  assert.equal(ids.get('work').textContent, 'Voir l’aperçu');
+  assert.equal(ids.get('work-label').textContent, 'Voir l’aperçu');
 
   // 1) Génération de l'aperçu : la fenêtre ne se ferme pas et affiche l'iframe sandboxée avec la scène existante + l'ajout
   assert.match(connectPage, /style-src 'self' 'unsafe-inline'/);
@@ -503,7 +532,7 @@ test('le mode aperçu avant ajout est coché par défaut et isole la preview dan
   ids.get('preview-mode').checked = false;
   await ids.get('preview-mode').trigger('change');
   assert.equal(ids.get('preview-mode-label').textContent, 'Preview avant ajout');
-  assert.equal(ids.get('work').textContent, 'Contribute');
+  assert.equal(ids.get('work-label').textContent, 'Contribute');
   await ids.get('work').trigger('click');
   assert.equal(appelsFetch.length, 5);
   assert.equal(appelsFetch[4].body.preview, false);
@@ -866,15 +895,20 @@ test('en mode démo (?demo=1), la fenêtre affiche un texte neutre sans charger 
     'directives-zone', 'directives-summary', 'directives-badges', 'directives-details', 'directives-toggle',
   ].map((id) => [id, makeEl('div')]));
   ids.get('preview-mode').checked = true;
+  ids.set('work-label', makeEl('span'));
   const unavailableStorage = {
     getItem() { throw new Error('Storage unavailable in the sandbox'); },
   };
   let fetchCalled = false;
   const bodyClasses = new Set();
+  const mesures = [];
+  let height = 257.25;
+  let onResize;
+  const shell = { getBoundingClientRect: () => ({ height }) };
   runInNewContext(connectPageScript, {
     window: {
       location: { search: '?demo=1', href: 'https://true-protocol.vercel.app/connect.html?demo=1' },
-      parent: {},
+      parent: { postMessage: (message) => mesures.push(message) },
       sessionStorage: unavailableStorage,
       localStorage: unavailableStorage,
       history: { replaceState() {} },
@@ -884,9 +918,18 @@ test('en mode démo (?demo=1), la fenêtre affiche un texte neutre sans charger 
     },
     document: {
       getElementById: (id) => ids.get(id) || null,
+      querySelector: (selector) => selector === '.connect-shell' ? shell : null,
       createElement: (tag) => makeEl(tag),
       createTextNode: (t) => ({ textContent: t }),
       body: { classList: bodyClasses },
+    },
+    ResizeObserver: class {
+      constructor(callback) { onResize = callback; }
+      observe(element) {
+        assert.equal(element, shell);
+        assert.equal(ids.get('connect-content').hidden, false);
+        onResize();
+      }
     },
     fetch: async () => { fetchCalled = true; return { ok: true, json: async () => ({}) }; },
     URL,
@@ -897,6 +940,11 @@ test('en mode démo (?demo=1), la fenêtre affiche un texte neutre sans charger 
   await new Promise((r) => setTimeout(r, 15));
   assert.equal(fetchCalled, false, 'ne doit pas charger publictest_true en mode démo');
   assert.equal(bodyClasses.has('connect-page--embedded-demo'), true);
+  height = 362;
+  onResize();
+  assert.deepEqual(mesures.map(({ type, height }) => [type, height]), [
+    ['true:demo-height', 258], ['true:demo-height', 362],
+  ]);
   assert.equal(ids.get('directives-zone').hidden, false);
   assert.equal(ids.get('directives-zone').className, 'directives-bar directives-bar--demo');
   assert.equal(ids.get('repo').textContent, 'votre repo github');
@@ -918,6 +966,6 @@ test('en mode démo (?demo=1), la fenêtre affiche un texte neutre sans charger 
   assert.equal(oauthButton.id, 'connect-openrouter');
   assert.equal(ids.get('preview-mode').checked, false);
   assert.equal(ids.get('preview-mode-label').textContent, 'Preview avant ajout');
-  assert.equal(ids.get('work').textContent, 'Contribute');
+  assert.equal(ids.get('work-label').textContent, 'Contribute');
   assert.equal(ids.get('prompt').value, '');
 });

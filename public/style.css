@@ -191,7 +191,7 @@ a { color: #9ecbff; }
   grid-area: preview;
   box-sizing: border-box;
   width: 100%;
-  height: 19rem;
+  height: calc(var(--widget-preview-height, 19rem) + 2px);
   border: 1px solid #38507a;
   border-radius: 12px;
   background: #090b10;
@@ -232,15 +232,6 @@ a { color: #9ecbff; }
     transform: rotate(90deg);
   }
   .widget-preview { max-width: 33rem; }
-}
-@media (max-width: 500px) {
-  .widget-preview { height: 20rem; }
-}
-@media (max-width: 452px) {
-  .widget-preview { height: 28rem; }
-}
-@media (max-width: 350px) {
-  .widget-preview { height: 30rem; }
 }
 .true-config-modal {
   width: min(960px, 94vw);
@@ -491,6 +482,7 @@ pre { white-space: pre-wrap; background: #080c12; border-radius: 10px; padding: 
   max-width: 500px;
   padding: 14px 16px 16px;
 }
+.connect-page--embedded-demo .connect-shell { padding-block: 14px; }
 .connect-loader[hidden],
 #connect-content[hidden] { display: none; }
 .connect-loader {
@@ -530,11 +522,15 @@ pre { white-space: pre-wrap; background: #080c12; border-radius: 10px; padding: 
   margin-bottom: .65rem;
 }
 .connect-shell h1 {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
   font-size: 1.08rem;
   line-height: 1.1;
   margin: 0;
   white-space: nowrap;
 }
+.connect-logo { flex: none; }
 .repo-badge {
   font-size: .74rem;
   color: #79ffe1;
@@ -975,6 +971,12 @@ pre { white-space: pre-wrap; background: #080c12; border-radius: 10px; padding: 
   word-break: break-word;
   max-height: 180px;
   overflow-y: auto;
+}
+#work {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .3rem;
 }
 .work-button {
   border: 0;
