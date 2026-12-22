@@ -61,7 +61,7 @@ test('la home expose le snippet et la présentation du protocole', () => {
 });
 
 test('la home présente le fonctionnement avant le snippet et place la copie à côté du code', () => {
-  assert.match(home, /<\/iframe>\s*<\/div>\s*<p class="muted">Ce bouton ouvre une fenêtre TRUE Protocol[\s\S]*?<pre class="pipeline-diagram"[\s\S]*?<\/pre>[\s\S]*?<h3>Code à copier-coller<\/h3>/);
+  assert.match(home, /<\/iframe>\s*<\/div>\s*<p class="muted widget-explanation">Ce bouton ouvre une fenêtre TRUE Protocol[\s\S]*?<section class="pipeline-diagram" aria-labelledby="pipeline-title">\s*<h3 id="pipeline-title">TRUE Protocol ajoute 3 FILTRES de vérification<\/h3>\s*<pre>[\s\S]*?<\/pre>\s*<\/section>[\s\S]*?<h3>Code à copier-coller<\/h3>/);
   const noteOpenRouter = /Le site qui intègre le bouton TRUE Protocol n'a pas accès aux clés OpenRouter des utilisateurs\./g;
   assert.equal([...home.matchAll(noteOpenRouter)].length, 1);
   assert.match(home, new RegExp(`qui respectent un code de conduite\\.<\\/p>\\s*<p class="muted">${noteOpenRouter.source}<\\/p>\\s*<h3>Code à copier-coller<\\/h3>`));
@@ -71,8 +71,9 @@ test('la home présente le fonctionnement avant le snippet et place la copie à 
 test('la home raconte le code de la route et le coût pour les malveillants', () => {
   assert.match(home, /Ajoutez TRUE à votre projet pour permettre à n'importe qui d'y contribuer en payant lui même son audit/);
   assert.equal(/Le contributeur paie pour vous l'audit de sécurité de son apport/.test(home), false);
-  assert.match(home, /prompt → vérification ❌/);
-  assert.match(home, /vérification → production → vérification → publication ✅/);
+  assert.match(home, /prompt → vérification&nbsp;<svg class="pipeline-icon pipeline-rejected"/);
+  assert.match(home, /vérification → production → vérification → publication&nbsp;<svg class="pipeline-icon pipeline-published"[^>]+aria-label="Publication réussie"/);
+  assert.equal([...home.matchAll(/<svg class="pipeline-icon pipeline-rejected"[^>]+aria-label="Rejet"/g)].length, 3);
   assert.match(home, /Si une des vérifications échoue ou que la production n'arrive pas à accomplir la tâche, la contribution est rejetée/);
   assert.match(home, /vérification à l'input ET à l'output/);
   assert.match(home, /code de la route pour les agents IA/);
