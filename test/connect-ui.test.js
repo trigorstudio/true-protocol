@@ -18,7 +18,7 @@ test('le snippet embarqué ouvre une fenêtre TRUE au lieu de saisir la clé sur
   assert.equal(connectEmbed.includes('x-openrouter-key'), false);
 });
 
-test('la fenêtre connect hébergée est compacte, sans texte inutile, avec directives, clé et bouton Work', () => {
+test('la fenêtre connect hébergée est compacte, sans texte inutile, avec directives, clé et bouton Contribute', () => {
   assert.match(connectEmbed, /width=500,height=460/);
   assert.match(connectPage, /<h1>Contribute with TRUE Protocol<\/h1>/);
   assert.equal(/Cette fenêtre est hébergée par TRUE/.test(connectPage), false, 'pas de paragraphe explicatif inutile');
@@ -26,7 +26,7 @@ test('la fenêtre connect hébergée est compacte, sans texte inutile, avec dire
   assert.match(connectPage, /id="directives-zone"/);
   assert.match(connectPage, /id="directives-toggle"/);
   assert.match(connectPage, /id="prompt"/);
-  assert.match(connectPage, /id="work"/);
+  assert.match(connectPage, /id="work"[^>]*>Contribute<\/button>/);
   assert.match(connectPageScript, /Connect with OpenRouter/);
   assert.match(connectPageScript, /'key_label', 'TRUE protocol'/);
   assert.equal(/save\.textContent = 'Secure'/.test(connectPageScript), false, 'pas de bouton Secure');
@@ -97,7 +97,7 @@ test('la clé OpenRouter survit au rechargement dans la session web de l’utili
   assert.match(connectPageScript, /sk-or-/, 'la clé est validée avant enregistrement');
 });
 
-test('la fenêtre Work est générique : aucun champ de projet, seulement la clé et le prompt', () => {
+test('la fenêtre de contribution est générique : aucun champ de projet, seulement la clé et le prompt', () => {
   assert.equal(/<input[^>]*id="cell-/.test(connectPage), false, 'aucun champ propre à un projet');
   assert.equal(/<select/.test(connectPage), false, 'aucun menu déroulant');
   assert.match(connectPage, /id="ctx-zone"/, 'le contexte du projet est affiché s’il est fourni');
@@ -468,8 +468,8 @@ test('le mode aperçu avant ajout est coché par défaut et isole la preview dan
   fenetreFermee = false;
   ids.get('preview-mode').checked = false;
   await ids.get('preview-mode').trigger('change');
-  assert.equal(ids.get('preview-mode-label').textContent, 'Ajout automatique');
-  assert.equal(ids.get('work').textContent, 'Work');
+  assert.equal(ids.get('preview-mode-label').textContent, 'Preview avant ajout');
+  assert.equal(ids.get('work').textContent, 'Contribute');
   await ids.get('work').trigger('click');
   assert.equal(appelsFetch.length, 5);
   assert.equal(appelsFetch[4].body.preview, false);
@@ -861,7 +861,7 @@ test('en mode démo (?demo=1), la fenêtre affiche un texte neutre sans charger 
   await new Promise((r) => setTimeout(r, 15));
   assert.equal(fetchCalled, false, 'ne doit pas charger publictest_true en mode démo');
   assert.equal(ids.get('directives-zone').hidden, false);
-  assert.equal(ids.get('repo').textContent, 'votre projet');
+  assert.equal(ids.get('repo').textContent, 'votre repo github');
   const [piste] = ids.get('directives-summary').children;
   const exemples = piste.children.slice(0, -1).map((exemple) => exemple.textContent);
   const copie = piste.children.at(-1);
@@ -878,7 +878,7 @@ test('en mode démo (?demo=1), la fenêtre affiche un texte neutre sans charger 
   assert.equal(keySeparator.textContent, 'ou');
   assert.equal(oauthButton.id, 'connect-openrouter');
   assert.equal(ids.get('preview-mode').checked, false);
-  assert.equal(ids.get('preview-mode-label').textContent, 'Ajout automatique');
-  assert.equal(ids.get('work').textContent, 'Work');
+  assert.equal(ids.get('preview-mode-label').textContent, 'Preview avant ajout');
+  assert.equal(ids.get('work').textContent, 'Contribute');
   assert.equal(ids.get('prompt').value, '');
 });

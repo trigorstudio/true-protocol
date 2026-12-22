@@ -163,7 +163,7 @@ a { color: #9ecbff; }
   grid-area: preview;
   box-sizing: border-box;
   width: 100%;
-  height: 21rem;
+  height: 19.5rem;
   border: 1px solid #38507a;
   border-radius: 12px;
   background: #090b10;
@@ -206,8 +206,14 @@ a { color: #9ecbff; }
   }
   .widget-preview { max-width: 33rem; }
 }
-@media (max-width: 440px) {
-  .widget-preview { height: 24rem; }
+@media (max-width: 500px) {
+  .widget-preview { height: 20.25rem; }
+}
+@media (max-width: 436px) {
+  .widget-preview { height: 28rem; }
+}
+@media (max-width: 310px) {
+  .widget-preview { height: 30rem; }
 }
 .true-config-modal {
   width: min(960px, 94vw);
@@ -762,7 +768,7 @@ pre { white-space: pre-wrap; background: #080c12; border-radius: 10px; padding: 
 }
 .connect-actions-right {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   gap: .4rem;
 }
 .history-toggle {
@@ -1045,8 +1051,12 @@ pre { white-space: pre-wrap; background: #080c12; border-radius: 10px; padding: 
   nav { align-items: stretch; flex-direction: column; }
 }
 
+@media (min-width: 361px) and (max-width: 440px) {
+  .connect-shell h1 { font-size: clamp(.75rem, 3.3vw, .9rem); }
+  .repo-badge { font-size: .7rem; padding-inline: .35rem; }
+}
+
 @media (max-width: 360px) {
-  .widget-preview { height: 28rem; }
   .project-ideas { --idea-height: 3lh; }
   .connect-head, .key-row, .connect-actions { flex-wrap: wrap; }
   .connect-shell h1 { white-space: normal; }
