@@ -39,7 +39,7 @@ Puis ouvrir `http://localhost:4173/demo.html`.
 Un projet peut exposer le bouton avec ce snippet :
 
 ```html
-<script async src="https://true-lemon.vercel.app/connect.js"></script>
+<script async src="https://true-protocol.vercel.app/connect.js"></script>
 <true-connect project="VOTRE_PROJET"></true-connect>
 ```
 

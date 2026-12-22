@@ -45,6 +45,7 @@ test('la home expose le snippet et la présentation du protocole', () => {
   assert.equal(/publictest_true/.test(home), false, 'la home ne doit pas exposer le dépôt de test dans le widget');
   assert.match(home, /id="open-true-config"[^>]*>\s*Configurez votre TRUE Protocole\s*<small>\(génère un true\.md à mettre à la racine de votre projet\)<\/small>/);
   assert.match(home, /id="true-config-modal"/);
+  assert.match(home, /<code id="snippet">&lt;script async src="https:\/\/true-protocol\.vercel\.app\/connect\.js"&gt;&lt;\/script&gt;/);
   assert.match(home, /true-connect repo="https:\/\/github\.com\/VOTRE_COMPTE\/VOTRE_REPO"/);
   assert.match(home, /Activer TRUE sur votre projet/);
   assert.match(home, /Fusion automatique : oui/);
@@ -186,7 +187,7 @@ test('le manifeste de GitHub App demande les droits d’écriture nécessaires a
   const manifeste = readFileSync(new URL('../app.yml', import.meta.url), 'utf8');
   assert.match(manifeste, /contents: write/);
   assert.match(manifeste, /pull_requests: write/);
-  assert.match(manifeste, /true-lemon\.vercel\.app/);
+  assert.match(manifeste, /true-protocol\.vercel\.app/);
 });
 
 test('après une fusion, la fenêtre TRUE prévient la page hôte, désactive le bouton et se ferme', () => {
@@ -560,7 +561,7 @@ test('retour OpenRouter OAuth restaure le projet et le prompt même si callback_
       return { ok: false, json: async () => ({}) };
     },
     window: {
-      location: { href: 'https://true-lemon.vercel.app/connect.html?code=cb-123', search: '?code=cb-123' },
+      location: { href: 'https://true-protocol.vercel.app/connect.html?code=cb-123', search: '?code=cb-123' },
       history: { replaceState: (_s, _t, u) => { replacedUrl = u; } },
       sessionStorage: mockStore,
       localStorage: mockStore,
@@ -616,7 +617,7 @@ test('un loader TRUE protocol reste affiché jusqu’au chargement des directive
     URLSearchParams,
     fetch: () => new Promise((resolve) => { resolveDirectives = resolve; }),
     window: {
-      location: { href: 'https://true-lemon.vercel.app/connect.html?project=publictest_true', search: '?project=publictest_true' },
+      location: { href: 'https://true-protocol.vercel.app/connect.html?project=publictest_true', search: '?project=publictest_true' },
       sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
       localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
     },
@@ -722,7 +723,7 @@ test('le bouton Historique enregistre le prompt complet, la vérification et les
       };
     },
     window: {
-      location: { href: 'https://true-lemon.vercel.app/connect.html?project=publictest_true', search: '?project=publictest_true' },
+      location: { href: 'https://true-protocol.vercel.app/connect.html?project=publictest_true', search: '?project=publictest_true' },
       sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
       localStorage: {
         getItem: (k) => localStore.get(k) || null,
@@ -843,7 +844,7 @@ test('en mode démo (?demo=1), la fenêtre affiche un texte neutre sans charger 
   let fetchCalled = false;
   runInNewContext(connectPageScript, {
     window: {
-      location: { search: '?demo=1', href: 'https://true-lemon.vercel.app/connect.html?demo=1' },
+      location: { search: '?demo=1', href: 'https://true-protocol.vercel.app/connect.html?demo=1' },
       sessionStorage: unavailableStorage,
       localStorage: unavailableStorage,
       history: { replaceState() {} },

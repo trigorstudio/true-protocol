@@ -10,11 +10,11 @@ name: TRUE Review
 description: Transparent Review, User-funded Escalation for agent contributions
 url: https://github.com/trigorstudio/true
 hook_attributes:
-  url: https://true-lemon.vercel.app/api/github-webhook
+  url: https://true-protocol.vercel.app/api/github-webhook
   active: true
-redirect_url: https://true-lemon.vercel.app/github/callback
+redirect_url: https://true-protocol.vercel.app/github/callback
 callback_urls:
-  - https://true-lemon.vercel.app/github/callback
+  - https://true-protocol.vercel.app/github/callback
 public: true
 default_events:
   - pull_request
