@@ -62,6 +62,7 @@ test('la home expose le snippet et la présentation du protocole', () => {
 
 test('la home présente le fonctionnement avant le snippet et place la copie à côté du code', () => {
   assert.match(home, /<\/iframe>\s*<\/div>\s*<p class="muted widget-explanation">Ce bouton ouvre une fenêtre TRUE Protocol[\s\S]*?<section class="pipeline-diagram" aria-labelledby="pipeline-title">\s*<h3 id="pipeline-title">TRUE Protocol ajoute 3 FILTRES de vérification<\/h3>\s*<pre>[\s\S]*?<\/pre>\s*<\/section>[\s\S]*?<h3>Code à copier-coller<\/h3>/);
+  assert.match(home, /<p class="muted widget-explanation">Ce bouton ouvre une fenêtre TRUE Protocol qui permettra à l'utilisateur de contribuer à votre projet avec son compte OpenRouter\.<\/p>/);
   const noteOpenRouter = /Le site qui intègre le bouton TRUE Protocol n'a pas accès aux clés OpenRouter des utilisateurs\./g;
   assert.equal([...home.matchAll(noteOpenRouter)].length, 1);
   assert.match(home, new RegExp(`qui respectent un code de conduite\\.<\\/p>\\s*<p class="muted">${noteOpenRouter.source}<\\/p>\\s*<h3>Code à copier-coller<\\/h3>`));
