@@ -117,6 +117,30 @@ Ordre des passes, pour un agent qui contribue :
    script ; sinon escalade payée par le contributeur ;
 4. **fusion** — uniquement si le verdict est favorable en voie verte.
 
+### Historique des remplacements
+
+Dans un projet de fragments HTML/CSS, le nom de fichier sans extension est
+l'identifiant stable de la contribution (son *slug*). Le manifeste et le fichier
+`contributions/<nouveau>.json` déclarent les mêmes prédécesseurs dans
+`supersedes` (« remplace »). Un ajout sans remplacement utilise `[]` ou omet ce
+champ. `buildsOn` indique une réutilisation, pas un remplacement.
+
+Pour chaque prédécesseur, TRUE ajoute dans la même pull request un fichier
+`contributions/replaced-by/<ancien>.json` contenant `{"replacedBy":"<nouveau>"}`
+(« remplacé par »). Le fragment d'origine et ses métadonnées restent intacts.
+On peut ainsi suivre la chaîne dans les deux sens, sans écraser les anciennes
+contributions. Les anciens liens `supersedes` restent valides, même sans fichier
+inverse ; pour les retrouver, consulter les métadonnées des fragments suivants.
+
+Un nouveau fragment peut remplacer plusieurs fragments existants et antérieurs,
+mais chacun ne peut être remplacé qu'une fois. TRUE vérifie ces règles sur le
+commit de base avant d'ouvrir la pull request et refuse le remplacement si
+l'historique ne peut pas être lu intégralement (notamment à la limite de
+1 000 entrées de l'API GitHub). Deux pull requests qui remplacent le même
+fragment tentent d'ajouter le même fichier inverse avec des contenus différents :
+elles ne peuvent pas être fusionnées toutes les deux telles quelles. Cet historique
+s'appuie sur les commits Git, sans consensus distribué ni chaîne de blocs séparée.
+
 ## Interface principale
 
 ```js
