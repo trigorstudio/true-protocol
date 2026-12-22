@@ -142,7 +142,7 @@ a { color: #9ecbff; }
   stroke-linejoin: round;
 }
 .pipeline-rejected { color: #ff7d85; }
-.pipeline-published { color: #70e79e; }
+.pipeline-published, .pipeline-verification { color: #70e79e; }
 .pipeline-caption { margin: 0 0 .9rem; font-size: .9rem; }
 .owner-setup {
   margin-top: 1.25rem;
