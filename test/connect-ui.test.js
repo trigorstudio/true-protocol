@@ -41,8 +41,9 @@ test('la home expose le snippet et la présentation du protocole', () => {
   assert.match(home, /Transparent Review,<br>User Evaluation/);
   assert.match(home, /Ajoutez ce widget à votre projet/);
   assert.match(home, /<true-connect demo="true"><\/true-connect>/);
+  assert.match(home, /<true-connect demo="true"><\/true-connect>\s*<svg class="widget-preview-arrow"[^>]* aria-hidden="true">[\s\S]*?<\/svg>\s*<iframe class="widget-preview" src="\/connect\.html\?demo=1"[^>]* sandbox="allow-scripts" inert><\/iframe>/);
   assert.equal(/publictest_true/.test(home), false, 'la home ne doit pas exposer le dépôt de test dans le widget');
-  assert.match(home, /Configurer votre true\.md/);
+  assert.match(home, /id="open-true-config"[^>]*>\s*Configurez votre TRUE Protocole\s*<small>\(génère un true\.md à mettre à la racine de votre projet\)<\/small>/);
   assert.match(home, /id="true-config-modal"/);
   assert.match(home, /true-connect repo="https:\/\/github\.com\/VOTRE_COMPTE\/VOTRE_REPO"/);
   assert.match(home, /Activer TRUE sur votre projet/);
