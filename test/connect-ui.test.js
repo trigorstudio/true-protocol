@@ -60,9 +60,12 @@ test('la home expose le snippet et la présentation du protocole', () => {
   assert.match(home, /jetons OpenRouter/);
 });
 
-test('la home présente le fonctionnement avant le snippet et regroupe ses deux boutons', () => {
+test('la home présente le fonctionnement avant le snippet et place la copie à côté du code', () => {
   assert.match(home, /<\/iframe>\s*<\/div>\s*<p class="muted">Ce bouton ouvre une fenêtre TRUE Protocol[\s\S]*?<pre class="pipeline-diagram"[\s\S]*?<\/pre>[\s\S]*?<h3>Code à copier-coller<\/h3>/);
-  assert.match(home, /<code id="snippet">[\s\S]*?<div class="snippet-actions">\s*<button[^>]*data-copy-target="snippet">Copier le code<\/button>\s*<button[^>]*id="open-true-config"/);
+  const noteOpenRouter = /Le site qui intègre le bouton TRUE Protocol n'a pas accès aux clés OpenRouter des utilisateurs\./g;
+  assert.equal([...home.matchAll(noteOpenRouter)].length, 1);
+  assert.match(home, new RegExp(`qui respectent un code de conduite\\.<\\/p>\\s*<p class="muted">${noteOpenRouter.source}<\\/p>\\s*<h3>Code à copier-coller<\\/h3>`));
+  assert.match(home, /<div class="snippet-row">\s*<pre><code id="snippet">[\s\S]*?<\/code><\/pre>\s*<button[^>]*data-copy-target="snippet">Copier le code<\/button>\s*<\/div>\s*<p class="muted snippet-hint">[^\n]*<\/p>\s*<button[^>]*id="open-true-config"/);
 });
 
 test('la home raconte le code de la route et le coût pour les malveillants', () => {
@@ -842,9 +845,11 @@ test('en mode démo (?demo=1), la fenêtre affiche un texte neutre sans charger 
     getItem() { throw new Error('Storage unavailable in the sandbox'); },
   };
   let fetchCalled = false;
+  const bodyClasses = new Set();
   runInNewContext(connectPageScript, {
     window: {
       location: { search: '?demo=1', href: 'https://true-protocol.vercel.app/connect.html?demo=1' },
+      parent: {},
       sessionStorage: unavailableStorage,
       localStorage: unavailableStorage,
       history: { replaceState() {} },
@@ -856,7 +861,7 @@ test('en mode démo (?demo=1), la fenêtre affiche un texte neutre sans charger 
       getElementById: (id) => ids.get(id) || null,
       createElement: (tag) => makeEl(tag),
       createTextNode: (t) => ({ textContent: t }),
-      body: { classList: { add() {}, remove() {} } },
+      body: { classList: bodyClasses },
     },
     fetch: async () => { fetchCalled = true; return { ok: true, json: async () => ({}) }; },
     URL,
@@ -866,15 +871,18 @@ test('en mode démo (?demo=1), la fenêtre affiche un texte neutre sans charger 
 
   await new Promise((r) => setTimeout(r, 15));
   assert.equal(fetchCalled, false, 'ne doit pas charger publictest_true en mode démo');
+  assert.equal(bodyClasses.has('connect-page--embedded-demo'), true);
   assert.equal(ids.get('directives-zone').hidden, false);
+  assert.equal(ids.get('directives-zone').className, 'directives-bar directives-bar--demo');
   assert.equal(ids.get('repo').textContent, 'votre repo github');
   const [piste] = ids.get('directives-summary').children;
   const exemples = piste.children.slice(0, -1).map((exemple) => exemple.textContent);
   const copie = piste.children.at(-1);
   assert.equal(piste.className, 'project-ideas-track');
-  assert.equal(exemples[0], 'une map de jeu vidéo RPG monde ouvert');
-  assert.equal(exemples[1], 'une webapp OSINT collaborative');
-  assert.equal(exemples[2], 'une méta-analyse scientifique sur le cancer du sein');
+  assert.equal(exemples[0], 'Directive: une map de jeu vidéo RPG monde ouvert');
+  assert.equal(exemples[1], 'Directive: une webapp OSINT collaborative');
+  assert.equal(exemples[2], 'Directive: une méta-analyse scientifique sur le cancer du sein');
+  assert.ok(exemples.every((exemple) => exemple.startsWith('Directive: ')));
   assert.equal(new Set(exemples).size, 6);
   assert.equal(copie.textContent, exemples[0]);
   assert.equal(copie.attributes.get('aria-hidden'), 'true');

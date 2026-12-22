@@ -159,7 +159,7 @@ a { color: #9ecbff; }
   grid-area: preview;
   box-sizing: border-box;
   width: 100%;
-  height: 19.5rem;
+  height: 19rem;
   border: 1px solid #38507a;
   border-radius: 12px;
   background: #090b10;
@@ -200,12 +200,12 @@ a { color: #9ecbff; }
   .widget-preview { max-width: 33rem; }
 }
 @media (max-width: 500px) {
-  .widget-preview { height: 20.25rem; }
+  .widget-preview { height: 20rem; }
 }
-@media (max-width: 436px) {
+@media (max-width: 452px) {
   .widget-preview { height: 28rem; }
 }
-@media (max-width: 310px) {
+@media (max-width: 350px) {
   .widget-preview { height: 30rem; }
 }
 .true-config-modal {
@@ -367,13 +367,20 @@ nav { display: flex; gap: 1rem; align-items: center; margin: 2rem 0 3rem; }
 true-connect { margin: .2rem 0 1.2rem 3rem; }
 .integration-preview pre { margin-top: .4rem; }
 .copy-button { margin-bottom: 1rem; }
-.snippet-actions {
+.snippet-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: .75rem;
 }
-.snippet-actions .copy-button { margin-bottom: 0; }
+.snippet-row pre {
+  flex: 1 1 25rem;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.snippet-row .copy-button { margin-bottom: 0; }
 
 .flow, .cards {
   display: grid;
@@ -438,6 +445,7 @@ pre { white-space: pre-wrap; background: #080c12; border-radius: 10px; padding: 
   min-height: 100vh;
   background: radial-gradient(circle at top, #13251f 0, #090b10 45%);
 }
+.connect-page--embedded-demo { overflow: hidden; }
 .connect-shell {
   max-width: 500px;
   padding: 14px 16px 16px;
@@ -504,6 +512,8 @@ pre { white-space: pre-wrap; background: #080c12; border-radius: 10px; padding: 
   padding: .5rem .65rem;
   margin-bottom: .65rem;
 }
+.directives-bar--demo { padding-block: .3rem; }
+.directives-bar--demo .directives-meta { display: none; }
 .directives-summary {
   margin: 0;
   font-size: .8rem;
@@ -1057,10 +1067,23 @@ pre { white-space: pre-wrap; background: #080c12; border-radius: 10px; padding: 
 }
 
 @media (max-width: 360px) {
-  .project-ideas { --idea-height: 3lh; }
   .connect-head, .key-row, .connect-actions { flex-wrap: wrap; }
   .connect-shell h1 { white-space: normal; }
   .key-row input { flex-basis: 100%; }
+}
+
+@media (min-width: 440px) {
+  .project-ideas { --idea-height: 1lh; }
+}
+
+@media (max-width: 300px) {
+  .project-ideas { --idea-height: 3lh; }
+}
+
+@media (max-width: 240px) {
+  .connect-page--embedded-demo .connect-shell { padding-inline: 8px; }
+  .connect-page--embedded-demo .connect-actions-right > button { padding-inline: .4rem; }
+  .project-ideas { --idea-height: 4lh; }
 }
 
 @media (prefers-reduced-motion: reduce) {
