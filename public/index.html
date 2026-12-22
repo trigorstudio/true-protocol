@@ -102,8 +102,24 @@
     </div>
     <div class="cfg-grid">
       <div class="cfg-install">
-        <a class="button primary" href="https://github.com/apps/true-vibe-coding/installations/new" target="_blank" rel="noopener noreferrer" data-i18n="installApp">Installer l'application GitHub TRUE Protocole sur votre projet</a>
-        <p class="muted" data-i18n="installNote">L’installation active TRUE Protocole sur votre dépôt, mais n’ajoute pas le fichier automatiquement. Copiez l’aperçu ci-dessous dans un fichier <code>true.md</code> à la racine de votre dépôt.</p>
+        <a class="button primary" id="cfg-install-app" href="https://github.com/apps/true-vibe-coding/installations/new" data-i18n="installApp">Installer l'application GitHub TRUE Protocole sur votre projet</a>
+        <p class="muted" data-i18n="installNote">Après autorisation sur GitHub, TRUE ajoute automatiquement <code>true.md</code> au dépôt sélectionné. Si le fichier existe déjà, TRUE ouvre une demande de fusion. Vous pouvez aussi copier l’aperçu.</p>
+        <div id="cfg-install-status" aria-live="polite">
+          <p hidden data-state="pending" data-i18n="installPending">Installation de true.md en cours…</p>
+          <p hidden data-state="error" data-i18n="installError">Impossible d’ajouter true.md automatiquement. Réessayez ou copiez l’aperçu.</p>
+          <p hidden data-state="authorization" data-i18n="installAuthorization">Autorisation GitHub invalide ou droits d’écriture insuffisants. Relancez l’installation depuis ce bouton.</p>
+          <p hidden data-state="unavailable" data-i18n="installUnavailable">L’installation automatique n’est pas configurée. Vous pouvez copier l’aperçu.</p>
+          <p hidden data-state="created" data-i18n="installCreated">true.md a été ajouté au dépôt sélectionné.</p>
+          <p hidden data-state="pr" data-i18n="installPr">Le fichier existait déjà. Une demande de fusion a été ouverte.</p>
+          <a id="cfg-install-result" hidden target="_blank" rel="noopener noreferrer" data-i18n="installView">Voir sur GitHub</a>
+        </div>
+        <form id="cfg-install-repo" hidden>
+          <label class="cfg-field">
+            <span data-i18n="installRepo">Choisissez le dépôt où ajouter true.md</span>
+            <select id="cfg-install-choice" required></select>
+          </label>
+          <button type="submit" class="button" data-i18n="installConfirm">Ajouter true.md</button>
+        </form>
       </div>
       <div class="cfg-form">
         <label class="cfg-field">

@@ -95,6 +95,12 @@ TRUE écrit par défaut avec une **GitHub App installable** (`app.yml`) :
 2. l'**installer** sur le dépôt contributeur (ou sur tous) ;
 3. renseigner deux variables côté Vercel : `TRUE_GITHUB_APP_ID` et `TRUE_GITHUB_APP_PRIVATE_KEY` (la clé privée `.pem`, les `\n` échappés sont acceptés).
 
+Pour ajouter le `true.md` préparé dans le configurateur lors de l’installation :
+
+1. Dans les paramètres de la GitHub App, ajoutez `https://true-protocol.vercel.app/github/callback` aux **Callback URLs**, en première position, et cochez **Request user authorization (OAuth) during installation**. GitHub utilise alors la Callback URL, pas le champ Setup URL.
+2. Vérifiez que l’application dispose des permissions dépôt **Contents: Read and write** et **Pull requests: Read and write**.
+3. Sur Vercel, ajoutez `TRUE_GITHUB_APP_CLIENT_ID` et `TRUE_GITHUB_APP_CLIENT_SECRET` en plus des deux variables précédentes, puis redéployez. Le Client ID OAuth n’est pas l’App ID. Utilisez un secret client et une clé privée de cette même application.
+
 TRUE signe alors un JWT RS256 (9 minutes), demande `GET /repos/{owner}/{repo}/installation`, échange
 contre un **jeton d'installation valable une heure**, et le met en cache par dépôt (renouvelé
 5 minutes avant expiration). Aucun jeton longue durée n'est stocké : la seule clé est celle de

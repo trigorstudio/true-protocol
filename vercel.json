@@ -1,5 +1,6 @@
 {
   "outputDirectory": "public",
+  "rewrites": [{ "source": "/github/callback", "destination": "/index.html" }],
   "functions": {
     "api/review.js": {
       "includeFiles": "policies/**"
@@ -12,6 +13,10 @@
     }
   },
   "headers": [
+    {
+      "source": "/github/callback",
+      "headers": [{ "key": "Referrer-Policy", "value": "no-referrer" }]
+    },
     {
       "source": "/connect.html",
       "headers": [{ "key": "Cache-Control", "value": "no-store, must-revalidate" }]
