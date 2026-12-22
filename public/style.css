@@ -68,13 +68,18 @@ h3 { margin-bottom: .45rem; }
   color: #8fa6bf;
 }
 .manifesto {
-  max-width: 840px;
-  margin: 1rem 0 2.5rem;
+  box-sizing: border-box;
+  max-width: 680px;
+  margin: 1rem auto 2.5rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid #2a403b;
+  border-radius: 22px;
+  background: #101c1b;
 }
 .manifesto h3 {
   color: #79ffe1;
   font-size: 1.25rem;
-  margin-bottom: .8rem;
+  margin: 0 0 .8rem;
 }
 .manifesto p {
   color: #d4deed;
@@ -187,6 +192,8 @@ a { color: #9ecbff; }
   background: #090b10;
 }
 .configure-true-button {
+  display: block;
+  margin: 1.25rem auto 0;
   border: 1px solid #3c537a;
   background: #10192b;
   color: #e6eefb;
@@ -273,6 +280,13 @@ a { color: #9ecbff; }
   padding: 1.15rem 1.25rem 1.25rem;
   overflow-y: auto;
 }
+.cfg-integration {
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #26334b;
+}
+.cfg-integration h3 { margin: 0 0 .55rem; }
 @media (max-width: 780px) {
   .cfg-grid { grid-template-columns: 1fr; }
 }
