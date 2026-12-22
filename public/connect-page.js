@@ -236,11 +236,12 @@
   const directivesDetails = document.getElementById('directives-details');
   const directivesToggle = document.getElementById('directives-toggle');
 
+  if (estDemo && previewModeInput) previewModeInput.checked = false;
   let apercuAvant = previewModeInput ? previewModeInput.checked !== false : true;
   let apercuEnAttente = null;
   let apercuUrl = null;
 
-  repoElement.textContent = repo || projectId || 'projet non configuré';
+  repoElement.textContent = estDemo ? 'votre projet' : repo || projectId || 'projet non configuré';
 
   function renderKeyZone(editing = false) {
     keyZone.textContent = '';
@@ -271,6 +272,10 @@
     input.autocomplete = 'off';
     input.placeholder = 'Clé OpenRouter (sk-or-…)';
     input.value = openRouterKey;
+
+    const separateur = document.createElement('span');
+    separateur.className = 'key-separator';
+    separateur.textContent = 'ou';
 
     const oauthBtn = document.createElement('button');
     oauthBtn.type = 'button';
@@ -321,7 +326,7 @@
     input.addEventListener('input', () => syncKey(false));
     input.addEventListener('change', () => syncKey(false));
     input.addEventListener('keydown', (event) => { if (event.key === 'Enter') syncKey(true); });
-    row.append(input, oauthBtn);
+    row.append(input, separateur, oauthBtn);
     keyZone.append(row, options);
     if (editing) input.focus();
   }
@@ -480,11 +485,27 @@
   async function chargeDirectivesProjet() {
     if (!directivesZone) return;
     if (estDemo) {
-      afficheDirectives({
-        directivePrincipale: 'Les directives de votre projet ici.',
-        pegi: null,
-        drapeaux: [],
-      });
+      if (!directivesSummary) return;
+      const exemples = [
+        'une map de jeu vidéo RPG monde ouvert',
+        'une webapp OSINT collaborative',
+        'une méta-analyse scientifique sur le cancer du sein',
+        'un atlas open source de la biodiversité',
+        'un guide collaboratif de droit numérique',
+        'un catalogue de données publiques locales',
+      ].join(' • ');
+      const piste = document.createElement('span');
+      piste.className = 'directives-marquee-track';
+      const texte = document.createElement('span');
+      texte.textContent = exemples;
+      const copie = document.createElement('span');
+      copie.textContent = exemples;
+      copie.setAttribute('aria-hidden', 'true');
+      piste.append(texte, copie);
+      directivesSummary.className = 'directives-summary directives-marquee';
+      directivesSummary.replaceChildren(piste);
+      if (directivesToggle) directivesToggle.hidden = true;
+      directivesZone.hidden = false;
       return;
     }
     if (!projectId || typeof fetch !== 'function') return;
