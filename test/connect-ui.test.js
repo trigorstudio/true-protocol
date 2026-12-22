@@ -51,8 +51,8 @@ test('la fenêtre connect hébergée est compacte, sans texte inutile, avec dire
 
 test('la home expose le snippet et la présentation du protocole', () => {
   assert.match(home, /<p class="eyebrow">Let them pay to contribute<\/p>/);
-  assert.match(home, /TRUE protocol:/);
-  assert.match(home, /Transparent Review,<br>User Evaluation/);
+  assert.match(home, /<header class="hero-topbar">\s*<p class="eyebrow">/);
+  assert.match(home, /<h1>\s*<span class="hero-title-brand title-true"><img src="\/logo\.svg"[^>]*alt="">TRUE protocol:<\/span>\s*<span class="hero-title-expansion">Transparent Review User Evaluation<\/span>\s*<\/h1>/);
   assert.match(home, /Ajoutez ce widget à votre projet/);
   assert.match(home, /<true-connect demo="true"><\/true-connect>/);
   assert.match(home, /<div class="widget-trigger">\s*<div class="arrow-note">[^\n]*Ajoutez ce widget à votre projet<\/div>\s*<true-connect demo="true"><\/true-connect>\s*<\/div>\s*<svg class="widget-preview-arrow"[^>]* aria-hidden="true">[\s\S]*?<\/svg>\s*<iframe class="widget-preview" src="\/connect\.html\?demo=1"[^>]* sandbox="allow-scripts" inert><\/iframe>/);
