@@ -55,7 +55,7 @@ test('la fenêtre connect hébergée est compacte, sans texte inutile, avec dire
 test('la home expose le snippet et la présentation du protocole', () => {
   assert.match(home, /<p class="eyebrow" data-i18n="tagline">Laissez vos visiteurs payer pour contribuer<\/p>/);
   assert.match(home, /<header class="hero-topbar">\s*<p class="eyebrow"[^>]*>/);
-  assert.match(home, /<h1>\s*<span class="hero-title-brand title-true"><img src="\/logo\.svg"[^>]*alt="">TRUE protocol:<\/span>\s*<span class="hero-title-expansion"[^>]*>Évaluation transparente des contributions<\/span>\s*<\/h1>/);
+  assert.match(home, /<h1>\s*<span class="hero-title-brand title-true"><img src="\/logo\.svg"[^>]*alt="">TRUE protocol:<\/span>\s*<span class="hero-title-expansion" lang="en">Transparent Review User Evaluation<\/span>\s*<\/h1>/);
   assert.match(home, /Ajoutez ce module à votre projet/);
   assert.match(home, /<true-connect demo="true"><\/true-connect>/);
   assert.match(home, /<div class="widget-trigger">\s*<div class="arrow-note">[^\n]*Ajoutez ce module à votre projet<\/span><\/div>\s*<true-connect demo="true"><\/true-connect>\s*<\/div>\s*<svg class="widget-preview-arrow"[^>]* aria-hidden="true">[\s\S]*?<\/svg>\s*<iframe class="widget-preview" src="\/connect\.html\?demo=1"[^>]* sandbox="allow-scripts" inert><\/iframe>/);
@@ -122,12 +122,15 @@ test('le changement de langue applique les traductions, conserve le formatage et
   const select = { addEventListener(name, handler) { this[name] = handler; } };
   const footer = node('example', ['Exemple ', node(null, ['true.md'])]);
   const title = node('pageTitle', ['TRUE protocol — Évaluation transparente des contributions']);
+  const [, expansionAttrs, expansionText] = home.match(/<span class="hero-title-expansion"([^>]*)>([^<]+)<\/span>/);
+  const expansion = node(expansionAttrs.match(/ data-i18n="([^"]+)"/)?.[1], [expansionText]);
+  const translatableNodes = [title, footer, expansion].filter(element => element.dataset.i18n);
   const frame = node(null, [], { src: '/connect.html?demo=1', title: 'Aperçu', 'data-i18n-title': 'previewTitle' });
   const widget = node(null);
   const doc = {
     getElementById: () => select,
     querySelector: selector => selector === '.widget-preview' ? frame : widget,
-    querySelectorAll: selector => ({ '[data-i18n]': [title, footer], '[data-i18n-title]': [frame] })[selector] || [],
+    querySelectorAll: selector => ({ '[data-i18n]': translatableNodes, '[data-i18n-title]': [frame] })[selector] || [],
     documentElement: {},
   };
   const saved = new Map([['true-site-language', 'de']]);
@@ -159,6 +162,12 @@ test('le changement de langue applique les traductions, conserve le formatage et
   assert.equal(frame.getAttribute('title'), 'Aperçu');
   assert.equal(frame.getAttribute('src'), '/connect.html?demo=1');
   assert.equal(widget.getAttribute('label'), 'Contribuer avec TRUE Protocol');
+  for (const lang of languages) {
+    select.value = lang;
+    select.change();
+    assert.equal(doc.documentElement.lang, lang);
+    assert.equal(expansion.textContent, 'Transparent Review User Evaluation', lang);
+  }
 });
 
 test('la home présente le fonctionnement avant le bouton de configuration', () => {
