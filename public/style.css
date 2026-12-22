@@ -145,12 +145,12 @@ a { color: #9ecbff; }
   gap: .75rem 1rem;
   align-items: center;
 }
-.widget-actions > true-connect {
+.widget-trigger {
   grid-area: connect;
-  margin: 0;
   justify-self: end;
   align-self: end;
 }
+.widget-trigger > true-connect { margin: 0; }
 .widget-preview-arrow {
   grid-area: arrow;
   width: 100%;
@@ -197,7 +197,7 @@ a { color: #9ecbff; }
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;
   }
-  .widget-actions > true-connect { justify-self: center; }
+  .widget-trigger { justify-self: center; }
   .widget-preview-arrow {
     width: 4rem;
     height: 4rem;
@@ -360,11 +360,11 @@ nav { display: flex; gap: 1rem; align-items: center; margin: 2rem 0 3rem; }
 }
 .arrow-note {
   color: #79ffe1;
+  font-size: .9rem;
   font-weight: 750;
-  margin: .7rem 0 .4rem 1rem;
-  transform: rotate(-2deg);
+  margin-bottom: .3rem;
 }
-.arrow-note span { font-size: 1.8rem; vertical-align: middle; margin-right: .4rem; }
+.arrow-note span { font-size: 1.25rem; vertical-align: middle; margin-right: .25rem; }
 true-connect { margin: .2rem 0 1.2rem 3rem; }
 .integration-preview pre { margin-top: .4rem; }
 .copy-button { margin-bottom: 1rem; }
@@ -504,6 +504,20 @@ pre { white-space: pre-wrap; background: #080c12; border-radius: 10px; padding: 
   line-height: 1.38;
   color: #dce6f5;
 }
+.directives-marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 .45rem, #000 calc(100% - .65rem), transparent);
+}
+.directives-marquee-track {
+  display: flex;
+  width: max-content;
+  white-space: nowrap;
+  animation: scroll-project-ideas 36s linear infinite;
+}
+.directives-marquee-track > span { padding-right: 2rem; }
+@keyframes scroll-project-ideas {
+  to { transform: translateX(-50%); }
+}
 .directives-meta {
   display: flex;
   align-items: center;
@@ -605,6 +619,7 @@ pre { white-space: pre-wrap; background: #080c12; border-radius: 10px; padding: 
 }
 .key-row { display: flex; align-items: center; gap: .45rem; }
 .key-row input { flex: 1; min-width: 0; margin: 0; padding: .48rem .6rem; font-size: .82rem; }
+.key-separator { color: #9aa7bd; font-size: .8rem; }
 .openrouter-connect-btn {
   flex: none;
   margin: 0;
@@ -1026,4 +1041,16 @@ pre { white-space: pre-wrap; background: #080c12; border-radius: 10px; padding: 
   .connect-head, .key-row, .connect-actions { flex-wrap: wrap; }
   .connect-shell h1 { white-space: normal; }
   .key-row input { flex-basis: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .directives-marquee { mask-image: none; }
+  .directives-marquee-track { display: inline; white-space: normal; animation: none; }
+  .directives-marquee-track > span { padding: 0; }
+  .directives-marquee-track > [aria-hidden="true"] { display: none; }
+  .widget-preview { height: 26rem; }
+}
+
+@media (prefers-reduced-motion: reduce) and (max-width: 440px) {
+  .widget-preview { height: 36rem; }
 }

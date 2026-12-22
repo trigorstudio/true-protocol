@@ -41,7 +41,7 @@ test('la home expose le snippet et la présentation du protocole', () => {
   assert.match(home, /Transparent Review,<br>User Evaluation/);
   assert.match(home, /Ajoutez ce widget à votre projet/);
   assert.match(home, /<true-connect demo="true"><\/true-connect>/);
-  assert.match(home, /<true-connect demo="true"><\/true-connect>\s*<svg class="widget-preview-arrow"[^>]* aria-hidden="true">[\s\S]*?<\/svg>\s*<iframe class="widget-preview" src="\/connect\.html\?demo=1"[^>]* sandbox="allow-scripts" inert><\/iframe>/);
+  assert.match(home, /<div class="widget-trigger">\s*<div class="arrow-note">[^\n]*Ajoutez ce widget à votre projet<\/div>\s*<true-connect demo="true"><\/true-connect>\s*<\/div>\s*<svg class="widget-preview-arrow"[^>]* aria-hidden="true">[\s\S]*?<\/svg>\s*<iframe class="widget-preview" src="\/connect\.html\?demo=1"[^>]* sandbox="allow-scripts" inert><\/iframe>/);
   assert.equal(/publictest_true/.test(home), false, 'la home ne doit pas exposer le dépôt de test dans le widget');
   assert.match(home, /id="open-true-config"[^>]*>\s*Configurez votre TRUE Protocole\s*<small>\(génère un true\.md à mettre à la racine de votre projet\)<\/small>/);
   assert.match(home, /id="true-config-modal"/);
@@ -831,13 +831,16 @@ test('en mode démo (?demo=1), la fenêtre affiche un texte neutre sans charger 
     'history-toggle', 'history-zone',
     'directives-zone', 'directives-summary', 'directives-badges', 'directives-details', 'directives-toggle',
   ].map((id) => [id, makeEl('div')]));
-  const store = () => ({ getItem: () => null, setItem() {}, removeItem() {} });
+  ids.get('preview-mode').checked = true;
+  const unavailableStorage = {
+    getItem() { throw new Error('Storage unavailable in the sandbox'); },
+  };
   let fetchCalled = false;
   runInNewContext(connectPageScript, {
     window: {
       location: { search: '?demo=1', href: 'https://true-lemon.vercel.app/connect.html?demo=1' },
-      sessionStorage: store(),
-      localStorage: store(),
+      sessionStorage: unavailableStorage,
+      localStorage: unavailableStorage,
       history: { replaceState() {} },
       opener: null,
       close() {},
@@ -858,6 +861,23 @@ test('en mode démo (?demo=1), la fenêtre affiche un texte neutre sans charger 
   await new Promise((r) => setTimeout(r, 15));
   assert.equal(fetchCalled, false, 'ne doit pas charger publictest_true en mode démo');
   assert.equal(ids.get('directives-zone').hidden, false);
-  assert.equal(ids.get('directives-summary').textContent, 'Les directives de votre projet ici.');
+  assert.equal(ids.get('repo').textContent, 'votre projet');
+  const [piste] = ids.get('directives-summary').children;
+  const [exemples, copie] = piste.children;
+  assert.equal(piste.className, 'directives-marquee-track');
+  assert.match(exemples.textContent, /une map de jeu vidéo RPG monde ouvert/);
+  assert.match(exemples.textContent, /une webapp OSINT collaborative/);
+  assert.match(exemples.textContent, /une méta-analyse scientifique sur le cancer du sein/);
+  assert.ok(exemples.textContent.split(' • ').length >= 6);
+  assert.equal(copie.textContent, exemples.textContent);
+  assert.equal(copie.attributes.get('aria-hidden'), 'true');
+  assert.equal(ids.get('directives-toggle').hidden, true);
+  const [keyInput, keySeparator, oauthButton] = ids.get('key-zone').children[0].children;
+  assert.equal(keyInput.id, 'openrouter-key');
+  assert.equal(keySeparator.textContent, 'ou');
+  assert.equal(oauthButton.id, 'connect-openrouter');
+  assert.equal(ids.get('preview-mode').checked, false);
+  assert.equal(ids.get('preview-mode-label').textContent, 'Ajout automatique');
+  assert.equal(ids.get('work').textContent, 'Work');
   assert.equal(ids.get('prompt').value, '');
 });
