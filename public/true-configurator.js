@@ -98,8 +98,6 @@
     const secInput = document.getElementById('cfg-secondaires');
     const interdInput = document.getElementById('cfg-interdictions');
     const output = document.getElementById('cfg-output');
-    const copyBtn = document.getElementById('cfg-copy');
-    const downloadBtn = document.getElementById('cfg-download');
 
     const flagInputs = {};
     if (flagsList && !flagsList.childElementCount) {
@@ -170,27 +168,6 @@
 
     modal.addEventListener('click', (event) => {
       if (event.target === modal && typeof modal.close === 'function') modal.close();
-    });
-
-    copyBtn?.addEventListener('click', async () => {
-      const md = genereTrueMd(lireConfig());
-      if (window.TrueSiteI18n) return window.TrueSiteI18n.copy(copyBtn, md);
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(md);
-      }
-      copyBtn.textContent = 'Copié';
-      setTimeout(() => { copyBtn.textContent = 'Copier true.md'; }, 1400);
-    });
-
-    downloadBtn?.addEventListener('click', () => {
-      const md = genereTrueMd(lireConfig());
-      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'true.md';
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
 
     majApercu();

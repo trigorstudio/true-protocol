@@ -63,7 +63,7 @@ test('la home expose le snippet et la présentation du protocole', () => {
   assert.match(home, /<true-connect demo="true"><\/true-connect>/);
   assert.match(home, /<div class="widget-trigger">\s*<div class="arrow-note">[^\n]*Ajoutez ce module à votre projet<\/span><\/div>\s*<true-connect demo="true"><\/true-connect>\s*<\/div>\s*<svg class="widget-preview-arrow"[^>]* aria-hidden="true">[\s\S]*?<\/svg>\s*<iframe class="widget-preview" src="\/connect\.html\?demo=1"[^>]* sandbox="allow-scripts" inert><\/iframe>/);
   assert.equal(/publictest_true/.test(home), false, 'la home ne doit pas exposer le dépôt de test dans le widget');
-  assert.match(home, /id="open-true-config"[^>]*>\s*<span class="site-brand-label"><img src="\/logo\.svg"[^>]*alt=""><span[^>]*>Configurez votre TRUE Protocole<\/span><\/span>\s*<small[^>]*>\(génère un true\.md à mettre à la racine de votre projet\)<\/small>/);
+  assert.match(home, /id="open-true-config"[^>]*>\s*<span class="site-brand-label"><img src="\/logo\.svg"[^>]*alt=""><span[^>]*>Installez TRUE Protocole sur votre projet<\/span><\/span>\s*<\/button>/);
   assert.match(home, /<div class="footer-brand">\s*<strong class="site-brand-label"><img src="\/logo\.svg"[^>]*alt=""><span><span class="title-true">TRUE<\/span> protocol<\/span><\/strong>/);
   assert.match(home, /id="true-config-modal"/);
   assert.match(home, /<code id="snippet">&lt;script async src="https:\/\/true-protocol\.vercel\.app\/connect\.js"&gt;&lt;\/script&gt;/);
@@ -126,24 +126,31 @@ test('le changement de langue applique les traductions, conserve le formatage et
   const select = { addEventListener(name, handler) { this[name] = handler; } };
   const themeToggle = Object.assign(node(null), { addEventListener: select.addEventListener });
   const footer = node('example', ['Exemple ', node(null, ['true.md'])]);
+  const copyFile = Object.assign(node('copyFile', ['Copier true.md']), { addEventListener: select.addEventListener });
+  copyFile.dataset.copyTarget = 'cfg-output';
+  const output = node(null, ['']);
   const title = node('pageTitle', ['TRUE protocol — Évaluation transparente des contributions']);
   const [, expansionAttrs, expansionText] = home.match(/<span class="hero-title-expansion"([^>]*)>([^<]+)<\/span>/);
   const expansion = node(expansionAttrs.match(/ data-i18n="([^"]+)"/)?.[1], [expansionText]);
-  const translatableNodes = [title, footer, expansion].filter(element => element.dataset.i18n);
+  const translatableNodes = [title, footer, expansion, copyFile].filter(element => element.dataset.i18n);
   const frame = node(null, [], { src: '/connect.html?demo=1', title: 'Aperçu', 'data-i18n-title': 'previewTitle' });
   const widget = node(null);
   const doc = {
-    getElementById: id => id === 'theme-toggle' ? themeToggle : select,
+    getElementById: id => ({ 'theme-toggle': themeToggle, 'cfg-output': output })[id] || select,
     querySelector: selector => selector === '.widget-preview' ? frame : widget,
-    querySelectorAll: selector => ({ '[data-i18n]': translatableNodes, '[data-i18n-title]': [frame] })[selector] || [],
+    querySelectorAll: selector => ({ '[data-i18n]': translatableNodes, '[data-i18n-title]': [frame], '[data-copy-target]': [copyFile] })[selector] || [],
     documentElement: node(null),
   };
   const saved = new Map([['true-site-language', 'de']]);
   const url = new URL('https://example.com/?lang=en&keep=yes#section');
+  const copied = [];
+  let restoreCopyLabel;
   const browser = {
     location: { href: url.href },
     localStorage: { getItem: key => saved.get(key), setItem: (key, value) => saved.set(key, value) },
     history: { replaceState(_state, _title, value) { browser.location.href = value.href; } },
+    navigator: { clipboard: { async writeText(value) { copied.push(value); } } },
+    setTimeout(handler) { restoreCopyLabel = handler; },
   };
   assert.equal(chooseLanguage(null, null), 'fr');
   assert.equal(chooseLanguage('xx', 'de'), 'de');
@@ -169,6 +176,20 @@ test('le changement de langue applique les traductions, conserve le formatage et
   assert.equal(frame.getAttribute('title'), 'Aperçu');
   assert.equal(frame.getAttribute('src'), '/connect.html?demo=1');
   assert.equal(widget.getAttribute('label'), 'Contribuer avec TRUE Protocol');
+  await copyFile.click();
+  assert.deepEqual(copied, ['']);
+  restoreCopyLabel();
+  assert.equal(copyFile.textContent, 'Copier true.md');
+  output.textContent = '# Mon projet';
+  await copyFile.click();
+  assert.deepEqual(copied, ['', '# Mon projet']);
+  assert.equal(copyFile.textContent, 'Copié');
+  restoreCopyLabel();
+  browser.navigator.clipboard = { async writeText() { throw new Error('Copie refusée'); } };
+  await copyFile.click();
+  assert.equal(copyFile.textContent, 'Échec de la copie');
+  restoreCopyLabel();
+  assert.equal(copyFile.textContent, 'Copier true.md');
   for (const lang of languages) {
     select.value = lang;
     select.change();
@@ -230,6 +251,24 @@ test('la hauteur de l’aperçu suit uniquement les mesures valides de son ifram
   listener({ ...event, data, source: {} });
   listener({ ...event, data, origin: 'https://true-protocol.vercel.app' });
   assert.deepEqual(heights, [['--widget-preview-height', '258px'], ['--widget-preview-height', '362px']]);
+});
+
+test('le configurateur prévisualise true.md sans téléchargement et permet d’installer l’application GitHub', () => {
+  const modal = home.match(/<dialog[^>]*id="true-config-modal"[^>]*>([\s\S]*?)<\/dialog>/)?.[1];
+  assert.match(modal, /<a class="button primary" href="https:\/\/github\.com\/apps\/true-vibe-coding\/installations\/new" target="_blank" rel="noopener noreferrer" data-i18n="installApp">Installer l'application GitHub TRUE Protocole sur votre projet<\/a>/);
+  assert.match(modal, /<p[^>]*data-i18n="installNote"[^>]*>[^<]+n’ajoute pas le fichier automatiquement/);
+  assert.match(modal, /data-copy-target="cfg-output"/);
+  assert.match(modal, /<pre lang="fr"><code id="cfg-output"><\/code><\/pre>/);
+  assert.doesNotMatch(modal, /cfg-download|Télécharger true\.md/);
+  assert.doesNotMatch(configuratorScript, /createObjectURL/);
+
+  const directives = modal.match(/<div class="cfg-directives">([\s\S]*?)<\/div>/)?.[1];
+  const fields = [...directives.matchAll(/<textarea id="([^"]+)"[^>]*data-i18n-placeholder="([^"]+)" placeholder="Ex\. [^"]+"><\/textarea>/g)];
+  assert.deepEqual(fields.map(([, id, key]) => [id, key]), [
+    ['cfg-primordiales', 'primaryRulesHint'],
+    ['cfg-secondaires', 'secondaryRulesHint'],
+    ['cfg-interdictions', 'prohibitionsHint'],
+  ]);
 });
 
 test('le configurateur contient le snippet copiable et les trois étapes d’activation', () => {
