@@ -59,6 +59,11 @@ test('la home expose le snippet et la présentation du protocole', () => {
   assert.match(home, /jetons OpenRouter/);
 });
 
+test('la home présente le fonctionnement avant le snippet et regroupe ses deux boutons', () => {
+  assert.match(home, /<\/iframe>\s*<\/div>\s*<p class="muted">Ce bouton ouvre une fenêtre TRUE Protocol[\s\S]*?<pre class="pipeline-diagram"[\s\S]*?<\/pre>[\s\S]*?<h3>Code à copier-coller<\/h3>/);
+  assert.match(home, /<code id="snippet">[\s\S]*?<div class="snippet-actions">\s*<button[^>]*data-copy-target="snippet">Copier le code<\/button>\s*<button[^>]*id="open-true-config"/);
+});
+
 test('la home raconte le code de la route et le coût pour les malveillants', () => {
   assert.match(home, /Ajoutez TRUE à votre projet pour permettre à n'importe qui d'y contribuer en payant lui même son audit/);
   assert.equal(/Le contributeur paie pour vous l'audit de sécurité de son apport/.test(home), false);

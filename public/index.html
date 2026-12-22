@@ -27,17 +27,8 @@
         <path d="M4 16h54M45 4l13 12-13 12" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
       <iframe class="widget-preview" src="/connect.html?demo=1" title="Aperçu de la fenêtre de contribution" sandbox="allow-scripts" inert></iframe>
-      <button class="configure-true-button" id="open-true-config" type="button">
-        Configurez votre TRUE Protocole
-        <small>(génère un true.md à mettre à la racine de votre projet)</small>
-      </button>
     </div>
 
-    <h3>Code à copier-coller</h3>
-    <pre><code id="snippet">&lt;script async src="https://true-lemon.vercel.app/connect.js"&gt;&lt;/script&gt;
-&lt;true-connect repo="https://github.com/VOTRE_COMPTE/VOTRE_REPO"&gt;&lt;/true-connect&gt;</code></pre>
-    <p class="muted snippet-hint">Mettez directement le lien GitHub de votre projet (avec un fichier <code>true.md</code> à la racine et l’app GitHub TRUE installée pour ouvrir les PR).</p>
-    <button class="copy-button" type="button" data-copy-target="snippet">Copier le code</button>
     <p class="muted">Ce bouton ouvre une fenêtre TRUE Protocol qui permettra à l'utilisateur de contribuer avec son compte OpenRouter. Le site qui intègre le bouton TRUE Protocol n'a pas accès aux clés OpenRouter des utilisateurs.</p>
     <p class="muted">L'utilisateur prompt son ajout et l'envoie : TRUE vérifie son prompt avec sa clé OpenRouter, puis crée la modification avec la même clé OpenRouter, puis vérifie encore ce qui a été créé avec la même clé OpenRouter.</p>
     <pre class="pipeline-diagram" aria-label="Étapes de vérification et de rejet TRUE"><code>prompt → vérification ❌
@@ -49,6 +40,18 @@
        → vérification → production → vérification → publication ✅</code></pre>
     <p class="muted pipeline-caption">Si une des vérifications échoue ou que la production n'arrive pas à accomplir la tâche, la contribution est rejetée et rien n'est publié.</p>
     <p class="muted">TRUE apporte une vérification à l'input ET à l'output, et transforme donc le prompt de vos contributeurs en véhicules sécurisés qui respectent un code de conduite.</p>
+
+    <h3>Code à copier-coller</h3>
+    <pre><code id="snippet">&lt;script async src="https://true-lemon.vercel.app/connect.js"&gt;&lt;/script&gt;
+&lt;true-connect repo="https://github.com/VOTRE_COMPTE/VOTRE_REPO"&gt;&lt;/true-connect&gt;</code></pre>
+    <p class="muted snippet-hint">Mettez directement le lien GitHub de votre projet (avec un fichier <code>true.md</code> à la racine et l’app GitHub TRUE installée pour ouvrir les PR).</p>
+    <div class="snippet-actions">
+      <button class="copy-button" type="button" data-copy-target="snippet">Copier le code</button>
+      <button class="configure-true-button" id="open-true-config" type="button">
+        Configurez votre TRUE Protocole
+        <small>(génère un true.md à mettre à la racine de votre projet)</small>
+      </button>
+    </div>
 
     <div class="owner-setup" aria-labelledby="owner-setup-title">
       <h3 id="owner-setup-title">Activer TRUE sur votre projet (aucune inscription)</h3>
