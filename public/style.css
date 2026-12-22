@@ -137,12 +137,41 @@ a { color: #9ecbff; }
 }
 .setup-steps a { color: #79ffe1; }
 .widget-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .75rem;
+  display: grid;
+  grid-template-areas:
+    "connect arrow preview"
+    "configure configure preview";
+  grid-template-columns: minmax(0, 1fr) 4rem minmax(0, 1.45fr);
+  gap: .75rem 1rem;
   align-items: center;
 }
+.widget-actions > true-connect {
+  grid-area: connect;
+  margin: 0;
+  justify-self: end;
+  align-self: end;
+}
+.widget-preview-arrow {
+  grid-area: arrow;
+  width: 100%;
+  color: #79ffe1;
+  filter: drop-shadow(0 0 8px rgba(121, 255, 225, .45));
+  align-self: end;
+  margin-bottom: .45rem;
+}
+.widget-preview {
+  grid-area: preview;
+  box-sizing: border-box;
+  width: 100%;
+  height: 21rem;
+  border: 1px solid #38507a;
+  border-radius: 12px;
+  background: #090b10;
+}
 .configure-true-button {
+  grid-area: configure;
+  justify-self: center;
+  align-self: start;
   border: 1px solid #3c537a;
   background: #10192b;
   color: #e6eefb;
@@ -152,9 +181,33 @@ a { color: #9ecbff; }
   font-size: 1rem;
   cursor: pointer;
 }
+.configure-true-button small {
+  display: block;
+  margin-top: .3rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
 .configure-true-button:hover {
   border-color: #79ffe1;
   color: #79ffe1;
+}
+@media (max-width: 850px) {
+  .widget-actions {
+    grid-template-areas: "connect" "arrow" "preview" "configure";
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  .widget-actions > true-connect { justify-self: center; }
+  .widget-preview-arrow {
+    width: 4rem;
+    height: 4rem;
+    margin: 0;
+    transform: rotate(90deg);
+  }
+  .widget-preview { max-width: 33rem; }
+}
+@media (max-width: 440px) {
+  .widget-preview { height: 24rem; }
 }
 .true-config-modal {
   width: min(960px, 94vw);
@@ -966,4 +1019,11 @@ pre { white-space: pre-wrap; background: #080c12; border-radius: 10px; padding: 
 @media (max-width: 640px) {
   true-connect { margin-left: 0; }
   nav { align-items: stretch; flex-direction: column; }
+}
+
+@media (max-width: 360px) {
+  .widget-preview { height: 28rem; }
+  .connect-head, .key-row, .connect-actions { flex-wrap: wrap; }
+  .connect-shell h1 { white-space: normal; }
+  .key-row input { flex-basis: 100%; }
 }
