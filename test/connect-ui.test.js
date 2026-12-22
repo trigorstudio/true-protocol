@@ -75,10 +75,8 @@ test('la home expose le snippet et la présentation du protocole', () => {
   assert.equal(/Essayer la démo/.test(home), false);
   assert.equal(/Preview intégration/.test(home), false);
   assert.equal(/Le bouton TRUE pour votre projet/.test(home), false);
-  assert.match(home, /Comment ça marche/);
   assert.match(home, /vérification simple/);
-  assert.match(home, /vérification poussée/);
-  assert.match(home, /jetons OpenRouter/);
+  assert.doesNotMatch(home, /Comment ça marche|comment-ca-marche/);
 });
 
 test('le sélecteur de langue suit le lien GitHub et les catalogues couvrent toutes les langues', () => {
@@ -253,16 +251,18 @@ test('la home raconte le code de la route et le coût pour les malveillants', ()
   assert.match(home, /Si une des vérifications échoue ou que la production n'arrive pas à accomplir la tâche, <span class="pipeline-rejected"[^>]*>la contribution est rejetée<\/span> et rien n'est publié\./);
   assert.match(home, /<span class="pipeline-verification"[^>]*>TRUE vérifie la demande, la production et le résultat,<\/span>/);
   assert.match(home, /code de la route pour les agents IA/);
+  assert.match(home, /<h3 id="manifesto-title" data-i18n="storyTitle">Pourquoi les agents IA ont besoin de TRUE Protocole\?<\/h3>/);
   assert.match(home, /financent la vérification de votre apport/);
   assert.match(home, /financent une vérification simple/);
   assert.match(home, /financent une vérification approfondie/);
   assert.match(home, /payé plusieurs vérifications avant que sa contribution soit rejetée et signalée/);
-  assert.match(home, /Gemini Decision et DeepSeek V4\.1 Flash \(1214\)/);
+  assert.doesNotMatch(home, /Gemini Decision|DeepSeek V4\.1 Flash/);
   assert.match(home, /class="hero-topbar"/);
   assert.equal(/leaderboard/.test(home), false);
   assert.equal(/Utilisez TRUE anonymement/.test(home), false);
   assert.equal(/<section class="cards">/.test(home), false);
   assert.match(home, /<footer class="site-footer">/);
+  assert.match(home, /data-i18n="footerDescription">Transparent Review, User Evaluation — vérification à l’entrée, à la prod et à la sortie, sans jamais stocker les clés OpenRouter\.<\/p>/);
 });
 
 test('la home propose d’installer l’app GitHub TRUE dans les étapes et le pied de page', () => {
