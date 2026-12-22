@@ -30,6 +30,16 @@
   }
 
   class TrueConnect extends HTMLElement {
+    static observedAttributes = ['label'];
+
+    attributeChangedCallback() {
+      if (this.labelElement) this.labelElement.textContent = this.labelText();
+    }
+
+    labelText() {
+      return this.getAttribute('label') || 'Contribuer avec TRUE Protocol';
+    }
+
     connectedCallback() {
       injectStyles();
       if (this.rendered) return;
@@ -37,14 +47,19 @@
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'true-connect-button';
-      button.append(createLogo(), 'Contribuer avec TRUE protocol');
+      this.labelElement = document.createElement('span');
+      this.labelElement.textContent = this.labelText();
+      button.append(createLogo(), this.labelElement);
       button.addEventListener('click', () => {
         const params = new URLSearchParams();
         const projet = this.getAttribute('project');
         const repo = this.getAttribute('repo');
         const contexte = this.getAttribute('context');
         const demo = this.hasAttribute('demo');
-        if (demo) params.set('demo', '1');
+        if (demo) {
+          params.set('demo', '1');
+          if (this.lang) params.set('lang', this.lang);
+        }
         else if (projet) params.set('project', projet);
         else if (repo) params.set('repo', repo);
         if (contexte) params.set('ctx', contexte);

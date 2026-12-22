@@ -15,17 +15,43 @@ main { max-width: 1060px; margin: auto; padding: 48px 20px; }
 }
 .hero > section { margin-block: var(--section-gap) 0; }
 .hero-topbar {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+  gap: .4rem 1rem;
   margin-bottom: var(--block-gap);
 }
 .hero-topbar .eyebrow { margin: 0; }
 .hero-topbar .github-link {
+  justify-self: end;
   padding: .55rem .9rem;
   font-size: .92rem;
   font-weight: 600;
+}
+.language-picker {
+  grid-column: 2;
+  justify-self: end;
+}
+.language-picker select {
+  color: #e6eefb;
+  background: #10192b;
+  border: 1px solid #38507a;
+  border-radius: 8px;
+  padding: .35rem .5rem;
+  font: inherit;
+  font-size: .85rem;
+}
+.language-picker select:focus-visible {
+  outline: 2px solid #79ffe1;
+  outline-offset: 2px;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .site-footer {
   border-top: 1px solid #1e283b;

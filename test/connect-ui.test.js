@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { parseDirectives } from '../src/directives.js';
+import { chooseLanguage, initSiteLanguage } from '../public/site-i18n.js';
+import { languages, translations } from '../public/site-translations.js';
 
 const connectEmbed = readFileSync(new URL('../public/connect.js', import.meta.url), 'utf8');
 const connectPage = readFileSync(new URL('../public/connect.html', import.meta.url), 'utf8');
@@ -25,39 +27,40 @@ test('le bouton embarqué reprend le même logo vectoriel que le site', () => {
   assert.ok(connectEmbed.includes(`path.setAttribute('d', '${path}')`));
   assert.ok(connectPage.includes(`<path id="connect-logo-mark" d="${path}"/>`));
   assert.match(connectEmbed, /logo\.setAttribute\('aria-hidden', 'true'\)/);
-  assert.match(connectEmbed, /button\.append\(createLogo\(\), 'Contribuer avec TRUE protocol'\)/);
+  assert.match(connectEmbed, /button\.append\(createLogo\(\), this\.labelElement\)/);
+  assert.match(connectEmbed, /'Contribuer avec TRUE Protocol'/);
   assert.match(home, /<img src="\/logo\.svg"[^>]*alt=""/);
   for (const page of [home, connectPage]) {
     assert.match(page, /<link rel="icon" type="image\/svg\+xml" href="\/logo\.svg">/);
   }
 });
 
-test('la fenêtre connect hébergée est compacte, sans texte inutile, avec directives, clé et bouton Contribute', () => {
+test('la fenêtre connect hébergée est compacte, sans texte inutile, avec directives, clé et bouton Contribuer', () => {
   assert.match(connectEmbed, /width=500,height=460/);
-  assert.match(connectPage, /<h1><svg[^>]*aria-hidden="true"><path id="connect-logo-mark"[^>]*\/><\/svg>Contribute with TRUE Protocol<\/h1>/);
+  assert.match(connectPage, /<h1><svg[^>]*aria-hidden="true"><path id="connect-logo-mark"[^>]*\/><\/svg><span id="connect-heading">Contribuer avec TRUE Protocol<\/span><\/h1>/);
   assert.equal(/Cette fenêtre est hébergée par TRUE/.test(connectPage), false, 'pas de paragraphe explicatif inutile');
   assert.equal(/<label[^>]*for="prompt"/.test(connectPage), false, 'pas de libellé Ce que vous voulez construire');
   assert.match(connectPage, /id="directives-zone"/);
   assert.match(connectPage, /id="directives-toggle"/);
   assert.match(connectPage, /id="prompt"/);
-  assert.match(connectPage, /id="work"[^>]*><svg[^>]*fill="currentColor" aria-hidden="true"><use href="#connect-logo-mark"\/><\/svg><span id="work-label">Contribute<\/span><\/button>/);
-  assert.match(connectPageScript, /Connect with OpenRouter/);
+  assert.match(connectPage, /id="work"[^>]*><svg[^>]*fill="currentColor" aria-hidden="true"><use href="#connect-logo-mark"\/><\/svg><span id="work-label">Contribuer<\/span><\/button>/);
+  assert.match(connectPageScript, /Connexion avec OpenRouter/);
   assert.match(connectPageScript, /'key_label', 'TRUE protocol'/);
   assert.equal(/save\.textContent = 'Secure'/.test(connectPageScript), false, 'pas de bouton Secure');
   assert.match(connectPageScript, /options\.hidden = !input\.value\.trim\(\)/);
-  assert.match(connectPageScript, /OpenRouter key secured/);
+  assert.match(connectPageScript, /Clé OpenRouter sécurisée/);
   assert.match(connectPageScript, /Cliquer pour modifier la clé/);
 });
 
 test('la home expose le snippet et la présentation du protocole', () => {
-  assert.match(home, /<p class="eyebrow">Let them pay to contribute<\/p>/);
-  assert.match(home, /<header class="hero-topbar">\s*<p class="eyebrow">/);
-  assert.match(home, /<h1>\s*<span class="hero-title-brand title-true"><img src="\/logo\.svg"[^>]*alt="">TRUE protocol:<\/span>\s*<span class="hero-title-expansion">Transparent Review User Evaluation<\/span>\s*<\/h1>/);
-  assert.match(home, /Ajoutez ce widget à votre projet/);
+  assert.match(home, /<p class="eyebrow" data-i18n="tagline">Laissez vos visiteurs payer pour contribuer<\/p>/);
+  assert.match(home, /<header class="hero-topbar">\s*<p class="eyebrow"[^>]*>/);
+  assert.match(home, /<h1>\s*<span class="hero-title-brand title-true"><img src="\/logo\.svg"[^>]*alt="">TRUE protocol:<\/span>\s*<span class="hero-title-expansion"[^>]*>Évaluation transparente des contributions<\/span>\s*<\/h1>/);
+  assert.match(home, /Ajoutez ce module à votre projet/);
   assert.match(home, /<true-connect demo="true"><\/true-connect>/);
-  assert.match(home, /<div class="widget-trigger">\s*<div class="arrow-note">[^\n]*Ajoutez ce widget à votre projet<\/div>\s*<true-connect demo="true"><\/true-connect>\s*<\/div>\s*<svg class="widget-preview-arrow"[^>]* aria-hidden="true">[\s\S]*?<\/svg>\s*<iframe class="widget-preview" src="\/connect\.html\?demo=1"[^>]* sandbox="allow-scripts" inert><\/iframe>/);
+  assert.match(home, /<div class="widget-trigger">\s*<div class="arrow-note">[^\n]*Ajoutez ce module à votre projet<\/span><\/div>\s*<true-connect demo="true"><\/true-connect>\s*<\/div>\s*<svg class="widget-preview-arrow"[^>]* aria-hidden="true">[\s\S]*?<\/svg>\s*<iframe class="widget-preview" src="\/connect\.html\?demo=1"[^>]* sandbox="allow-scripts" inert><\/iframe>/);
   assert.equal(/publictest_true/.test(home), false, 'la home ne doit pas exposer le dépôt de test dans le widget');
-  assert.match(home, /id="open-true-config"[^>]*>\s*<span class="site-brand-label"><img src="\/logo\.svg"[^>]*alt="">Configurez votre TRUE Protocole<\/span>\s*<small>\(génère un true\.md à mettre à la racine de votre projet\)<\/small>/);
+  assert.match(home, /id="open-true-config"[^>]*>\s*<span class="site-brand-label"><img src="\/logo\.svg"[^>]*alt=""><span[^>]*>Configurez votre TRUE Protocole<\/span><\/span>\s*<small[^>]*>\(génère un true\.md à mettre à la racine de votre projet\)<\/small>/);
   assert.match(home, /<div class="footer-brand">\s*<strong class="site-brand-label"><img src="\/logo\.svg"[^>]*alt=""><span><span class="title-true">TRUE<\/span> protocol<\/span><\/strong>/);
   assert.match(home, /id="true-config-modal"/);
   assert.match(home, /<code id="snippet">&lt;script async src="https:\/\/true-protocol\.vercel\.app\/connect\.js"&gt;&lt;\/script&gt;/);
@@ -75,12 +78,95 @@ test('la home expose le snippet et la présentation du protocole', () => {
   assert.match(home, /jetons OpenRouter/);
 });
 
+test('le sélecteur de langue suit le lien GitHub et les catalogues couvrent toutes les langues', () => {
+  const header = home.match(/<header class="hero-topbar">([\s\S]+?)<\/header>/)[1];
+  assert.match(home, /<html lang="fr">/);
+  assert.match(header, /class="button github-link"[\s\S]*?<\/a>\s*<label class="language-picker">[\s\S]*?<select id="site-language">/);
+  assert.deepEqual([...header.matchAll(/<option value="([a-z]+)" lang="\1"/g)].map(match => match[1]), languages);
+  assert.equal(languages.length, 6);
+  const previewContext = { window: {} };
+  runInNewContext(readFileSync(new URL('../public/preview-translations.js', import.meta.url), 'utf8'), previewContext);
+  const previewTranslations = previewContext.window.TruePreviewTranslations;
+  const keys = [...home.matchAll(/data-i18n(?:-[a-z]+)?="(\w+)"/g)].map(match => match[1]);
+  const cfgContext = { window: {} };
+  runInNewContext(configuratorScript, cfgContext);
+  for (const { id } of cfgContext.window.TrueConfigurator.DRAPEAUX_CONFIG) keys.push(id, id + 'Hint');
+  keys.push('copied', 'copyFailed', 'widgetButton');
+  for (const key of new Set(keys)) {
+    assert.equal(translations[key]?.length, languages.length - 1, key);
+    assert.ok(translations[key].every(value => typeof value === 'string' && value.trim()), key);
+  }
+  const previewKeys = ['heading', 'loading', 'repo', 'key', 'or', 'signIn', 'remember', 'prompt', 'promptLabel',
+    'preview', 'history', 'contribute', 'viewPreview', 'directive', 'secured', 'editKey', 'forget', 'forgotten', 'invalidKey',
+    'keyNeeded', 'browserSaved', 'sessionSaved', 'demoOnly', 'clearHistory', 'close', 'emptyHistory'];
+  for (const lang of languages.slice(1)) {
+    const preview = previewTranslations[lang];
+    assert.deepEqual(preview.heading, translations.widgetButton[languages.indexOf(lang) - 1]);
+    assert.ok(previewKeys.every(key => preview[key]?.trim()), lang);
+    assert.equal(preview.ideas.length, 6);
+    assert.ok(preview.ideas.every(idea => idea.trim()), lang);
+  }
+});
+
+test('le changement de langue applique les traductions, conserve le formatage et synchronise la démo', async () => {
+  const node = (key, children = [], attrs = {}) => ({
+    dataset: { i18n: key },
+    childNodes: children,
+    children: children.filter(n => typeof n !== 'string'),
+    getAttribute: attr => attrs[attr],
+    setAttribute(attr, value) { attrs[attr] = value; },
+    replaceChildren(...parts) { this.childNodes = parts; },
+    get textContent() { return this.childNodes.map(part => part.textContent ?? part).join(''); },
+    set textContent(value) { this.childNodes = [value]; },
+  });
+  const select = { addEventListener(name, handler) { this[name] = handler; } };
+  const footer = node('example', ['Exemple ', node(null, ['true.md'])]);
+  const title = node('pageTitle', ['TRUE protocol — Évaluation transparente des contributions']);
+  const frame = node(null, [], { src: '/connect.html?demo=1', title: 'Aperçu', 'data-i18n-title': 'previewTitle' });
+  const widget = node(null);
+  const doc = {
+    getElementById: () => select,
+    querySelector: selector => selector === '.widget-preview' ? frame : widget,
+    querySelectorAll: selector => ({ '[data-i18n]': [title, footer], '[data-i18n-title]': [frame] })[selector] || [],
+    documentElement: {},
+  };
+  const saved = new Map([['true-site-language', 'de']]);
+  const url = new URL('https://example.com/?lang=en&keep=yes#section');
+  const browser = {
+    location: { href: url.href },
+    localStorage: { getItem: key => saved.get(key), setItem: (key, value) => saved.set(key, value) },
+    history: { replaceState(_state, _title, value) { browser.location.href = value.href; } },
+  };
+  assert.equal(chooseLanguage(null, null), 'fr');
+  assert.equal(chooseLanguage('xx', 'de'), 'de');
+  assert.equal(chooseLanguage('constructor', 'xx'), 'fr');
+  initSiteLanguage(doc, browser);
+  assert.equal(doc.documentElement.lang, 'en');
+  assert.match(title.textContent, /Transparent Review User Evaluation/);
+  assert.equal(frame.getAttribute('title'), 'Contribution window preview');
+  assert.equal(frame.getAttribute('src'), '/connect.html?demo=1&lang=en');
+  assert.equal(widget.getAttribute('label'), 'Contribute with TRUE Protocol');
+  assert.equal(saved.get('true-site-language'), 'en');
+  select.value = 'ja';
+  select.change();
+  assert.equal(footer.textContent, 'true.md の例');
+  assert.equal(footer.childNodes[1], footer.children[0], 'le contenu balisé est conservé');
+  assert.equal(browser.location.href, 'https://example.com/?lang=ja&keep=yes#section');
+  assert.equal(saved.get('true-site-language'), 'ja');
+  select.value = 'fr';
+  select.change();
+  assert.equal(footer.textContent, 'Exemple true.md');
+  assert.equal(frame.getAttribute('title'), 'Aperçu');
+  assert.equal(frame.getAttribute('src'), '/connect.html?demo=1');
+  assert.equal(widget.getAttribute('label'), 'Contribuer avec TRUE Protocol');
+});
+
 test('la home présente le fonctionnement avant le bouton de configuration', () => {
   const page = home.split('</main>')[0];
-  assert.match(page, /<\/iframe>\s*<\/div>\s*<p class="muted widget-explanation">Ce bouton ouvre une fenêtre TRUE Protocol[\s\S]*?<section class="pipeline-diagram" aria-labelledby="pipeline-title">\s*<h3 id="pipeline-title">TRUE Protocol ajoute 3 FILTRES de vérification<\/h3>\s*<pre>[\s\S]*?<\/pre>\s*<\/section>[\s\S]*?<button[^>]*id="open-true-config"/);
-  assert.match(home, /<p class="muted widget-explanation">Ce bouton ouvre une fenêtre TRUE Protocol qui permettra à l'utilisateur de contribuer à votre projet avec son compte OpenRouter\.<\/p>/);
+  assert.match(page, /<\/iframe>\s*<\/div>\s*<p class="muted widget-explanation"[^>]*>Ce bouton ouvre une fenêtre TRUE Protocol[\s\S]*?<section class="pipeline-diagram" aria-labelledby="pipeline-title">\s*<h3 id="pipeline-title"[^>]*>TRUE Protocol ajoute 3 FILTRES de vérification<\/h3>\s*<pre>[\s\S]*?<\/pre>\s*<\/section>[\s\S]*?<button[^>]*id="open-true-config"/);
+  assert.match(home, /<p class="muted widget-explanation"[^>]*>Ce bouton ouvre une fenêtre TRUE Protocol qui permettra à l'utilisateur de contribuer à votre projet avec son compte OpenRouter\.<\/p>/);
   assert.doesNotMatch(home, /Le site qui intègre le bouton TRUE Protocol n'a jamais accès aux clés OpenRouter des contributeurs\./);
-  assert.match(page, /qui respectent un code de conduite\.<\/p>\s*<button[^>]*id="open-true-config"/);
+  assert.match(page, /respectent un code de conduite\.<\/p>\s*<button[^>]*id="open-true-config"/);
   assert.doesNotMatch(page, /id="snippet"|Activer TRUE sur votre projet/);
 });
 
@@ -114,27 +200,27 @@ test('la hauteur de l’aperçu suit uniquement les mesures valides de son ifram
 
 test('le configurateur contient le snippet copiable et les trois étapes d’activation', () => {
   const modal = home.match(/<dialog[^>]*id="true-config-modal"[^>]*>([\s\S]*?)<\/dialog>/)?.[1];
-  assert.match(modal, /<h3>Code à copier-coller<\/h3>\s*<div class="snippet-row">\s*<pre><code id="snippet">[\s\S]*?<\/code><\/pre>\s*<button[^>]*data-copy-target="snippet">Copier le code<\/button>\s*<\/div>\s*<p class="muted snippet-hint">[^\n]*<\/p>/);
-  assert.match(modal, /<h3 id="owner-setup-title">Activer TRUE sur votre projet \(aucune inscription\)<\/h3>/);
+  assert.match(modal, /<h3[^>]*>Code à copier-coller<\/h3>\s*<div class="snippet-row">\s*<pre><code id="snippet">[\s\S]*?<\/code><\/pre>\s*<button[^>]*data-copy-target="snippet"[^>]*>Copier le code<\/button>\s*<\/div>\s*<p class="muted snippet-hint"[^>]*>[^\n]*<\/p>/);
+  assert.match(modal, /<h3 id="owner-setup-title"[^>]*>Activer TRUE sur votre projet \(aucune inscription\)<\/h3>/);
   const etapes = modal.match(/<ol class="setup-steps">([\s\S]*?)<\/ol>/)?.[1];
-  assert.equal([...etapes.matchAll(/<li>/g)].length, 3);
+  assert.equal([...etapes.matchAll(/<li\b/g)].length, 3);
   assert.match(etapes, /href="https:\/\/github\.com\/trigorstudio\/true-protocol\/blob\/main\/examples\/true\.md"/);
   assert.match(etapes, /href="https:\/\/github\.com\/trigorstudio\/true-protocol\/blob\/main\/app\.yml"/);
 });
 
 test('la home raconte le code de la route et le coût pour les malveillants', () => {
-  assert.match(home, /Ajoutez TRUE à votre projet pour permettre à n'importe qui d'y contribuer en payant lui même son audit/);
+  assert.match(home, /Ajoutez TRUE à votre projet pour que chacun puisse y contribuer en payant son propre audit/);
   assert.equal(/Le contributeur paie pour vous l'audit de sécurité de son apport/.test(home), false);
-  assert.match(home, /prompt → vérification&nbsp;<svg class="pipeline-icon pipeline-rejected"/);
-  assert.match(home, /vérification → production → vérification → publication&nbsp;<svg class="pipeline-icon pipeline-published"[^>]+aria-label="Publication réussie"/);
+  assert.match(home, /demande → vérification<\/span>&nbsp;<svg class="pipeline-icon pipeline-rejected"/);
+  assert.match(home, /vérification → production → vérification → publication<\/span>&nbsp;<svg class="pipeline-icon pipeline-published"[^>]+aria-label="Publication réussie"/);
   assert.equal([...home.matchAll(/<svg class="pipeline-icon pipeline-rejected"[^>]+aria-label="Rejet"/g)].length, 3);
-  assert.match(home, /Si une des vérifications échoue ou que la production n'arrive pas à accomplir la tâche, <span class="pipeline-rejected">la contribution est rejetée<\/span> et rien n'est publié\./);
-  assert.match(home, /<span class="pipeline-verification">TRUE apporte une vérification à l'input, sur la production, et à l'output,<\/span>/);
+  assert.match(home, /Si une des vérifications échoue ou que la production n'arrive pas à accomplir la tâche, <span class="pipeline-rejected"[^>]*>la contribution est rejetée<\/span> et rien n'est publié\./);
+  assert.match(home, /<span class="pipeline-verification"[^>]*>TRUE vérifie la demande, la production et le résultat,<\/span>/);
   assert.match(home, /code de la route pour les agents IA/);
-  assert.match(home, /méta-vérifier votre apport/);
-  assert.match(home, /vérification faible/);
-  assert.match(home, /méta-vérification forte/);
-  assert.match(home, /payé plusieurs fois pour finir par se faire rejeter et red flag/);
+  assert.match(home, /financent la vérification de votre apport/);
+  assert.match(home, /financent une vérification simple/);
+  assert.match(home, /financent une vérification approfondie/);
+  assert.match(home, /payé plusieurs vérifications avant que sa contribution soit rejetée et signalée/);
   assert.match(home, /Gemini Decision et DeepSeek V4\.1 Flash \(1214\)/);
   assert.match(home, /class="hero-topbar"/);
   assert.equal(/leaderboard/.test(home), false);
@@ -144,7 +230,7 @@ test('la home raconte le code de la route et le coût pour les malveillants', ()
 });
 
 test('la home propose d’installer l’app GitHub TRUE dans les étapes et le pied de page', () => {
-  const installation = /<a href="https:\/\/github\.com\/apps\/true-vibe-coding\/installations\/new">/;
+  const installation = /<a\b[^>]*href="https:\/\/github\.com\/apps\/true-vibe-coding\/installations\/new"[^>]*>/;
   const etapes = home.match(/<ol class="setup-steps">([\s\S]*?)<\/ol>/)?.[1];
   const pied = home.match(/<nav class="footer-links"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
   assert.match(etapes, installation);
@@ -261,7 +347,7 @@ test('après une fusion, la fenêtre TRUE prévient la page hôte, désactive le
 });
 
 test('le bouton dit « Contribuer », pas « Connect »', () => {
-  assert.match(connectEmbed, /Contribuer avec TRUE protocol/);
+  assert.match(connectEmbed, /Contribuer avec TRUE Protocol/);
   assert.equal(/Connect with TRUE protocol/.test(connectEmbed), false);
 });
 
@@ -532,8 +618,8 @@ test('le mode aperçu avant ajout est coché par défaut et isole la preview dan
   fenetreFermee = false;
   ids.get('preview-mode').checked = false;
   await ids.get('preview-mode').trigger('change');
-  assert.equal(ids.get('preview-mode-label').textContent, 'Preview avant ajout');
-  assert.equal(ids.get('work-label').textContent, 'Contribute');
+  assert.equal(ids.get('preview-mode-label').textContent, 'Aperçu avant ajout');
+  assert.equal(ids.get('work-label').textContent, 'Contribuer');
   await ids.get('work').trigger('click');
   assert.equal(appelsFetch.length, 5);
   assert.equal(appelsFetch[4].body.preview, false);
@@ -948,13 +1034,13 @@ test('en mode démo (?demo=1), la fenêtre affiche un texte neutre sans charger 
   ]);
   assert.equal(ids.get('directives-zone').hidden, false);
   assert.equal(ids.get('directives-zone').className, 'directives-bar directives-bar--demo');
-  assert.equal(ids.get('repo').textContent, 'votre repo github');
+  assert.equal(ids.get('repo').textContent, 'votre dépôt GitHub');
   const [piste] = ids.get('directives-summary').children;
   const exemples = piste.children.slice(0, -1).map((exemple) => exemple.textContent);
   const copie = piste.children.at(-1);
   assert.equal(piste.className, 'project-ideas-track');
-  assert.equal(exemples[0], 'Directive: une map de jeu vidéo RPG monde ouvert');
-  assert.equal(exemples[1], 'Directive: une webapp OSINT collaborative');
+  assert.equal(exemples[0], 'Directive: une carte de jeu de rôle en monde ouvert');
+  assert.equal(exemples[1], 'Directive: une application collaborative de recherche en sources ouvertes');
   assert.equal(exemples[2], 'Directive: une méta-analyse scientifique sur le cancer du sein');
   assert.ok(exemples.every((exemple) => exemple.startsWith('Directive: ')));
   assert.equal(new Set(exemples).size, 6);
@@ -966,7 +1052,7 @@ test('en mode démo (?demo=1), la fenêtre affiche un texte neutre sans charger 
   assert.equal(keySeparator.textContent, 'ou');
   assert.equal(oauthButton.id, 'connect-openrouter');
   assert.equal(ids.get('preview-mode').checked, false);
-  assert.equal(ids.get('preview-mode-label').textContent, 'Preview avant ajout');
-  assert.equal(ids.get('work-label').textContent, 'Contribute');
+  assert.equal(ids.get('preview-mode-label').textContent, 'Aperçu avant ajout');
+  assert.equal(ids.get('work-label').textContent, 'Contribuer');
   assert.equal(ids.get('prompt').value, '');
 });
