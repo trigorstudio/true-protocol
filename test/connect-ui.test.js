@@ -36,7 +36,7 @@ test('la fenêtre connect hébergée est compacte, sans texte inutile, avec dire
 });
 
 test('la home expose le snippet et la présentation du protocole', () => {
-  assert.match(home, /Pay to contribute/);
+  assert.match(home, /<p class="eyebrow">Let them pay to contribute<\/p>/);
   assert.match(home, /TRUE protocol:/);
   assert.match(home, /Transparent Review,<br>User Evaluation/);
   assert.match(home, /Ajoutez ce widget à votre projet/);
