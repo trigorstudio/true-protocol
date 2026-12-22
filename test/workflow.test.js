@@ -30,6 +30,7 @@ const projet = {
 function fauxGitHub({
   caseOccupee = false, fichiers = [{ filename: cheminCase, status: 'added' }],
   shaPR = shaCommit, shaParent = shaBase, statutDiff = 200, statutFusion = 200,
+  contenus = new Map(),
 } = {}) {
   const journal = [];
   let corpsFusion;
@@ -48,6 +49,8 @@ function fauxGitHub({
     }
     if (chemin.endsWith('/git/refs') && options.method === 'POST') return repond({ ref: 'refs/heads/x' }, 201);
     if (chemin.includes('/contents/') && !options.method) {
+      const fichier = chemin.split('/contents/')[1];
+      if (contenus.has(fichier)) return repond(contenus.get(fichier));
       if (caseOccupee) return repond({ sha: 'sha-deja-la' });
       return repond({ message: 'Not Found' }, 404);
     }
@@ -123,6 +126,36 @@ test('un fichier déjà présent est refusé : on ajoute, on ne supprime pas', a
     }),
     /existe déjà/,
   );
+});
+
+test('un lien inverse existant ne peut pas être écrasé et empêche la création de la branche', async () => {
+  const { fetchImpl, journal } = fauxGitHub({ contenus: new Map([
+    [`contributions?ref=${shaBase}`, [{ name: 'ancien.html', type: 'file' }]],
+    [`contributions/replaced-by/ancien.json?ref=${shaBase}`, { sha: shaCommit }],
+  ]) });
+  await assert.rejects(() => ouvreEtFusionne({
+    ...projet,
+    contribution: {
+      ...contribution,
+      manifest: { supersedes: ['ancien'] },
+      files: [
+        { path: 'contributions/nouveau.html', content: '<div></div>' },
+        { path: 'contributions/nouveau.json', content: '{"supersedes":["ancien"]}' },
+      ],
+    },
+    verdict: verdictVert, token: 'jeton-de-test', fetchImpl,
+  }), /replaced-by\/ancien.json existe déjà/);
+  assert.equal(journal.some((ligne) => ligne.startsWith('POST') || ligne.startsWith('PUT')), false);
+});
+
+test('une contribution ne peut pas écrire directement dans le registre des liens inverses', async (t) => {
+  const fetchImpl = t.mock.fn();
+  await assert.rejects(() => ouvreEtFusionne({
+    ...projet,
+    contribution: { ...contribution, files: [{ path: 'contributions/replaced-by/ancien.json', content: '{}' }] },
+    verdict: verdictVert, token: 'jeton-de-test', fetchImpl,
+  }), /Fichiers non autorisés/);
+  assert.equal(fetchImpl.mock.callCount(), 0);
 });
 
 test('sans jeton, on refuse de tenter quoi que ce soit', async () => {

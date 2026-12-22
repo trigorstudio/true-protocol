@@ -2,6 +2,8 @@
 // puisse construire en synergie avec la scène existante (transparence, réutilisation
 // des éléments présents, lignée buildsOn / supersedes) sans jamais modifier l'historique.
 
+import { compareContributions } from './lineage.js';
+
 const API = 'https://api.github.com';
 
 function entetes(token) {
@@ -30,7 +32,7 @@ export function filtreContributionsActives(liste, masquees = []) {
   const visibles = (Array.isArray(liste) ? liste : [])
     .filter((c) => c && typeof c.slug === 'string' && !cachees.has(c.slug))
     .slice()
-    .sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || '') || a.slug.localeCompare(b.slug));
+    .sort(compareContributions);
 
   const indexParSlug = new Map(visibles.map((c, index) => [c.slug, index]));
   const remplacees = new Set();

@@ -3,6 +3,7 @@ import { cheminContribution, ouvreEtFusionne } from '../src/workflow.js';
 import { jetonPour } from '../src/githubapp.js';
 import { genereCase, genereFragment } from '../src/generateur.js';
 import { lireContributionsActives } from '../src/scene.js';
+import { litRemplacement } from '../src/lineage.js';
 import { cheminAutorise, projetPour } from '../src/projects.js';
 import { chargeDirectives } from '../src/directives.js';
 import { cheminProtege, CODE_FICHIER_PROTEGE, MESSAGE_FICHIER_PROTEGE } from '../src/protection.js';
@@ -344,7 +345,7 @@ export default async function handler(req, res) {
         author: 'contributeur-web',
         note: String(demande.intention).slice(0, 240),
         ...(fragment.buildsOn?.length ? { buildsOn: fragment.buildsOn } : {}),
-        ...(fragment.supersedes?.length ? { supersedes: fragment.supersedes } : {}),
+        supersedes: fragment.supersedes,
       };
       const fichiers = [
         { path: `${baseFinale}.html`, content: `${fragment.html}\n` },
@@ -364,7 +365,7 @@ export default async function handler(req, res) {
           model: 'deepseek/deepseek-v4.1-flash-1214',
           intention: String(demande.intention).slice(0, 240),
           ...(fragment.buildsOn?.length ? { buildsOn: fragment.buildsOn } : {}),
-          ...(fragment.supersedes?.length ? { supersedes: fragment.supersedes } : {}),
+          supersedes: fragment.supersedes,
         },
       };
     }
@@ -427,6 +428,7 @@ export default async function handler(req, res) {
   try {
     const refus = refusFichiers(contribution.files, cheminPermis);
     if (refus) return send(res, 400, refus);
+    litRemplacement(contribution);
     const verdict = await reviewContribution(contribution, {
       policy: politique,
       openRouterKey: cle,

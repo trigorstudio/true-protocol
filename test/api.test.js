@@ -283,6 +283,7 @@ test('api/work charge la scène existante pour la synergie et enregistre buildsO
   const encode = (texte) => Buffer.from(texte, 'utf8').toString('base64');
   const sceneExistante = new Map([
     ['contributions/masquees.json', JSON.stringify(['crabe'])],
+    ['contributions/crabe.json', '{}'],
     ['contributions/etoiles-v2.json', JSON.stringify({ name: 'ciel-etoile', note: 'fond étoilé', scope: 'world', createdAt: '2026-12-19T20:00:00Z' })],
     ['contributions/etoiles-v2.html', '<div class="ciel"></div>'],
     ['contributions/etoiles-v2.css', '.ciel{position:absolute;inset:0}'],
@@ -325,13 +326,13 @@ test('api/work charge la scène existante pour la synergie et enregistre buildsO
     if (url === `${depot}/contents/true.md`) {
       return repond({ type: 'file', sha: 'd'.repeat(40), content: TRUE_MD_TEST });
     }
-    if (url === `${depot}/contents/contributions`) {
+    if (url === `${depot}/contents/contributions` || url === `${depot}/contents/contributions?ref=${shaBase}`) {
       const noms = [
         'masquees.json', 'crabe.html', 'crabe.css', 'crabe.json',
         'etoiles-v2.html', 'etoiles-v2.css', 'etoiles-v2.json',
         'chat-cosmonaute-6e50.html', 'chat-cosmonaute-6e50.css', 'chat-cosmonaute-6e50.json',
       ];
-      return repond(noms.map((name) => ({ name })));
+      return repond(noms.map((name) => ({ name, type: 'file' })));
     }
     if (url.startsWith(`${depot}/contents/`) && options.method !== 'PUT') {
       const chemin = decodeURI(url.slice(`${depot}/contents/`.length).split('?')[0]);
@@ -380,6 +381,10 @@ test('api/work charge la scène existante pour la synergie et enregistre buildsO
   const meta = JSON.parse(ecrits.get(metaPath));
   assert.deepEqual(meta.buildsOn, ['etoiles-v2', 'chat-cosmonaute-6e50']);
   assert.deepEqual(meta.supersedes, ['chat-cosmonaute-6e50']);
+  assert.deepEqual(JSON.parse(ecrits.get('contributions/replaced-by/chat-cosmonaute-6e50.json')), {
+    replacedBy: metaPath.slice('contributions/'.length, -'.json'.length),
+  });
+  assert.equal(ecrits.has('contributions/chat-cosmonaute-6e50.json'), false);
 });
 
 test('api/work arrête avant génération si le prompt est refusé face à true.md', async (t) => {

@@ -3,6 +3,7 @@
 // défaut : tout passe par une PR, même quand la fusion est automatique.
 
 import { cheminProtege, MESSAGE_FICHIER_PROTEGE } from './protection.js';
+import { cheminLienInverse, creeLiensInverses, litRemplacement } from './lineage.js';
 
 const API = 'https://api.github.com';
 const SHA = /^[a-f0-9]{40}$/;
@@ -56,15 +57,15 @@ export async function ouvreEtFusionne({
   if (!/^[\w.-]+\/[\w.-]+$/.test(repo || '')) throw new Error('Dépôt cible invalide');
   if (!token) throw new Error('Jeton GitHub absent');
 
-  const fichiers = contribution.files;
-  if (Array.isArray(fichiers) && fichiers.some((fichier) => cheminProtege(fichier?.path))) {
+  const fichiersProposes = contribution.files;
+  if (Array.isArray(fichiersProposes) && fichiersProposes.some((fichier) => cheminProtege(fichier?.path))) {
     throw new Error(MESSAGE_FICHIER_PROTEGE);
   }
-  if (typeof cheminPermis !== 'function' || !Array.isArray(fichiers) || !fichiers.length
-    || fichiers.some((fichier) => !cheminPermis(fichier.path))) {
+  if (typeof cheminPermis !== 'function' || !Array.isArray(fichiersProposes) || !fichiersProposes.length
+    || fichiersProposes.some((fichier) => cheminLienInverse(fichier.path) || !cheminPermis(fichier.path))) {
     throw new Error('Fichiers non autorisés pour ce projet');
   }
-  const chemins = new Set(fichiers.map((fichier) => fichier.path));
+  const remplacement = litRemplacement(contribution);
   const depot = `/repos/${repo}`;
 
   // 1) branche de base et son sommet
@@ -74,6 +75,26 @@ export async function ouvreEtFusionne({
   const shaBase = reference.object?.sha;
   if (!SHA.test(shaBase)) throw new Error('SHA de la branche de base invalide');
 
+  const lireBase = (chemin) => appel(token, `${depot}/contents/${encodeURI(chemin)}?ref=${shaBase}`, {}, fetchImpl);
+  const liens = remplacement
+    ? await creeLiensInverses(remplacement, await lireBase('contributions'), async (slug) => {
+      const meta = await lireBase(`contributions/${slug}.json`);
+      if (typeof meta.content !== 'string') throw new Error(`Métadonnées de contribution illisibles : ${slug}`);
+      return Buffer.from(meta.content, 'base64').toString('utf8');
+    })
+    : [];
+  const fichiers = [...fichiersProposes, ...liens];
+  const chemins = new Set(fichiers.map((fichier) => fichier.path));
+  for (const fichier of fichiers) {
+    let existant;
+    try {
+      existant = await lireBase(fichier.path);
+    } catch (erreur) {
+      if (erreur.status !== 404) throw erreur;
+    }
+    if (existant) throw new Error(`Le fichier ${fichier.path} existe déjà : on ajoute, on ne supprime pas.`);
+  }
+
   // 2) branche de travail, nommée d'après la case et le verdict
   const branche = `true/case-${contribution.cell.x}-${contribution.cell.y}-${Date.now().toString(36)}`;
   await appel(token, `${depot}/git/refs`, {
@@ -81,22 +102,11 @@ export async function ouvreEtFusionne({
     body: JSON.stringify({ ref: `refs/heads/${branche}`, sha: shaBase }),
   }, fetchImpl);
 
-  // 3) fichier de contribution (on ajoute ; si la case existe déjà, GitHub refusera sans sha)
-  // plusieurs fichiers possibles (par exemple .html + .css + .json)
+  // 3) fichiers de contribution et liens inverses, uniquement par ajout
   const commit = messageDeCommit(contribution, verdict);
   let shaVerifie = shaBase;
   for (const fichier of fichiers) {
     const chemin = `${depot}/contents/${encodeURI(fichier.path)}`;
-    let shaExistant = null;
-    try {
-      const existant = await appel(token, `${chemin}?ref=${shaBase}`, {}, fetchImpl);
-      shaExistant = existant.sha || null;
-    } catch (erreur) {
-      if (erreur.status !== 404) throw erreur;   // 404 = fichier libre, c'est normal
-    }
-    if (shaExistant) {
-      throw new Error(`Le fichier ${fichier.path} existe déjà : on ajoute, on ne supprime pas.`);
-    }
     const contenu = Buffer.from(fichier.content, 'utf8').toString('base64');
     const ecriture = await appel(token, chemin, {
       method: 'PUT',
@@ -142,7 +152,7 @@ export async function ouvreEtFusionne({
         || diff.files.length !== chemins.size
         || new Set(diff.files.map((fichier) => fichier?.filename)).size !== chemins.size
         || diff.files.some((fichier) => !chemins.has(fichier?.filename)
-          || !cheminPermis(fichier.filename) || fichier.status !== 'added')) {
+          || fichier.status !== 'added')) {
         throw new Error('Le diff GitHub ne correspond pas aux ajouts vérifiés');
       }
       const fusion = await appel(token, `${depot}/pulls/${demande.number}/merge`, {
