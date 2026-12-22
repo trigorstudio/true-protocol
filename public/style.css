@@ -43,6 +43,12 @@ main { max-width: 1060px; margin: auto; padding: 48px 20px; }
 .footer-brand { max-width: 480px; }
 .footer-brand strong { font-size: 1rem; letter-spacing: .01em; }
 .footer-brand p { margin: .4rem 0 0; font-size: .88rem; line-height: 1.5; }
+.site-brand-label {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+}
+.site-brand-label img { flex: none; }
 .footer-links {
   display: flex;
   flex-wrap: wrap;
@@ -225,6 +231,7 @@ a { color: #9ecbff; }
   padding: .85rem 1.05rem;
   font-weight: 700;
   font-size: 1rem;
+  text-align: center;
   cursor: pointer;
 }
 .configure-true-button small {
