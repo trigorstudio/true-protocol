@@ -45,26 +45,10 @@
     <p class="muted"><span class="pipeline-verification">TRUE apporte une vérification à l'input, sur la production, et à l'output,</span> et transforme donc le prompt de vos contributeurs en véhicules sécurisés qui respectent un code de conduite.</p>
     <p class="muted">Le site qui intègre le bouton TRUE Protocol n'a jamais accès aux clés OpenRouter des contributeurs.</p>
 
-    <h3>Code à copier-coller</h3>
-    <div class="snippet-row">
-      <pre><code id="snippet">&lt;script async src="https://true-protocol.vercel.app/connect.js"&gt;&lt;/script&gt;
-&lt;true-connect repo="https://github.com/VOTRE_COMPTE/VOTRE_REPO"&gt;&lt;/true-connect&gt;</code></pre>
-      <button class="copy-button" type="button" data-copy-target="snippet">Copier le code</button>
-    </div>
-    <p class="muted snippet-hint">Mettez directement le lien GitHub de votre projet (avec un fichier <code>true.md</code> à la racine et l’app GitHub TRUE installée pour ouvrir les PR).</p>
     <button class="configure-true-button" id="open-true-config" type="button">
       Configurez votre TRUE Protocole
       <small>(génère un true.md à mettre à la racine de votre projet)</small>
     </button>
-
-    <div class="owner-setup" aria-labelledby="owner-setup-title">
-      <h3 id="owner-setup-title">Activer TRUE sur votre projet (aucune inscription)</h3>
-      <ol class="setup-steps">
-        <li><strong>Ajoutez un fichier <code>true.md</code> à la racine de votre dépôt GitHub</strong> — il fixe les règles de votre projet (PEGI, drapeaux, priorités, interdictions). Pour laisser TRUE fusionner seul les contributions validées, ajoutez simplement <code>Fusion automatique : oui</code> dans ce fichier (sinon TRUE ouvre une Pull Request à valider vous-même). <a href="https://github.com/trigorstudio/true/blob/main/examples/true.md">Voir un exemple de <code>true.md</code></a>.</li>
-        <li><strong><a href="https://github.com/apps/true-vibe-coding/installations/new">Autorisez l’application GitHub TRUE sur votre dépôt</a></strong> — comme n’importe quelle app GitHub, pour que TRUE puisse lire votre <code>true.md</code> et ouvrir les Pull Requests sur votre projet (<a href="https://github.com/trigorstudio/true/blob/main/app.yml">permissions de l’app</a>).</li>
-        <li><strong>Collez le widget ci-dessus avec le lien GitHub de votre dépôt</strong> — vos visiteurs peuvent contribuer immédiatement avec leur propre compte OpenRouter.</li>
-      </ol>
-    </div>
   </section>
 
   <section class="manifesto" aria-labelledby="manifesto-title">
@@ -124,6 +108,23 @@
       <button class="cfg-close" id="close-true-config" type="button" aria-label="Fermer">Fermer</button>
     </div>
     <div class="cfg-grid">
+      <div class="cfg-integration">
+        <h3>Code à copier-coller</h3>
+        <div class="snippet-row">
+          <pre><code id="snippet">&lt;script async src="https://true-protocol.vercel.app/connect.js"&gt;&lt;/script&gt;
+&lt;true-connect repo="https://github.com/VOTRE_COMPTE/VOTRE_REPO"&gt;&lt;/true-connect&gt;</code></pre>
+          <button class="copy-button" type="button" data-copy-target="snippet">Copier le code</button>
+        </div>
+        <p class="muted snippet-hint">Mettez directement le lien GitHub de votre projet (avec un fichier <code>true.md</code> à la racine et l’app GitHub TRUE installée pour ouvrir les PR).</p>
+        <section class="owner-setup" aria-labelledby="owner-setup-title">
+          <h3 id="owner-setup-title">Activer TRUE sur votre projet (aucune inscription)</h3>
+          <ol class="setup-steps">
+            <li><strong>Ajoutez un fichier <code>true.md</code> à la racine de votre dépôt GitHub</strong> — il fixe les règles de votre projet (PEGI, drapeaux, priorités, interdictions). Pour laisser TRUE fusionner seul les contributions validées, ajoutez simplement <code>Fusion automatique : oui</code> dans ce fichier (sinon TRUE ouvre une Pull Request à valider vous-même). <a href="https://github.com/trigorstudio/true-protocol/blob/main/examples/true.md">Voir un exemple de <code>true.md</code></a>.</li>
+            <li><strong><a href="https://github.com/apps/true-vibe-coding/installations/new">Autorisez l’application GitHub TRUE sur votre dépôt</a></strong> — comme n’importe quelle app GitHub, pour que TRUE puisse lire votre <code>true.md</code> et ouvrir les Pull Requests sur votre projet (<a href="https://github.com/trigorstudio/true-protocol/blob/main/app.yml">permissions de l’app</a>).</li>
+            <li><strong>Collez le widget ci-dessus avec le lien GitHub de votre dépôt</strong> — vos visiteurs peuvent contribuer immédiatement avec leur propre compte OpenRouter.</li>
+          </ol>
+        </section>
+      </div>
       <div class="cfg-form">
         <label class="cfg-field">
           <span>Nom du projet</span>
