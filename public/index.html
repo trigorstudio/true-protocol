@@ -29,15 +29,18 @@
       <iframe class="widget-preview" src="/connect.html?demo=1" title="Aperçu de la fenêtre de contribution" sandbox="allow-scripts" inert></iframe>
     </div>
 
-    <p class="muted">Ce bouton ouvre une fenêtre TRUE Protocol qui permettra à l'utilisateur de contribuer avec son compte OpenRouter.</p>
+    <p class="muted widget-explanation">Ce bouton ouvre une fenêtre TRUE Protocol qui permettra à l'utilisateur de contribuer avec son compte OpenRouter.</p>
     <p class="muted">L'utilisateur prompt son ajout et l'envoie : TRUE vérifie son prompt avec sa clé OpenRouter, puis crée la modification avec la même clé OpenRouter, puis vérifie encore ce qui a été créé avec la même clé OpenRouter.</p>
-    <pre class="pipeline-diagram" aria-label="Étapes de vérification et de rejet TRUE"><code>prompt → vérification ❌
+    <section class="pipeline-diagram" aria-labelledby="pipeline-title">
+      <h3 id="pipeline-title">TRUE Protocol ajoute 3 FILTRES de vérification</h3>
+      <pre><code>prompt → vérification&nbsp;<svg class="pipeline-icon pipeline-rejected" viewBox="0 0 16 16" role="img" aria-label="Rejet"><path d="M4 4l8 8M12 4l-8 8"/></svg>
        │
-       → vérification → production ❌
+       → vérification → production&nbsp;<svg class="pipeline-icon pipeline-rejected" viewBox="0 0 16 16" role="img" aria-label="Rejet"><path d="M4 4l8 8M12 4l-8 8"/></svg>
        │
-       → vérification → production → vérification ❌
+       → vérification → production → vérification&nbsp;<svg class="pipeline-icon pipeline-rejected" viewBox="0 0 16 16" role="img" aria-label="Rejet"><path d="M4 4l8 8M12 4l-8 8"/></svg>
        │
-       → vérification → production → vérification → publication ✅</code></pre>
+       → vérification → production → vérification → publication&nbsp;<svg class="pipeline-icon pipeline-published" viewBox="0 0 16 16" role="img" aria-label="Publication réussie"><path d="m3 8 3 3 7-7"/></svg></code></pre>
+    </section>
     <p class="muted pipeline-caption">Si une des vérifications échoue ou que la production n'arrive pas à accomplir la tâche, la contribution est rejetée et rien n'est publié.</p>
     <p class="muted">TRUE apporte une vérification à l'input ET à l'output, et transforme donc le prompt de vos contributeurs en véhicules sécurisés qui respectent un code de conduite.</p>
     <p class="muted">Le site qui intègre le bouton TRUE Protocol n'a pas accès aux clés OpenRouter des utilisateurs.</p>

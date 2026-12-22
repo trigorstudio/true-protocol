@@ -110,17 +110,39 @@ a { color: #9ecbff; }
 }
 .github-icon { flex: 0 0 auto; }
 .snippet-hint { margin: .35rem 0 .8rem; font-size: .88rem; }
+.widget-explanation { margin-top: 1.75rem; }
 .pipeline-diagram {
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
   margin: .75rem 0 .4rem;
   padding: .85rem 1rem;
   border: 1px solid #26334b;
   border-radius: 12px;
   background: #0a101b;
   color: #e6eefb;
+}
+.pipeline-diagram h3 { margin: 0; }
+.integration-preview .pipeline-diagram pre {
+  margin: .55rem 0 0;
+  padding: 0;
+  background: transparent;
   font-size: .88rem;
   line-height: 1.55;
-  overflow-x: auto;
+  overflow-wrap: anywhere;
 }
+.pipeline-icon {
+  width: 1em;
+  height: 1em;
+  vertical-align: -.15em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pipeline-rejected { color: #ff7d85; }
+.pipeline-published { color: #70e79e; }
 .pipeline-caption { margin: 0 0 .9rem; font-size: .9rem; }
 .owner-setup {
   margin-top: 1.25rem;
