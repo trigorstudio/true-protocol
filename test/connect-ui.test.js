@@ -11,6 +11,7 @@ const connectPage = readFileSync(new URL('../public/connect.html', import.meta.u
 const connectPageScript = readFileSync(new URL('../public/connect-page.js', import.meta.url), 'utf8');
 const home = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
 const configuratorScript = readFileSync(new URL('../public/true-configurator.js', import.meta.url), 'utf8');
+const styles = readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
 
 test('le snippet embarqué ouvre une fenêtre TRUE au lieu de saisir la clé sur le site hôte', () => {
   assert.match(connectEmbed, /window\.open/);
@@ -43,7 +44,9 @@ test('la fenêtre connect hébergée est compacte, sans texte inutile, avec dire
   assert.match(connectPage, /id="directives-zone"/);
   assert.match(connectPage, /id="directives-toggle"/);
   assert.match(connectPage, /id="prompt"/);
+  assert.match(connectPage, /id="prompt" aria-label="Prompt du contributeur" placeholder="Prompt du contributeur"/);
   assert.match(connectPage, /id="work"[^>]*><svg[^>]*fill="currentColor" aria-hidden="true"><use href="#connect-logo-mark"\/><\/svg><span id="work-label">Contribuer<\/span><\/button>/);
+  assert.match(styles, /\.work-button\s*\{[^}]*\bcolor: #ffffff;/);
   assert.match(connectPageScript, /Connexion avec OpenRouter/);
   assert.match(connectPageScript, /'key_label', 'TRUE protocol'/);
   assert.equal(/save\.textContent = 'Secure'/.test(connectPageScript), false, 'pas de bouton Secure');
@@ -80,7 +83,8 @@ test('la home expose le snippet et la présentation du protocole', () => {
 
 test('le sélecteur de langue suit le lien GitHub et les catalogues couvrent toutes les langues', () => {
   const header = home.match(/<header class="hero-topbar">([\s\S]+?)<\/header>/)[1];
-  assert.match(home, /<html lang="fr">/);
+  assert.match(home, /<html lang="fr" data-theme="dark">/);
+  assert.match(header, /id="theme-toggle" aria-pressed="false"[\s\S]*?<\/button>\s*<a class="button github-link"/);
   assert.match(header, /class="button github-link"[\s\S]*?<\/a>\s*<label class="language-picker">[\s\S]*?<select id="site-language">/);
   assert.deepEqual([...header.matchAll(/<option value="([a-z]+)" lang="\1"/g)].map(match => match[1]), languages);
   assert.equal(languages.length, 6);
@@ -96,7 +100,7 @@ test('le sélecteur de langue suit le lien GitHub et les catalogues couvrent tou
     assert.equal(translations[key]?.length, languages.length - 1, key);
     assert.ok(translations[key].every(value => typeof value === 'string' && value.trim()), key);
   }
-  const previewKeys = ['heading', 'loading', 'repo', 'key', 'or', 'signIn', 'remember', 'prompt', 'promptLabel',
+  const previewKeys = ['heading', 'loading', 'repo', 'key', 'or', 'signIn', 'remember', 'prompt',
     'preview', 'history', 'contribute', 'viewPreview', 'directive', 'secured', 'editKey', 'forget', 'forgotten', 'invalidKey',
     'keyNeeded', 'browserSaved', 'sessionSaved', 'demoOnly', 'clearHistory', 'close', 'emptyHistory'];
   for (const lang of languages.slice(1)) {
@@ -106,6 +110,8 @@ test('le sélecteur de langue suit le lien GitHub et les catalogues couvrent tou
     assert.equal(preview.ideas.length, 6);
     assert.ok(preview.ideas.every(idea => idea.trim()), lang);
   }
+  assert.deepEqual(languages.slice(1).map(lang => previewTranslations[lang].directive),
+    ['Your guideline:', 'Tu directiva:', 'Deine Richtlinie:', 'Sua diretriz:', 'あなたのガイドライン：']);
 });
 
 test('le changement de langue applique les traductions, conserve le formatage et synchronise la démo', async () => {
@@ -120,6 +126,7 @@ test('le changement de langue applique les traductions, conserve le formatage et
     set textContent(value) { this.childNodes = [value]; },
   });
   const select = { addEventListener(name, handler) { this[name] = handler; } };
+  const themeToggle = Object.assign(node(null), { addEventListener: select.addEventListener });
   const footer = node('example', ['Exemple ', node(null, ['true.md'])]);
   const title = node('pageTitle', ['TRUE protocol — Évaluation transparente des contributions']);
   const [, expansionAttrs, expansionText] = home.match(/<span class="hero-title-expansion"([^>]*)>([^<]+)<\/span>/);
@@ -128,10 +135,10 @@ test('le changement de langue applique les traductions, conserve le formatage et
   const frame = node(null, [], { src: '/connect.html?demo=1', title: 'Aperçu', 'data-i18n-title': 'previewTitle' });
   const widget = node(null);
   const doc = {
-    getElementById: () => select,
+    getElementById: id => id === 'theme-toggle' ? themeToggle : select,
     querySelector: selector => selector === '.widget-preview' ? frame : widget,
     querySelectorAll: selector => ({ '[data-i18n]': translatableNodes, '[data-i18n-title]': [frame] })[selector] || [],
-    documentElement: {},
+    documentElement: node(null),
   };
   const saved = new Map([['true-site-language', 'de']]);
   const url = new URL('https://example.com/?lang=en&keep=yes#section');
@@ -144,6 +151,8 @@ test('le changement de langue applique les traductions, conserve le formatage et
   assert.equal(chooseLanguage('xx', 'de'), 'de');
   assert.equal(chooseLanguage('constructor', 'xx'), 'fr');
   initSiteLanguage(doc, browser);
+  assert.equal(doc.documentElement.getAttribute('data-theme'), 'dark');
+  assert.equal(themeToggle.getAttribute('aria-pressed'), 'false');
   assert.equal(doc.documentElement.lang, 'en');
   assert.match(title.textContent, /Transparent Review User Evaluation/);
   assert.equal(frame.getAttribute('title'), 'Contribution window preview');
@@ -168,6 +177,24 @@ test('le changement de langue applique les traductions, conserve le formatage et
     assert.equal(doc.documentElement.lang, lang);
     assert.equal(expansion.textContent, 'Transparent Review User Evaluation', lang);
   }
+  themeToggle.click();
+  assert.equal(doc.documentElement.getAttribute('data-theme'), 'light');
+  assert.equal(themeToggle.getAttribute('aria-pressed'), 'true');
+  assert.equal(saved.get('true-site-theme'), 'light');
+  assert.equal(frame.getAttribute('src'), '/connect.html?demo=1&lang=ja&theme=light');
+  assert.equal(widget.getAttribute('data-theme'), 'light');
+  initSiteLanguage(doc, browser);
+  assert.equal(doc.documentElement.getAttribute('data-theme'), 'light');
+  select.value = 'fr';
+  select.change();
+  assert.equal(frame.getAttribute('src'), '/connect.html?demo=1&theme=light');
+  themeToggle.click();
+  assert.equal(doc.documentElement.getAttribute('data-theme'), 'dark');
+  assert.equal(saved.get('true-site-theme'), 'dark');
+  assert.equal(frame.getAttribute('src'), '/connect.html?demo=1');
+  saved.set('true-site-theme', 'invalid');
+  initSiteLanguage(doc, browser);
+  assert.equal(doc.documentElement.getAttribute('data-theme'), 'dark');
 });
 
 test('la home présente le fonctionnement avant le bouton de configuration', () => {
@@ -260,7 +287,7 @@ test('la fenêtre de contribution est générique : aucun champ de projet, seule
   assert.equal(/<input[^>]*id="cell-/.test(connectPage), false, 'aucun champ propre à un projet');
   assert.equal(/<select/.test(connectPage), false, 'aucun menu déroulant');
   assert.match(connectPage, /id="ctx-zone"/, 'le contexte du projet est affiché s’il est fourni');
-  assert.match(connectPage, /Ce que vous voulez construire/);
+  assert.match(connectPage, /Prompt du contributeur/);
   assert.match(connectPageScript, /JSON\.stringify\(\{ projectId, protocol: 'TRUE\/0\.1', intention, context: contexte, preview: apercuAvant \}\)/);
   assert.match(connectPageScript, /repoNormalise\.toLowerCase\(\) === repoHistorique \? 'publictest_true' : repoNormalise/);
   assert.match(connectEmbed, /getAttribute\('context'\)/, 'le site hôte passe ses données en paramètre');
@@ -998,12 +1025,13 @@ test('en mode démo (?demo=1), la fenêtre affiche un texte neutre sans charger 
   let fetchCalled = false;
   const bodyClasses = new Set();
   const mesures = [];
+  const documentRoot = makeEl('html');
   let height = 257.25;
   let onResize;
   const shell = { getBoundingClientRect: () => ({ height }) };
   runInNewContext(connectPageScript, {
     window: {
-      location: { search: '?demo=1', href: 'https://true-protocol.vercel.app/connect.html?demo=1' },
+      location: { search: '?demo=1&theme=light', href: 'https://true-protocol.vercel.app/connect.html?demo=1&theme=light' },
       parent: { postMessage: (message) => mesures.push(message) },
       sessionStorage: unavailableStorage,
       localStorage: unavailableStorage,
@@ -1013,6 +1041,7 @@ test('en mode démo (?demo=1), la fenêtre affiche un texte neutre sans charger 
       addEventListener() {},
     },
     document: {
+      documentElement: documentRoot,
       getElementById: (id) => ids.get(id) || null,
       querySelector: (selector) => selector === '.connect-shell' ? shell : null,
       createElement: (tag) => makeEl(tag),
@@ -1036,6 +1065,7 @@ test('en mode démo (?demo=1), la fenêtre affiche un texte neutre sans charger 
   await new Promise((r) => setTimeout(r, 15));
   assert.equal(fetchCalled, false, 'ne doit pas charger publictest_true en mode démo');
   assert.equal(bodyClasses.has('connect-page--embedded-demo'), true);
+  assert.equal(documentRoot.attributes.get('data-theme'), 'light');
   height = 362;
   onResize();
   assert.deepEqual(mesures.map(({ type, height }) => [type, height]), [
@@ -1044,14 +1074,18 @@ test('en mode démo (?demo=1), la fenêtre affiche un texte neutre sans charger 
   assert.equal(ids.get('directives-zone').hidden, false);
   assert.equal(ids.get('directives-zone').className, 'directives-bar directives-bar--demo');
   assert.equal(ids.get('repo').textContent, 'votre dépôt GitHub');
-  const [piste] = ids.get('directives-summary').children;
+  const [prefixe, fenetre] = ids.get('directives-summary').children;
+  assert.equal(prefixe.className, 'project-ideas-prefix');
+  assert.equal(prefixe.textContent, 'Votre directive:');
+  assert.equal(fenetre.className, 'project-ideas-window');
+  const [piste] = fenetre.children;
   const exemples = piste.children.slice(0, -1).map((exemple) => exemple.textContent);
   const copie = piste.children.at(-1);
   assert.equal(piste.className, 'project-ideas-track');
-  assert.equal(exemples[0], 'Directive: une carte de jeu de rôle en monde ouvert');
-  assert.equal(exemples[1], 'Directive: une application collaborative de recherche en sources ouvertes');
-  assert.equal(exemples[2], 'Directive: une méta-analyse scientifique sur le cancer du sein');
-  assert.ok(exemples.every((exemple) => exemple.startsWith('Directive: ')));
+  assert.equal(exemples[0], 'une carte de jeu de rôle en monde ouvert');
+  assert.equal(exemples[1], 'une application collaborative de recherche en sources ouvertes');
+  assert.equal(exemples[2], 'une méta-analyse scientifique sur le cancer du sein');
+  assert.ok(exemples.every((exemple) => !exemple.includes('directive:')));
   assert.equal(new Set(exemples).size, 6);
   assert.equal(copie.textContent, exemples[0]);
   assert.equal(copie.attributes.get('aria-hidden'), 'true');

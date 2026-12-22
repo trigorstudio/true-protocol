@@ -4,6 +4,7 @@ export const translations = {
   // English | Español | Deutsch | Português | 日本語 (French is in the HTML).
   pageTitle: ['TRUE protocol — Transparent Review User Evaluation', 'TRUE protocol — Evaluación transparente de las contribuciones', 'TRUE protocol — Transparente Prüfung von Beiträgen', 'TRUE protocol — Avaliação transparente das contribuições', 'TRUE protocol — 貢献の透明な審査'],
   language: ['Site language', 'Idioma del sitio', 'Sprache der Website', 'Idioma do site', 'サイトの言語'],
+  lightTheme: ['Light mode', 'Modo claro', 'Heller Modus', 'Modo claro', 'ライトモード'],
   tagline: ['Let them pay to contribute', 'Deja que tus visitantes paguen por contribuir', 'Lassen Sie Ihre Besucher für ihre Beiträge zahlen', 'Deixe os visitantes pagarem para contribuir', '貢献する人が審査費用を負担'],
   intro: ['Add TRUE to your project so anyone can contribute by paying for their own review.', 'Añade TRUE a tu proyecto para que cualquiera pueda contribuir pagando su propia revisión.', 'Fügen Sie TRUE zu Ihrem Projekt hinzu, damit alle auf eigene Kosten Beiträge prüfen lassen können.', 'Adicione TRUE ao seu projeto para que qualquer pessoa possa contribuir pagando pela própria revisão.', 'プロジェクトに TRUE を追加すると、誰でも自分の審査費用を負担して貢献できます。'],
   integration: ['TRUE widget integration', 'Integración del componente TRUE', 'Einbindung des TRUE-Widgets', 'Integração do componente TRUE', 'TRUE ウィジェットの組み込み'],

@@ -1,6 +1,7 @@
 import { languages, translations } from './site-translations.js';
 
 const storageKey = 'true-site-language';
+const themeStorageKey = 'true-site-theme';
 const french = {
   widgetButton: 'Contribuer avec TRUE Protocol',
   copied: 'Copié',
@@ -13,6 +14,7 @@ export function chooseLanguage(query, stored) {
 
 export function initSiteLanguage(doc, browser) {
   const picker = doc.getElementById('site-language');
+  const themeToggle = doc.getElementById('theme-toggle');
   const frame = doc.querySelector('.widget-preview');
   const widget = doc.querySelector('true-connect[demo]');
   const targetUrl = new URL(browser.location.href);
@@ -30,6 +32,22 @@ export function initSiteLanguage(doc, browser) {
   try { stored = browser.localStorage.getItem(storageKey); } catch {}
 
   let lang;
+  let theme = 'dark';
+  try {
+    if (browser.localStorage.getItem(themeStorageKey) === 'light') theme = 'light';
+  } catch {}
+  function syncPreview() {
+    const params = new URLSearchParams({ demo: '1' });
+    if (lang !== 'fr') params.set('lang', lang);
+    if (theme === 'light') params.set('theme', theme);
+    const src = `/connect.html?${params}`;
+    if (frame.getAttribute('src') !== src) frame.setAttribute('src', src);
+    widget.setAttribute('data-theme', theme);
+  }
+  function applyTheme() {
+    doc.documentElement.setAttribute('data-theme', theme);
+    themeToggle.setAttribute('aria-pressed', String(theme === 'light'));
+  }
   function text(key) {
     return translations[key]?.[languages.indexOf(lang) - 1] ?? french[key];
   }
@@ -48,8 +66,7 @@ export function initSiteLanguage(doc, browser) {
     }
     widget.setAttribute('label', text('widgetButton'));
     widget.setAttribute('lang', lang);
-    const src = lang === 'fr' ? '/connect.html?demo=1' : `/connect.html?demo=1&lang=${lang}`;
-    if (frame.getAttribute('src') !== src) frame.setAttribute('src', src);
+    syncPreview();
   }
 
   async function copy(button, content) {
@@ -74,7 +91,14 @@ export function initSiteLanguage(doc, browser) {
   }
 
   const initial = chooseLanguage(targetUrl.searchParams.get('lang'), stored);
+  applyTheme();
   apply(initial);
+  themeToggle.addEventListener('click', () => {
+    theme = theme === 'light' ? 'dark' : 'light';
+    applyTheme();
+    syncPreview();
+    try { browser.localStorage.setItem(themeStorageKey, theme); } catch {}
+  });
   if (languages.includes(targetUrl.searchParams.get('lang'))) {
     try { browser.localStorage.setItem(storageKey, initial); } catch {}
   }
