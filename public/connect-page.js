@@ -241,7 +241,7 @@
   let apercuEnAttente = null;
   let apercuUrl = null;
 
-  repoElement.textContent = estDemo ? 'votre projet' : repo || projectId || 'projet non configuré';
+  repoElement.textContent = estDemo ? 'votre repo github' : repo || projectId || 'projet non configuré';
 
   function renderKeyZone(editing = false) {
     keyZone.textContent = '';
@@ -536,9 +536,9 @@
   function majModeApercu() {
     apercuAvant = previewModeInput ? Boolean(previewModeInput.checked) : true;
     if (previewModeLabel) {
-      previewModeLabel.textContent = apercuAvant ? 'Aperçu avant ajout' : 'Ajout automatique';
+      previewModeLabel.textContent = apercuAvant ? 'Aperçu avant ajout' : 'Preview avant ajout';
     }
-    workButton.textContent = apercuAvant ? 'Voir l’aperçu' : 'Work';
+    workButton.textContent = apercuAvant ? 'Voir l’aperçu' : 'Contribute';
   }
 
   function scopedCss(css, prefixe) {

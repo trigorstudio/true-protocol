@@ -138,9 +138,7 @@ a { color: #9ecbff; }
 .setup-steps a { color: #79ffe1; }
 .widget-actions {
   display: grid;
-  grid-template-areas:
-    "connect arrow preview"
-    "configure configure preview";
+  grid-template-areas: "connect arrow preview";
   grid-template-columns: minmax(0, 1fr) 4rem minmax(0, 1.45fr);
   gap: .75rem 1rem;
   align-items: center;
@@ -148,7 +146,6 @@ a { color: #9ecbff; }
 .widget-trigger {
   grid-area: connect;
   justify-self: end;
-  align-self: end;
 }
 .widget-trigger > true-connect { margin: 0; }
 .widget-preview-arrow {
@@ -156,22 +153,18 @@ a { color: #9ecbff; }
   width: 100%;
   color: #79ffe1;
   filter: drop-shadow(0 0 8px rgba(121, 255, 225, .45));
-  align-self: end;
-  margin-bottom: .45rem;
+  margin-top: 1.5rem;
 }
 .widget-preview {
   grid-area: preview;
   box-sizing: border-box;
   width: 100%;
-  height: 21rem;
+  height: 19.5rem;
   border: 1px solid #38507a;
   border-radius: 12px;
   background: #090b10;
 }
 .configure-true-button {
-  grid-area: configure;
-  justify-self: center;
-  align-self: start;
   border: 1px solid #3c537a;
   background: #10192b;
   color: #e6eefb;
@@ -193,7 +186,7 @@ a { color: #9ecbff; }
 }
 @media (max-width: 850px) {
   .widget-actions {
-    grid-template-areas: "connect" "arrow" "preview" "configure";
+    grid-template-areas: "connect" "arrow" "preview";
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;
   }
@@ -206,8 +199,14 @@ a { color: #9ecbff; }
   }
   .widget-preview { max-width: 33rem; }
 }
-@media (max-width: 440px) {
-  .widget-preview { height: 24rem; }
+@media (max-width: 500px) {
+  .widget-preview { height: 20.25rem; }
+}
+@media (max-width: 436px) {
+  .widget-preview { height: 28rem; }
+}
+@media (max-width: 310px) {
+  .widget-preview { height: 30rem; }
 }
 .true-config-modal {
   width: min(960px, 94vw);
@@ -368,6 +367,13 @@ nav { display: flex; gap: 1rem; align-items: center; margin: 2rem 0 3rem; }
 true-connect { margin: .2rem 0 1.2rem 3rem; }
 .integration-preview pre { margin-top: .4rem; }
 .copy-button { margin-bottom: 1rem; }
+.snippet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+}
+.snippet-actions .copy-button { margin-bottom: 0; }
 
 .flow, .cards {
   display: grid;
@@ -762,7 +768,7 @@ pre { white-space: pre-wrap; background: #080c12; border-radius: 10px; padding: 
 }
 .connect-actions-right {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   gap: .4rem;
 }
 .history-toggle {
@@ -1045,8 +1051,12 @@ pre { white-space: pre-wrap; background: #080c12; border-radius: 10px; padding: 
   nav { align-items: stretch; flex-direction: column; }
 }
 
+@media (min-width: 361px) and (max-width: 440px) {
+  .connect-shell h1 { font-size: clamp(.75rem, 3.3vw, .9rem); }
+  .repo-badge { font-size: .7rem; padding-inline: .35rem; }
+}
+
 @media (max-width: 360px) {
-  .widget-preview { height: 28rem; }
   .project-ideas { --idea-height: 3lh; }
   .connect-head, .key-row, .connect-actions { flex-wrap: wrap; }
   .connect-shell h1 { white-space: normal; }
