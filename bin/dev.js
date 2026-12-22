@@ -6,6 +6,7 @@ import handler from '../api/review.js';
 import workHandler from '../api/work.js';
 import directivesHandler from '../api/directives.js';
 import openRouterAuthHandler from '../api/openrouter-auth.js';
+import installTrueMdHandler from '../api/install-true-md.js';
 
 const root = new URL('../public', import.meta.url).pathname;
 const port = Number(process.env.PORT || 4173);
@@ -20,6 +21,10 @@ function bodyAdapter(req) {
 }
 
 createServer(async (req, res) => {
+  if (req.url === '/api/install-true-md') {
+    if (req.method === 'POST') req.body = await bodyAdapter(req);
+    return installTrueMdHandler(req, res);
+  }
   if ((req.url === '/api/review' || req.url === '/api/work' || req.url === '/api/openrouter-auth') && (req.method === 'POST' || req.method === 'OPTIONS')) {
     req.body = await bodyAdapter(req);
     if (req.url === '/api/work') return workHandler(req, res);
@@ -30,10 +35,12 @@ createServer(async (req, res) => {
     return directivesHandler(req, res);
   }
   const pathname = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  const requested = normalize(join(root, pathname === '/' ? 'index.html' : pathname));
+  const callback = pathname === '/github/callback';
+  const requested = normalize(join(root, pathname === '/' || callback ? 'index.html' : pathname));
   if (!requested.startsWith(root) || !existsSync(requested) || !statSync(requested).isFile()) {
     res.writeHead(404); return res.end('Not found');
   }
+  if (callback) res.setHeader('referrer-policy', 'no-referrer');
   res.writeHead(200, { 'content-type': types[extname(requested)] || 'text/plain' });
   res.end(readFileSync(requested));
 }).listen(port, () => console.log(`TRUE dev server: http://localhost:${port}/demo.html`));

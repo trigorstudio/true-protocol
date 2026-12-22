@@ -364,6 +364,14 @@ a { color: #9ecbff; }
 }
 .cfg-install .button.primary:hover { background: #086653; }
 .cfg-install p { margin: .65rem 0 0; }
+#cfg-install-repo:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: .65rem;
+  margin-top: .65rem;
+}
+#cfg-install-result:not([hidden]) { display: inline-block; margin-top: .35rem; }
 .cfg-integration {
   padding-top: 1rem;
   border-top: 1px solid #26334b;

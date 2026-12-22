@@ -255,8 +255,8 @@ test('la hauteur de l’aperçu suit uniquement les mesures valides de son ifram
 
 test('le configurateur prévisualise true.md sans téléchargement et permet d’installer l’application GitHub', () => {
   const modal = home.match(/<dialog[^>]*id="true-config-modal"[^>]*>([\s\S]*?)<\/dialog>/)?.[1];
-  assert.match(modal, /<a class="button primary" href="https:\/\/github\.com\/apps\/true-vibe-coding\/installations\/new" target="_blank" rel="noopener noreferrer" data-i18n="installApp">Installer l'application GitHub TRUE Protocole sur votre projet<\/a>/);
-  assert.match(modal, /<p[^>]*data-i18n="installNote"[^>]*>[^<]+n’ajoute pas le fichier automatiquement/);
+  assert.match(modal, /<a class="button primary" id="cfg-install-app" href="https:\/\/github\.com\/apps\/true-vibe-coding\/installations\/new" data-i18n="installApp">Installer l'application GitHub TRUE Protocole sur votre projet<\/a>/);
+  assert.match(modal, /<p[^>]*data-i18n="installNote"[^>]*>[^<]+ajoute automatiquement <code>true\.md<\/code>/);
   assert.match(modal, /data-copy-target="cfg-output"/);
   assert.match(modal, /<pre lang="fr"><code id="cfg-output"><\/code><\/pre>/);
   assert.doesNotMatch(modal, /cfg-download|Télécharger true\.md/);
@@ -279,6 +279,81 @@ test('le configurateur contient le snippet copiable et les trois étapes d’act
   assert.equal([...etapes.matchAll(/<li\b/g)].length, 3);
   assert.match(etapes, /href="https:\/\/github\.com\/trigorstudio\/true-protocol\/blob\/main\/examples\/true\.md"/);
   assert.match(etapes, /href="https:\/\/github\.com\/trigorstudio\/true-protocol\/blob\/main\/app\.yml"/);
+});
+
+test('le configurateur conserve true.md, valide le retour OAuth et envoie le dépôt choisi avec le jeton', async () => {
+  const key = 'true_pending_true_md';
+  const storage = new Map();
+  const calls = [];
+  function render(href, responses = []) {
+    function element() {
+      return {
+        hidden: true, value: '', listeners: {},
+        addEventListener(name, handler) { this.listeners[name] = handler; },
+        replaceChildren(...children) { this.children = children; this.value = children[0]?.value || ''; },
+      };
+    }
+    const ids = new Map([
+      'open-true-config', 'true-config-modal', 'cfg-title', 'cfg-output', 'cfg-install-app',
+      'cfg-install-repo', 'cfg-install-choice', 'cfg-install-result',
+    ].map(id => [id, element()]));
+    const modal = ids.get('true-config-modal');
+    modal.querySelectorAll = () => [];
+    modal.showModal = () => { modal.open = true; };
+    const link = ids.get('cfg-install-app');
+    link.href = 'https://github.com/apps/true-vibe-coding/installations/new';
+    const messages = ['pending', 'authorization', 'error', 'unavailable', 'created', 'pr']
+      .map(state => Object.assign(element(), { dataset: { state } }));
+    const document = {
+      getElementById: id => ids.get(id), querySelectorAll: () => messages, createElement: element,
+    };
+    const window = {
+      crypto: { randomUUID: () => 'installation-state' },
+      localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key) },
+      location: { href, assign(url) { this.href = url; } },
+      history: { replaceState(_state, _title, url) { window.location.href = url.href; } },
+      async fetch(url, options) { calls.push([url, JSON.parse(options.body)]); return responses.shift(); },
+    };
+    runInNewContext(configuratorScript, { window, document, URL, TextEncoder });
+    return { window, modal, link, messages, get: id => ids.get(id) };
+  }
+
+  const click = { preventDefault() {} };
+  const home = render('https://true.example/');
+  home.get('cfg-title').value = 'Mon projet de test';
+  home.link.listeners.click(click);
+  const installLink = new URL(home.window.location.href);
+  assert.equal(installLink.origin, 'https://github.com');
+  assert.equal(installLink.searchParams.get('state'), 'installation-state');
+  const { content } = JSON.parse(storage.get(key));
+  assert.match(content, /Mon projet de test/);
+
+  const wrong = render('https://true.example/github/callback?code=bad&installation_id=1&state=wrong');
+  assert.equal(wrong.messages.find(node => node.dataset.state === 'authorization').hidden, false);
+  assert.ok(storage.has(key));
+  assert.deepEqual(calls, []);
+  const missing = render('https://true.example/github/callback?installation_id=1');
+  assert.equal(missing.messages.find(node => node.dataset.state === 'authorization').hidden, false);
+  assert.deepEqual(calls, []);
+
+  const callback = render('https://true.example/github/callback?code=good&installation_id=1&state=installation-state&lang=en', [
+    Response.json({ ok: true, needsRepoSelection: true, repositories: ['owner/one', 'owner/two'], installToken: 'signed' }),
+    Response.json({ ok: true, action: 'created', url: 'https://github.com/owner/two/blob/main/true.md' }),
+  ]);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(callback.modal.open, true);
+  assert.equal(callback.get('cfg-output').textContent, content);
+  assert.equal(callback.get('cfg-title').value, 'Mon projet de test');
+  assert.equal(callback.window.location.href, 'https://true.example/github/callback?lang=en');
+  assert.equal(storage.has(key), false);
+  assert.deepEqual(calls[0], ['/api/install-true-md', { code: 'good', installation_id: '1', content }]);
+  const picker = callback.get('cfg-install-repo');
+  assert.equal(picker.hidden, false);
+  callback.get('cfg-install-choice').value = 'owner/two';
+  await picker.listeners.submit(click);
+  assert.equal(picker.hidden, true);
+  assert.deepEqual(calls[1], ['/api/install-true-md', { installToken: 'signed', repo: 'owner/two', content }]);
+  assert.equal(callback.get('cfg-install-result').hidden, false);
 });
 
 test('la home raconte le code de la route et le coût pour les malveillants', () => {

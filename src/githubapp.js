@@ -34,7 +34,7 @@ export function creeJwt({ appId, clePrivee, maintenant = Math.floor(Date.now() /
   return `${aSigner}.${base64url(signature)}`;
 }
 
-async function appelJwt(jwt, chemin, fetchImpl = fetch, { methode = 'GET' } = {}) {
+async function appelJwt(jwt, chemin, fetchImpl = fetch, { methode = 'GET', corps = {} } = {}) {
   const reponse = await fetchImpl(`${API}${chemin}`, {
     method: methode,
     headers: {
@@ -44,7 +44,7 @@ async function appelJwt(jwt, chemin, fetchImpl = fetch, { methode = 'GET' } = {}
       'user-agent': 'true-protocol',
       ...(methode === 'POST' ? { 'content-type': 'application/json' } : {}),
     },
-    ...(methode === 'POST' ? { body: '{}' } : {}),
+    ...(methode === 'POST' ? { body: JSON.stringify(corps) } : {}),
   });
   const texte = await reponse.text();
   let donnees = {};
@@ -66,6 +66,18 @@ export function videCache() {
   cache.clear();
 }
 
+async function demandeJeton(jwt, installationId, fetchImpl, corps) {
+  const jeton = await appelJwt(jwt, `/app/installations/${installationId}/access_tokens`, fetchImpl, { methode: 'POST', corps });
+  if (!jeton.token) throw new Error('Jeton d’installation absent de la réponse GitHub');
+  return jeton;
+}
+
+export async function jetonPourInstallation({ appId, clePrivee, installationId, repoId, fetchImpl = fetch }) {
+  const jwt = creeJwt({ appId, clePrivee });
+  const { token } = await demandeJeton(jwt, installationId, fetchImpl, { repository_ids: [repoId] });
+  return token;
+}
+
 export async function jetonInstallation({
   appId, clePrivee, repo, fetchImpl = fetch, maintenant = Date.now(),
 } = {}) {
@@ -77,8 +89,7 @@ export async function jetonInstallation({
   const installation = await appelJwt(jwt, `/repos/${repo}/installation`, fetchImpl);
   if (!installation.id) throw new Error(`Aucune installation de l’app sur ${repo}`);
 
-  const jeton = await appelJwt(jwt, `/app/installations/${installation.id}/access_tokens`, fetchImpl, { methode: 'POST' });
-  if (!jeton.token) throw new Error('Jeton d’installation absent de la réponse GitHub');
+  const jeton = await demandeJeton(jwt, installation.id, fetchImpl);
 
   const expiration = jeton.expires_at ? Date.parse(jeton.expires_at) : maintenant + 60 * 60 * 1000;
   cache.set(repo, { jeton: jeton.token, expire: expiration });
