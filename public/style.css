@@ -16,6 +16,11 @@ main { max-width: 1060px; margin: auto; padding: 48px 20px; }
   margin-bottom: 1.5rem;
 }
 .hero-topbar .eyebrow { margin: 0; }
+.hero-brand {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+}
 .hero-topbar .github-link {
   padding: .55rem .9rem;
   font-size: .92rem;
