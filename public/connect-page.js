@@ -236,7 +236,10 @@
   const directivesDetails = document.getElementById('directives-details');
   const directivesToggle = document.getElementById('directives-toggle');
 
-  if (estDemo && previewModeInput) previewModeInput.checked = false;
+  if (estDemo) {
+    if (window.parent !== window) document.body.classList.add('connect-page--embedded-demo');
+    if (previewModeInput) previewModeInput.checked = false;
+  }
   let apercuAvant = previewModeInput ? previewModeInput.checked !== false : true;
   let apercuEnAttente = null;
   let apercuUrl = null;
@@ -498,12 +501,13 @@
       piste.className = 'project-ideas-track';
       for (const [index, exemple] of [...exemples, exemples[0]].entries()) {
         const texte = document.createElement('span');
-        texte.textContent = exemple;
+        texte.textContent = `Directive: ${exemple}`;
         if (index === exemples.length) texte.setAttribute('aria-hidden', 'true');
         piste.append(texte);
       }
       directivesSummary.className = 'directives-summary project-ideas';
       directivesSummary.replaceChildren(piste);
+      directivesZone.className = 'directives-bar directives-bar--demo';
       if (directivesToggle) directivesToggle.hidden = true;
       directivesZone.hidden = false;
       return;
