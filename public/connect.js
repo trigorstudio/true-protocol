@@ -59,6 +59,7 @@
         if (demo) {
           params.set('demo', '1');
           if (this.lang) params.set('lang', this.lang);
+          if (this.getAttribute('data-theme') === 'light') params.set('theme', 'light');
         }
         else if (projet) params.set('project', projet);
         else if (repo) params.set('repo', repo);

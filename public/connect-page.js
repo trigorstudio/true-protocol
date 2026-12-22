@@ -52,6 +52,7 @@
     return `${owner}/${nom}`;
   }
   const estDemo = params.get('demo') === '1';
+  if (estDemo && params.get('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light');
   const lang = params.get('lang');
   const languesApercu = window.TruePreviewTranslations;
   const locale = estDemo && languesApercu && Object.hasOwn(languesApercu, lang) ? languesApercu[lang] : null;
@@ -251,7 +252,7 @@
     document.getElementById('connect-heading').textContent = locale.heading;
     document.getElementById('connect-loading-label').textContent = locale.loading;
     promptElement.placeholder = locale.prompt;
-    promptElement.setAttribute('aria-label', locale.promptLabel);
+    promptElement.setAttribute('aria-label', locale.prompt);
   }
   let apercuAvant = previewModeInput ? previewModeInput.checked !== false : true;
   let apercuEnAttente = null;
@@ -510,16 +511,22 @@
         'un guide collaboratif de droit numérique',
         'un catalogue de données publiques locales',
       ];
+      const prefixe = document.createElement('span');
+      prefixe.className = 'project-ideas-prefix';
+      prefixe.textContent = traduire('directive', 'Votre directive:');
+      const fenetre = document.createElement('span');
+      fenetre.className = 'project-ideas-window';
       const piste = document.createElement('span');
       piste.className = 'project-ideas-track';
       for (const [index, exemple] of [...exemples, exemples[0]].entries()) {
         const texte = document.createElement('span');
-        texte.textContent = `${traduire('directive', 'Directive: ')}${exemple}`;
+        texte.textContent = exemple;
         if (index === exemples.length) texte.setAttribute('aria-hidden', 'true');
         piste.append(texte);
       }
       directivesSummary.className = 'directives-summary project-ideas';
-      directivesSummary.replaceChildren(piste);
+      fenetre.append(piste);
+      directivesSummary.replaceChildren(prefixe, fenetre);
       directivesZone.className = 'directives-bar directives-bar--demo';
       if (directivesToggle) directivesToggle.hidden = true;
       directivesZone.hidden = false;
