@@ -116,9 +116,11 @@
         text.className = 'cfg-flag-text';
 
         const strong = document.createElement('strong');
+        strong.dataset.i18n = d.id;
         strong.textContent = d.libelle;
 
         const ex = document.createElement('small');
+        ex.dataset.i18n = `${d.id}Hint`;
         ex.textContent = d.exemple;
 
         text.append(strong, ex);
@@ -172,6 +174,7 @@
 
     copyBtn?.addEventListener('click', async () => {
       const md = genereTrueMd(lireConfig());
+      if (window.TrueSiteI18n) return window.TrueSiteI18n.copy(copyBtn, md);
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(md);
       }

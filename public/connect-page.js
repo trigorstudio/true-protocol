@@ -52,6 +52,10 @@
     return `${owner}/${nom}`;
   }
   const estDemo = params.get('demo') === '1';
+  const lang = params.get('lang');
+  const languesApercu = window.TruePreviewTranslations;
+  const locale = estDemo && languesApercu && Object.hasOwn(languesApercu, lang) ? languesApercu[lang] : null;
+  const traduire = (cle, francais) => locale?.[cle] ?? francais;
   const brutParam = estDemo ? '' : (params.get('project') || params.get('repo') || '');
   const repoNormalise = normaliseRepoClient(brutParam);
   const projectId = params.get('project')
@@ -103,7 +107,7 @@
     memoriser = true;
     ecrireStockage('');
     renderKeyZone(true);
-    setStatus('Clé effacée de ce navigateur.', '');
+    setStatus(traduire('forgotten', 'Clé effacée de ce navigateur.'), '');
   }
 
   function encodeBase64Url(bytes) {
@@ -241,11 +245,19 @@
     if (window.parent !== window) document.body.classList.add('connect-page--embedded-demo');
     if (previewModeInput) previewModeInput.checked = false;
   }
+  if (locale) {
+    document.documentElement.lang = lang;
+    document.title = locale.heading;
+    document.getElementById('connect-heading').textContent = locale.heading;
+    document.getElementById('connect-loading-label').textContent = locale.loading;
+    promptElement.placeholder = locale.prompt;
+    promptElement.setAttribute('aria-label', locale.promptLabel);
+  }
   let apercuAvant = previewModeInput ? previewModeInput.checked !== false : true;
   let apercuEnAttente = null;
   let apercuUrl = null;
 
-  repoElement.textContent = estDemo ? 'votre repo github' : repo || projectId || 'projet non configuré';
+  repoElement.textContent = estDemo ? traduire('repo', 'votre dépôt GitHub') : repo || projectId || 'projet non configuré';
 
   function renderKeyZone(editing = false) {
     keyZone.textContent = '';
@@ -255,13 +267,13 @@
       const box = document.createElement('button');
       box.type = 'button';
       box.className = 'secure-key-box';
-      box.innerHTML = `${lockIcon}<span><strong>OpenRouter key secured</strong> <small>· Cliquer pour modifier la clé</small></span>`;
+      box.innerHTML = `${lockIcon}<span><strong>${traduire('secured', 'Clé OpenRouter sécurisée')}</strong> <small>· ${traduire('editKey', 'Cliquer pour modifier la clé')}</small></span>`;
       box.addEventListener('click', () => renderKeyZone(true));
 
       const oublierBouton = document.createElement('button');
       oublierBouton.type = 'button';
       oublierBouton.className = 'forget-key';
-      oublierBouton.textContent = 'Oublier la clé';
+      oublierBouton.textContent = traduire('forget', 'Oublier la clé');
       oublierBouton.addEventListener('click', oublier);
       barre.append(box, oublierBouton);
       keyZone.append(barre);
@@ -274,18 +286,18 @@
     input.id = 'openrouter-key';
     input.type = 'password';
     input.autocomplete = 'off';
-    input.placeholder = 'Clé OpenRouter (sk-or-…)';
+    input.placeholder = traduire('key', 'Clé OpenRouter (sk-or-…)');
     input.value = openRouterKey;
 
     const separateur = document.createElement('span');
     separateur.className = 'key-separator';
-    separateur.textContent = 'ou';
+    separateur.textContent = traduire('or', 'ou');
 
     const oauthBtn = document.createElement('button');
     oauthBtn.type = 'button';
     oauthBtn.id = 'connect-openrouter';
     oauthBtn.className = 'openrouter-connect-btn';
-    oauthBtn.textContent = 'Connect with OpenRouter';
+    oauthBtn.textContent = traduire('signIn', 'Connexion avec OpenRouter');
     oauthBtn.addEventListener('click', demarrerConnexionOpenRouter);
 
     const options = document.createElement('label');
@@ -302,7 +314,7 @@
         ecrireStockage(openRouterKey);
       }
     });
-    options.append(case1, document.createTextNode(' Se souvenir de la clé sur ce navigateur'));
+    options.append(case1, document.createTextNode(` ${traduire('remember', 'Se souvenir de la clé sur ce navigateur')}`));
 
     const syncKey = (strict = false) => {
       const valeur = input.value.trim();
@@ -314,14 +326,14 @@
         return false;
       }
       if (!/^sk-or-[A-Za-z0-9_-]{8,}$/.test(valeur)) {
-        if (strict) setStatus('Cette clé ne ressemble pas à une clé OpenRouter (elle commence par sk-or-).', 'error');
+        if (strict) setStatus(traduire('invalidKey', 'Cette clé ne ressemble pas à une clé OpenRouter (elle commence par sk-or-).'), 'error');
         return false;
       }
       openRouterKey = valeur;
       origine = memoriser ? 'navigateur' : 'session';
       ecrireStockage(valeur);
       if (strict) {
-        setStatus(memoriser ? 'Clé mémorisée sur ce navigateur.' : 'Clé enregistrée pour cette session.', 'ok');
+        setStatus(memoriser ? traduire('browserSaved', 'Clé mémorisée sur ce navigateur.') : traduire('sessionSaved', 'Clé enregistrée pour cette session.'), 'ok');
         renderKeyZone();
       }
       return true;
@@ -490,11 +502,11 @@
     if (!directivesZone) return;
     if (estDemo) {
       if (!directivesSummary) return;
-      const exemples = [
-        'une map de jeu vidéo RPG monde ouvert',
-        'une webapp OSINT collaborative',
+      const exemples = locale?.ideas ?? [
+        'une carte de jeu de rôle en monde ouvert',
+        'une application collaborative de recherche en sources ouvertes',
         'une méta-analyse scientifique sur le cancer du sein',
-        'un atlas open source de la biodiversité',
+        'un atlas à code ouvert de la biodiversité',
         'un guide collaboratif de droit numérique',
         'un catalogue de données publiques locales',
       ];
@@ -502,7 +514,7 @@
       piste.className = 'project-ideas-track';
       for (const [index, exemple] of [...exemples, exemples[0]].entries()) {
         const texte = document.createElement('span');
-        texte.textContent = `Directive: ${exemple}`;
+        texte.textContent = `${traduire('directive', 'Directive: ')}${exemple}`;
         if (index === exemples.length) texte.setAttribute('aria-hidden', 'true');
         piste.append(texte);
       }
@@ -541,9 +553,9 @@
   function majModeApercu() {
     apercuAvant = previewModeInput ? Boolean(previewModeInput.checked) : true;
     if (previewModeLabel) {
-      previewModeLabel.textContent = apercuAvant ? 'Aperçu avant ajout' : 'Preview avant ajout';
+      previewModeLabel.textContent = traduire('preview', 'Aperçu avant ajout');
     }
-    if (workLabel) workLabel.textContent = apercuAvant ? 'Voir l’aperçu' : 'Contribute';
+    if (workLabel) workLabel.textContent = apercuAvant ? traduire('viewPreview', 'Voir l’aperçu') : traduire('contribute', 'Contribuer');
   }
 
   function scopedCss(css, prefixe) {
@@ -660,7 +672,8 @@
   function majBoutonHistorique() {
     if (!historyToggle) return;
     const n = historique.length;
-    historyToggle.textContent = n ? `Historique (${n})` : 'Historique';
+    const titre = traduire('history', 'Historique');
+    historyToggle.textContent = n ? `${titre} (${n})` : titre;
     historyToggle.className = n ? 'history-toggle has-items' : 'history-toggle';
   }
 
@@ -686,14 +699,14 @@
     const head = document.createElement('div');
     head.className = 'history-head';
     const titre = document.createElement('strong');
-    titre.textContent = `Historique (${historique.length})`;
+    titre.textContent = `${traduire('history', 'Historique')} (${historique.length})`;
     const actionsHead = document.createElement('div');
     actionsHead.className = 'history-head-actions';
     if (historique.length) {
       const vider = document.createElement('button');
       vider.type = 'button';
       vider.className = 'history-clear';
-      vider.textContent = 'Vider';
+      vider.textContent = traduire('clearHistory', 'Vider');
       vider.addEventListener('click', () => {
         historique = [];
         ecrireHistorique([]);
@@ -705,7 +718,7 @@
     const fermer = document.createElement('button');
     fermer.type = 'button';
     fermer.className = 'history-close';
-    fermer.textContent = 'Fermer';
+    fermer.textContent = traduire('close', 'Fermer');
     fermer.addEventListener('click', () => {
       historyZone.hidden = true;
       historyToggle?.setAttribute('aria-expanded', 'false');
@@ -716,7 +729,7 @@
     if (!historique.length) {
       const vide = document.createElement('p');
       vide.className = 'history-empty';
-      vide.textContent = 'Aucun envoi enregistré pour l’instant.';
+      vide.textContent = traduire('emptyHistory', 'Aucun envoi enregistré pour l’instant.');
       historyZone.replaceChildren(head, vide);
       return;
     }
@@ -1094,12 +1107,13 @@
         ecrireStockage(saisie);
         renderKeyZone();
       } else if (saisie) {
-        return setStatus('Cette clé ne ressemble pas à une clé OpenRouter (elle commence par sk-or-).', 'error');
+        return setStatus(traduire('invalidKey', 'Cette clé ne ressemble pas à une clé OpenRouter (elle commence par sk-or-).'), 'error');
       } else {
-        return setStatus('Ajoutez d’abord votre clé OpenRouter ou cliquez sur Connect with OpenRouter.', 'error');
+        return setStatus(traduire('keyNeeded', 'Ajoutez d’abord votre clé OpenRouter ou cliquez sur « Connexion avec OpenRouter ».'), 'error');
       }
     }
-    if (!projectId) return setStatus('Indiquez l’identifiant d’un projet enregistré dans le snippet.', 'error');
+    if (estDemo) return setStatus(traduire('demoOnly', 'Ceci est une démonstration. Pour contribuer, ouvrez le module sur un projet configuré.'), 'error');
+    if (!projectId) return setStatus('Indiquez l’identifiant d’un projet enregistré dans le code à intégrer.', 'error');
     if (intention.length < 3) return setStatus('Décrivez ce que vous voulez construire.', 'error');
 
     effaceApercu();

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src blob:; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Contribute with TRUE Protocol</title>
+  <title>Contribuer avec TRUE Protocol</title>
   <link rel="icon" type="image/svg+xml" href="/logo.svg">
   <link rel="stylesheet" href="/style.css">
 </head>
@@ -13,12 +13,12 @@
   <div id="connect-loader" class="connect-loader" role="status" aria-live="polite">
     <div class="connect-spinner" aria-hidden="true"></div>
     <strong>TRUE protocol</strong>
-    <span>Préparation de la session…</span>
+    <span id="connect-loading-label">Préparation de la session…</span>
   </div>
 
   <div id="connect-content" hidden>
     <header class="connect-head">
-      <h1><svg class="connect-logo" width="20" height="20" viewBox="0 0 100 100" fill="#79FFE1" aria-hidden="true"><path id="connect-logo-mark" d="M25 8H69L94 33V70L69 94H25L6 74V41H38V84.4H52V74.6H66.7L80 61.3V39.6L66 25.6H9.8ZM52 41V59.2H61.1L64.6 55.7V45.9L59.7 41Z"/></svg>Contribute with TRUE Protocol</h1>
+      <h1><svg class="connect-logo" width="20" height="20" viewBox="0 0 100 100" fill="#79FFE1" aria-hidden="true"><path id="connect-logo-mark" d="M25 8H69L94 33V70L69 94H25L6 74V41H38V84.4H52V74.6H66.7L80 61.3V39.6L66 25.6H9.8ZM52 41V59.2H61.1L64.6 55.7V45.9L59.7 41Z"/></svg><span id="connect-heading">Contribuer avec TRUE Protocol</span></h1>
       <span id="repo" class="repo-badge">projet non configuré</span>
     </header>
 
@@ -46,7 +46,7 @@
       </label>
       <div class="connect-actions-right">
         <button id="history-toggle" class="history-toggle" type="button" aria-expanded="false">Historique</button>
-        <button id="work" class="work-button" type="button"><svg class="connect-logo" width="16" height="16" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><use href="#connect-logo-mark"/></svg><span id="work-label">Contribute</span></button>
+        <button id="work" class="work-button" type="button"><svg class="connect-logo" width="16" height="16" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><use href="#connect-logo-mark"/></svg><span id="work-label">Contribuer</span></button>
       </div>
     </div>
     <div id="status" class="status" aria-live="polite"></div>
@@ -54,6 +54,7 @@
     <section id="history-zone" class="history-zone" hidden aria-live="polite"></section>
   </div>
 </main>
+<script src="/preview-translations.js"></script>
 <script src="/connect-page.js"></script>
 </body>
 </html>
