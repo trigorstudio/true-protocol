@@ -224,6 +224,7 @@
   const keyZone = document.getElementById('key-zone');
   const promptElement = document.getElementById('prompt');
   const workButton = document.getElementById('work');
+  const workLabel = document.getElementById('work-label');
   const statusElement = document.getElementById('status');
   const previewModeInput = document.getElementById('preview-mode');
   const previewModeLabel = document.getElementById('preview-mode-label');
@@ -542,7 +543,7 @@
     if (previewModeLabel) {
       previewModeLabel.textContent = apercuAvant ? 'Aperçu avant ajout' : 'Preview avant ajout';
     }
-    workButton.textContent = apercuAvant ? 'Voir l’aperçu' : 'Contribute';
+    if (workLabel) workLabel.textContent = apercuAvant ? 'Voir l’aperçu' : 'Contribute';
   }
 
   function scopedCss(css, prefixe) {
@@ -1179,6 +1180,13 @@
   function afficherInterface() {
     if (connectLoader) connectLoader.hidden = true;
     if (connectContent) connectContent.hidden = false;
+    if (estDemo && window.parent !== window && typeof ResizeObserver === 'function') {
+      const shell = document.querySelector('.connect-shell');
+      new ResizeObserver(() => {
+        const height = Math.ceil(shell.getBoundingClientRect().height);
+        window.parent.postMessage({ type: 'true:demo-height', height }, '*');
+      }).observe(shell);
+    }
   }
 
   majModeApercu();
