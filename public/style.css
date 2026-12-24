@@ -592,6 +592,18 @@ pre { white-space: pre-wrap; background: #080c12; border-radius: 10px; padding: 
   background: radial-gradient(circle at top, #13251f 0, #090b10 45%);
 }
 .connect-page--embedded-demo { overflow: hidden; }
+.demo-notice {
+  margin: .65rem 0;
+  padding: .55rem .7rem;
+  border: 1px solid #448d7b;
+  border-radius: 8px;
+  background: #112c29;
+  color: #a5f5da;
+  font-size: .85rem;
+  font-weight: 700;
+}
+[data-theme="light"] .demo-notice { background: var(--light-mint); color: var(--light-brand); }
+.connect-page--demo :is(button, input, textarea):disabled { cursor: not-allowed; }
 .connect-shell {
   max-width: 500px;
   padding: 14px 16px 16px;

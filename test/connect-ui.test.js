@@ -99,7 +99,7 @@ test('le sélecteur de langue est entre le thème et GitHub et les catalogues co
   }
   const previewKeys = ['heading', 'loading', 'repo', 'key', 'or', 'signIn', 'remember', 'prompt',
     'preview', 'history', 'contribute', 'viewPreview', 'directive', 'secured', 'editKey', 'forget', 'forgotten', 'invalidKey',
-    'keyNeeded', 'browserSaved', 'sessionSaved', 'demoOnly', 'clearHistory', 'close', 'emptyHistory'];
+    'keyNeeded', 'browserSaved', 'sessionSaved', 'demoNotice', 'clearHistory', 'close', 'emptyHistory'];
   for (const lang of languages.slice(1)) {
     const preview = previewTranslations[lang];
     assert.deepEqual(preview.heading, translations.widgetButton[languages.indexOf(lang) - 1]);
@@ -1119,7 +1119,7 @@ test('le configurateur true.md fournit un exemple par drapeau et génère un fic
   assert.match(parsedYolo.interdictions, /Aucune pub/);
 });
 
-test('en mode démo (?demo=1), la fenêtre affiche un texte neutre sans charger publictest_true', async () => {
+test('en mode démo, la fenêtre avertit et ne lit aucune clé ni ne s’authentifie ou ne soumet de contribution', async () => {
   function makeEl(tag) {
     const listeners = new Map();
     return {
@@ -1137,20 +1137,26 @@ test('en mode démo (?demo=1), la fenêtre affiche un texte neutre sans charger 
       replaceChildren(...nodes) { this.children = [...nodes]; },
       setAttribute(k, v) { this.attributes.set(k, v); },
       addEventListener(type, fn) { listeners.set(type, fn); },
+      trigger(type, event = {}) { return listeners.get(type)?.(event); },
     };
   }
   const ids = new Map([
     'connect-loader', 'connect-content', 'repo', 'key-zone', 'prompt', 'work', 'status',
     'ctx-zone', 'ctx-state', 'preview-mode', 'preview-mode-label', 'preview-zone',
-    'history-toggle', 'history-zone',
+    'history-toggle', 'history-zone', 'demo-notice',
     'directives-zone', 'directives-summary', 'directives-badges', 'directives-details', 'directives-toggle',
   ].map((id) => [id, makeEl('div')]));
   ids.get('preview-mode').checked = true;
+  ids.get('demo-notice').hidden = true;
+  ids.get('demo-notice').textContent = 'Démo — aucune contribution ne sera envoyée';
   ids.set('work-label', makeEl('span'));
+  const storageReads = [];
   const unavailableStorage = {
-    getItem() { throw new Error('Storage unavailable in the sandbox'); },
+    getItem(key) { storageReads.push(key); return 'fake-test-value'; },
   };
-  let fetchCalled = false;
+  const requests = [];
+  const search = '?demo=1&theme=light&project=publictest_true&code=test-code';
+  const location = { search, href: 'https://true-protocol.vercel.app/connect.html' + search };
   const bodyClasses = new Set();
   const mesures = [];
   const documentRoot = makeEl('html');
@@ -1159,7 +1165,7 @@ test('en mode démo (?demo=1), la fenêtre affiche un texte neutre sans charger 
   const shell = { getBoundingClientRect: () => ({ height }) };
   runInNewContext(connectPageScript, {
     window: {
-      location: { search: '?demo=1&theme=light', href: 'https://true-protocol.vercel.app/connect.html?demo=1&theme=light' },
+      location,
       parent: { postMessage: (message) => mesures.push(message) },
       sessionStorage: unavailableStorage,
       localStorage: unavailableStorage,
@@ -1184,14 +1190,17 @@ test('en mode démo (?demo=1), la fenêtre affiche un texte neutre sans charger 
         onResize();
       }
     },
-    fetch: async () => { fetchCalled = true; return { ok: true, json: async () => ({}) }; },
+    fetch: async (url) => { requests.push(url); return { ok: true, json: async () => ({}) }; },
     URL,
     URLSearchParams,
     setTimeout,
   });
 
   await new Promise((r) => setTimeout(r, 15));
-  assert.equal(fetchCalled, false, 'ne doit pas charger publictest_true en mode démo');
+  assert.deepEqual(requests, [], 'la démo ne charge pas le dépôt et ne traite pas le code OAuth');
+  assert.deepEqual(storageReads, []);
+  assert.equal(ids.get('demo-notice').hidden, false);
+  assert.equal(ids.get('demo-notice').textContent, 'Démo — aucune contribution ne sera envoyée');
   assert.equal(bodyClasses.has('connect-page--embedded-demo'), true);
   assert.equal(documentRoot.attributes.get('data-theme'), 'light');
   height = 362;
@@ -1226,4 +1235,15 @@ test('en mode démo (?demo=1), la fenêtre affiche un texte neutre sans charger 
   assert.equal(ids.get('preview-mode-label').textContent, 'Aperçu avant ajout');
   assert.equal(ids.get('work-label').textContent, 'Contribuer');
   assert.equal(ids.get('prompt').value, '');
+  for (const control of [keyInput, oauthButton, ids.get('prompt'), ids.get('work'), ids.get('preview-mode'), ids.get('history-toggle')]) {
+    assert.equal(control.disabled, true);
+  }
+  assert.equal(keyInput.value, '');
+  keyInput.value = 'sk-or-fake-demo-test';
+  await keyInput.trigger('input');
+  await oauthButton.trigger('click');
+  ids.get('prompt').value = 'Une contribution de test';
+  await ids.get('work').trigger('click');
+  assert.deepEqual(requests, [], 'même déclenchés par script, les contrôles démo ne soumettent rien');
+  assert.equal(location.href, 'https://true-protocol.vercel.app/connect.html' + search);
 });
