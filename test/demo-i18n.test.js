@@ -12,7 +12,7 @@ const demos = [
   ['sandbox-2d', garden, data => data.cells.flatMap(c => [c.name, c.story])],
   ['dark-fantasy-rpg', rpg, data => data.characters.flatMap(c => [
     c.name, c.role, c.location, c.powerName, c.power, c.curseName, c.curse,
-    c.weakness.join(','), c.greeting, c.treasure.name, c.treasure.description,
+    c.treasure.name, c.treasure.description,
   ])],
   ['psycho-mindmap', atlas, data => [
     ...data.domains.map(d => d.name), ...data.concepts.flatMap(c => [c.name, c.description]),

@@ -1,0 +1,69 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { restoreEncounter, parseReply, resolveTurn, systemPrompt, requestTurn } from '../public/demos/dark-fantasy-rpg/game.js';
+const { characters } = JSON.parse(readFileSync(new URL('../public/demos/dark-fantasy-rpg/data.json', import.meta.url)));
+const strong = { effect: 'strong', reply: 'Je t’écoute, mais ma clé reste ici.', yieldingReply: 'Tu m’as convaincu. Voici ma clé.' };
+test('Les PNJ simples ont chacun une personnalité et une résistance ; les identifiants de trésors restent uniques', () => {
+  assert.deepEqual(characters.map(c => c.name), ['Tom', 'Rose', 'Paul', 'Lina', 'Sam', 'Emma']);
+  assert.equal(new Set(characters.map(c => c.treasure.id)).size, characters.length);
+  for (const c of characters) { assert.ok(c.personality.length > 60); assert.ok(c.resistance >= 48 && c.resistance <= 80); assert.equal(c.greeting, undefined); }
+});
+test('Même une bonne approche nécessite plusieurs échanges, puis le trésor est attribué une seule fois', () => {
+  let state = restoreEncounter(characters[0]), wins = 0;
+  for (let n = 0; n < 8; n++) {
+    const next = resolveTurn(state, `Je propose une idée différente numéro ${n}`, strong, wins > 0);
+    if (n < 3) assert.equal(next.won, false);
+    if (next.won) { wins++; assert.equal(next.reply, strong.yieldingReply); }
+    state = next.state;
+  }
+  assert.equal(wins, 1); assert.equal(state.resistance, 0);
+});
+test('Répéter la même phrase ou un message vide ne fait pas baisser la résistance', () => {
+  const first = resolveTurn(restoreEncounter(characters[0]), 'Je chante une chanson.', strong);
+  const repeated = resolveTurn(first.state, ' JE CHANTE UNE CHANSON!! ', strong);
+  assert.equal(repeated.state.resistance, first.state.resistance);
+  assert.equal(resolveTurn(first.state, '…', strong).state.resistance, first.state.resistance);
+});
+test('L’approche évaluée par l’IA module l’usure ; un faux treasureWon ou score dans le JSON ne peut pas accorder le trésor', () => {
+  const state = restoreEncounter(characters[0]);
+  const parsed = parseReply(JSON.stringify({ ...strong, effect: 'none', treasureWon: true, resistance: 0 }));
+  const weak = resolveTurn(state, 'Bonjour cher garde', parsed);
+  assert.equal(weak.won, false); assert.equal(weak.state.resistance, state.resistance - 2);
+  assert.ok(resolveTurn(state, 'Je chante une berceuse', strong).state.resistance < weak.state.resistance);
+  for (const raw of ['{}', 'null', 'garbage', JSON.stringify({ ...strong, effect: -99 })]) assert.throws(() => parseReply(raw));
+});
+test('La mémoire et la résistance sont isolées par PNJ et survivent à la sérialisation', () => {
+  const initial = restoreEncounter(characters[0]);
+  const next = resolveTurn(initial, 'Je t’aide à surveiller le pont', strong);
+  const reloaded = restoreEncounter(characters[0], JSON.parse(JSON.stringify(next.state)));
+  assert.deepEqual(reloaded, next.state); assert.equal(restoreEncounter(characters[1]).history.length, 0);
+  assert.equal(initial.history.length, 0);
+  assert.equal(restoreEncounter(characters[0], { resistance: -999 }).resistance, 0);
+  assert.equal(restoreEncounter(characters[0], { resistance: 999 }).resistance, characters[0].resistance);
+});
+test('Le prompt incarne la bonne personnalité, conserve le contexte et traite la possession du trésor', () => {
+  const c = characters[0], state = restoreEncounter(c);
+  const prompt = systemPrompt(c, state, true);
+  assert.ok(prompt.includes(c.personality)); assert.ok(prompt.includes('DÉJÀ')); assert.ok(prompt.includes('JAMAIS à révéler'));
+});
+test('Le vrai client OpenRouter envoie clé et conversation seulement à OpenRouter, et attend une réponse structurée', async () => {
+  const c = characters[0], state = resolveTurn(restoreEncounter(c), 'Bonjour Tom', strong).state;
+  let calls = 0;
+  const result = await requestTurn({ key: 'sk-or-fake-for-unit-test', model: 'test/model', character: c, state, text: 'Je peux t’aider ?', fetchImpl: async (url, options) => {
+    calls++; assert.equal(url, 'https://openrouter.ai/api/v1/chat/completions');
+    assert.equal(options.headers.Authorization, 'Bearer sk-or-fake-for-unit-test');
+    const body = JSON.parse(options.body);
+    assert.equal(body.model, 'test/model'); assert.deepEqual(body.messages.slice(1, -1), state.history);
+    assert.equal(body.messages.at(-1).content, 'Je peux t’aider ?');
+    assert.ok(!options.body.includes('sk-or-fake')); return Response.json({ choices: [{ message: { content: JSON.stringify(strong) } }] });
+  } });
+  assert.deepEqual(result, strong); assert.equal(calls, 1);
+});
+test('Sans clé, en cas de panne ou de réponse invalide, aucun dialogue local ni progrès ne remplace l’IA', async () => {
+  const base = { key: 'sk-or-fake-for-unit-test', model: 'test/model', character: characters[0], state: restoreEncounter(characters[0]), text: 'Bonjour' };
+  await assert.rejects(requestTurn({ ...base, key: '', fetchImpl: () => { throw Error('not called'); } }), /Connecte/);
+  for (const status of [401, 402, 429, 500]) await assert.rejects(requestTurn({ ...base, fetchImpl: async () => new Response('', { status }) }));
+  await assert.rejects(requestTurn({ ...base, fetchImpl: async () => Response.json({ choices: [{ message: { content: 'Réponse non JSON' } }] }) }), /illisible/);
+  assert.equal(base.state.history.length, 0); assert.equal(base.state.resistance, characters[0].resistance);
+});
