@@ -1,8 +1,172 @@
-{"characters":[
-{"id":"lysandre","name":"Lysandre, le Veilleur","role":"Gardien sans sommeil","location":"Le pont des cendres","color":"#7f96a1","accent":"#bfbd94","powerName":"L’œil immobile","power":"Il entrevoit le prochain geste de quiconque le regarde dans les yeux.","curseName":"L’angle mort","curse":"Sa vision disparaît quand il entend une mélodie chantée à voix basse.","weakness":["chanter","mélodie","chanson","fredonne"],"greeting":"Encore un voyageur. Je vois déjà ta main se tendre. Mais sais-tu ce que tu cherches ?","sprite":"assets/lysandre.svg","treasure":{"id":"cle-aube","name":"La Clé de l’aube","kind":"key","sprite":"assets/cle-aube.svg","description":"Ouvre une porte oubliée, une seule fois par aurore."}},
-{"id":"morwen","name":"Morwen des Ronces","role":"Herboriste des morts","location":"La forêt des murmures","color":"#788d6b","accent":"#d9b3a0","powerName":"La sève souveraine","power":"Elle commande aux racines, qui la protègent et immobilisent les intrus.","curseName":"Le prix du sel","curse":"Le sel rompt son lien aux plantes et rend ses racines inoffensives.","weakness":["sel","salé","salière"],"greeting":"Ne marche pas sur les jeunes pousses. Elles se souviennent de tous les pas.","sprite":"assets/morwen.svg","treasure":{"id":"coeur-ambre","name":"Le Cœur d’ambre","kind":"heart","sprite":"assets/coeur-ambre.svg","description":"Conserve le souvenir d’un être cher dans sa lumière dorée."}},
-{"id":"osric","name":"Osric le Creux","role":"Chevalier du dernier serment","location":"Les marches de la citadelle","color":"#95959c","accent":"#b78981","powerName":"L’armure inviolée","power":"Aucune lame ne peut traverser son armure tant qu’il tient sa promesse.","curseName":"La parole liée","curse":"Il doit honorer toute promesse qu’il fait, même obtenue par la ruse.","weakness":["promet","serment","parole","jure"],"greeting":"Je garde ce seuil. Je l’ai juré. N’ajoute pas ton nom à ceux que je regrette.","sprite":"assets/osric.svg","treasure":{"id":"couronne-vide","name":"La Couronne vide","kind":"crown","sprite":"assets/couronne-vide.svg","description":"Celui qui la porte entend les conseils des souverains disparus."}},
-{"id":"neris","name":"Néris des Miroirs","role":"Marchande d’identités","location":"Le marché sous la lune","color":"#9e7b9c","accent":"#b8c9ca","powerName":"Mille visages","power":"Elle prend l’apparence et la voix de toute personne qu’elle a rencontrée.","curseName":"Le reflet sincère","curse":"Un miroir révèle son vrai visage et l’empêche de mentir.","weakness":["miroir","reflet","glace","réfléch"],"greeting":"Ce visage te plaît ? Il appartenait à quelqu’un de très honnête. Je crois.","sprite":"assets/neris.svg","treasure":{"id":"miroir-brume","name":"Le Miroir de brume","kind":"mirror","sprite":"assets/miroir-brume.svg","description":"Montre un chemin possible, jamais une certitude."}},
-{"id":"tibor","name":"Tibor le Sonneur","role":"Passeur de tempêtes","location":"Le clocher noyé","color":"#9b8869","accent":"#b5cfcd","powerName":"La voix du tonnerre","power":"Son cri peut repousser une troupe entière et briser la pierre.","curseName":"La soif de silence","curse":"Un peu d’eau fraîche offerte volontairement lui rend sa voix humaine et calme sa fureur.","weakness":["eau","boire","gourde","source"],"greeting":"PARLE PLUS FORT. Ou plus doucement. J’ai oublié la différence.","sprite":"assets/tibor.svg","treasure":{"id":"cloche-silence","name":"La Cloche du silence","kind":"bell","sprite":"assets/cloche-silence.svg","description":"Accorde une minute de silence absolu à celui qui la fait tinter."}},
-{"id":"vesper","name":"Vesper, l’Archiviste","role":"Voleuse de souvenirs","location":"La bibliothèque sans portes","color":"#777b9c","accent":"#d4b481","powerName":"L’encre des esprits","power":"Elle peut lire un souvenir et l’effacer du regard de celui qui le porte.","curseName":"Le conte inachevé","curse":"Elle ne peut interrompre une histoire inconnue ; sa magie s’arrête tant qu’elle écoute.","weakness":["histoire","conte","raconte","il était"],"greeting":"Tu as un beau souvenir dans les yeux. Voudrais-tu l’échanger contre quelque chose de moins lourd ?","sprite":"assets/vesper.svg","treasure":{"id":"livre-absents","name":"Le Livre des absents","kind":"book","sprite":"assets/livre-absents.svg","description":"Ses pages retrouvent le nom des choses que tout le monde a oubliées."}}
-]}
+{
+  "characters": [
+    {
+      "id": "lysandre",
+      "name": "Tom",
+      "role": "Garde du pont",
+      "location": "Le pont",
+      "color": "#7f96a1",
+      "accent": "#bfbd94",
+      "powerName": "Prévoir les gestes",
+      "power": "Il devine ton prochain geste.",
+      "curseName": "Une chanson le trouble",
+      "curse": "Une mélodie lui fait perdre sa concentration.",
+      "weakness": [
+        "chanter",
+        "mélodie",
+        "chanson",
+        "fredonne"
+      ],
+      "sprite": "assets/lysandre.svg",
+      "treasure": {
+        "id": "cle-aube",
+        "name": "La clé magique",
+        "kind": "key",
+        "sprite": "assets/cle-aube.svg",
+        "description": "Ouvre une porte oubliée, une seule fois par aurore."
+      },
+      "personality": "Méfiant mais gentil, il garde le pont depuis des années et se sent seul. Il aime les chansons de voyage. Il respecte un visiteur patient qui prend le temps de lui parler, mais se braque si on le menace.",
+      "resistance": 56
+    },
+    {
+      "id": "morwen",
+      "name": "Rose",
+      "role": "Jardinière",
+      "location": "La forêt",
+      "color": "#788d6b",
+      "accent": "#d9b3a0",
+      "powerName": "Commander aux plantes",
+      "power": "Ses racines attrapent les intrus.",
+      "curseName": "Elle craint le sel",
+      "curse": "Le sel affaiblit ses plantes.",
+      "weakness": [
+        "sel",
+        "salé",
+        "salière"
+      ],
+      "sprite": "assets/morwen.svg",
+      "treasure": {
+        "id": "coeur-ambre",
+        "name": "Le cœur doré",
+        "kind": "heart",
+        "sprite": "assets/coeur-ambre.svg",
+        "description": "Conserve le souvenir d’un être cher dans sa lumière dorée."
+      },
+      "personality": "Douce avec les plantes, sèche avec ceux qui les abîment. Elle rêve de réparer son jardin. Une aide sincère ou une idée pour protéger ses fleurs peut gagner sa confiance. Elle déteste qu’on piétine ses semis.",
+      "resistance": 64
+    },
+    {
+      "id": "osric",
+      "name": "Paul",
+      "role": "Chevalier",
+      "location": "Le château",
+      "color": "#95959c",
+      "accent": "#b78981",
+      "powerName": "Une armure solide",
+      "power": "Aucune épée ne traverse son armure.",
+      "curseName": "Il tient toujours parole",
+      "curse": "Il doit respecter ses promesses, même maladroites.",
+      "weakness": [
+        "promet",
+        "serment",
+        "parole",
+        "jure"
+      ],
+      "sprite": "assets/osric.svg",
+      "treasure": {
+        "id": "couronne-vide",
+        "name": "La couronne",
+        "kind": "crown",
+        "sprite": "assets/couronne-vide.svg",
+        "description": "Celui qui la porte entend les conseils des souverains disparus."
+      },
+      "personality": "Poli, fier et un peu naïf. Il prend les serments au sérieux et aime les défis honnêtes. Il peut être convaincu par un engagement précis ou piégé par une promesse bien formulée. Il ne promet pas de donner sa couronne au premier venu.",
+      "resistance": 68
+    },
+    {
+      "id": "neris",
+      "name": "Lina",
+      "role": "Marchande",
+      "location": "Le marché",
+      "color": "#9e7b9c",
+      "accent": "#b8c9ca",
+      "powerName": "Changer de visage",
+      "power": "Elle peut prendre le visage de quelqu’un d’autre.",
+      "curseName": "Le miroir dit vrai",
+      "curse": "Devant un miroir, elle ne peut plus mentir.",
+      "weakness": [
+        "miroir",
+        "reflet",
+        "glace",
+        "réfléch"
+      ],
+      "sprite": "assets/neris.svg",
+      "treasure": {
+        "id": "miroir-brume",
+        "name": "Le miroir magique",
+        "kind": "mirror",
+        "sprite": "assets/miroir-brume.svg",
+        "description": "Montre un chemin possible, jamais une certitude."
+      },
+      "personality": "Joueuse et bavarde, elle adore marchander et cache sa solitude derrière des blagues. Elle respecte les bonnes affaires et les ruses élégantes. Un miroir la rend honnête, mais ne la force pas à donner gratuitement son trésor.",
+      "resistance": 60
+    },
+    {
+      "id": "tibor",
+      "name": "Sam",
+      "role": "Sonneur",
+      "location": "Le clocher",
+      "color": "#9b8869",
+      "accent": "#b5cfcd",
+      "powerName": "Une voix puissante",
+      "power": "Son cri peut faire trembler les murs.",
+      "curseName": "Il a toujours soif",
+      "curse": "Boire de l’eau calme sa colère et sa voix.",
+      "weakness": [
+        "eau",
+        "boire",
+        "gourde",
+        "source"
+      ],
+      "sprite": "assets/tibor.svg",
+      "treasure": {
+        "id": "cloche-silence",
+        "name": "La cloche du silence",
+        "kind": "bell",
+        "sprite": "assets/cloche-silence.svg",
+        "description": "Accorde une minute de silence absolu à celui qui la fait tinter."
+      },
+      "personality": "Fatigué, grognon et très assoiffé. Il parle fort sans le vouloir. Il se détend quand on lui apporte de l’eau, qu’on l’écoute ou qu’on l’aide à retrouver le calme. Il a peur de faire du mal avec sa voix.",
+      "resistance": 52
+    },
+    {
+      "id": "vesper",
+      "name": "Emma",
+      "role": "Bibliothécaire",
+      "location": "La bibliothèque",
+      "color": "#777b9c",
+      "accent": "#d4b481",
+      "powerName": "Lire les souvenirs",
+      "power": "Elle peut lire et effacer un souvenir.",
+      "curseName": "Elle adore les histoires",
+      "curse": "Elle oublie sa magie en écoutant une histoire nouvelle.",
+      "weakness": [
+        "histoire",
+        "conte",
+        "raconte",
+        "il était"
+      ],
+      "sprite": "assets/vesper.svg",
+      "treasure": {
+        "id": "livre-absents",
+        "name": "Le livre oublié",
+        "kind": "book",
+        "sprite": "assets/livre-absents.svg",
+        "description": "Ses pages retrouvent le nom des choses que tout le monde a oubliées."
+      },
+      "personality": "Curieuse, attentive et un peu espiègle. Elle collectionne les histoires et s’intéresse sincèrement à celles du voyageur. Elle ne se laisse pas prendre par « je raconte une histoire » sans histoire réelle. Un récit original et continu l’absorbe.",
+      "resistance": 64
+    }
+  ],
+  "schemaVersion": 2
+}

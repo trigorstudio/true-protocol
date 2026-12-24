@@ -1,4 +1,5 @@
-export default [
+import chat from './chat-translations.js';
+const legacy = [
   ["Les Porteurs de malédictions","The Cursebearers","Los portadores de maldiciones","Die Fluchträger","Os Portadores de Maldições","呪いを背負う者たち"],
   ["CHRONIQUES DES TERRES CREUSES","CHRONICLES OF THE HOLLOW LANDS","CRÓNICAS DE LAS TIERRAS HUECAS","CHRONIKEN DER HOHLEN LANDE","CRÓNICAS DAS TERRAS VAZIAS","虚ろなる地の年代記"],
   ["Tout pouvoir a son prix. Tout trésor, son gardien.","Every power has a price. Every treasure has a guardian.","Todo poder tiene un precio. Todo tesoro, un guardián.","Jede Macht hat ihren Preis. Jeder Schatz hat seinen Wächter.","Todo o poder tem um preço. Todo o tesouro, um guardião.","力には代償があり、宝には守り手がいる。"],
@@ -125,3 +126,5 @@ export default [
   ["Le Livre des absents","The Book of the Absent","El libro de los ausentes","Das Buch der Abwesenden","O Livro dos Ausentes","忘れられた者の書"],
   ["Ses pages retrouvent le nom des choses que tout le monde a oubliées.","Its pages recover the names of things that everyone has forgotten.","Sus páginas recuperan el nombre de las cosas que todos han olvidado.","Seine Seiten finden die Namen von Dingen wieder, die alle vergessen haben.","As suas páginas recuperam o nome das coisas que todos esqueceram.","誰もが忘れたものの名前を、そのページが見つけ出す。"],
 ];
+
+export default [...new Map([...legacy, ...chat].map(row => [row[0], row])).values()];

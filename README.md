@@ -41,7 +41,7 @@ La page `/demos/` présente quatre projets jouables sans mot de passe. À chaque
 | Démo | Dépôt et révision |
 | --- | --- |
 | Jardin 2D | [true-preview-sandbox-2d](https://github.com/trigorstudio/true-preview-sandbox-2d/tree/fceaed0e2c7a029c710db4ea02d8f9f5037526c9) |
-| Les Porteurs de malédictions | [true-preview-dark-fantasy-rpg](https://github.com/trigorstudio/true-preview-dark-fantasy-rpg/tree/2fc9f3d6e1e39cb823849e867a36adf6d809a1e2) |
+| Les gardiens | [true-preview-dark-fantasy-rpg](https://github.com/trigorstudio/true-preview-dark-fantasy-rpg/tree/14d98ddb688865a5da4cf7600936bc474af3aff6), adapté aux six langues du site |
 | Psyché | [true-preview-psycho-mindmap](https://github.com/trigorstudio/true-preview-psycho-mindmap/tree/7d1cfb580a393db57e4178cfbe8c8cc902a95a20) |
 | SYNTH / LAB | [true-preview-synth-lab, tête de la PR n°2](https://github.com/trigorstudio/true-preview-synth-lab/tree/278b9e60eb512679bec519379d9327e670f552c6) |
 
