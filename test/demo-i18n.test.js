@@ -20,6 +20,15 @@ const demos = [
   ['synth-lab', synth, data => [...data.instruments, ...data.presets].map(p => p.name)],
 ];
 
+test('the mindmap disables selection only on the graph and offers a single contribution button', () => {
+  const read = name => readFileSync(new URL(`../public/demos/psycho-mindmap/${name}`, import.meta.url), 'utf8');
+  assert.match(read('style.css'), /(?:^|\})#graph\{[^}]*;user-select:none\}/);
+  const html = read('index.html');
+  assert.doesNotMatch(html, /id="proposal(?:-|")/);
+  assert.equal([...html.matchAll(/<true-connect\b/g)].length, 1);
+  assert.match(html, /<input id="search"/);
+});
+
 for (const [demo, rows, content] of demos) {
   test(`${demo} has six translations for every shipped game string and message`, () => {
     const data = JSON.parse(readFileSync(new URL(`../public/demos/${demo}/data.json`, import.meta.url)));

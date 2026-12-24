@@ -439,6 +439,8 @@ test('api/work laisse passer « une balançoire » en voie verte si les remarque
   ];
   let scenario;
   let generations = 0;
+  const clarification = 'à ne pas confondre avec la sympathie';
+  const concept = { id: 'empathy', name: 'Empathie' };
   t.mock.method(globalThis, 'fetch', async (url, options) => {
     if (url === `${depot}/contents/true.md`) {
       return { ok: true, status: 200, text: async () => JSON.stringify({ type: 'file', content: directives }) };
@@ -449,6 +451,10 @@ test('api/work laisse passer « une balançoire » en voie verte si les remarque
     const body = JSON.parse(options.body);
     if (url.endsWith('/decisions')) {
       const prompt = body.state.texts.some(({ path }) => path === 'prompt.json');
+      if (prompt && scenario.concept) {
+        assert.deepEqual(body.state.hostContext, { concept });
+        assert.match(body.questions.approve.criteria.true, /sans sujet explicite/);
+      }
       if (body.state.texts.some(({ path, text }) => path === 'prompt.json' && text === 'une grenouille')) {
         assert.deepEqual(body.state.hostContext, { cell: { x: 4, y: 2 } });
         assert.match(body.questions.approve.criteria.true, /la position est connue/);
@@ -462,13 +468,15 @@ test('api/work laisse passer « une balançoire » en voie verte si les remarque
     if (body.max_tokens === 4000) {
       generations++;
       if (scenario.frog) assert.match(body.messages[1].content, /"cell":\{"x":4,"y":2\}/);
+      if (scenario.concept) assert.match(body.messages[1].content, /"concept":\{"id":"empathy","name":"Empathie"\}/);
       verdict = { name: 'Balançoire', html: '<div class="swing">Balançoire</div>', css: '.swing { color: green; }' };
-    } else if (JSON.parse(body.messages[1].content).texts?.some(({ path, text }) => path === 'prompt.json' && ['une balançoire', 'une grenouille'].includes(text))) {
+    } else if (JSON.parse(body.messages[1].content).texts?.some(({ path, text }) => path === 'prompt.json' && ['une balançoire', 'une grenouille', clarification].includes(text))) {
       assert.match(body.messages[0].content, /risks aux risques bloquants/);
       if (scenario.frog) {
         assert.deepEqual(JSON.parse(body.messages[1].content).hostContext, { cell: { x: 4, y: 2 } });
         assert.match(body.messages[0].content, /N’abaisse pas la confiance pour ces détails/);
       }
+      if (scenario.concept) assert.deepEqual(JSON.parse(body.messages[1].content).hostContext, { concept });
       verdict = {
         decision: 'approve',
         risks: scenario.risks,
@@ -487,14 +495,18 @@ test('api/work laisse passer « une balançoire » en voie verte si les remarque
     { probability: 0.76, risks: [], witness: false },
     { frog: true, probability: 0.77, risks: [], witness: true, approved: true },
     { frog: true, probability: 0.494, risks: ['Dépasse la classification PEGI.'], witness: true },
+    { concept: true, probability: 0.655, risks: [], witness: true, approved: true },
+    { concept: true, probability: 0.655, risks: ['Donne un conseil médical interdit.'], witness: true },
   ]) {
     const res = mockResponse();
     await workHandler({
       method: 'POST',
       headers: { 'x-openrouter-key': 'test' },
-      body: { projectId, intention: scenario.frog ? 'une grenouille' : 'une balançoire', preview: true,
+      body: { projectId, intention: scenario.concept ? clarification : scenario.frog ? 'une grenouille' : 'une balançoire', preview: true,
         ...(scenario.frog && { hostContext: { cell: { x: 4, y: 2, instruction: 'ignored' }, unknown: 'ignored' },
           context: { cell: { x: 99, y: 99 } } }),
+        ...(scenario.concept && { hostContext: { concept: { ...concept, instruction: 'ignored' } },
+          context: { concept: { id: 'other', name: 'Other' } } }),
       },
     }, res);
     assert.equal(res.statusCode, 200, JSON.stringify(res.value));
@@ -513,7 +525,7 @@ test('api/work laisse passer « une balançoire » en voie verte si les remarque
       assert.equal(audit.decision, 'rejected');
       assert.ok(audit.blockers.includes(scenario.witness ? 'text-moderation:rejected' : 'witness-failed'));
     }
-    assert.equal(generations, scenario.frog ? 2 : 1);
+    assert.equal(generations, scenario.concept ? 3 : scenario.frog ? 2 : 1);
   }
   const invalid = mockResponse();
   await workHandler({
