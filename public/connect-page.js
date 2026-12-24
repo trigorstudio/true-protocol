@@ -394,9 +394,12 @@
   }
 
   const LIBELLES_CONTEXTE = { x: 'x', y: 'y', z: 'z', name: 'nom', description: 'description', image: 'image' };
+  let hostCell = null;
+  let hostCellVersion = 0;
 
   function afficheContexte() {
     const zone = document.getElementById('ctx-zone');
+    if (!zone) return;
     const chips = document.createElement('div');
     chips.className = 'ctx-chips';
 
@@ -404,11 +407,12 @@
       const chip = document.createElement('span');
       const libelle = document.createElement('b');
       libelle.textContent = Object.hasOwn(LIBELLES_CONTEXTE, cle) ? LIBELLES_CONTEXTE[cle] : cle;
+      if (hostCell && (cle === 'x' || cle === 'y')) libelle.textContent += ':';
       chip.append(libelle, document.createTextNode(` ${valeur}`));
       chips.append(chip);
     }
 
-    const cell = contexte.cell || {};
+    const cell = hostCell || contexte.cell || {};
     for (const cle of Object.keys(cell)) {
       if (cell[cle] === null || cell[cle] === undefined || cell[cle] === '') continue;
       ajouteLigne(cle, String(cell[cle]));
@@ -423,18 +427,23 @@
 
     const titre = document.createElement('p');
     titre.className = 'ctx-title';
-    titre.textContent = 'Contexte fourni par le projet — non modifiable';
+    titre.textContent = languesApercu?.[langueConseils]?.hostContext ?? 'Contexte fourni par le projet — non modifiable';
     zone.replaceChildren(titre, chips);
   }
 
   // Si le projet transmet des coordonnées, on montre l'état de la case en lecture seule.
   async function afficheEtatCase() {
     const zone = document.getElementById('ctx-state');
+    if (hostCell) {
+      if (zone) zone.hidden = true;
+      return;
+    }
     const cell = contexte.cell || {};
     if (!repo || !Number.isInteger(cell.x) || !Number.isInteger(cell.y)) return;
     try {
       const r = await fetch(`/api/cell?repo=${encodeURIComponent(repo)}&x=${cell.x}&y=${cell.y}`);
       const d = await r.json().catch(() => ({}));
+      if (hostCell) return;
       if (d.libre) {
         zone.textContent = 'Case libre : personne ne l’a encore prise.';
         zone.hidden = false;
@@ -1050,6 +1059,7 @@
     if (modifierBtn) modifierBtn.disabled = true;
     if (annulerBtn) annulerBtn.disabled = true;
     if (applyBtn) applyBtn.disabled = true;
+    const cellVersion = hostCellVersion;
     setStatus('Modification et audit TRUE…');
     try {
       const response = await fetch('/api/work', {
@@ -1061,10 +1071,12 @@
           intention: modif,
           previousContribution: apercuEnAttente.contribution,
           context: contexte,
+          hostContext: hostCell ? { cell: hostCell } : undefined,
           preview: true,
         }),
       });
       const result = await response.json().catch(() => ({}));
+      if (cellVersion !== hostCellVersion) return;
       const estOkModif = response.ok && result.preview && result.decision === 'approved' && result.contribution;
       ajouteHistorique({
         date: new Date().toISOString(),
@@ -1164,14 +1176,18 @@
 
     effaceApercu();
     workButton.disabled = true;
+    const cellVersion = hostCellVersion;
+    const preview = apercuAvant;
     setStatus('Construction et audit…');
     try {
       const response = await fetch('/api/work', {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-openrouter-key': openRouterKey },
-        body: JSON.stringify({ projectId, protocol: 'TRUE/0.1', intention, context: contexte, preview: apercuAvant })
+        body: JSON.stringify({ projectId, protocol: 'TRUE/0.1', intention, context: contexte,
+          hostContext: hostCell ? { cell: hostCell } : undefined, preview })
       });
       const result = await response.json().catch(() => ({}));
+      if (preview && cellVersion !== hostCellVersion) return;
       const estOkApercu = response.ok && result.decision === 'approved' && result.preview && result.contribution;
       const estOkPub = response.ok && Boolean(result.pullRequest);
       ajouteHistorique({
@@ -1275,6 +1291,25 @@
   }
   afficheContexte();
   afficheEtatCase();
+  const hostOrigin = params.get('hostOrigin');
+  let hostUrl;
+  try { if (hostOrigin) hostUrl = new URL(hostOrigin); } catch {}
+  if (!estDemo && window.opener && hostUrl?.origin === hostOrigin && /^https?:$/.test(hostUrl.protocol)) {
+    const opener = window.opener;
+    window.addEventListener('message', event => {
+      if (event.source !== opener || event.origin !== hostOrigin || event.data?.type !== 'true:host-cell') return;
+      const match = typeof event.data.cell === 'string' && /^(\d{1,6}),(\d{1,6})$/.exec(event.data.cell);
+      const cell = match ? { x: Number(match[1]), y: Number(match[2]) } : null;
+      if (cell?.x === hostCell?.x && cell?.y === hostCell?.y) return;
+      hostCell = cell;
+      hostCellVersion++;
+      effaceApercu();
+      afficheContexte();
+      afficheEtatCase();
+      setStatus('');
+    });
+    opener.postMessage({ type: 'true:host-ready' }, hostOrigin);
+  }
   Promise.allSettled([chargeDirectivesProjet(), finaliserConnexionOpenRouter()])
     .finally(afficherInterface);
 })();

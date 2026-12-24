@@ -1,6 +1,14 @@
 (() => {
   const scriptOrigin = document.currentScript?.src ? new URL(document.currentScript.src).origin : window.location.origin;
   const svgNS = 'http://www.w3.org/2000/svg';
+  let popup;
+  let activeWidget;
+
+  function updatePopupCell() {
+    if (popup && !popup.closed) {
+      popup.postMessage({ type: 'true:host-cell', cell: activeWidget.getAttribute('cell') }, scriptOrigin);
+    }
+  }
 
   function createLogo() {
     const logo = document.createElementNS(svgNS, 'svg');
@@ -30,10 +38,11 @@
   }
 
   class TrueConnect extends HTMLElement {
-    static observedAttributes = ['label'];
+    static observedAttributes = ['label', 'cell'];
 
-    attributeChangedCallback() {
-      if (this.labelElement) this.labelElement.textContent = this.labelText();
+    attributeChangedCallback(name) {
+      if (name === 'label' && this.labelElement) this.labelElement.textContent = this.labelText();
+      if (name === 'cell' && this === activeWidget) updatePopupCell();
     }
 
     labelText() {
@@ -64,7 +73,9 @@
         else if (projet) params.set('project', projet);
         else if (repo) params.set('repo', repo);
         if (contexte) params.set('ctx', contexte);
-        window.open(`${scriptOrigin}/connect.html?${params}`, 'true-connect', 'width=500,height=360');
+        if (!demo) params.set('hostOrigin', window.location.origin);
+        popup = window.open(`${scriptOrigin}/connect.html?${params}`, 'true-connect', 'width=500,height=360');
+        activeWidget = this;
       });
       this.append(button);
     }
@@ -75,6 +86,7 @@
   window.addEventListener('message', (event) => {
     if (event.origin !== scriptOrigin) return;
     const data = event.data || {};
+    if (data.type === 'true:host-ready' && event.source === popup) updatePopupCell();
     if (data.type === 'true:merged') {
       window.location.reload();
     }

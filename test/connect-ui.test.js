@@ -444,12 +444,12 @@ test('la fenêtre de contribution est générique : aucun champ de projet, seule
   assert.equal(/<select/.test(connectPage), false, 'aucun menu déroulant');
   assert.match(connectPage, /id="ctx-zone"/, 'le contexte du projet est affiché s’il est fourni');
   assert.match(connectPage, /Prompt du contributeur/);
-  assert.match(connectPageScript, /JSON\.stringify\(\{ projectId, protocol: 'TRUE\/0\.1', intention, context: contexte, preview: apercuAvant \}\)/);
+  assert.match(connectPageScript, /JSON\.stringify\(\{ projectId, protocol: 'TRUE\/0\.1', intention, context: contexte,\s+hostContext: hostCell \? \{ cell: hostCell \} : undefined, preview \}\)/);
   assert.match(connectPageScript, /repoNormalise\.toLowerCase\(\) === repoHistorique \? 'publictest_true' : repoNormalise/);
   assert.match(connectEmbed, /getAttribute\('context'\)/, 'le site hôte passe ses données en paramètre');
 });
 
-function renderContext(context) {
+function renderContext(context, { hostOrigin, lang, onListen, opener, returnZone } = {}) {
   function element(tag) {
     return {
       tag,
@@ -466,11 +466,18 @@ function renderContext(context) {
   Object.defineProperty(zone, 'innerHTML', {
     set() { assert.fail('Le contexte ne doit pas être interprété comme du HTML'); },
   });
-  const search = new URLSearchParams({ ctx: JSON.stringify(context) }).toString();
+  const params = new URLSearchParams({ ctx: JSON.stringify(context) });
+  if (hostOrigin) params.set('hostOrigin', hostOrigin);
+  if (lang) params.set('lang', lang);
+  const search = params.toString();
   runInNewContext(connectPageScript, {
+    URL,
     URLSearchParams,
     window: {
       location: { search },
+      opener,
+      addEventListener: onListen,
+      TruePreviewTranslations: { en: { hostContext: 'Context from the project — read-only' } },
       sessionStorage: { getItem: () => null },
       localStorage: { getItem: () => 'sk-or-test-placeholder' },
     },
@@ -480,7 +487,7 @@ function renderContext(context) {
       createTextNode: (textContent) => ({ textContent }),
     },
   });
-  return zone;
+  return returnZone ? { zone, prompt: ids.get('prompt') } : zone;
 }
 
 test('les noms et valeurs du contexte hôte restent du texte avec une clé mémorisée', () => {
@@ -517,6 +524,35 @@ test('le contexte reste masqué si aucun champ ne doit être affiché', () => {
   const zone = renderContext({ cell: { name: '' }, path: '/masqué', absent: null });
   assert.equal(zone.hidden, true);
   assert.deepEqual(zone.children, []);
+});
+
+test('la fenêtre actualise les coordonnées en lecture seule depuis son seul hôte, sans modifier le prompt', () => {
+  const origin = 'https://garden.example';
+  let receive;
+  const opener = { postMessage: (data, target) => {
+    assert.equal(data.type, 'true:host-ready');
+    assert.equal(target, origin);
+  } };
+  const { zone, prompt } = renderContext({}, {
+    hostOrigin: origin, lang: 'en', opener, returnZone: true,
+    onListen: (type, fn) => { if (type === 'message') receive = fn; },
+  });
+  prompt.value = 'une grenouille';
+  const update = (cell, source = opener, from = origin) => receive({
+    source, origin: from, data: { type: 'true:host-cell', cell },
+  });
+  update('8,9', {});
+  update('8,9', opener, 'https://other.example');
+  assert.equal(zone.hidden, true);
+  const chips = () => zone.children[1].children.map(chip => chip.children.map(child => child.textContent).join(''));
+  update('34,56');
+  assert.equal(zone.children[0].textContent, 'Context from the project — read-only');
+  assert.deepEqual(chips(), ['x: 34', 'y: 56']);
+  update('0,2');
+  assert.deepEqual(chips(), ['x: 0', 'y: 2']);
+  assert.equal(prompt.value, 'une grenouille');
+  update(null);
+  assert.equal(zone.hidden, true);
 });
 
 test('le manifeste de GitHub App demande les droits d’écriture nécessaires aux PR', () => {

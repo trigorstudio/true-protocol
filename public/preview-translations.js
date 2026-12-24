@@ -1,5 +1,6 @@
 window.TruePreviewTranslations = {
   en: {
+    hostContext: 'Context from the project — read-only',
     confidence: "Confidence: {score} — standard threshold: {threshold}", noConfidence: "Confidence score unavailable.",
     guidanceTitle: "How to improve your prompt", guidanceTip: "Describe one concrete change, explain how it fits the project, and check its rules before retrying.",
     heading: 'Contribute with TRUE Protocol', loading: 'Preparing the session…', repo: 'your GitHub repo',
@@ -14,6 +15,7 @@ window.TruePreviewTranslations = {
     ideas: ['an open-world RPG map', 'a collaborative OSINT web app', 'a meta-analysis of breast cancer research', 'an open-source biodiversity atlas', 'a collaborative guide to digital law', 'a catalog of local public data'],
   },
   es: {
+    hostContext: 'Contexto del proyecto — solo lectura',
     confidence: "Confianza: {score} — umbral estándar: {threshold}", noConfidence: "Puntuación de confianza no disponible.",
     guidanceTitle: "Cómo mejorar tu solicitud", guidanceTip: "Describe un cambio concreto, explica cómo encaja en el proyecto y revisa sus reglas antes de intentarlo de nuevo.",
     heading: 'Contribuir con TRUE Protocol', loading: 'Preparando la sesión…', repo: 'tu repositorio de GitHub',
@@ -28,6 +30,7 @@ window.TruePreviewTranslations = {
     ideas: ['un mapa para un juego de rol de mundo abierto', 'una aplicación web colaborativa de OSINT', 'un metaanálisis sobre el cáncer de mama', 'un atlas de biodiversidad de código abierto', 'una guía colaborativa de derecho digital', 'un catálogo de datos públicos locales'],
   },
   de: {
+    hostContext: 'Projektkontext — schreibgeschützt',
     confidence: "Konfidenz: {score} — Standardschwelle: {threshold}", noConfidence: "Kein Konfidenzwert verfügbar.",
     guidanceTitle: "So verbessern Sie Ihre Anfrage", guidanceTip: "Beschreiben Sie eine konkrete Änderung, erklären Sie, wie sie zum Projekt passt, und prüfen Sie vor einem neuen Versuch die Regeln.",
     heading: 'Mit TRUE Protocol beitragen', loading: 'Sitzung wird vorbereitet …', repo: 'Ihr GitHub-Repository',
@@ -42,6 +45,7 @@ window.TruePreviewTranslations = {
     ideas: ['eine Karte für ein Open-World-Rollenspiel', 'eine gemeinsame OSINT-Webanwendung', 'eine Metaanalyse zur Brustkrebsforschung', 'ein quelloffener Atlas der Artenvielfalt', 'ein gemeinsamer Leitfaden zum Digitalrecht', 'ein Katalog lokaler öffentlicher Daten'],
   },
   pt: {
+    hostContext: 'Contexto do projeto — só de leitura',
     confidence: "Confiança: {score} — limite padrão: {threshold}", noConfidence: "Pontuação de confiança indisponível.",
     guidanceTitle: "Como melhorar seu pedido", guidanceTip: "Descreva uma mudança concreta, explique como ela se encaixa no projeto e confira as regras antes de tentar de novo.",
     heading: 'Contribuir com TRUE Protocol', loading: 'Preparando a sessão…', repo: 'seu repositório no GitHub',
@@ -56,6 +60,7 @@ window.TruePreviewTranslations = {
     ideas: ['um mapa para um RPG de mundo aberto', 'um aplicativo web colaborativo de OSINT', 'uma metanálise de pesquisas sobre câncer de mama', 'um atlas de biodiversidade de código aberto', 'um guia colaborativo de direito digital', 'um catálogo de dados públicos locais'],
   },
   ja: {
+    hostContext: 'プロジェクトからの情報（編集不可）',
     confidence: "信頼度：{score} — 標準しきい値：{threshold}", noConfidence: "信頼度スコアは取得できませんでした。",
     guidanceTitle: "プロンプトを改善するには", guidanceTip: "具体的な変更を一つ示し、プロジェクトに合う理由を説明し、ルールを確認してから再試行してください。",
     heading: 'TRUE Protocol で貢献', loading: 'セッションを準備しています…', repo: 'あなたの GitHub リポジトリ',

@@ -61,6 +61,13 @@ Work reçoit cet identifiant sous `projectId` et applique le dépôt, la politiq
 les chemins du registre. L’ancien bouton de
 `trigorstudio/publictest_true` reste compatible ; son attribut `policy` n’est plus utilisé.
 
+Pour transmettre la case sélectionnée, l’application hôte met à jour l’attribut
+`cell` du bouton, par exemple `widget.setAttribute('cell', '34,56')` (x, y dans les
+unités du projet, entiers de 0 à 999999). Retirer l’attribut efface la sélection.
+La fenêtre affiche ces coordonnées en lecture seule et les actualise sans recharger
+le prompt. Elles sont transmises séparément au serveur pour l’audit et la génération ;
+elles n’accordent aucune autorisation et ne remplacent pas les règles de `true.md`.
+
 ### Directives projet : le fichier `true.md`
 
 Tout projet qui intègre TRUE doit placer un fichier `true.md` à la racine de son dépôt

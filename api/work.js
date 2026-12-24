@@ -237,7 +237,15 @@ export default async function handler(req, res) {
   }
 
   if (!contribution && demande.intention) {
-    const contexte = demande.context && typeof demande.context === 'object' ? demande.context : {};
+    const legacyContext = demande.context && typeof demande.context === 'object' && !Array.isArray(demande.context)
+      ? demande.context : {};
+    const cell = demande.hostContext?.cell;
+    const coordonnee = n => Number.isSafeInteger(n) && n >= 0 && n <= 999999;
+    if (demande.hostContext !== undefined && (!coordonnee(cell?.x) || !coordonnee(cell?.y))) {
+      return send(res, 400, { error: 'invalid-host-cell', message: 'Coordonnées de case invalides.' });
+    }
+    const hostContext = cell ? { cell: { x: cell.x, y: cell.y } } : undefined;
+    const contexte = hostContext ? { ...hostContext, ...legacyContext, cell: hostContext.cell } : legacyContext;
 
     // ÉTAPE 1 — audit du prompt seul contre les règles TRUE et le fichier true.md du projet,
     // avant d'écrire quoi que ce soit. Un refus ici arrête tout.
@@ -258,7 +266,7 @@ export default async function handler(req, res) {
           },
           files: [{ path: 'prompt.json', content: textePrompt }],
         },
-        { policy: politique, openRouterKey: cle, directives, auditMode: 'prompt', onCall: enregistreAppel('audit-prompt') },
+        { policy: politique, openRouterKey: cle, directives, auditMode: 'prompt', hostContext, onCall: enregistreAppel('audit-prompt') },
       );
       enregistreAudit('audit-prompt', auditPrompt);
       if (auditPrompt.decision !== 'approved') {
