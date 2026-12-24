@@ -37,7 +37,7 @@ test('le bouton embarqué reprend le même logo vectoriel que le site', () => {
 });
 
 test('la fenêtre connect hébergée est compacte, sans texte inutile, avec directives, clé et bouton Contribuer', () => {
-  assert.match(connectEmbed, /width=500,height=460/);
+  assert.match(connectEmbed, /width=500,height=360/);
   assert.match(connectPage, /<h1><svg[^>]*aria-hidden="true"><path id="connect-logo-mark"[^>]*\/><\/svg><span id="connect-heading">Contribuer avec TRUE Protocol<\/span><\/h1>/);
   assert.equal(/Cette fenêtre est hébergée par TRUE/.test(connectPage), false, 'pas de paragraphe explicatif inutile');
   assert.equal(/<label[^>]*for="prompt"/.test(connectPage), false, 'pas de libellé Ce que vous voulez construire');
@@ -426,6 +426,7 @@ test('le pied de page n’a pas de bordure de séparation', () => {
   const footerStyle = styles.match(/\.site-footer\s*\{([^}]+)\}/)?.[1];
   assert.ok(footerStyle);
   assert.doesNotMatch(footerStyle, /\bborder(?:-top)?\s*:/);
+  assert.match(styles, /\.hero:has\(\+ \.site-footer\)\s*\{\s*padding-bottom:\s*calc\(var\(--section-gap\) \/ 2\)/);
 });
 
 test('la clé OpenRouter survit au rechargement dans la session web de l’utilisateur', () => {
@@ -1174,7 +1175,7 @@ test('en mode démo, la fenêtre avertit et ne lit aucune clé ni ne s’authent
   let height = 257.25;
   let onResize;
   const shell = { getBoundingClientRect: () => ({ height }) };
-  runInNewContext(connectPageScript, {
+  const context = {
     window: {
       location,
       parent: { postMessage: (message) => mesures.push(message) },
@@ -1205,7 +1206,8 @@ test('en mode démo, la fenêtre avertit et ne lit aucune clé ni ne s’authent
     URL,
     URLSearchParams,
     setTimeout,
-  });
+  };
+  runInNewContext(connectPageScript, context);
 
   await new Promise((r) => setTimeout(r, 15));
   assert.deepEqual(requests, [], 'la démo ne charge pas le dépôt et ne traite pas le code OAuth');
@@ -1257,4 +1259,30 @@ test('en mode démo, la fenêtre avertit et ne lit aucune clé ni ne s’authent
   await ids.get('work').trigger('click');
   assert.deepEqual(requests, [], 'même déclenchés par script, les contrôles démo ne soumettent rien');
   assert.equal(location.href, 'https://true-protocol.vercel.app/connect.html' + search);
+
+  const tailles = [];
+  const popup = {
+    ...context.window,
+    opener: {},
+    outerWidth: 500,
+    innerHeight: 360,
+    outerHeight: 400,
+    screen: { availHeight: 700 },
+    resizeTo(width, height) {
+      tailles.push([width, height]);
+      this.innerHeight = height - 40;
+      this.outerHeight = height;
+    },
+  };
+  popup.parent = popup;
+  height = 325.2;
+  runInNewContext(connectPageScript, { ...context, window: popup });
+  await new Promise((r) => setTimeout(r, 15));
+  height = 480;
+  onResize();
+  height = 800;
+  onResize();
+  onResize();
+  assert.deepEqual(tailles, [[500, 366], [500, 520], [500, 700]]);
+  assert.equal(mesures.length, 2);
 });

@@ -1203,13 +1203,22 @@
   function afficherInterface() {
     if (connectLoader) connectLoader.hidden = true;
     if (connectContent) connectContent.hidden = false;
-    if (estDemo && window.parent !== window && typeof ResizeObserver === 'function') {
-      const shell = document.querySelector('.connect-shell');
-      new ResizeObserver(() => {
-        const height = Math.ceil(shell.getBoundingClientRect().height);
+    const embeddedDemo = estDemo && window.parent !== window;
+    const popup = window.parent === window && window.opener && typeof window.resizeTo === 'function';
+    if ((!embeddedDemo && !popup) || typeof ResizeObserver !== 'function') return;
+    const shell = document.querySelector('.connect-shell');
+    new ResizeObserver(() => {
+      const height = Math.ceil(shell.getBoundingClientRect().height);
+      if (embeddedDemo) {
         window.parent.postMessage({ type: 'true:demo-height', height }, '*');
-      }).observe(shell);
-    }
+        return;
+      }
+      const chrome = Math.max(0, window.outerHeight - window.innerHeight);
+      const target = Math.min(window.screen.availHeight, height + chrome);
+      if (target > 0 && Math.abs(window.outerHeight - target) > 1) {
+        window.resizeTo(window.outerWidth, target);
+      }
+    }).observe(shell);
   }
 
   majModeApercu();

@@ -64,7 +64,7 @@
         else if (projet) params.set('project', projet);
         else if (repo) params.set('repo', repo);
         if (contexte) params.set('ctx', contexte);
-        window.open(`${scriptOrigin}/connect.html?${params}`, 'true-connect', 'width=500,height=460');
+        window.open(`${scriptOrigin}/connect.html?${params}`, 'true-connect', 'width=500,height=360');
       });
       this.append(button);
     }

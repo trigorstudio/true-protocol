@@ -31,6 +31,7 @@ main { max-width: 1060px; margin: auto; padding: 48px 20px; }
   padding-block: clamp(2.25rem, 4vw, 3.25rem) var(--section-gap);
 }
 .hero > section { margin-block: var(--section-gap) 0; }
+.hero:has(+ .site-footer) { padding-bottom: calc(var(--section-gap) / 2); }
 .hero-topbar {
   display: flex;
   flex-wrap: wrap;
@@ -116,7 +117,7 @@ main { max-width: 1060px; margin: auto; padding: 48px 20px; }
   white-space: nowrap;
 }
 .site-footer {
-  padding: clamp(2rem, 4vw, 3rem) 20px 2.75rem;
+  padding: clamp(1rem, 2vw, 1.5rem) 20px 2.75rem;
 }
 .site-footer-inner {
   max-width: 1060px;
