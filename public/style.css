@@ -202,7 +202,6 @@ a { color: #9ecbff; }
   gap: .5rem;
 }
 .github-icon { flex: 0 0 auto; }
-.snippet-hint { margin: .35rem 0 .8rem; font-size: .88rem; }
 .integration-preview > p { margin: 0; }
 .integration-preview > p + p { margin-top: var(--paragraph-gap); }
 .integration-preview .widget-explanation { margin-top: var(--block-gap); }
@@ -241,20 +240,14 @@ a { color: #9ecbff; }
 .pipeline-rejected { color: #ff7d85; }
 .pipeline-published, .pipeline-verification { color: #70e79e; }
 .pipeline-caption { font-size: .9rem; }
-.owner-setup {
-  margin-top: 1.25rem;
-  padding-top: 1rem;
-  border-top: 1px solid #26334b;
-}
 .setup-steps {
-  margin: .5rem 0 0;
+  margin: 0;
   padding-left: 1.25rem;
   color: #cbd7ea;
   line-height: 1.55;
   display: grid;
   gap: .55rem;
 }
-.setup-steps a { color: #79ffe1; }
 .widget-actions {
   display: grid;
   grid-template-areas: "connect arrow preview";
@@ -316,7 +309,8 @@ a { color: #9ecbff; }
   .widget-preview { max-width: 33rem; }
 }
 .true-config-modal {
-  width: min(960px, 94vw);
+  box-sizing: border-box;
+  width: min(480px, calc(100% - 2rem));
   max-height: 90vh;
   padding: 0;
   border: 1px solid #2b3c5a;
@@ -336,6 +330,7 @@ a { color: #9ecbff; }
 }
 .cfg-head {
   display: flex;
+  gap: .75rem;
   justify-content: space-between;
   align-items: center;
   padding: 1rem 1.25rem;
@@ -351,56 +346,29 @@ a { color: #9ecbff; }
   font-weight: 600;
   cursor: pointer;
 }
-.cfg-grid {
+.cfg-body {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, .95fr);
-  gap: 1.25rem;
+  gap: 1rem;
   padding: 1.15rem 1.25rem 1.25rem;
   overflow-y: auto;
 }
-.cfg-install, .cfg-integration {
-  grid-column: 1 / -1;
-  min-width: 0;
-}
-.cfg-install {
-  padding-bottom: 1rem;
-  border-bottom: 1px solid #26334b;
-}
-.cfg-install .button.primary {
-  display: inline-block;
+.true-config-modal .button.primary {
+  text-align: center;
   background: #08745e;
   border-color: transparent;
   color: #fff;
   font-weight: 700;
 }
-.cfg-install .button.primary:hover { background: #086653; }
-.cfg-install p { margin: .65rem 0 0; }
+.true-config-modal .button.primary:hover { background: #086653; }
+#cfg-install-status p { margin: 0; }
+#cfg-install-status:not(:has(:not([hidden]))) { display: none; }
 #cfg-install-repo:not([hidden]) {
   display: flex;
   flex-wrap: wrap;
   align-items: end;
   gap: .65rem;
-  margin-top: .65rem;
 }
 #cfg-install-result:not([hidden]) { display: inline-block; margin-top: .35rem; }
-.cfg-integration {
-  padding-top: 1rem;
-  border-top: 1px solid #26334b;
-}
-.cfg-integration h3 { margin: 0 0 .55rem; }
-@media (max-width: 780px) {
-  .cfg-grid { grid-template-columns: minmax(0, 1fr); }
-}
-.cfg-form {
-  display: flex;
-  flex-direction: column;
-  gap: .8rem;
-}
-.cfg-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: .75rem;
-}
 .cfg-field {
   display: flex;
   flex-direction: column;
@@ -410,8 +378,7 @@ a { color: #9ecbff; }
   color: #cbd7ea;
 }
 .cfg-field input,
-.cfg-field select,
-.cfg-field textarea {
+.cfg-field select {
   box-sizing: border-box;
   width: 100%;
   border: 1px solid #2b3c5a;
@@ -420,97 +387,6 @@ a { color: #9ecbff; }
   color: #edf2ff;
   padding: .5rem .65rem;
   font: inherit;
-}
-.cfg-field textarea { min-height: 4.5rem; resize: vertical; }
-.cfg-toggle {
-  display: flex;
-  align-items: flex-start;
-  gap: .5rem;
-  font-size: .86rem;
-  color: #cbd7ea;
-  line-height: 1.4;
-}
-.cfg-toggle input, .cfg-flag-row input {
-  flex: none;
-  width: 1rem;
-  height: 1rem;
-  margin: .12rem 0 0;
-  padding: 0;
-  accent-color: #08745e;
-}
-.cfg-fieldset {
-  border: 1px solid #26334b;
-  border-radius: 10px;
-  padding: .65rem .8rem;
-  margin: 0;
-  min-width: 0;
-}
-.cfg-fieldset legend {
-  padding: 0 .35rem;
-  font-size: .85rem;
-  color: #93c5fd;
-  font-weight: 600;
-}
-.cfg-flags {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .45rem;
-}
-.cfg-flag-row {
-  display: flex;
-  align-items: flex-start;
-  gap: .55rem;
-  padding: .55rem;
-  background: #111a2c;
-  border: 1px solid #2b3c5a;
-  border-radius: 8px;
-  cursor: pointer;
-}
-.cfg-flag-row:hover, .cfg-flag-row:has(input:checked) {
-  background: #112c29;
-  border-color: #448d7b;
-}
-.cfg-flag-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-}
-.cfg-flag-text strong { font-size: .86rem; color: #edf2ff; }
-.cfg-flag-text small { font-size: .78rem; color: #8fa3c6; }
-.cfg-preview {
-  display: flex;
-  flex-direction: column;
-  gap: .55rem;
-  min-width: 0;
-}
-.cfg-preview-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: .5rem;
-  flex-wrap: wrap;
-}
-.cfg-preview-head .copy-button { margin: 0; }
-.cfg-preview > p { margin: 0; }
-.cfg-preview pre {
-  margin: 0;
-  flex: 1;
-  max-height: min(26rem, 62vh);
-  overflow: auto;
-  font-size: .8rem;
-  line-height: 1.45;
-  white-space: pre-wrap;
-}
-.cfg-directives {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: .75rem;
-}
-.cfg-directives textarea { margin-top: auto; }
-@media (max-width: 600px) {
-  .cfg-flags, .cfg-directives { grid-template-columns: minmax(0, 1fr); }
 }
 nav { display: flex; gap: 1rem; align-items: center; margin: 2rem 0 3rem; }
 
@@ -530,21 +406,6 @@ nav { display: flex; gap: 1rem; align-items: center; margin: 2rem 0 3rem; }
 .arrow-note span { font-size: 1.25rem; vertical-align: middle; margin-right: .25rem; }
 true-connect { margin: .2rem 0 1.2rem 3rem; }
 .integration-preview pre { margin-top: .4rem; }
-.copy-button { margin-bottom: 1rem; }
-.snippet-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: .75rem;
-}
-.snippet-row pre {
-  flex: 1 1 25rem;
-  min-width: 0;
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-.snippet-row .copy-button { margin-bottom: 0; }
 
 .cards {
   display: grid;
@@ -1286,42 +1147,37 @@ pre { white-space: pre-wrap; background: #080c12; border-radius: 10px; padding: 
   border-color: var(--light-border);
   color: var(--light-ink);
 }
-[data-theme="light"] :is(.site-footer, .cfg-head, .cfg-install, .cfg-integration, .owner-setup, .cfg-fieldset, .history-head, .history-entry-body) {
+[data-theme="light"] :is(.site-footer, .cfg-head, .history-head, .history-entry-body) {
   border-color: var(--light-border);
 }
 [data-theme="light"] :is(.widget-preview, .connect-page) {
   background: radial-gradient(circle at top, #e7f5ef, var(--light-bg) 75%);
   border-color: var(--light-border);
 }
-[data-theme="light"] :is(.hero-subtitle, .hero-subdescription, .footer-links :is(a, button), article p, .muted, .setup-steps, .cfg-field, .cfg-toggle, .cfg-flag-text small, .connect-loader span, .key-separator, .key-options, .forget-key, .history-clear, .history-empty, .history-meta, .history-entry-preview, .history-text, .status, .preview-note) {
+[data-theme="light"] :is(.hero-subtitle, .hero-subdescription, .footer-links :is(a, button), article p, .muted, .setup-steps, .cfg-field, .connect-loader span, .key-separator, .key-options, .forget-key, .history-clear, .history-empty, .history-meta, .history-entry-preview, .history-text, .status, .preview-note) {
   color: var(--light-muted);
 }
-[data-theme="light"] :is(.cfg-flag-text strong, .directives-summary, .toggle-label, .history-head strong) { color: var(--light-ink); }
-[data-theme="light"] .cfg-flag-row { background: var(--light-inset); border-color: var(--light-border); }
-[data-theme="light"] .cfg-flag-row:is(:hover, :has(input:checked)) {
-  background: var(--light-mint);
-  border-color: var(--light-brand);
-}
-[data-theme="light"] :is(a, .cfg-fieldset legend, .history-label, .history-call-head) { color: var(--light-link); }
-[data-theme="light"] :is(.eyebrow, .title-true, .arrow-note, .widget-preview-arrow, .footer-links :is(a, button):hover, .setup-steps a, .pipeline-published, .pipeline-verification, .connect-loader strong, .secure-key-box small, .status.ok, .ok),
+[data-theme="light"] :is(.directives-summary, .toggle-label, .history-head strong) { color: var(--light-ink); }
+[data-theme="light"] :is(a, .history-label, .history-call-head) { color: var(--light-link); }
+[data-theme="light"] :is(.eyebrow, .title-true, .arrow-note, .widget-preview-arrow, .footer-links :is(a, button):hover, .pipeline-published, .pipeline-verification, .connect-loader strong, .secure-key-box small, .status.ok, .ok),
 [data-theme="light"] .history-entry-top::before { color: var(--light-brand); }
 [data-theme="light"] :is(.pipeline-rejected, .bad, .status.error, .forget-key:hover, .history-clear:hover) { color: var(--light-danger); }
 [data-theme="light"] .widget-preview-arrow { filter: none; }
 [data-theme="light"] :is(.hero-title-brand, .site-brand-label) img { filter: brightness(.47) saturate(1.5); }
 [data-theme="light"] .connect-head .connect-logo { fill: var(--light-brand); }
-[data-theme="light"] :is(.button, .language-options, .configure-true-button, .cfg-close, .copy-button, .history-toggle, .history-close, .openrouter-connect-btn) {
+[data-theme="light"] :is(.button, .language-options, .configure-true-button, .cfg-close, .history-toggle, .history-close, .openrouter-connect-btn) {
   background: var(--light-inset);
   border-color: var(--light-control);
   color: var(--light-ink);
 }
-[data-theme="light"] :is(.button, .configure-true-button, .copy-button, .history-toggle, .history-close, .openrouter-connect-btn):hover {
+[data-theme="light"] :is(.button, .configure-true-button, .history-toggle, .history-close, .openrouter-connect-btn):hover {
   background: var(--light-mint);
   border-color: var(--light-brand);
   color: var(--light-brand);
 }
 [data-theme="light"] .language-options [role="option"]:is(:hover, :focus) { background: var(--light-mint); }
 [data-theme="light"] :is(.theme-toggle, .language-toggle, .language-options [role="option"]):focus-visible { outline-color: var(--light-brand); }
-[data-theme="light"] :is(.cfg-field input, .cfg-field select, .cfg-field textarea, .connect-shell input, .connect-shell textarea) {
+[data-theme="light"] :is(.cfg-field input, .cfg-field select, .connect-shell input, .connect-shell textarea) {
   background: var(--light-surface);
   border-color: var(--light-control);
   color: var(--light-ink);

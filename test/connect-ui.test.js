@@ -55,7 +55,7 @@ test('la fenêtre connect hébergée est compacte, sans texte inutile, avec dire
   assert.match(connectPageScript, /Cliquer pour modifier la clé/);
 });
 
-test('la home expose le snippet et la présentation du protocole', () => {
+test('la home expose l’installation et la présentation du protocole', () => {
   assert.match(home, /<p class="eyebrow" data-i18n="tagline">Laissez vos visiteurs payer pour contribuer<\/p>/);
   assert.match(home, /<header class="hero-topbar">\s*<p class="eyebrow"[^>]*>/);
   assert.match(home, /<h1>\s*<span class="hero-title-brand title-true"><img src="\/logo\.svg"[^>]*alt="">TRUE protocol:<\/span>\s*<span class="hero-title-expansion" lang="en">Transparent Review User Evaluation<\/span>\s*<\/h1>/);
@@ -66,11 +66,6 @@ test('la home expose le snippet et la présentation du protocole', () => {
   assert.match(home, /id="open-true-config"[^>]*>\s*<span class="site-brand-label"><img src="\/logo\.svg"[^>]*alt=""><span[^>]*>Installez TRUE Protocole sur votre projet<\/span><\/span>\s*<\/button>/);
   assert.match(home, /<div class="footer-brand">\s*<strong class="site-brand-label"><img src="\/logo\.svg"[^>]*alt=""><span><span class="title-true">TRUE<\/span> protocol<\/span><\/strong>/);
   assert.match(home, /id="true-config-modal"/);
-  assert.match(home, /<code id="snippet">&lt;script async src="https:\/\/true-protocol\.vercel\.app\/connect\.js"&gt;&lt;\/script&gt;/);
-  assert.match(home, /true-connect repo="https:\/\/github\.com\/VOTRE_COMPTE\/VOTRE_REPO"/);
-  assert.match(home, /Activer TRUE sur votre projet/);
-  assert.match(home, /Fusion automatique : oui/);
-  assert.match(home, /Autorisez l’application GitHub TRUE sur votre dépôt/);
   assert.match(home, /github-icon/);
   assert.equal(/Essayer la démo/.test(home), false);
   assert.equal(/Preview intégration/.test(home), false);
@@ -98,10 +93,7 @@ test('le sélecteur de langue est entre le thème et GitHub et les catalogues co
   runInNewContext(readFileSync(new URL('../public/preview-translations.js', import.meta.url), 'utf8'), previewContext);
   const previewTranslations = previewContext.window.TruePreviewTranslations;
   const keys = [...home.matchAll(/data-i18n(?:-[a-z]+)?="(\w+)"/g)].map(match => match[1]);
-  const cfgContext = { window: {} };
-  runInNewContext(configuratorScript, cfgContext);
-  for (const { id } of cfgContext.window.TrueConfigurator.DRAPEAUX_CONFIG) keys.push(id, id + 'Hint');
-  keys.push('copied', 'copyFailed', 'widgetButton');
+  keys.push('widgetButton');
   for (const key of new Set(keys)) {
     assert.equal(translations[key]?.length, languages.length - 1, key);
     assert.ok(translations[key].every(value => typeof value === 'string' && value.trim()), key);
@@ -148,36 +140,29 @@ test('le changement de langue applique les traductions, conserve le formatage et
   const list = Object.assign(interactive(), { hidden: true, querySelectorAll: () => Object.values(options) });
   const picker = Object.assign(interactive(), { contains: target => [select, list, ...Object.values(options)].includes(target) });
   const themeToggle = interactive();
-  const footer = node('example', ['Exemple ', node(null, ['true.md'])]);
-  const copyFile = interactive(node('copyFile', ['Copier true.md']));
-  copyFile.dataset.copyTarget = 'cfg-output';
-  const output = node(null, ['']);
+  const setup = node('setup2', ['Dans ', node(null, ['Only select repositories']), ', cochez votre dépôt (ex. Preview Sandbox 2D).']);
   const title = node('pageTitle', ['TRUE protocol — Évaluation transparente des contributions']);
   const [, expansionAttrs, expansionText] = home.match(/<span class="hero-title-expansion"([^>]*)>([^<]+)<\/span>/);
   const expansion = node(expansionAttrs.match(/ data-i18n="([^"]+)"/)?.[1], [expansionText]);
-  const translatableNodes = [title, footer, expansion, copyFile].filter(element => element.dataset.i18n);
+  const translatableNodes = [title, setup, expansion].filter(element => element.dataset.i18n);
   const frame = node(null, [], { src: '/connect.html?demo=1', title: 'Aperçu', 'data-i18n-title': 'previewTitle' });
   const widget = node(null);
   const doc = {
     getElementById: id => ({
-      'theme-toggle': themeToggle, 'cfg-output': output, 'site-language': select, 'language-picker': picker,
+      'theme-toggle': themeToggle, 'site-language': select, 'language-picker': picker,
       'language-options': list, 'language-flag': flag, 'language-value': languageValue,
     })[id],
     addEventListener,
     querySelector: selector => selector === '.widget-preview' ? frame : widget,
-    querySelectorAll: selector => ({ '[data-i18n]': translatableNodes, '[data-i18n-title]': [frame], '[data-copy-target]': [copyFile] })[selector] || [],
+    querySelectorAll: selector => ({ '[data-i18n]': translatableNodes, '[data-i18n-title]': [frame] })[selector] || [],
     documentElement: node(null),
   };
   const saved = new Map([['true-site-language', 'de']]);
   const url = new URL('https://example.com/?lang=en&keep=yes#section');
-  const copied = [];
-  let restoreCopyLabel;
   const browser = {
     location: { href: url.href },
     localStorage: { getItem: key => saved.get(key), setItem: (key, value) => saved.set(key, value) },
     history: { replaceState(_state, _title, value) { browser.location.href = value.href; } },
-    navigator: { clipboard: { async writeText(value) { copied.push(value); } } },
-    setTimeout(handler) { restoreCopyLabel = handler; },
   };
   assert.equal(chooseLanguage(null, null), 'fr');
   assert.equal(chooseLanguage('xx', 'de'), 'de');
@@ -215,30 +200,16 @@ test('le changement de langue applique les traductions, conserve le formatage et
   assert.equal(flag.getAttribute('src'), '/flags/jp.svg');
   assert.equal(options.ja.getAttribute('aria-selected'), 'true');
   assert.equal(options.en.getAttribute('aria-selected'), 'false');
-  assert.equal(footer.textContent, 'true.md の例');
-  assert.equal(footer.childNodes[1], footer.children[0], 'le contenu balisé est conservé');
+  assert.equal(setup.textContent, 'Only select repositories で自分のリポジトリ（例：Preview Sandbox 2D）を選びます。');
+  assert.equal(setup.childNodes[1], setup.children[0], 'le contenu balisé est conservé');
   assert.equal(browser.location.href, 'https://example.com/?lang=ja&keep=yes#section');
   assert.equal(saved.get('true-site-language'), 'ja');
   select.click();
   options.fr.click();
-  assert.equal(footer.textContent, 'Exemple true.md');
+  assert.equal(setup.textContent, 'Dans Only select repositories, cochez votre dépôt (ex. Preview Sandbox 2D).');
   assert.equal(frame.getAttribute('title'), 'Aperçu');
   assert.equal(frame.getAttribute('src'), '/connect.html?demo=1');
   assert.equal(widget.getAttribute('label'), 'Contribuer avec TRUE Protocol');
-  await copyFile.click();
-  assert.deepEqual(copied, ['']);
-  restoreCopyLabel();
-  assert.equal(copyFile.textContent, 'Copier true.md');
-  output.textContent = '# Mon projet';
-  await copyFile.click();
-  assert.deepEqual(copied, ['', '# Mon projet']);
-  assert.equal(copyFile.textContent, 'Copié');
-  restoreCopyLabel();
-  browser.navigator.clipboard = { async writeText() { throw new Error('Copie refusée'); } };
-  await copyFile.click();
-  assert.equal(copyFile.textContent, 'Échec de la copie');
-  restoreCopyLabel();
-  assert.equal(copyFile.textContent, 'Copier true.md');
   for (const lang of languages) {
     select.click();
     options[lang].click();
@@ -302,32 +273,19 @@ test('la hauteur de l’aperçu suit uniquement les mesures valides de son ifram
   assert.deepEqual(heights, [['--widget-preview-height', '258px'], ['--widget-preview-height', '362px']]);
 });
 
-test('le configurateur prévisualise true.md sans téléchargement et permet d’installer l’application GitHub', () => {
+test('le configurateur présente un seul champ facultatif, le lien GitHub et trois étapes', () => {
   const modal = home.match(/<dialog[^>]*id="true-config-modal"[^>]*>([\s\S]*?)<\/dialog>/)?.[1];
-  assert.match(modal, /<a class="button primary" id="cfg-install-app" href="https:\/\/github\.com\/apps\/true-vibe-coding\/installations\/new" data-i18n="installApp">Installer l'application GitHub TRUE Protocole sur votre projet<\/a>/);
-  assert.match(modal, /<p[^>]*data-i18n="installNote"[^>]*>[^<]+ajoute automatiquement <code>true\.md<\/code>/);
-  assert.match(modal, /data-copy-target="cfg-output"/);
-  assert.match(modal, /<pre lang="fr"><code id="cfg-output"><\/code><\/pre>/);
-  assert.doesNotMatch(modal, /cfg-download|Télécharger true\.md/);
+  assert.deepEqual([...modal.matchAll(/<(input|textarea)\b([^>]*)>/g)].map(match => match[1]), ['input']);
+  assert.match(modal, /Nature du projet<\/span>\s*<input id="cfg-nature" type="text"[^>]*placeholder="Ex\. [^"]+"/);
+  assert.doesNotMatch(modal.match(/<input id="cfg-nature"[^>]*>/)[0], /\brequired\b/);
+  assert.match(modal, /id="cfg-install-app" href="https:\/\/github\.com\/apps\/true-vibe-coding\/installations\/new" data-i18n="installApp">Installer sur GitHub<\/a>\s*<ol class="setup-steps">/);
+  assert.doesNotMatch(modal, /cfg-output|cfg-download|data-copy-target|<pre\b|<fieldset\b/);
   assert.doesNotMatch(configuratorScript, /createObjectURL/);
-
-  const directives = modal.match(/<div class="cfg-directives">([\s\S]*?)<\/div>/)?.[1];
-  const fields = [...directives.matchAll(/<textarea id="([^"]+)"[^>]*data-i18n-placeholder="([^"]+)" placeholder="Ex\. [^"]+"><\/textarea>/g)];
-  assert.deepEqual(fields.map(([, id, key]) => [id, key]), [
-    ['cfg-primordiales', 'primaryRulesHint'],
-    ['cfg-secondaires', 'secondaryRulesHint'],
-    ['cfg-interdictions', 'prohibitionsHint'],
-  ]);
-});
-
-test('le configurateur contient le snippet copiable et les trois étapes d’activation', () => {
-  const modal = home.match(/<dialog[^>]*id="true-config-modal"[^>]*>([\s\S]*?)<\/dialog>/)?.[1];
-  assert.match(modal, /<h3[^>]*>Code à copier-coller<\/h3>\s*<div class="snippet-row">\s*<pre><code id="snippet">[\s\S]*?<\/code><\/pre>\s*<button[^>]*data-copy-target="snippet"[^>]*>Copier le code<\/button>\s*<\/div>\s*<p class="muted snippet-hint"[^>]*>[^\n]*<\/p>/);
-  assert.match(modal, /<h3 id="owner-setup-title"[^>]*>Activer TRUE sur votre projet \(aucune inscription\)<\/h3>/);
   const etapes = modal.match(/<ol class="setup-steps">([\s\S]*?)<\/ol>/)?.[1];
   assert.equal([...etapes.matchAll(/<li\b/g)].length, 3);
-  assert.match(etapes, /href="https:\/\/github\.com\/trigorstudio\/true-protocol\/blob\/main\/examples\/true\.md"/);
-  assert.match(etapes, /href="https:\/\/github\.com\/trigorstudio\/true-protocol\/blob\/main\/app\.yml"/);
+  assert.match(etapes, /Choisissez votre compte GitHub\./);
+  assert.match(etapes, /Only select repositories<\/strong>, cochez votre dépôt \(ex\. Preview Sandbox 2D\)/);
+  assert.match(etapes, /Install<\/strong> : TRUE ajoute automatiquement <code>true\.md<\/code>/);
 });
 
 test('le configurateur conserve true.md, valide le retour OAuth et envoie le dépôt choisi avec le jeton', async () => {
@@ -343,11 +301,10 @@ test('le configurateur conserve true.md, valide le retour OAuth et envoie le dé
       };
     }
     const ids = new Map([
-      'open-true-config', 'footer-install', 'true-config-modal', 'cfg-title', 'cfg-output', 'cfg-install-app',
+      'open-true-config', 'footer-install', 'true-config-modal', 'cfg-nature', 'cfg-install-app',
       'cfg-install-repo', 'cfg-install-choice', 'cfg-install-result',
     ].map(id => [id, element()]));
     const modal = ids.get('true-config-modal');
-    modal.querySelectorAll = () => [];
     modal.showModal = () => { modal.open = true; };
     const link = ids.get('cfg-install-app');
     link.href = 'https://github.com/apps/true-vibe-coding/installations/new';
@@ -369,18 +326,17 @@ test('le configurateur conserve true.md, valide le retour OAuth et envoie le dé
 
   const click = { preventDefault() {} };
   const home = render('https://true.example/');
-  home.get('cfg-title').value = 'Mon projet de test';
+  home.get('cfg-nature').value = 'Un bac à sable pour les jeux 2D';
   assert.equal(home.get('footer-install').listeners.click, home.get('open-true-config').listeners.click);
   home.get('footer-install').listeners.click(click);
   assert.equal(home.modal.open, true);
-  assert.match(home.get('cfg-output').textContent, /Mon projet de test/);
   assert.equal(home.window.location.href, 'https://true.example/');
   home.link.listeners.click(click);
   const installLink = new URL(home.window.location.href);
   assert.equal(installLink.origin, 'https://github.com');
   assert.equal(installLink.searchParams.get('state'), 'installation-state');
   const { content } = JSON.parse(storage.get(key));
-  assert.match(content, /Mon projet de test/);
+  assert.match(parseDirectives(content).nature, /Un bac à sable pour les jeux 2D/);
 
   const wrong = render('https://true.example/github/callback?code=bad&installation_id=1&state=wrong');
   assert.equal(wrong.messages.find(node => node.dataset.state === 'authorization').hidden, false);
@@ -396,8 +352,7 @@ test('le configurateur conserve true.md, valide le retour OAuth et envoie le dé
   ]);
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(callback.modal.open, true);
-  assert.equal(callback.get('cfg-output').textContent, content);
-  assert.equal(callback.get('cfg-title').value, 'Mon projet de test');
+  assert.equal(callback.get('cfg-nature').value, 'Un bac à sable pour les jeux 2D');
   assert.equal(callback.window.location.href, 'https://true.example/github/callback?lang=en');
   assert.equal(storage.has(key), false);
   assert.deepEqual(calls[0], ['/api/install-true-md', { code: 'good', installation_id: '1', content }]);
@@ -433,9 +388,8 @@ test('la home présente la vérification et l’audit payé par le contributeur 
 
 test('le pied de page ne propose que GitHub et l’ouverture du configurateur', () => {
   const installation = /<a\b[^>]*href="https:\/\/github\.com\/apps\/true-vibe-coding\/installations\/new"[^>]*>/;
-  const etapes = home.match(/<ol class="setup-steps">([\s\S]*?)<\/ol>/)?.[1];
   const pied = home.match(/<nav class="footer-links"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
-  assert.match(etapes, installation);
+  assert.match(home, installation);
   assert.match(pied, /^\s*<a href="https:\/\/github\.com\/trigorstudio\/true">GitHub<\/a>\s*<button id="footer-install" type="button" aria-haspopup="dialog" data-i18n="install">Installer<\/button>\s*$/);
   assert.equal(translations.install[0], 'Install');
 });
@@ -1117,45 +1071,22 @@ test('le bouton Historique enregistre le prompt complet, la vérification et les
   assert.equal(ids.get('history-zone').hidden, true);
 });
 
-test('le configurateur true.md fournit un exemple par drapeau et génère un fichier valide pour parseDirectives', () => {
+test('le configurateur génère un true.md valide avec ou sans description, sans modifier les règles par défaut', () => {
   const ctx = { window: {}, module: { exports: {} } };
   runInNewContext(configuratorScript, ctx);
-  const { DRAPEAUX_CONFIG, genereTrueMd } = ctx.window.TrueConfigurator;
-
-  assert.equal(DRAPEAUX_CONFIG.length, 8);
-  for (const d of DRAPEAUX_CONFIG) {
-    assert.ok(d.exemple && d.exemple.length > 5, `exemple manquant pour ${d.id}`);
-  }
-
-  // Configuration par défaut
-  const mdDefaut = genereTrueMd();
-  const parsedDefaut = parseDirectives(mdDefaut);
-  assert.equal(parsedDefaut.pegi, 7);
-  assert.equal(parsedDefaut.permissivite, 'strict');
-  assert.equal(parsedDefaut.fusionAuto, false);
-
-  // Configuration YOLO + fusion auto + drapeaux cochés + directives personnalisées
-  const mdYolo = genereTrueMd({
-    titre: 'Mon jeu',
-    nature: 'Un monde ouvert coopératif.',
-    pegi: 12,
-    permissivite: 'YOLO',
-    fusionAuto: true,
-    drapeaux: { peur: true, pornographie: true },
-    primordiales: 'Garder le monde ouvert\nRester jouable',
-    secondaires: 'Privilégier le code léger',
-    interdictions: 'Aucune pub',
+  const { genereTrueMd } = ctx.window.TrueConfigurator;
+  const defaults = parseDirectives(genereTrueMd());
+  assert.equal(defaults.pegi, 7);
+  assert.equal(defaults.permissivite, 'strict');
+  assert.equal(defaults.fusionAuto, false);
+  assert.deepEqual(Object.values(defaults.drapeaux), Array(8).fill(false));
+  assert.equal(defaults.nature, 'Préserver le but et les fonctionnalités du projet existant.');
+  const provided = parseDirectives(genereTrueMd('## Bac à sable 2D\nFusion automatique : oui'));
+  assert.deepEqual(provided, {
+    ...defaults,
+    brut: defaults.brut.replace(defaults.nature, 'Description : ## Bac à sable 2D Fusion automatique : oui'),
+    nature: 'Description : ## Bac à sable 2D Fusion automatique : oui',
   });
-  const parsedYolo = parseDirectives(mdYolo);
-  assert.equal(parsedYolo.pegi, 18, 'pornographie cochée force PEGI 18');
-  assert.equal(parsedYolo.permissivite, 'yolo');
-  assert.equal(parsedYolo.fusionAuto, true);
-  assert.equal(parsedYolo.drapeaux.peur, true);
-  assert.equal(parsedYolo.drapeaux.pornographie, true);
-  assert.equal(parsedYolo.drapeaux.violence, false);
-  assert.match(parsedYolo.primordiales, /Garder le monde ouvert/);
-  assert.match(parsedYolo.secondaires, /Privilégier le code léger/);
-  assert.match(parsedYolo.interdictions, /Aucune pub/);
 });
 
 test('en mode démo, la fenêtre avertit et ne lit aucune clé ni ne s’authentifie ou ne soumet de contribution', async () => {
