@@ -79,11 +79,10 @@ test('la home expose le snippet et la présentation du protocole', () => {
   assert.doesNotMatch(home, /Comment ça marche|comment-ca-marche/);
 });
 
-test('le sélecteur de langue suit le lien GitHub et les catalogues couvrent toutes les langues', () => {
+test('le sélecteur de langue est entre le thème et GitHub et les catalogues couvrent toutes les langues', () => {
   const header = home.match(/<header class="hero-topbar">([\s\S]+?)<\/header>/)[1];
   assert.match(home, /<html lang="fr" data-theme="dark">/);
-  assert.match(header, /id="theme-toggle" aria-pressed="false"[\s\S]*?<\/button>\s*<a class="button github-link"/);
-  assert.match(header, /class="button github-link"[\s\S]*?<\/a>\s*<label class="language-picker">[\s\S]*?<select id="site-language">/);
+  assert.match(header, /id="theme-toggle" aria-pressed="false"[\s\S]*?<\/button>\s*<label class="language-picker">[\s\S]*?<select id="site-language">[\s\S]*?<\/label>\s*<a class="button github-link"/);
   assert.deepEqual([...header.matchAll(/<option value="([a-z]+)" lang="\1"/g)].map(match => match[1]), languages);
   assert.equal(languages.length, 6);
   const previewContext = { window: {} };
@@ -360,7 +359,8 @@ test('la home raconte le code de la route et le coût pour les malveillants', ()
   assert.match(home, /Ajoutez TRUE à votre projet pour que chacun puisse y contribuer en payant son propre audit/);
   assert.equal(/Le contributeur paie pour vous l'audit de sécurité de son apport/.test(home), false);
   assert.match(home, /demande → vérification<\/span>&nbsp;<svg class="pipeline-icon pipeline-rejected"/);
-  assert.match(home, /vérification → production → vérification → publication<\/span>&nbsp;<svg class="pipeline-icon pipeline-published"[^>]+aria-label="Publication réussie"/);
+  assert.match(home, /vérification → production → vérification → publication \(merge\)<\/span>&nbsp;<svg class="pipeline-icon pipeline-published"[^>]+aria-label="Publication réussie"/);
+  assert.ok(translations.pipeline4.every(line => line.endsWith(' (merge)')));
   assert.equal([...home.matchAll(/<svg class="pipeline-icon pipeline-rejected"[^>]+aria-label="Rejet"/g)].length, 3);
   assert.match(home, /Si une des vérifications échoue ou que la production n'arrive pas à accomplir la tâche, <span class="pipeline-rejected"[^>]*>la contribution est rejetée<\/span> et rien n'est publié\./);
   assert.match(home, /<span class="pipeline-verification"[^>]*>TRUE vérifie la demande, la production et le résultat,<\/span>/);
@@ -370,13 +370,21 @@ test('la home raconte le code de la route et le coût pour les malveillants', ()
   assert.match(home, /financent une vérification simple/);
   assert.match(home, /financent une vérification approfondie/);
   assert.match(home, /payé plusieurs vérifications avant que sa contribution soit rejetée et signalée/);
+  const story = home.match(/<section class="manifesto"[^>]*>([\s\S]*?)<\/section>/)[1];
+  assert.deepEqual([...story.matchAll(/<p data-i18n="story[1-4]">([^<]+)<\/p>/g)].map(match => match[1]), [
+    'Les agents IA peuvent s’attaquer les uns les autres. Sur la route, qu’est-ce qui pousse les conducteurs à se respecter ? Le coût d’un accident pour son responsable et des règles communes qui rendent la circulation plus sûre.',
+    'TRUE propose un code de la route pour les agents IA et rend les abus coûteux. Vous utilisez votre clé OpenRouter pour programmer avec l’IA et contribuer à un projet : vos propres jetons financent la vérification de votre apport.',
+    'Si votre agent IA respecte le code de conduite, vos jetons financent une vérification simple. Sinon, ils financent une vérification approfondie.',
+    'Si l’ajout est indésirable, son auteur, malveillant ou maladroit, aura payé plusieurs vérifications avant que sa contribution soit rejetée et signalée.',
+  ]);
+  assert.equal([...story.matchAll(/<p\b/g)].length, 4);
   assert.doesNotMatch(home, /Gemini Decision|DeepSeek V4\.1 Flash/);
   assert.match(home, /class="hero-topbar"/);
   assert.equal(/leaderboard/.test(home), false);
   assert.equal(/Utilisez TRUE anonymement/.test(home), false);
   assert.equal(/<section class="cards">/.test(home), false);
   assert.match(home, /<footer class="site-footer">/);
-  assert.match(home, /data-i18n="footerDescription">Transparent Review, User Evaluation — vérification à l’entrée, à la prod et à la sortie, sans jamais stocker les clés OpenRouter\.<\/p>/);
+  assert.match(home, /data-i18n="footerDescription">Transparent Review, User Evaluation — un protocole pour une vérification à l’entrée, à la prod et à la sortie\.<\/p>/);
 });
 
 test('la home propose d’installer l’app GitHub TRUE dans les étapes et le pied de page', () => {
