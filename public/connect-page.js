@@ -164,6 +164,7 @@
       authUrl.searchParams.set('code_challenge', challenge);
       authUrl.searchParams.set('code_challenge_method', method);
       authUrl.searchParams.set('key_label', 'TRUE protocol');
+      authUrl.searchParams.set('limit', '10');
       window.location.href = authUrl.toString();
     } catch (error) {
       setStatus('Impossible de lancer la connexion OpenRouter.', 'error');
