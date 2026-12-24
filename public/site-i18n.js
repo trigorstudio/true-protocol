@@ -12,8 +12,73 @@ export function chooseLanguage(query, stored) {
   return [query, stored].find(lang => languages.includes(lang)) || 'fr';
 }
 
+function initLanguagePicker(doc, onSelect) {
+  const picker = doc.getElementById('language-picker');
+  const button = doc.getElementById('site-language');
+  const list = doc.getElementById('language-options');
+  const flag = doc.getElementById('language-flag');
+  const value = doc.getElementById('language-value');
+  const options = Array.from(list.querySelectorAll('[role="option"]'));
+  let selected = 0;
+  let active = 0;
+
+  function open(index = selected) {
+    list.hidden = false;
+    button.setAttribute('aria-expanded', 'true');
+    active = index;
+    options[active].focus();
+  }
+  function close(restoreFocus = false) {
+    list.hidden = true;
+    button.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) button.focus();
+  }
+  function select(option) {
+    onSelect(option.dataset.lang);
+    close(true);
+  }
+  button.addEventListener('click', () => list.hidden ? open() : close(true));
+  button.addEventListener('keydown', event => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      open();
+    }
+  });
+  list.addEventListener('keydown', event => {
+    switch (event.key) {
+      case 'ArrowDown': open(Math.min(active + 1, options.length - 1)); break;
+      case 'ArrowUp': open(Math.max(active - 1, 0)); break;
+      case 'Home': open(0); break;
+      case 'End': open(options.length - 1); break;
+      case 'Enter':
+      case ' ': select(options[active]); break;
+      case 'Escape': close(true); break;
+      case 'Tab': close(true); return;
+      default: return;
+    }
+    event.preventDefault();
+  });
+  for (const option of options) option.addEventListener('click', () => select(option));
+  picker.addEventListener('focusout', event => {
+    if (!list.hidden && !picker.contains(event.relatedTarget)) close();
+  });
+  doc.addEventListener('pointerdown', event => {
+    if (!list.hidden && !picker.contains(event.target)) close();
+  });
+
+  return lang => {
+    selected = options.findIndex(option => option.dataset.lang === lang);
+    for (const [index, option] of options.entries()) {
+      option.setAttribute('aria-selected', String(index === selected));
+    }
+    const option = options[selected];
+    flag.setAttribute('src', option.querySelector('img').getAttribute('src'));
+    value.textContent = option.querySelector('span').textContent;
+    value.setAttribute('lang', lang);
+  };
+}
+
 export function initSiteLanguage(doc, browser) {
-  const picker = doc.getElementById('site-language');
   const themeToggle = doc.getElementById('theme-toggle');
   const frame = doc.querySelector('.widget-preview');
   const widget = doc.querySelector('true-connect[demo]');
@@ -54,7 +119,7 @@ export function initSiteLanguage(doc, browser) {
   function apply(next) {
     lang = next;
     doc.documentElement.lang = lang;
-    picker.value = lang;
+    updatePicker(lang);
     for (const { node, key, original, slots } of entries) {
       const value = text(key);
       node.replaceChildren(...(value === undefined ? original : value.split(/\{(\d+)\}/).map((part, i) => (
@@ -89,6 +154,12 @@ export function initSiteLanguage(doc, browser) {
     button.addEventListener('click', () => copy(button, doc.getElementById(button.dataset.copyTarget).textContent));
   }
 
+  const updatePicker = initLanguagePicker(doc, next => {
+    apply(next);
+    try { browser.localStorage.setItem(storageKey, lang); } catch {}
+    targetUrl.searchParams.set('lang', lang);
+    browser.history.replaceState(null, '', targetUrl);
+  });
   const initial = chooseLanguage(targetUrl.searchParams.get('lang'), stored);
   applyTheme();
   apply(initial);
@@ -101,13 +172,6 @@ export function initSiteLanguage(doc, browser) {
   if (languages.includes(targetUrl.searchParams.get('lang'))) {
     try { browser.localStorage.setItem(storageKey, initial); } catch {}
   }
-  picker.addEventListener('change', () => {
-    if (!languages.includes(picker.value)) return;
-    apply(picker.value);
-    try { browser.localStorage.setItem(storageKey, lang); } catch {}
-    targetUrl.searchParams.set('lang', lang);
-    browser.history.replaceState(null, '', targetUrl);
-  });
 }
 
 if (typeof document !== 'undefined') initSiteLanguage(document, window);

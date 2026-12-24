@@ -81,11 +81,18 @@ test('la home expose le snippet et la présentation du protocole', () => {
 test('le sélecteur de langue est entre le thème et GitHub et les catalogues couvrent toutes les langues', () => {
   const header = home.match(/<header class="hero-topbar">([\s\S]+?)<\/header>/)[1];
   assert.match(home, /<html lang="fr" data-theme="dark">/);
-  assert.match(header, /id="theme-toggle" aria-pressed="false"[\s\S]*?<\/button>\s*<label class="language-picker">[\s\S]*?<select id="site-language">[\s\S]*?<\/label>\s*<a class="button github-link"/);
-  assert.deepEqual([...header.matchAll(/<option value="([a-z]+)" lang="\1"/g)].map(match => match[1]), languages);
-  assert.deepEqual([...header.matchAll(/<option value="[a-z]+" lang="[a-z]+"(?: selected)?>([^<]+)<\/option>/g)].map(match => match[1]),
-    ['🇫🇷 Français', '🇬🇧 English', '🇪🇸 Español', '🇩🇪 Deutsch', '🇵🇹 Português', '🇯🇵 日本語']);
-  assert.match(header, /<option value="fr" lang="fr" selected>🇫🇷 Français<\/option>/);
+  assert.match(header, /id="theme-toggle" aria-pressed="false"[\s\S]*?<\/button>\s*<div class="language-picker"[\s\S]*?id="site-language"[^>]*aria-haspopup="listbox" aria-controls="language-options" aria-expanded="false"[\s\S]*?<\/div>\s*<a class="button github-link"/);
+  assert.match(header, /id="language-flag" src="\/flags\/fr\.svg" alt=""[^>]*><span id="language-value" lang="fr">Français<\/span>/);
+  assert.match(header, /id="language-options" role="listbox"[^>]* hidden>/);
+  const options = [...header.matchAll(/role="option" data-lang="([a-z]+)" lang="\1" aria-selected="(true|false)" tabindex="-1"><img src="\/flags\/([a-z]+)\.svg" alt=""[^>]*><span>([^<]+)<\/span>/g)];
+  assert.deepEqual(options.map(match => match[1]), languages);
+  assert.deepEqual(options.map(match => match.slice(2)), [
+    ['true', 'fr', 'Français'], ['false', 'gb', 'English'], ['false', 'es', 'Español'],
+    ['false', 'de', 'Deutsch'], ['false', 'pt', 'Português'], ['false', 'jp', '日本語'],
+  ]);
+  for (const [, , , flag] of options) {
+    assert.match(readFileSync(new URL(`../public/flags/${flag}.svg`, import.meta.url), 'utf8'), /^<svg\b/);
+  }
   assert.equal(languages.length, 6);
   const previewContext = { window: {} };
   runInNewContext(readFileSync(new URL('../public/preview-translations.js', import.meta.url), 'utf8'), previewContext);
@@ -124,10 +131,25 @@ test('le changement de langue applique les traductions, conserve le formatage et
     get textContent() { return this.childNodes.map(part => part.textContent ?? part).join(''); },
     set textContent(value) { this.childNodes = [value]; },
   });
-  const select = { addEventListener(name, handler) { this[name] = handler; } };
-  const themeToggle = Object.assign(node(null), { addEventListener: select.addEventListener });
+  let focused;
+  function addEventListener(name, handler) { this[name] = handler; }
+  const interactive = (element = node(null)) => Object.assign(element, {
+    addEventListener, focus() { focused = this; },
+  });
+  const select = interactive();
+  const flag = node(null);
+  const languageValue = node(null);
+  const options = Object.fromEntries([...home.matchAll(/data-lang="([a-z]+)"[^>]*><img src="([^"]+)"[^>]*><span>([^<]+)<\/span>/g)].map(([, lang, src, label]) => {
+    const option = interactive();
+    option.dataset.lang = lang;
+    option.querySelector = selector => selector === 'img' ? node(null, [], { src }) : node(null, [label]);
+    return [lang, option];
+  }));
+  const list = Object.assign(interactive(), { hidden: true, querySelectorAll: () => Object.values(options) });
+  const picker = Object.assign(interactive(), { contains: target => [select, list, ...Object.values(options)].includes(target) });
+  const themeToggle = interactive();
   const footer = node('example', ['Exemple ', node(null, ['true.md'])]);
-  const copyFile = Object.assign(node('copyFile', ['Copier true.md']), { addEventListener: select.addEventListener });
+  const copyFile = interactive(node('copyFile', ['Copier true.md']));
   copyFile.dataset.copyTarget = 'cfg-output';
   const output = node(null, ['']);
   const title = node('pageTitle', ['TRUE protocol — Évaluation transparente des contributions']);
@@ -137,7 +159,11 @@ test('le changement de langue applique les traductions, conserve le formatage et
   const frame = node(null, [], { src: '/connect.html?demo=1', title: 'Aperçu', 'data-i18n-title': 'previewTitle' });
   const widget = node(null);
   const doc = {
-    getElementById: id => ({ 'theme-toggle': themeToggle, 'cfg-output': output })[id] || select,
+    getElementById: id => ({
+      'theme-toggle': themeToggle, 'cfg-output': output, 'site-language': select, 'language-picker': picker,
+      'language-options': list, 'language-flag': flag, 'language-value': languageValue,
+    })[id],
+    addEventListener,
     querySelector: selector => selector === '.widget-preview' ? frame : widget,
     querySelectorAll: selector => ({ '[data-i18n]': translatableNodes, '[data-i18n-title]': [frame], '[data-copy-target]': [copyFile] })[selector] || [],
     documentElement: node(null),
@@ -165,14 +191,36 @@ test('le changement de langue applique les traductions, conserve le formatage et
   assert.equal(frame.getAttribute('src'), '/connect.html?demo=1&lang=en');
   assert.equal(widget.getAttribute('label'), 'Contribute with TRUE Protocol');
   assert.equal(saved.get('true-site-language'), 'en');
-  select.value = 'ja';
-  select.change();
+  assert.equal(flag.getAttribute('src'), '/flags/gb.svg');
+  assert.equal(languageValue.textContent, 'English');
+  assert.equal(list.hidden, true);
+  const key = (target, key) => target.keydown({ key, preventDefault() {} });
+  key(select, 'ArrowDown');
+  assert.equal(select.getAttribute('aria-expanded'), 'true');
+  assert.equal(focused, options.en);
+  key(list, 'ArrowDown');
+  assert.equal(focused, options.es);
+  key(list, 'Escape');
+  assert.equal(list.hidden, true);
+  assert.equal(focused, select);
+  assert.equal(doc.documentElement.lang, 'en');
+  select.click();
+  doc.pointerdown({ target: doc.documentElement });
+  assert.equal(list.hidden, true);
+  select.click();
+  key(list, 'End');
+  key(list, 'Enter');
+  assert.equal(list.hidden, true);
+  assert.equal(focused, select);
+  assert.equal(flag.getAttribute('src'), '/flags/jp.svg');
+  assert.equal(options.ja.getAttribute('aria-selected'), 'true');
+  assert.equal(options.en.getAttribute('aria-selected'), 'false');
   assert.equal(footer.textContent, 'true.md の例');
   assert.equal(footer.childNodes[1], footer.children[0], 'le contenu balisé est conservé');
   assert.equal(browser.location.href, 'https://example.com/?lang=ja&keep=yes#section');
   assert.equal(saved.get('true-site-language'), 'ja');
-  select.value = 'fr';
-  select.change();
+  select.click();
+  options.fr.click();
   assert.equal(footer.textContent, 'Exemple true.md');
   assert.equal(frame.getAttribute('title'), 'Aperçu');
   assert.equal(frame.getAttribute('src'), '/connect.html?demo=1');
@@ -192,8 +240,8 @@ test('le changement de langue applique les traductions, conserve le formatage et
   restoreCopyLabel();
   assert.equal(copyFile.textContent, 'Copier true.md');
   for (const lang of languages) {
-    select.value = lang;
-    select.change();
+    select.click();
+    options[lang].click();
     assert.equal(doc.documentElement.lang, lang);
     assert.equal(expansion.textContent, 'Transparent Review User Evaluation', lang);
   }
@@ -205,8 +253,8 @@ test('le changement de langue applique les traductions, conserve le formatage et
   assert.equal(widget.getAttribute('data-theme'), 'light');
   initSiteLanguage(doc, browser);
   assert.equal(doc.documentElement.getAttribute('data-theme'), 'light');
-  select.value = 'fr';
-  select.change();
+  select.click();
+  options.fr.click();
   assert.equal(frame.getAttribute('src'), '/connect.html?demo=1&theme=light');
   themeToggle.click();
   assert.equal(doc.documentElement.getAttribute('data-theme'), 'dark');

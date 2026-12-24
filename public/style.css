@@ -45,7 +45,7 @@ main { max-width: 1060px; margin: auto; padding: 48px 20px; }
   gap: .55rem;
   margin-inline-start: auto;
 }
-.hero-topbar :is(.github-link, .theme-toggle, .language-picker select) {
+.hero-topbar :is(.github-link, .theme-toggle, .language-toggle) {
   box-sizing: border-box;
   min-height: 2.5rem;
   padding: 0 .9rem;
@@ -65,23 +65,45 @@ main { max-width: 1060px; margin: auto; padding: 48px 20px; }
   outline: 2px solid #79ffe1;
   outline-offset: 2px;
 }
-.language-picker select {
-  display: block;
-  color: white;
+.language-picker { position: relative; }
+.language-toggle { display: flex; align-items: center; gap: .45rem; }
+.language-picker img { flex: none; border-radius: 2px; }
+.language-chevron { flex: none; }
+.language-options {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: calc(100% + .3rem);
+  inset-inline-start: 0;
+  min-width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: .25rem;
+  list-style: none;
   background: #14213d;
   border: 1px solid #38507a;
   border-radius: 10px;
-  font-family: inherit;
+}
+.language-options [role="option"] {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .45rem .6rem;
+  border-radius: 6px;
   cursor: pointer;
+  white-space: nowrap;
+}
+.language-options [aria-selected="true"] { font-weight: 700; }
+.language-options [role="option"]:is(:hover, :focus) { background: #263b5e; }
+.language-options [role="option"]:focus-visible {
+  outline: 2px solid #79ffe1;
+  outline-offset: -2px;
 }
 @media (max-width: 540px) {
   .hero-topbar .eyebrow { flex-basis: 100%; }
   .hero-controls { max-width: 100%; }
-  .language-picker { min-width: 0; }
-  .language-picker select { max-width: 100%; }
-  .hero-topbar :is(.github-link, .language-picker select) { padding-inline: .65rem; }
+  .hero-topbar :is(.github-link, .language-toggle) { padding-inline: .65rem; }
 }
-.language-picker select:focus-visible {
+.language-toggle:focus-visible {
   outline: 2px solid #79ffe1;
   outline-offset: 2px;
 }
@@ -1287,7 +1309,7 @@ pre { white-space: pre-wrap; background: #080c12; border-radius: 10px; padding: 
 [data-theme="light"] .widget-preview-arrow { filter: none; }
 [data-theme="light"] :is(.hero-title-brand, .site-brand-label) img { filter: brightness(.47) saturate(1.5); }
 [data-theme="light"] .connect-head .connect-logo { fill: var(--light-brand); }
-[data-theme="light"] :is(.button, .language-picker select, .configure-true-button, .cfg-close, .copy-button, .history-toggle, .history-close, .openrouter-connect-btn) {
+[data-theme="light"] :is(.button, .language-options, .configure-true-button, .cfg-close, .copy-button, .history-toggle, .history-close, .openrouter-connect-btn) {
   background: var(--light-inset);
   border-color: var(--light-control);
   color: var(--light-ink);
@@ -1297,7 +1319,8 @@ pre { white-space: pre-wrap; background: #080c12; border-radius: 10px; padding: 
   border-color: var(--light-brand);
   color: var(--light-brand);
 }
-[data-theme="light"] :is(.theme-toggle, .language-picker select):focus-visible { outline-color: var(--light-brand); }
+[data-theme="light"] .language-options [role="option"]:is(:hover, :focus) { background: var(--light-mint); }
+[data-theme="light"] :is(.theme-toggle, .language-toggle, .language-options [role="option"]):focus-visible { outline-color: var(--light-brand); }
 [data-theme="light"] :is(.cfg-field input, .cfg-field select, .cfg-field textarea, .connect-shell input, .connect-shell textarea) {
   background: var(--light-surface);
   border-color: var(--light-control);
