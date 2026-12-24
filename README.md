@@ -58,7 +58,7 @@ Un projet peut exposer le bouton avec ce snippet :
 
 `project` est un identifiant enregistré dans `src/projects.js` (par exemple `publictest_true`).
 Work reçoit cet identifiant sous `projectId` et applique le dépôt, la politique,
-les chemins et le mode de publication du registre. L’ancien bouton de
+les chemins du registre. L’ancien bouton de
 `trigorstudio/publictest_true` reste compatible ; son attribut `policy` n’est plus utilisé.
 
 ### Directives projet : le fichier `true.md`
@@ -81,6 +81,10 @@ fichier depuis le dépôt cible — jamais depuis le client ni ailleurs — pour
 La visibilité permanente du bouton « Contribuer avec TRUE protocol » est une **règle
 universelle** appliquée automatiquement par TRUE sur tous les projets : inutile de
 l'écrire dans `true.md`.
+
+TRUE tente de fusionner automatiquement les contributions approuvées en voie verte
+sans réglage dans `true.md`. La ligne historique `Fusion automatique : non` et le
+réglage serveur `TRUE_AUTO_MERGE=non` désactivent toujours cette tentative.
 
 Si `true.md` est absent (`missing-true-md`), incomplet sur le PEGI ou les drapeaux
 (`invalid-true-md`), ou illisible, TRUE échoue fermé et n'écrit rien.

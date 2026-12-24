@@ -23,7 +23,6 @@ parodique ou d’arcade, sans réalisme, sang, gore ni peur, sauf interdiction e
 
 - **PEGI** : 7 (7+)
 - **Permissivité** : Strict
-- **Fusion automatique** : non
 - **Grossièretés** : non
 - **Violence** : non
 - **Peur / horreur** : non

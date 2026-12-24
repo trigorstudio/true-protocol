@@ -12,7 +12,6 @@
       '',
       '- **PEGI** : 7',
       '- **Permissivité** : Strict',
-      '- **Fusion automatique** : oui',
       '- **Grossièretés** : non',
       '- **Violence** : non',
       '- **Peur / horreur** : non',

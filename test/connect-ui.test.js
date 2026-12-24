@@ -1129,7 +1129,7 @@ test('le configurateur génère un true.md valide avec ou sans description, sans
   const defaults = parseDirectives(genereTrueMd());
   assert.equal(defaults.pegi, 7);
   assert.equal(defaults.permissivite, 'strict');
-  assert.equal(defaults.fusionAuto, true);
+  assert.equal(defaults.fusionAuto, null);
   assert.deepEqual(Object.values(defaults.drapeaux), Array(8).fill(false));
   assert.equal(defaults.nature, 'Préserver le but et les fonctionnalités du projet existant.');
   const provided = parseDirectives(genereTrueMd('## Bac à sable 2D\nFusion automatique : non'));

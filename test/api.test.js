@@ -767,7 +767,7 @@ test('api/openrouter-auth échange un code PKCE contre une clé OpenRouter sans 
   });
 });
 
-test('projetPour accepte directement un lien GitHub ou owner/repo avec politique serveur et pr-only par défaut', async (t) => {
+test('projetPour accepte directement un lien GitHub ou owner/repo avec politique serveur', async (t) => {
   assert.equal(normaliseRepoGithub('https://github.com/alice/mon-jeu/'), 'alice/mon-jeu');
   assert.equal(normaliseRepoGithub('https://github.com/alice/mon-jeu.git'), 'alice/mon-jeu');
   assert.equal(normaliseRepoGithub('https://evil.example/alice/mon-jeu'), '');
@@ -776,12 +776,10 @@ test('projetPour accepte directement un lien GitHub ou owner/repo avec politique
   const libre = projetPour('https://github.com/alice/mon-jeu');
   assert.ok(libre);
   assert.equal(libre.repo, 'alice/mon-jeu');
-  assert.equal(libre.publication, 'pr-only');
   assert.equal(libre.mode, 'fragment');
 
   const enregistre = projetPour('https://github.com/trigorstudio/publictest_true');
   assert.equal(enregistre.repo, 'trigorstudio/publictest_true');
-  assert.equal(enregistre.publication, 'merge-green');
 
   assert.equal(projetPour('https://evil.example/alice/mon-jeu'), undefined);
 
@@ -824,3 +822,63 @@ test('projetPour accepte directement un lien GitHub ou owner/repo avec politique
   assert.equal(res.value.repo, 'alice/mon-jeu');
   assert.match(urlLue, /\/repos\/alice\/mon-jeu\/contents\/true\.md/);
 });
+
+for (const optOut of [false, true]) {
+  test(`un dépôt non enregistré respecte la fusion par défaut (opt-out : ${optOut})`, async (t) => {
+    configureJeton(t);
+    const repo = 'alice/mon-jeu';
+    const depot = `https://api.github.com/repos/${repo}`;
+    const shaBase = 'a'.repeat(40);
+    const files = [];
+    let shaTete = shaBase;
+    let mergeCalls = 0;
+    t.mock.method(globalThis, 'fetch', async (url, options) => {
+      const body = options.body ? JSON.parse(options.body) : {};
+      if (url.startsWith('https://openrouter.ai/')) {
+        if (url.endsWith('/decisions')) {
+          return { ok: true, json: async () => ({ answers: { approve: { type: 'noul', noul: 0.95 } } }) };
+        }
+        const value = body.max_tokens === 4000
+          ? { name: 'Fragment', html: '<div>Bonjour</div>', css: 'div { color: red; }' }
+          : { decision: 'approve', risks: [], reason: 'TRUE-WITNESS-OK' };
+        return { ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify(value) } }] }) };
+      }
+      const reply = (value, status = 200) => ({ ok: status < 400, status, text: async () => JSON.stringify(value) });
+      if (url === `${depot}/contents/true.md`) {
+        const content = optOut
+          ? Buffer.from(Buffer.from(TRUE_MD_TEST, 'base64').toString() + '\n- Fusion automatique : non\n').toString('base64')
+          : TRUE_MD_TEST;
+        return reply({ type: 'file', sha: 'd'.repeat(40), content });
+      }
+      if (url === depot) return reply({ default_branch: 'main' });
+      if (url === `${depot}/git/ref/heads/main`) return reply({ object: { sha: shaBase } });
+      if (url === `${depot}/git/refs`) return reply({}, 201);
+      if (url.startsWith(`${depot}/contents/`)) {
+        if (options.method !== 'PUT') return reply({}, 404);
+        const parent = shaTete;
+        files.push({ filename: url.slice(`${depot}/contents/`.length), status: 'added' });
+        shaTete = String(files.length).repeat(40);
+        return reply({ commit: { sha: shaTete, parents: [{ sha: parent }] } }, 201);
+      }
+      if (url === `${depot}/pulls`) {
+        return reply({ number: 1, head: { ref: body.head, sha: shaTete }, base: { ref: body.base, sha: shaBase } }, 201);
+      }
+      if (url === `${depot}/compare/${shaBase}...${shaTete}`) return reply({ files });
+      if (url === `${depot}/pulls/1/merge`) {
+        mergeCalls++;
+        return reply({ merged: true });
+      }
+      return assert.fail(`appel inattendu : ${url}`);
+    });
+    const res = mockResponse();
+    await workHandler({
+      method: 'POST',
+      headers: { 'x-openrouter-key': 'test' },
+      body: { projectId: repo, intention: 'Un joli fragment' },
+    }, res);
+    assert.equal(res.statusCode, 200, JSON.stringify(res.value));
+    assert.equal(res.value.lane, 'green');
+    assert.equal(res.value.fusionnee, !optOut);
+    assert.equal(mergeCalls, optOut ? 0 : 1);
+  });
+}
