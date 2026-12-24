@@ -83,6 +83,9 @@ test('le sélecteur de langue est entre le thème et GitHub et les catalogues co
   assert.match(home, /<html lang="fr" data-theme="dark">/);
   assert.match(header, /id="theme-toggle" aria-pressed="false"[\s\S]*?<\/button>\s*<label class="language-picker">[\s\S]*?<select id="site-language">[\s\S]*?<\/label>\s*<a class="button github-link"/);
   assert.deepEqual([...header.matchAll(/<option value="([a-z]+)" lang="\1"/g)].map(match => match[1]), languages);
+  assert.deepEqual([...header.matchAll(/<option value="[a-z]+" lang="[a-z]+"(?: selected)?>([^<]+)<\/option>/g)].map(match => match[1]),
+    ['🇫🇷 Français', '🇬🇧 English', '🇪🇸 Español', '🇩🇪 Deutsch', '🇵🇹 Português', '🇯🇵 日本語']);
+  assert.match(header, /<option value="fr" lang="fr" selected>🇫🇷 Français<\/option>/);
   assert.equal(languages.length, 6);
   const previewContext = { window: {} };
   runInNewContext(readFileSync(new URL('../public/preview-translations.js', import.meta.url), 'utf8'), previewContext);
