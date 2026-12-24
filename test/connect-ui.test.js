@@ -588,8 +588,8 @@ test('la permissivité apparaît après le PEGI avec la couleur de son niveau', 
   }
 });
 
-test('le mode aperçu avant ajout est coché par défaut et isole la preview dans une iframe sandboxée', async (t) => {
-  assert.match(connectPage, /<input id="preview-mode" type="checkbox" checked>/);
+test('le mode aperçu est décoché par défaut, mémorise le choix et isole l’aperçu dans une iframe sandboxée', async (t) => {
+  assert.match(connectPage, /<input id="preview-mode" type="checkbox">/);
   assert.match(connectPage, /id="preview-zone"/);
   assert.match(connectPage, /frame-src blob:/);
 
@@ -635,7 +635,6 @@ test('le mode aperçu avant ajout est coché par défaut et isole la preview dan
     'preview-mode', 'preview-mode-label', 'preview-zone', 'work-label',
     'directives-zone', 'directives-summary', 'directives-badges', 'directives-details', 'directives-toggle',
   ].map((id) => [id, element('div')]));
-  ids.get('preview-mode').checked = true;
   ids.get('preview-zone').hidden = true;
   ids.get('directives-zone').hidden = true;
   ids.get('directives-details').hidden = true;
@@ -647,6 +646,7 @@ test('le mode aperçu avant ajout est coché par défaut et isole la preview dan
   let fenetreFermee = false;
   let blobCompteur = 0;
   let refus;
+  const preferences = new Map();
 
   const contributionApercu = {
     cell: { x: 0, y: 0 },
@@ -658,7 +658,7 @@ test('le mode aperçu avant ajout est coché par défaut et isole la preview dan
     ],
   };
 
-  runInNewContext(connectPageScript, {
+  const context = {
     URLSearchParams,
     Blob: class FakeBlob {
       constructor(parts, opts) { this.parts = parts; this.type = opts?.type; }
@@ -723,7 +723,7 @@ test('le mode aperçu avant ajout est coché par défaut et isole la preview dan
     window: {
       location: { search: '?project=publictest_true' },
       sessionStorage: { getItem: () => 'sk-or-test-key-123456' },
-      localStorage: { getItem: () => null },
+      localStorage: { getItem: key => preferences.get(key), setItem: preferences.set.bind(preferences) },
       opener: { postMessage: (msg) => messagesParent.push(msg) },
       close: () => { fenetreFermee = true; },
       addEventListener() {},
@@ -733,7 +733,8 @@ test('le mode aperçu avant ajout est coché par défaut et isole la preview dan
       createElement: element,
       createTextNode: (textContent) => ({ textContent }),
     },
-  });
+  };
+  runInNewContext(connectPageScript, context);
 
   // Directives chargées en 1 ligne + PEGI/drapeaux + panneau dépliable
   await new Promise((resolve) => setImmediate(resolve));
@@ -748,8 +749,15 @@ test('le mode aperçu avant ajout est coché par défaut et isole la preview dan
   await ids.get('directives-toggle').trigger('click');
   assert.equal(ids.get('directives-details').hidden, true);
 
-  // Par défaut : aperçu avant ajout
   assert.equal(ids.get('preview-mode-label').textContent, 'Aperçu avant ajout');
+  assert.equal(ids.get('work-label').textContent, 'Contribuer');
+  ids.get('preview-mode').checked = true;
+  await ids.get('preview-mode').trigger('change');
+  assert.equal(preferences.get('true.preview-mode'), 'true');
+  ids.get('preview-mode').checked = false;
+  runInNewContext(connectPageScript, context);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(ids.get('preview-mode').checked, true);
   assert.equal(ids.get('work-label').textContent, 'Voir l’aperçu');
 
   // 1) Génération de l'aperçu : la fenêtre ne se ferme pas et affiche l'iframe sandboxée avec la scène existante + l'ajout
@@ -812,6 +820,7 @@ test('le mode aperçu avant ajout est coché par défaut et isole la preview dan
   await ids.get('preview-mode').trigger('change');
   assert.equal(ids.get('preview-mode-label').textContent, 'Aperçu avant ajout');
   assert.equal(ids.get('work-label').textContent, 'Contribuer');
+  assert.equal(preferences.get('true.preview-mode'), 'false');
   await ids.get('work').trigger('click');
   assert.equal(appelsFetch.length, 5);
   assert.equal(appelsFetch[4].body.preview, false);
@@ -1120,14 +1129,14 @@ test('le configurateur génère un true.md valide avec ou sans description, sans
   const defaults = parseDirectives(genereTrueMd());
   assert.equal(defaults.pegi, 7);
   assert.equal(defaults.permissivite, 'strict');
-  assert.equal(defaults.fusionAuto, false);
+  assert.equal(defaults.fusionAuto, true);
   assert.deepEqual(Object.values(defaults.drapeaux), Array(8).fill(false));
   assert.equal(defaults.nature, 'Préserver le but et les fonctionnalités du projet existant.');
-  const provided = parseDirectives(genereTrueMd('## Bac à sable 2D\nFusion automatique : oui'));
+  const provided = parseDirectives(genereTrueMd('## Bac à sable 2D\nFusion automatique : non'));
   assert.deepEqual(provided, {
     ...defaults,
-    brut: defaults.brut.replace(defaults.nature, 'Description : ## Bac à sable 2D Fusion automatique : oui'),
-    nature: 'Description : ## Bac à sable 2D Fusion automatique : oui',
+    brut: defaults.brut.replace(defaults.nature, 'Description : ## Bac à sable 2D Fusion automatique : non'),
+    nature: 'Description : ## Bac à sable 2D Fusion automatique : non',
   });
 });
 
