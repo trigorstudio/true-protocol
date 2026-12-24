@@ -1,0 +1,61 @@
+const records = (items, valid = () => true) =>
+  Array.isArray(items) && items.every(item => item && typeof item === 'object' && valid(item));
+
+const validData = {
+  'sandbox-2d': data => records(data.cells, c => Number.isInteger(c.x) && Number.isInteger(c.y)),
+  'dark-fantasy-rpg': data => data.characters?.length > 0 && records(data.characters, c => typeof c.id === 'string' && c.treasure && Array.isArray(c.weakness) && c.weakness.every(w => typeof w === 'string')),
+  'psycho-mindmap': data => data.domains?.length > 0 && records(data.domains) && data.concepts?.length > 0 && records(data.concepts) && records(data.links),
+  'synth-lab': data => data.instruments?.length > 0 && records(data.instruments, i => typeof i.id === 'string') && data.presets?.length > 0 && records(data.presets, p => typeof p.id === 'string'),
+};
+
+export async function loadDemoContent(demo, fetchImpl = fetch) {
+  try {
+    const response = await fetchImpl(`/api/demo-content?demo=${encodeURIComponent(demo)}`, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(6500),
+    });
+    if (!response.ok) throw Error('Live demo unavailable');
+    const { data, contributions } = await response.json();
+    if (!validData[demo](data) || !records(contributions, c => typeof c.html === 'string' && typeof c.css === 'string')) {
+      throw Error('Invalid demo content');
+    }
+    return { data, contributions };
+  } catch {
+    const response = await fetchImpl('./data.json');
+    if (!response.ok) throw Error('Données indisponibles.');
+    return { data: await response.json(), contributions: [] };
+  }
+}
+
+export function renderContributions(demo, contributions, doc = document) {
+  if (!contributions.length) return;
+  const garden = demo === 'sandbox-2d';
+  const target = doc.querySelector(garden ? '#world' : '.project-body');
+  const layer = doc.createElement('div');
+  layer.setAttribute('aria-hidden', 'true');
+  layer.inert = true;
+  layer.style.pointerEvents = 'none';
+  if (garden) {
+    const wrapper = doc.createElement('div');
+    wrapper.style.position = 'relative';
+    target.before(wrapper);
+    wrapper.append(target, layer);
+    layer.style.cssText = 'position:absolute;inset:0;pointer-events:none;';
+  } else {
+    target.after(layer);
+  }
+  for (const { html, css } of contributions) {
+    const frame = doc.createElement('iframe');
+    frame.setAttribute('sandbox', '');
+    frame.setAttribute('referrerpolicy', 'no-referrer');
+    frame.tabIndex = -1;
+    frame.style.cssText = garden
+      ? 'position:absolute;inset:0;width:100%;height:100%;border:0;'
+      : 'display:block;width:100%;height:240px;border:0;';
+    frame.srcdoc = '<!doctype html><meta charset="utf-8">'
+      + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\'">'
+      + '<style>html,body{margin:0;width:100%;height:100%;overflow:hidden}</style>'
+      + `<style>${css.replace(/<\/style/gi, '<\\/style')}</style>${html}`;
+    layer.append(frame);
+  }
+}

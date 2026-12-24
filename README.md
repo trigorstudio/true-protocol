@@ -36,7 +36,7 @@ Puis ouvrir `http://localhost:4173/demo.html`.
 
 ## Démos publiques
 
-La page `/demos/` présente quatre projets statiques, sans dépendance ni mot de passe. Les données sont celles des versions ci-dessous ; les contributions ciblent les dépôts d’origine, et leur publication sur ces dépôts ne met pas à jour les copies automatiquement.
+La page `/demos/` présente quatre projets jouables sans mot de passe. À chaque ouverture, elle charge les données et les fragments HTML/CSS publiés sur la branche par défaut de chaque dépôt GitHub, sans cache. Les fragments sont isolés dans des iframes sans scripts. L’interface, les traductions et les données de repli restent hébergées sur le site ; les révisions ci-dessous indiquent la provenance de ces copies.
 
 | Démo | Dépôt et révision |
 | --- | --- |

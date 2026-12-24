@@ -1,4 +1,5 @@
 import { $, esc, loadData, readStore, store, contributionContext } from './common.js';
+import { renderContributions } from '../live-content.js';
 import { translatePage, translator } from '../i18n.js';
 import messages from './translations.js';
 
@@ -16,7 +17,8 @@ const shapes = {
 const svg = kind => `<svg viewBox="0 0 64 64" aria-hidden="true">${shapes[kind] || shapes.grass}</svg>`;
 const playerSvg = '<svg class="player" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="55" rx="13" ry="3" fill="#74936855"/><path d="M24 36L18 49H46L40 36Z" fill="#e6b673"/><path d="M25 48V57M38 48V57" stroke="#665d54" stroke-width="5"/><circle cx="32" cy="25" r="11" fill="#efd1aa"/><path d="M19 24Q18 9 32 10Q47 10 45 25L39 19 25 19Z" fill="#7e6355"/><path d="M17 20H48L43 12H23Z" fill="#eacb88"/><circle cx="28" cy="25" r="1.2" fill="#4c5144"/><circle cx="36" cy="25" r="1.2" fill="#4c5144"/><path d="M29 30Q32 33 35 30" stroke="#bf8c78" fill="none"/></svg>';
 try {
- const data = await loadData(), width = Math.min(16, Math.max(4, Number(data.width)||10)), height = Math.min(12, Math.max(4,Number(data.height)||8));
+ const { data, contributions } = await loadData();
+ const width = Math.min(16, Math.max(4, Number(data.width)||10)), height = Math.min(12, Math.max(4,Number(data.height)||8));
  const cells = Array.isArray(data.cells) ? data.cells : [], watered = new Set(readStore('sandbox.watered',[]));
  let x = 1, y = height - 2;
  const cell = (a,b) => cells.find(c=>c.x===a&&c.y===b);
@@ -33,4 +35,5 @@ try {
  window.addEventListener('keydown',e=>{if(e.defaultPrevented||e.target.closest('input,textarea,select,button,.language-picker'))return;const steps={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};if(steps[e.key]){e.preventDefault();move(...steps[e.key]);}});
  $('#water').onclick=()=>{if(cell(x,y)?.kind!=='flower'){$('#status').textContent=t('Promène-toi sur une fleur pour l’arroser.');$('#tile-story').textContent=t('Va sur une case avec une fleur, puis arrose-la.');return;}watered.add(`${x},${y}`);store('sandbox.watered',[...watered]);render();$('#tile-story').textContent=t('Merci ! Cette petite fleur se sent beaucoup mieux.');};
  render();
+ renderContributions('sandbox-2d', contributions);
 } catch { $('#world').innerHTML=`<p class="empty">${esc(t('Le jardin se repose. Recharge la page.'))}</p>`; }
