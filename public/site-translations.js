@@ -32,7 +32,7 @@ export const translations = {
   footerDescription: ['Transparent Review, User Evaluation — a protocol for checks at input, during production, and at output.', 'Transparent Review, User Evaluation — un protocolo para verificar en la entrada, durante la producción y en la salida.', 'Transparent Review, User Evaluation — ein Protokoll zur Prüfung der Eingabe, der Erstellung und der Ausgabe.', 'Transparent Review, User Evaluation — um protocolo para verificar na entrada, durante a produção e na saída.', 'Transparent Review, User Evaluation — 入力、生成工程、出力を検証するためのプロトコル。'],
   usefulLinks: ['Useful links', 'Enlaces útiles', 'Nützliche Links', 'Links úteis', '関連リンク'],
   example: ['Example {0}', 'Ejemplo de {0}', '{0}-Beispiel', 'Exemplo de {0}', '{0} の例'],
-  install: ['Install the app', 'Instalar la aplicación', 'App installieren', 'Instalar o aplicativo', 'アプリをインストール'],
+  install: ['Install', 'Instalar', 'Installieren', 'Instalar', 'インストール'],
   permissions: ['App permissions', 'Permisos de la aplicación', 'App-Berechtigungen', 'Permissões do aplicativo', 'アプリの権限'],
   modalTitle: ['Prepare your {0}', 'Prepara tu {0}', 'Ihre {0} vorbereiten', 'Prepare seu {0}', '{0} を準備する'],
   installApp: ['Install the TRUE Protocol GitHub app on your project', 'Instala la aplicación de GitHub de TRUE Protocol en tu proyecto', 'Die TRUE Protocol GitHub-App für Ihr Projekt installieren', 'Instale o aplicativo do GitHub do TRUE Protocol no seu projeto', 'プロジェクトに TRUE Protocol の GitHub アプリをインストール'],

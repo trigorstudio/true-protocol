@@ -293,7 +293,7 @@ test('le configurateur conserve true.md, valide le retour OAuth et envoie le dé
       };
     }
     const ids = new Map([
-      'open-true-config', 'true-config-modal', 'cfg-title', 'cfg-output', 'cfg-install-app',
+      'open-true-config', 'footer-install', 'true-config-modal', 'cfg-title', 'cfg-output', 'cfg-install-app',
       'cfg-install-repo', 'cfg-install-choice', 'cfg-install-result',
     ].map(id => [id, element()]));
     const modal = ids.get('true-config-modal');
@@ -320,6 +320,11 @@ test('le configurateur conserve true.md, valide le retour OAuth et envoie le dé
   const click = { preventDefault() {} };
   const home = render('https://true.example/');
   home.get('cfg-title').value = 'Mon projet de test';
+  assert.equal(home.get('footer-install').listeners.click, home.get('open-true-config').listeners.click);
+  home.get('footer-install').listeners.click(click);
+  assert.equal(home.modal.open, true);
+  assert.match(home.get('cfg-output').textContent, /Mon projet de test/);
+  assert.equal(home.window.location.href, 'https://true.example/');
   home.link.listeners.click(click);
   const installLink = new URL(home.window.location.href);
   assert.equal(installLink.origin, 'https://github.com');
@@ -387,12 +392,13 @@ test('la home raconte le code de la route et le coût pour les malveillants', ()
   assert.match(home, /data-i18n="footerDescription">Transparent Review, User Evaluation — un protocole pour une vérification à l’entrée, à la prod et à la sortie\.<\/p>/);
 });
 
-test('la home propose d’installer l’app GitHub TRUE dans les étapes et le pied de page', () => {
+test('le pied de page ne propose que GitHub et l’ouverture du configurateur', () => {
   const installation = /<a\b[^>]*href="https:\/\/github\.com\/apps\/true-vibe-coding\/installations\/new"[^>]*>/;
   const etapes = home.match(/<ol class="setup-steps">([\s\S]*?)<\/ol>/)?.[1];
   const pied = home.match(/<nav class="footer-links"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
   assert.match(etapes, installation);
-  assert.match(pied, installation);
+  assert.match(pied, /^\s*<a href="https:\/\/github\.com\/trigorstudio\/true">GitHub<\/a>\s*<button id="footer-install" type="button" aria-haspopup="dialog" data-i18n="install">Installer<\/button>\s*$/);
+  assert.equal(translations.install[0], 'Install');
 });
 
 test('la clé OpenRouter survit au rechargement dans la session web de l’utilisateur', () => {
