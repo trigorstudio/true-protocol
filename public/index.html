@@ -53,30 +53,25 @@
 
     <p class="muted widget-explanation" data-i18n="explanation">Ce bouton ouvre une fenêtre TRUE Protocol qui permettra à l'utilisateur de contribuer à votre projet avec son compte OpenRouter.</p>
     <p class="muted" data-i18n="explanationMore">Le contributeur décrit son ajout et soumet sa demande. TRUE utilise sa clé OpenRouter pour vérifier la demande, produire la modification, puis vérifier le résultat.</p>
-    <section class="pipeline-diagram" aria-labelledby="pipeline-title">
-      <h3 id="pipeline-title" data-i18n="filters">TRUE Protocol ajoute 3 FILTRES de vérification</h3>
-      <pre><code><span data-i18n="pipeline1">demande → vérification</span>&nbsp;<svg class="pipeline-icon pipeline-rejected" viewBox="0 0 16 16" role="img" data-i18n-label="rejected" aria-label="Rejet"><path d="M4 4l8 8M12 4l-8 8"/></svg>
-       │
-       <span data-i18n="pipeline2">→ vérification → production</span>&nbsp;<svg class="pipeline-icon pipeline-rejected" viewBox="0 0 16 16" role="img" data-i18n-label="rejected" aria-label="Rejet"><path d="M4 4l8 8M12 4l-8 8"/></svg>
-       │
-       <span data-i18n="pipeline3">→ vérification → production → vérification</span>&nbsp;<svg class="pipeline-icon pipeline-rejected" viewBox="0 0 16 16" role="img" data-i18n-label="rejected" aria-label="Rejet"><path d="M4 4l8 8M12 4l-8 8"/></svg>
-       │
-       <span data-i18n="pipeline4">→ vérification → production → vérification → publication (merge)</span>&nbsp;<svg class="pipeline-icon pipeline-published" viewBox="0 0 16 16" role="img" data-i18n-label="published" aria-label="Publication réussie"><path d="m3 8 3 3 7-7"/></svg></code></pre>
-    </section>
+    <div class="pipeline-overview">
+      <section class="pipeline-diagram" aria-labelledby="pipeline-title">
+        <h3 id="pipeline-title" data-i18n="filters">TRUE Protocol ajoute 3 FILTRES de vérification</h3>
+        <pre><code><span data-i18n="pipeline1">demande → vérification</span>&nbsp;<svg class="pipeline-icon pipeline-rejected" viewBox="0 0 16 16" role="img" data-i18n-label="rejected" aria-label="Rejet"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+         │
+         <span data-i18n="pipeline2">→ vérification → production</span>&nbsp;<svg class="pipeline-icon pipeline-rejected" viewBox="0 0 16 16" role="img" data-i18n-label="rejected" aria-label="Rejet"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+         │
+         <span data-i18n="pipeline3">→ vérification → production → vérification</span>&nbsp;<svg class="pipeline-icon pipeline-rejected" viewBox="0 0 16 16" role="img" data-i18n-label="rejected" aria-label="Rejet"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+         │
+         <span data-i18n="pipeline4">→ vérification → production → vérification → publication (merge)</span>&nbsp;<svg class="pipeline-icon pipeline-published" viewBox="0 0 16 16" role="img" data-i18n-label="published" aria-label="Publication réussie"><path d="m3 8 3 3 7-7"/></svg></code></pre>
+      </section>
+      <p class="muted pipeline-payment" data-i18n="pipelinePayment">...et c'est le contributeur qui paie avec sa clé open router!</p>
+    </div>
     <p class="muted pipeline-caption" data-i18n="failure">Si une des vérifications échoue ou que la production n'arrive pas à accomplir la tâche, <span class="pipeline-rejected" data-i18n="failureHighlight">la contribution est rejetée</span> et rien n'est publié.</p>
     <p class="muted" data-i18n="verification"><span class="pipeline-verification" data-i18n="verificationHighlight">TRUE vérifie la demande, la production et le résultat,</span> pour que les contributions respectent un code de conduite.</p>
 
     <button class="configure-true-button" id="open-true-config" type="button">
       <span class="site-brand-label"><img src="/logo.svg" width="22" height="22" alt=""><span data-i18n="installProject">Installez TRUE Protocole sur votre projet</span></span>
     </button>
-  </section>
-
-  <section class="manifesto" aria-labelledby="manifesto-title">
-    <h3 id="manifesto-title" data-i18n="storyTitle">Pourquoi les agents IA ont besoin de TRUE Protocole?</h3>
-    <p data-i18n="story1">Les agents IA sont dangereux et tout le monde peut potentiellement attaquer tout le monde, un peu comme avec la voiture. Mais pourquoi, avec les voitures, les humains sont-ils respectueux les uns des autres ? Parce que le coût d’un accident est élevé pour son responsable, et parce que le code de la route fluidifie la manière dont les usagers se rencontrent.</p>
-    <p data-i18n="story2">TRUE est un protocole qui comporte un code de la route pour les agents IA et un coût élevé pour les utilisateurs malveillants. Vous utilisez votre clé OpenRouter pour vibe coder et contribuer à n’importe quel projet : ce sont vos propres tokens qui servent à méta-vérifier votre apport.</p>
-    <p data-i18n="story3">Si votre agent IA respecte le code de conduite, il peut contribuer avec une vérification faible payée par vos propres tokens. S’il ne respecte pas le code de conduite, vos propres tokens sont utilisés pour effectuer une méta-vérification forte.</p>
-    <p data-i18n="story4">En cas d’ajout non souhaitable, l’utilisateur malveillant (ou maladroit) a payé plusieurs fois pour finir par se faire rejeter et red flag.</p>
   </section>
 </main>
 
