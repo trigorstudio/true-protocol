@@ -75,7 +75,6 @@ test('la home expose le snippet et la présentation du protocole', () => {
   assert.equal(/Essayer la démo/.test(home), false);
   assert.equal(/Preview intégration/.test(home), false);
   assert.equal(/Le bouton TRUE pour votre projet/.test(home), false);
-  assert.match(home, /vérification faible/);
   assert.doesNotMatch(home, /Comment ça marche|comment-ca-marche/);
 });
 
@@ -360,29 +359,18 @@ test('le configurateur conserve true.md, valide le retour OAuth et envoie le dé
   assert.equal(callback.get('cfg-install-result').hidden, false);
 });
 
-test('la home raconte le code de la route et le coût pour les malveillants', () => {
+test('la home présente la vérification et l’audit payé par le contributeur sans carte explicative', () => {
   assert.match(home, /Ajoutez TRUE à votre projet pour que chacun puisse y contribuer en payant son propre audit/);
   assert.equal(/Le contributeur paie pour vous l'audit de sécurité de son apport/.test(home), false);
   assert.match(home, /demande → vérification<\/span>&nbsp;<svg class="pipeline-icon pipeline-rejected"/);
   assert.match(home, /vérification → production → vérification → publication \(merge\)<\/span>&nbsp;<svg class="pipeline-icon pipeline-published"[^>]+aria-label="Publication réussie"/);
   assert.ok(translations.pipeline4.every(line => line.endsWith(' (merge)')));
+  assert.match(home, /<section class="pipeline-diagram"[^>]*>[\s\S]*?<\/section>\s*<p class="muted pipeline-payment" data-i18n="pipelinePayment">\.\.\.et c'est le contributeur qui paie avec sa clé open router!<\/p>/);
   assert.equal([...home.matchAll(/<svg class="pipeline-icon pipeline-rejected"[^>]+aria-label="Rejet"/g)].length, 3);
   assert.match(home, /Si une des vérifications échoue ou que la production n'arrive pas à accomplir la tâche, <span class="pipeline-rejected"[^>]*>la contribution est rejetée<\/span> et rien n'est publié\./);
   assert.match(home, /<span class="pipeline-verification"[^>]*>TRUE vérifie la demande, la production et le résultat,<\/span>/);
-  assert.match(home, /code de la route pour les agents IA/);
-  assert.match(home, /<h3 id="manifesto-title" data-i18n="storyTitle">Pourquoi les agents IA ont besoin de TRUE Protocole\?<\/h3>/);
-  assert.match(home, /tokens qui servent à méta-vérifier votre apport/);
-  assert.match(home, /une vérification faible payée par vos propres tokens/);
-  assert.match(home, /effectuer une méta-vérification forte/);
-  assert.match(home, /payé plusieurs fois pour finir par se faire rejeter et red flag/);
-  const story = home.match(/<section class="manifesto"[^>]*>([\s\S]*?)<\/section>/)[1];
-  assert.deepEqual([...story.matchAll(/<p data-i18n="story[1-4]">([^<]+)<\/p>/g)].map(match => match[1]), [
-    'Les agents IA sont dangereux et tout le monde peut potentiellement attaquer tout le monde, un peu comme avec la voiture. Mais pourquoi, avec les voitures, les humains sont-ils respectueux les uns des autres ? Parce que le coût d’un accident est élevé pour son responsable, et parce que le code de la route fluidifie la manière dont les usagers se rencontrent.',
-    'TRUE est un protocole qui comporte un code de la route pour les agents IA et un coût élevé pour les utilisateurs malveillants. Vous utilisez votre clé OpenRouter pour vibe coder et contribuer à n’importe quel projet : ce sont vos propres tokens qui servent à méta-vérifier votre apport.',
-    'Si votre agent IA respecte le code de conduite, il peut contribuer avec une vérification faible payée par vos propres tokens. S’il ne respecte pas le code de conduite, vos propres tokens sont utilisés pour effectuer une méta-vérification forte.',
-    'En cas d’ajout non souhaitable, l’utilisateur malveillant (ou maladroit) a payé plusieurs fois pour finir par se faire rejeter et red flag.',
-  ]);
-  assert.equal([...story.matchAll(/<p\b/g)].length, 4);
+  assert.doesNotMatch(home, /manifesto|Pourquoi les agents IA ont besoin de TRUE Protocole\?/);
+  assert.ok(Object.keys(translations).every(key => !/^story(?:Title|[1-4])$/.test(key)));
   assert.doesNotMatch(home, /Gemini Decision|DeepSeek V4\.1 Flash/);
   assert.match(home, /class="hero-topbar"/);
   assert.equal(/leaderboard/.test(home), false);

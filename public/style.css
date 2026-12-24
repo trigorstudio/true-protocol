@@ -161,31 +161,6 @@ h3 { margin-bottom: .45rem; }
   line-height: 1.45;
   color: #8fa6bf;
 }
-.manifesto {
-  box-sizing: border-box;
-  max-width: 680px;
-  margin-inline: auto;
-  padding: clamp(1.25rem, 4vw, 2.5rem);
-  border: 1px solid #2a403b;
-  border-radius: 22px;
-  background: #101c1b;
-}
-.manifesto h3 {
-  color: #79ffe1;
-  font-size: 1.25rem;
-  margin: 0;
-}
-.manifesto p {
-  margin: var(--paragraph-gap) 0 0;
-  color: #d4deed;
-  font-size: 1.05rem;
-  line-height: 1.65;
-}
-.identity-note {
-  border-left: 3px solid #9ecbff;
-  padding-left: .9rem;
-  color: #d8e8ff !important;
-}
 a { color: #9ecbff; }
 .lede { max-width: 720px; font-size: 1.15rem; line-height: 1.55; color: #cbd7ea; }
 
@@ -209,11 +184,12 @@ a { color: #9ecbff; }
 .integration-preview > p { margin: 0; }
 .integration-preview > p + p { margin-top: var(--paragraph-gap); }
 .integration-preview .widget-explanation { margin-top: var(--block-gap); }
-.pipeline-diagram {
-  box-sizing: border-box;
+.pipeline-overview {
   width: fit-content;
   max-width: 100%;
   margin: var(--block-gap) auto;
+}
+.pipeline-diagram {
   padding: .85rem 1rem;
   border: 1px solid #26334b;
   border-radius: 12px;
@@ -221,6 +197,7 @@ a { color: #9ecbff; }
   color: #e6eefb;
 }
 .pipeline-diagram h3 { margin: 0; }
+.pipeline-payment { margin: .55rem 0 0; text-align: center; }
 .integration-preview .pipeline-diagram pre {
   margin: .55rem 0 0;
   padding: 0;
@@ -1277,7 +1254,7 @@ pre { white-space: pre-wrap; background: #080c12; border-radius: 10px; padding: 
 }
 [data-theme="light"] .true-config-modal { box-shadow: 0 24px 64px rgba(20, 50, 60, .25); }
 [data-theme="light"] .true-config-modal::backdrop { background: rgba(20, 50, 60, .4); }
-[data-theme="light"] :is(.manifesto, .repo-badge, .secure-key-box, .preview-zone) {
+[data-theme="light"] :is(.repo-badge, .secure-key-box, .preview-zone) {
   background: var(--light-mint);
   border-color: #a3c8bb;
   color: var(--light-brand);
@@ -1294,7 +1271,7 @@ pre { white-space: pre-wrap; background: #080c12; border-radius: 10px; padding: 
   background: radial-gradient(circle at top, #e7f5ef, var(--light-bg) 75%);
   border-color: var(--light-border);
 }
-[data-theme="light"] :is(.hero-subtitle, .hero-subdescription, .manifesto p, .footer-links :is(a, button), article p, .muted, .setup-steps, .cfg-field, .cfg-toggle, .cfg-flag-text small, .connect-loader span, .key-separator, .key-options, .forget-key, .history-clear, .history-empty, .history-meta, .history-entry-preview, .history-text, .status, .preview-note) {
+[data-theme="light"] :is(.hero-subtitle, .hero-subdescription, .footer-links :is(a, button), article p, .muted, .setup-steps, .cfg-field, .cfg-toggle, .cfg-flag-text small, .connect-loader span, .key-separator, .key-options, .forget-key, .history-clear, .history-empty, .history-meta, .history-entry-preview, .history-text, .status, .preview-note) {
   color: var(--light-muted);
 }
 [data-theme="light"] :is(.cfg-flag-text strong, .directives-summary, .toggle-label, .history-head strong) { color: var(--light-ink); }
@@ -1304,10 +1281,9 @@ pre { white-space: pre-wrap; background: #080c12; border-radius: 10px; padding: 
   border-color: var(--light-brand);
 }
 [data-theme="light"] :is(a, .cfg-fieldset legend, .history-label, .history-call-head) { color: var(--light-link); }
-[data-theme="light"] :is(.eyebrow, .title-true, .manifesto h3, .arrow-note, .widget-preview-arrow, .footer-links :is(a, button):hover, .setup-steps a, .pipeline-published, .pipeline-verification, .connect-loader strong, .secure-key-box small, .status.ok, .ok),
+[data-theme="light"] :is(.eyebrow, .title-true, .arrow-note, .widget-preview-arrow, .footer-links :is(a, button):hover, .setup-steps a, .pipeline-published, .pipeline-verification, .connect-loader strong, .secure-key-box small, .status.ok, .ok),
 [data-theme="light"] .history-entry-top::before { color: var(--light-brand); }
 [data-theme="light"] :is(.pipeline-rejected, .bad, .status.error, .forget-key:hover, .history-clear:hover) { color: var(--light-danger); }
-[data-theme="light"] .manifesto .identity-note { color: var(--light-link) !important; border-color: var(--light-link); }
 [data-theme="light"] .widget-preview-arrow { filter: none; }
 [data-theme="light"] :is(.hero-title-brand, .site-brand-label) img { filter: brightness(.47) saturate(1.5); }
 [data-theme="light"] .connect-head .connect-logo { fill: var(--light-brand); }
