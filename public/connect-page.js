@@ -7,8 +7,9 @@
   const CLE_HISTORIQUE = 'true.history.v1';
 
   const params = new URLSearchParams(window.location.search);
+  const estDemo = params.get('demo') === '1';
   let promptRestaure = '';
-  if (params.get('code')) {
+  if (!estDemo && params.get('code')) {
     let brut = '';
     try {
       brut = window.sessionStorage.getItem(CLE_PKCE_RETURN) || '';
@@ -51,7 +52,6 @@
     if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(owner) || !/^[A-Za-z0-9._-]{1,100}$/.test(nom) || nom === '.' || nom === '..') return '';
     return `${owner}/${nom}`;
   }
-  const estDemo = params.get('demo') === '1';
   if (estDemo && params.get('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light');
   const lang = params.get('lang');
   const languesApercu = window.TruePreviewTranslations;
@@ -86,7 +86,7 @@
     return { cle: '', origine: '' };
   }
 
-  const restauree = lireStockage();
+  const restauree = estDemo ? {} : lireStockage();
   let openRouterKey = restauree.cle || '';
   let origine = restauree.origine;
   let memoriser = origine !== 'session';
@@ -243,6 +243,7 @@
   const directivesToggle = document.getElementById('directives-toggle');
 
   if (estDemo) {
+    document.body.classList.add('connect-page--demo');
     if (window.parent !== window) document.body.classList.add('connect-page--embedded-demo');
     if (previewModeInput) previewModeInput.checked = false;
   }
@@ -299,6 +300,13 @@
     oauthBtn.id = 'connect-openrouter';
     oauthBtn.className = 'openrouter-connect-btn';
     oauthBtn.textContent = traduire('signIn', 'Connexion avec OpenRouter');
+    row.append(input, separateur, oauthBtn);
+    if (estDemo) {
+      input.disabled = true;
+      oauthBtn.disabled = true;
+      keyZone.append(row);
+      return;
+    }
     oauthBtn.addEventListener('click', demarrerConnexionOpenRouter);
 
     const options = document.createElement('label');
@@ -343,7 +351,6 @@
     input.addEventListener('input', () => syncKey(false));
     input.addEventListener('change', () => syncKey(false));
     input.addEventListener('keydown', (event) => { if (event.key === 'Enter') syncKey(true); });
-    row.append(input, separateur, oauthBtn);
     keyZone.append(row, options);
     if (editing) input.focus();
   }
@@ -653,7 +660,7 @@
     } catch (error) { /* stockage plein ou désactivé */ }
   }
 
-  let historique = lireHistorique();
+  let historique = estDemo ? [] : lireHistorique();
 
   function resumeUsage(calls) {
     const liste = Array.isArray(calls) ? calls : [];
@@ -1119,7 +1126,6 @@
         return setStatus(traduire('keyNeeded', 'Ajoutez d’abord votre clé OpenRouter ou cliquez sur « Connexion avec OpenRouter ».'), 'error');
       }
     }
-    if (estDemo) return setStatus(traduire('demoOnly', 'Ceci est une démonstration. Pour contribuer, ouvrez le module sur un projet configuré.'), 'error');
     if (!projectId) return setStatus('Indiquez l’identifiant d’un projet enregistré dans le code à intégrer.', 'error');
     if (intention.length < 3) return setStatus('Décrivez ce que vous voulez construire.', 'error');
 
@@ -1168,6 +1174,32 @@
     }
   }
 
+  function afficherInterface() {
+    if (connectLoader) connectLoader.hidden = true;
+    if (connectContent) connectContent.hidden = false;
+    if (estDemo && window.parent !== window && typeof ResizeObserver === 'function') {
+      const shell = document.querySelector('.connect-shell');
+      new ResizeObserver(() => {
+        const height = Math.ceil(shell.getBoundingClientRect().height);
+        window.parent.postMessage({ type: 'true:demo-height', height }, '*');
+      }).observe(shell);
+    }
+  }
+
+  majModeApercu();
+  majBoutonHistorique();
+  renderKeyZone();
+  if (estDemo) {
+    const notice = document.getElementById('demo-notice');
+    notice.textContent = traduire('demoNotice', notice.textContent);
+    notice.hidden = false;
+    for (const control of [promptElement, workButton, previewModeInput, historyToggle]) {
+      if (control) control.disabled = true;
+    }
+    chargeDirectivesProjet().finally(afficherInterface);
+    return;
+  }
+
   workButton.addEventListener('click', work);
   if (previewModeInput) {
     previewModeInput.addEventListener('change', () => {
@@ -1198,21 +1230,6 @@
   if (promptRestaure && promptElement && !promptElement.value) {
     promptElement.value = promptRestaure;
   }
-  function afficherInterface() {
-    if (connectLoader) connectLoader.hidden = true;
-    if (connectContent) connectContent.hidden = false;
-    if (estDemo && window.parent !== window && typeof ResizeObserver === 'function') {
-      const shell = document.querySelector('.connect-shell');
-      new ResizeObserver(() => {
-        const height = Math.ceil(shell.getBoundingClientRect().height);
-        window.parent.postMessage({ type: 'true:demo-height', height }, '*');
-      }).observe(shell);
-    }
-  }
-
-  majModeApercu();
-  majBoutonHistorique();
-  renderKeyZone();
   afficheContexte();
   afficheEtatCase();
   Promise.allSettled([chargeDirectivesProjet(), finaliserConnexionOpenRouter()])

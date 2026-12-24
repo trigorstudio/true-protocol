@@ -79,11 +79,10 @@ test('la home expose le snippet et la présentation du protocole', () => {
   assert.doesNotMatch(home, /Comment ça marche|comment-ca-marche/);
 });
 
-test('le sélecteur de langue suit le lien GitHub et les catalogues couvrent toutes les langues', () => {
+test('le sélecteur de langue est entre le thème et GitHub et les catalogues couvrent toutes les langues', () => {
   const header = home.match(/<header class="hero-topbar">([\s\S]+?)<\/header>/)[1];
   assert.match(home, /<html lang="fr" data-theme="dark">/);
-  assert.match(header, /id="theme-toggle" aria-pressed="false"[\s\S]*?<\/button>\s*<a class="button github-link"/);
-  assert.match(header, /class="button github-link"[\s\S]*?<\/a>\s*<label class="language-picker">[\s\S]*?<select id="site-language">/);
+  assert.match(header, /id="theme-toggle" aria-pressed="false"[\s\S]*?<\/button>\s*<label class="language-picker">[\s\S]*?<select id="site-language">[\s\S]*?<\/label>\s*<a class="button github-link"/);
   assert.deepEqual([...header.matchAll(/<option value="([a-z]+)" lang="\1"/g)].map(match => match[1]), languages);
   assert.equal(languages.length, 6);
   const previewContext = { window: {} };
@@ -100,7 +99,7 @@ test('le sélecteur de langue suit le lien GitHub et les catalogues couvrent tou
   }
   const previewKeys = ['heading', 'loading', 'repo', 'key', 'or', 'signIn', 'remember', 'prompt',
     'preview', 'history', 'contribute', 'viewPreview', 'directive', 'secured', 'editKey', 'forget', 'forgotten', 'invalidKey',
-    'keyNeeded', 'browserSaved', 'sessionSaved', 'demoOnly', 'clearHistory', 'close', 'emptyHistory'];
+    'keyNeeded', 'browserSaved', 'sessionSaved', 'demoNotice', 'clearHistory', 'close', 'emptyHistory'];
   for (const lang of languages.slice(1)) {
     const preview = previewTranslations[lang];
     assert.deepEqual(preview.heading, translations.widgetButton[languages.indexOf(lang) - 1]);
@@ -294,7 +293,7 @@ test('le configurateur conserve true.md, valide le retour OAuth et envoie le dé
       };
     }
     const ids = new Map([
-      'open-true-config', 'true-config-modal', 'cfg-title', 'cfg-output', 'cfg-install-app',
+      'open-true-config', 'footer-install', 'true-config-modal', 'cfg-title', 'cfg-output', 'cfg-install-app',
       'cfg-install-repo', 'cfg-install-choice', 'cfg-install-result',
     ].map(id => [id, element()]));
     const modal = ids.get('true-config-modal');
@@ -321,6 +320,11 @@ test('le configurateur conserve true.md, valide le retour OAuth et envoie le dé
   const click = { preventDefault() {} };
   const home = render('https://true.example/');
   home.get('cfg-title').value = 'Mon projet de test';
+  assert.equal(home.get('footer-install').listeners.click, home.get('open-true-config').listeners.click);
+  home.get('footer-install').listeners.click(click);
+  assert.equal(home.modal.open, true);
+  assert.match(home.get('cfg-output').textContent, /Mon projet de test/);
+  assert.equal(home.window.location.href, 'https://true.example/');
   home.link.listeners.click(click);
   const installLink = new URL(home.window.location.href);
   assert.equal(installLink.origin, 'https://github.com');
@@ -360,7 +364,8 @@ test('la home raconte le code de la route et le coût pour les malveillants', ()
   assert.match(home, /Ajoutez TRUE à votre projet pour que chacun puisse y contribuer en payant son propre audit/);
   assert.equal(/Le contributeur paie pour vous l'audit de sécurité de son apport/.test(home), false);
   assert.match(home, /demande → vérification<\/span>&nbsp;<svg class="pipeline-icon pipeline-rejected"/);
-  assert.match(home, /vérification → production → vérification → publication<\/span>&nbsp;<svg class="pipeline-icon pipeline-published"[^>]+aria-label="Publication réussie"/);
+  assert.match(home, /vérification → production → vérification → publication \(merge\)<\/span>&nbsp;<svg class="pipeline-icon pipeline-published"[^>]+aria-label="Publication réussie"/);
+  assert.ok(translations.pipeline4.every(line => line.endsWith(' (merge)')));
   assert.equal([...home.matchAll(/<svg class="pipeline-icon pipeline-rejected"[^>]+aria-label="Rejet"/g)].length, 3);
   assert.match(home, /Si une des vérifications échoue ou que la production n'arrive pas à accomplir la tâche, <span class="pipeline-rejected"[^>]*>la contribution est rejetée<\/span> et rien n'est publié\./);
   assert.match(home, /<span class="pipeline-verification"[^>]*>TRUE vérifie la demande, la production et le résultat,<\/span>/);
@@ -370,21 +375,30 @@ test('la home raconte le code de la route et le coût pour les malveillants', ()
   assert.match(home, /financent une vérification simple/);
   assert.match(home, /financent une vérification approfondie/);
   assert.match(home, /payé plusieurs vérifications avant que sa contribution soit rejetée et signalée/);
+  const story = home.match(/<section class="manifesto"[^>]*>([\s\S]*?)<\/section>/)[1];
+  assert.deepEqual([...story.matchAll(/<p data-i18n="story[1-4]">([^<]+)<\/p>/g)].map(match => match[1]), [
+    'Les agents IA peuvent s’attaquer les uns les autres. Sur la route, qu’est-ce qui pousse les conducteurs à se respecter ? Le coût d’un accident pour son responsable et des règles communes qui rendent la circulation plus sûre.',
+    'TRUE propose un code de la route pour les agents IA et rend les abus coûteux. Vous utilisez votre clé OpenRouter pour programmer avec l’IA et contribuer à un projet : vos propres jetons financent la vérification de votre apport.',
+    'Si votre agent IA respecte le code de conduite, vos jetons financent une vérification simple. Sinon, ils financent une vérification approfondie.',
+    'Si l’ajout est indésirable, son auteur, malveillant ou maladroit, aura payé plusieurs vérifications avant que sa contribution soit rejetée et signalée.',
+  ]);
+  assert.equal([...story.matchAll(/<p\b/g)].length, 4);
   assert.doesNotMatch(home, /Gemini Decision|DeepSeek V4\.1 Flash/);
   assert.match(home, /class="hero-topbar"/);
   assert.equal(/leaderboard/.test(home), false);
   assert.equal(/Utilisez TRUE anonymement/.test(home), false);
   assert.equal(/<section class="cards">/.test(home), false);
   assert.match(home, /<footer class="site-footer">/);
-  assert.match(home, /data-i18n="footerDescription">Transparent Review, User Evaluation — vérification à l’entrée, à la prod et à la sortie, sans jamais stocker les clés OpenRouter\.<\/p>/);
+  assert.match(home, /data-i18n="footerDescription">Transparent Review, User Evaluation — un protocole pour une vérification à l’entrée, à la prod et à la sortie\.<\/p>/);
 });
 
-test('la home propose d’installer l’app GitHub TRUE dans les étapes et le pied de page', () => {
+test('le pied de page ne propose que GitHub et l’ouverture du configurateur', () => {
   const installation = /<a\b[^>]*href="https:\/\/github\.com\/apps\/true-vibe-coding\/installations\/new"[^>]*>/;
   const etapes = home.match(/<ol class="setup-steps">([\s\S]*?)<\/ol>/)?.[1];
   const pied = home.match(/<nav class="footer-links"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
   assert.match(etapes, installation);
-  assert.match(pied, installation);
+  assert.match(pied, /^\s*<a href="https:\/\/github\.com\/trigorstudio\/true">GitHub<\/a>\s*<button id="footer-install" type="button" aria-haspopup="dialog" data-i18n="install">Installer<\/button>\s*$/);
+  assert.equal(translations.install[0], 'Install');
 });
 
 test('la clé OpenRouter survit au rechargement dans la session web de l’utilisateur', () => {
@@ -1105,7 +1119,7 @@ test('le configurateur true.md fournit un exemple par drapeau et génère un fic
   assert.match(parsedYolo.interdictions, /Aucune pub/);
 });
 
-test('en mode démo (?demo=1), la fenêtre affiche un texte neutre sans charger publictest_true', async () => {
+test('en mode démo, la fenêtre avertit et ne lit aucune clé ni ne s’authentifie ou ne soumet de contribution', async () => {
   function makeEl(tag) {
     const listeners = new Map();
     return {
@@ -1123,20 +1137,26 @@ test('en mode démo (?demo=1), la fenêtre affiche un texte neutre sans charger 
       replaceChildren(...nodes) { this.children = [...nodes]; },
       setAttribute(k, v) { this.attributes.set(k, v); },
       addEventListener(type, fn) { listeners.set(type, fn); },
+      trigger(type, event = {}) { return listeners.get(type)?.(event); },
     };
   }
   const ids = new Map([
     'connect-loader', 'connect-content', 'repo', 'key-zone', 'prompt', 'work', 'status',
     'ctx-zone', 'ctx-state', 'preview-mode', 'preview-mode-label', 'preview-zone',
-    'history-toggle', 'history-zone',
+    'history-toggle', 'history-zone', 'demo-notice',
     'directives-zone', 'directives-summary', 'directives-badges', 'directives-details', 'directives-toggle',
   ].map((id) => [id, makeEl('div')]));
   ids.get('preview-mode').checked = true;
+  ids.get('demo-notice').hidden = true;
+  ids.get('demo-notice').textContent = 'Démo — aucune contribution ne sera envoyée';
   ids.set('work-label', makeEl('span'));
+  const storageReads = [];
   const unavailableStorage = {
-    getItem() { throw new Error('Storage unavailable in the sandbox'); },
+    getItem(key) { storageReads.push(key); return 'fake-test-value'; },
   };
-  let fetchCalled = false;
+  const requests = [];
+  const search = '?demo=1&theme=light&project=publictest_true&code=test-code';
+  const location = { search, href: 'https://true-protocol.vercel.app/connect.html' + search };
   const bodyClasses = new Set();
   const mesures = [];
   const documentRoot = makeEl('html');
@@ -1145,7 +1165,7 @@ test('en mode démo (?demo=1), la fenêtre affiche un texte neutre sans charger 
   const shell = { getBoundingClientRect: () => ({ height }) };
   runInNewContext(connectPageScript, {
     window: {
-      location: { search: '?demo=1&theme=light', href: 'https://true-protocol.vercel.app/connect.html?demo=1&theme=light' },
+      location,
       parent: { postMessage: (message) => mesures.push(message) },
       sessionStorage: unavailableStorage,
       localStorage: unavailableStorage,
@@ -1170,14 +1190,17 @@ test('en mode démo (?demo=1), la fenêtre affiche un texte neutre sans charger 
         onResize();
       }
     },
-    fetch: async () => { fetchCalled = true; return { ok: true, json: async () => ({}) }; },
+    fetch: async (url) => { requests.push(url); return { ok: true, json: async () => ({}) }; },
     URL,
     URLSearchParams,
     setTimeout,
   });
 
   await new Promise((r) => setTimeout(r, 15));
-  assert.equal(fetchCalled, false, 'ne doit pas charger publictest_true en mode démo');
+  assert.deepEqual(requests, [], 'la démo ne charge pas le dépôt et ne traite pas le code OAuth');
+  assert.deepEqual(storageReads, []);
+  assert.equal(ids.get('demo-notice').hidden, false);
+  assert.equal(ids.get('demo-notice').textContent, 'Démo — aucune contribution ne sera envoyée');
   assert.equal(bodyClasses.has('connect-page--embedded-demo'), true);
   assert.equal(documentRoot.attributes.get('data-theme'), 'light');
   height = 362;
@@ -1212,4 +1235,15 @@ test('en mode démo (?demo=1), la fenêtre affiche un texte neutre sans charger 
   assert.equal(ids.get('preview-mode-label').textContent, 'Aperçu avant ajout');
   assert.equal(ids.get('work-label').textContent, 'Contribuer');
   assert.equal(ids.get('prompt').value, '');
+  for (const control of [keyInput, oauthButton, ids.get('prompt'), ids.get('work'), ids.get('preview-mode'), ids.get('history-toggle')]) {
+    assert.equal(control.disabled, true);
+  }
+  assert.equal(keyInput.value, '');
+  keyInput.value = 'sk-or-fake-demo-test';
+  await keyInput.trigger('input');
+  await oauthButton.trigger('click');
+  ids.get('prompt').value = 'Une contribution de test';
+  await ids.get('work').trigger('click');
+  assert.deepEqual(requests, [], 'même déclenchés par script, les contrôles démo ne soumettent rien');
+  assert.equal(location.href, 'https://true-protocol.vercel.app/connect.html' + search);
 });

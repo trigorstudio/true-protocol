@@ -84,6 +84,7 @@
 
   function init() {
     const openBtn = document.getElementById('open-true-config');
+    const footerInstall = document.getElementById('footer-install');
     const modal = document.getElementById('true-config-modal');
     if (!openBtn || !modal) return;
 
@@ -175,10 +176,13 @@
     modal.addEventListener('input', majApercu);
     modal.addEventListener('change', majApercu);
 
-    openBtn.addEventListener('click', () => {
+    function ouvrirConfigurateur() {
       majApercu();
       ouvreModal();
-    });
+    }
+
+    openBtn.addEventListener('click', ouvrirConfigurateur);
+    footerInstall?.addEventListener('click', ouvrirConfigurateur);
 
     closeBtn?.addEventListener('click', () => {
       if (typeof modal.close === 'function') modal.close();
