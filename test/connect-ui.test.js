@@ -394,6 +394,12 @@ test('le pied de page ne propose que GitHub et l’ouverture du configurateur', 
   assert.equal(translations.install[0], 'Install');
 });
 
+test('le pied de page n’a pas de bordure de séparation', () => {
+  const footerStyle = styles.match(/\.site-footer\s*\{([^}]+)\}/)?.[1];
+  assert.ok(footerStyle);
+  assert.doesNotMatch(footerStyle, /\bborder(?:-top)?\s*:/);
+});
+
 test('la clé OpenRouter survit au rechargement dans la session web de l’utilisateur', () => {
   assert.match(connectPageScript, /sessionStorage\.setItem\(CLE_SESSION/);
   assert.match(connectPageScript, /sessionStorage\.getItem\(CLE_SESSION\)/);
