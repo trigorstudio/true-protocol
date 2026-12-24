@@ -417,6 +417,7 @@ test('api/work arrête avant génération si le prompt est refusé face à true.
   }, res);
   assert.equal(res.statusCode, 200);
   assert.equal(res.value.step, 'prompt-audit');
+  assert.equal(res.value.approvalThreshold, 0.8);
   assert.equal(res.value.decision, 'rejected');
   assert.equal(res.value.directivesSource, 'true.md');
   assert.equal(res.value.message, 'Le projet interdit les applications de rencontre.');

@@ -53,9 +53,13 @@
     return `${owner}/${nom}`;
   }
   if (estDemo && params.get('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light');
-  const lang = params.get('lang');
+  let lang = params.get('lang');
   const languesApercu = window.TruePreviewTranslations;
+  if (!lang && !estDemo) {
+    try { lang = window.localStorage.getItem('true-site-language'); } catch {}
+  }
   const locale = estDemo && languesApercu && Object.hasOwn(languesApercu, lang) ? languesApercu[lang] : null;
+  const langueConseils = languesApercu && Object.hasOwn(languesApercu, lang) ? lang : 'fr';
   const traduire = (cle, francais) => locale?.[cle] ?? francais;
   const brutParam = estDemo ? '' : (params.get('project') || params.get('repo') || '');
   const repoNormalise = normaliseRepoClient(brutParam);
@@ -358,6 +362,27 @@
   function setStatus(message, kind = '') {
     statusElement.textContent = message;
     statusElement.className = `status ${kind}`;
+  }
+
+  function messageResultat(result, fallback) {
+    const message = result.message || result.error || fallback;
+    if (result.step !== 'prompt-audit' || result.decision !== 'rejected') return message;
+    const traduireConseil = (cle, francais) => languesApercu?.[langueConseils]?.[cle] ?? francais;
+    const audit = result.trace?.audits?.find(entry => entry.step === 'audit-prompt');
+    const review = audit?.reviews?.find(entry => entry.kind === 'text-moderation');
+    const pourcentage = new Intl.NumberFormat(langueConseils, { style: 'percent', maximumFractionDigits: 1 });
+    const estScore = value => typeof value === 'number' && value >= 0 && value <= 1;
+    const score = estScore(review?.decisionProbability) && estScore(result.approvalThreshold)
+      ? traduireConseil('confidence', 'Confiance : {score} — seuil standard : {threshold}')
+        .replace('{score}', pourcentage.format(review.decisionProbability))
+        .replace('{threshold}', pourcentage.format(result.approvalThreshold))
+      : traduireConseil('noConfidence', 'Score de confiance indisponible.');
+    const remarques = (Array.isArray(review?.riskNotes) && !audit.blockers?.includes('witness-failed') ? review.riskNotes : [])
+      .filter(note => typeof note === 'string' && note.trim())
+      .slice(0, 3)
+      .map(note => `– ${note.trim().slice(0, 300)}`);
+    const conseil = traduireConseil('guidanceTip', 'Décrivez un seul changement concret, expliquez son lien avec le projet et vérifiez ses règles avant de réessayer.');
+    return [message, '', score, traduireConseil('guidanceTitle', 'Comment améliorer votre prompt'), ...remarques, conseil].join('\n');
   }
 
   const LIBELLES_CONTEXTE = { x: 'x', y: 'y', z: 'z', name: 'nom', description: 'description', image: 'image' };
@@ -880,7 +905,7 @@
 
   function traiterPublication(response, result) {
     if (result.decision && result.decision !== 'approved') {
-      setStatus(result.message || 'L’audit n’a pas validé la demande.', 'error');
+      setStatus(messageResultat(result, 'L’audit n’a pas validé la demande.'), 'error');
       return;
     }
     if (result.pullRequest) {
@@ -1039,14 +1064,14 @@
         intention: modif,
         kind: estOkModif ? 'ok' : 'error',
         label: estOkModif ? 'Aperçu modifié' : result.decision === 'rejected' ? 'Refusé' : 'Erreur',
-        message: result.message || result.error || `Réponse ${response.status}`,
+        message: messageResultat(result, `Réponse ${response.status}`),
         trace: result.trace || null,
       });
       if (estOkModif) {
         afficheApercu(result);
         setStatus(result.message || 'Aperçu mis à jour : vérifiez le rendu puis confirmez ou modifiez encore.', 'ok');
       } else {
-        setStatus(result.message || result.error || 'Modification refusée par TRUE.', 'error');
+        setStatus(messageResultat(result, 'Modification refusée par TRUE.'), 'error');
       }
     } catch (error) {
       setStatus(`Impossible de contacter TRUE : ${error.message}`, 'error');
@@ -1150,14 +1175,14 @@
           ? 'Aperçu prêt'
           : result.fusionnee
             ? 'Accepté & fusionné'
-            : result.pullRequest
+          : result.pullRequest
               ? 'PR créée'
               : result.decision === 'rejected'
                 ? 'Refusé'
                 : 'Erreur',
         message: result.pullRequest
           ? `PR #${result.pullRequest.numero} (${result.fusionnee ? 'fusionnée' : 'en attente'})`
-          : (result.message || result.error || `Réponse ${response.status}`),
+          : messageResultat(result, `Réponse ${response.status}`),
         trace: result.trace || null,
       });
       if (estOkApercu) {

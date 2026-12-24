@@ -1,0 +1,6 @@
+.demo-back {
+  max-width: 1080px;
+  margin: 1rem auto 0;
+  padding-inline: clamp(1rem, 4vw, 2rem);
+}
+.demo-back .button { display: inline-block; text-decoration: none; }

@@ -81,6 +81,7 @@ export function initSiteLanguage(doc, browser) {
   const frame = doc.querySelector('.widget-preview');
   const widget = doc.querySelector('true-connect[demo]');
   const targetUrl = new URL(browser.location.href);
+  const links = Array.from(doc.querySelectorAll('[data-language-link]'), node => [node, node.getAttribute('href')]);
   const entries = Array.from(doc.querySelectorAll('[data-i18n]'), node => ({
     node,
     key: node.dataset.i18n,
@@ -119,6 +120,11 @@ export function initSiteLanguage(doc, browser) {
     lang = next;
     doc.documentElement.lang = lang;
     updatePicker(lang);
+    for (const [node, href] of links) {
+      const url = new URL(href, targetUrl);
+      url.searchParams.set('lang', lang);
+      node.setAttribute('href', url.pathname + url.search + url.hash);
+    }
     for (const { node, key, original, slots } of entries) {
       const value = text(key);
       node.replaceChildren(...(value === undefined ? original : value.split(/\{(\d+)\}/).map((part, i) => (
@@ -153,4 +159,4 @@ export function initSiteLanguage(doc, browser) {
   }
 }
 
-if (typeof document !== 'undefined') initSiteLanguage(document, window);
+if (typeof document !== 'undefined' && document.getElementById('site-language')) initSiteLanguage(document, window);
