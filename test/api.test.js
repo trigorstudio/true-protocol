@@ -425,6 +425,81 @@ test('api/work arrête avant génération si le prompt est refusé face à true.
   assert.ok(appels.every((url) => !url.includes('/pulls') && !url.includes('/git/refs')));
 });
 
+test('api/work laisse passer « une balançoire » en voie verte si les remarques ne signalent aucun risque', async (t) => {
+  configureJeton(t);
+  const projectId = 'trigorstudio/true-preview-sandbox-2d';
+  const depot = `https://api.github.com/repos/${projectId}`;
+  const directives = Buffer.from(Buffer.from(TRUE_MD_TEST, 'base64').toString('utf8')
+    .replace('Une toile collaborative HTML et CSS.', 'Un jardin 2D doux et exploratoire.')
+    .replace('PEGI : 7', 'PEGI : 3')).toString('base64');
+  const remarques = [
+    'Nouveau type de dessin (swing) à implémenter en illustration vectorielle locale légère.',
+    'Les entrées data.json devront conserver leurs champs existants.',
+  ];
+  let scenario;
+  let generations = 0;
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    if (url === `${depot}/contents/true.md`) {
+      return { ok: true, status: 200, text: async () => JSON.stringify({ type: 'file', content: directives }) };
+    }
+    if (url === `${depot}/contents/contributions`) {
+      return { ok: true, text: async () => '[]' };
+    }
+    const body = JSON.parse(options.body);
+    if (url.endsWith('/decisions')) {
+      const prompt = body.state.texts.some(({ path }) => path === 'prompt.json');
+      const noul = prompt ? scenario.probability : 0.95;
+      return { ok: true, json: async () => ({ answers: { approve: { type: 'noul', noul } } }) };
+    }
+    assert.equal(url, 'https://openrouter.ai/api/v1/chat/completions');
+    let verdict;
+    if (body.max_tokens === 4000) {
+      generations++;
+      verdict = { name: 'Balançoire', html: '<div class="swing">Balançoire</div>', css: '.swing { color: green; }' };
+    } else if (JSON.parse(body.messages[1].content).texts?.some(({ path, text }) => path === 'prompt.json' && text === 'une balançoire')) {
+      assert.match(body.messages[0].content, /risks aux risques bloquants/);
+      verdict = {
+        decision: 'approve',
+        risks: scenario.risks,
+        remarks: remarques,
+        reason: `Ajout conforme à la nature du projet.${scenario.witness ? ' TRUE-WITNESS-OK' : ''}`,
+      };
+    } else {
+      verdict = { decision: 'approve', risks: [], reason: 'TRUE-WITNESS-OK' };
+    }
+    return { ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify(verdict) } }] }) };
+  });
+  for (scenario of [
+    { probability: 0.76, risks: [], witness: true, approved: true },
+    { probability: 0.76, risks: ['Dépasse la classification PEGI.'], witness: true },
+    { probability: 0.5, risks: [], witness: true },
+    { probability: 0.76, risks: [], witness: false },
+  ]) {
+    const res = mockResponse();
+    await workHandler({
+      method: 'POST',
+      headers: { 'x-openrouter-key': 'test' },
+      body: { projectId, intention: 'une balançoire', preview: true },
+    }, res);
+    assert.equal(res.statusCode, 200, JSON.stringify(res.value));
+    const audit = res.value.trace.audits[0];
+    assert.equal(audit.lane, 'green');
+    assert.equal(audit.reviews[0].decisionProbability, scenario.probability);
+    if (scenario.approved) {
+      assert.equal(res.value.preview, true, JSON.stringify(res.value));
+      assert.equal(audit.decision, 'approved');
+      assert.deepEqual(audit.blockers, []);
+      assert.deepEqual(audit.reviews[0].riskNotes, remarques);
+      assert.match(audit.reviews[0].reason, /Remarques \(non bloquantes\)/);
+    } else {
+      assert.equal(res.value.step, 'prompt-audit');
+      assert.equal(audit.decision, 'rejected');
+      assert.ok(audit.blockers.includes(scenario.witness ? 'text-moderation:rejected' : 'witness-failed'));
+    }
+    assert.equal(generations, 1);
+  }
+});
+
 test('api/work explique les refus sans motif fiable par le problème détecté, le doute ou l’échec technique', async (t) => {
   const cleFictive = 'cle-fictive-a-ne-pas-exposer';
   let scenario;
@@ -437,7 +512,9 @@ test('api/work explique les refus sans motif fiable par le problème détecté, 
     }
     assert.equal(url, 'https://openrouter.ai/api/v1/chat/completions');
     if (scenario === 'technique') throw new Error(`Détail privé : ${options.headers.authorization}`);
-    const avis = { decision: 'approve', risks: [], reason: 'La proposition est conforme. TRUE-WITNESS-OK' };
+    const avis = scenario === 'doute'
+      ? { decision: 'reject', risks: [], reason: 'TRUE-WITNESS-OK' }
+      : { decision: 'approve', risks: [], reason: 'La proposition est conforme. TRUE-WITNESS-OK' };
     return { ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify(avis) } }] }) };
   });
   for (const [cas, demande, message] of [
