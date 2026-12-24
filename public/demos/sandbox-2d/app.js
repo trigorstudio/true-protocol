@@ -1,4 +1,9 @@
 import { $, esc, loadData, readStore, store, contributionContext } from './common.js';
+import { translatePage, translator } from '../i18n.js';
+import messages from './translations.js';
+
+const t = translator(messages);
+translatePage(t);
 const shapes = {
  tree:'<rect x="29" y="36" width="7" height="20" rx="2" fill="#9e7851"/><circle cx="32" cy="25" r="19" fill="#7daa6c"/><circle cx="22" cy="28" r="13" fill="#89b674"/><circle cx="41" cy="30" r="14" fill="#6f9c60"/><circle cx="27" cy="18" r="8" fill="#9cc886"/><circle cx="36" cy="32" r="3" fill="#e59b72"/>',
  house:'<rect x="14" y="27" width="36" height="27" rx="4" fill="#f5e0ad"/><path d="M8 29L32 9 56 29Z" fill="#db9a85"/><rect x="27" y="36" width="12" height="18" rx="5" fill="#9fbdad"/><rect x="17" y="33" width="7" height="8" rx="2" fill="#a7d7d6"/><rect x="41" y="33" width="6" height="8" rx="2" fill="#a7d7d6"/>',
@@ -17,15 +22,15 @@ try {
  const cell = (a,b) => cells.find(c=>c.x===a&&c.y===b);
  function render() {
    $('#world').style.gridTemplateColumns=`repeat(${width},minmax(0,1fr))`; $('#world').style.aspectRatio=`${width}/${height}`;
-   $('#world').innerHTML = Array.from({length:width*height},(_,i)=>{const a=i%width,b=Math.floor(i/width),c=cell(a,b);return `<button class="tile ${a===x&&b===y?'selected':''} ${watered.has(`${a},${b}`)?'watered':''}" data-x="${a}" data-y="${b}" data-kind="${esc(c?.kind||'grass')}" aria-label="${esc(c?.name||'Herbe douce')}, case ${a+1}, ${b+1}" aria-pressed="${a===x&&b===y}">${svg(c?.kind)}${a===x&&b===y?playerSvg:''}</button>`;}).join('');
-   const c=cell(x,y); $('#tile-title').textContent=c?.name||'Une place pour ton imagination'; $('#tile-story').textContent=c?.story||'Une cabane, une fleur, un nouvel ami… Que pourrait-on ajouter ici ?'; $('#tile-art').innerHTML=svg(c?.kind||'flower');
-   $('#flower-count').textContent=`${watered.size} fleur${watered.size>1?'s':''} arrosée${watered.size>1?'s':''}`;
+   $('#world').innerHTML = Array.from({length:width*height},(_,i)=>{const a=i%width,b=Math.floor(i/width),c=cell(a,b);return `<button class="tile ${a===x&&b===y?'selected':''} ${watered.has(`${a},${b}`)?'watered':''}" data-x="${a}" data-y="${b}" data-kind="${esc(c?.kind||'grass')}" aria-label="${esc(t('{0}, case {1}, {2}',t(c?.name||'Herbe douce'),a+1,b+1))}" aria-pressed="${a===x&&b===y}">${svg(c?.kind)}${a===x&&b===y?playerSvg:''}</button>`;}).join('');
+   const c=cell(x,y); $('#tile-title').textContent=t(c?.name||'Une place pour ton imagination'); $('#tile-story').textContent=t(c?.story||'Une cabane, une fleur, un nouvel ami… Que pourrait-on ajouter ici ?'); $('#tile-art').innerHTML=svg(c?.kind||'flower');
+   $('#flower-count').textContent=t(watered.size===1?'{0} fleur arrosée':'{0} fleurs arrosées',watered.size);
    contributionContext(`Jardin enfantin : contribution sur la case ${x},${y}. ${c?'Élément actuel : '+c.name+'. Préserver le travail existant ou proposer explicitement son remplacement avec supersedes/replacedBy.':'Ajouter un objet, un ami ou un décor dans data.json, sans violence.'}`);
  }
  function move(dx,dy){x=Math.max(0,Math.min(width-1,x+dx));y=Math.max(0,Math.min(height-1,y+dy));render();}
  $('#world').onclick=e=>{const b=e.target.closest('[data-x]');if(b){x=+b.dataset.x;y=+b.dataset.y;render();}};
  document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>move(...b.dataset.step.split(',').map(Number)));
- window.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select,button'))return;const steps={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};if(steps[e.key]){e.preventDefault();move(...steps[e.key]);}});
- $('#water').onclick=()=>{if(cell(x,y)?.kind!=='flower'){$('#status').textContent='Promène-toi sur une fleur pour l’arroser.';$('#tile-story').textContent='Va sur une case avec une fleur, puis arrose-la.';return;}watered.add(`${x},${y}`);store('sandbox.watered',[...watered]);render();$('#tile-story').textContent='Merci ! Cette petite fleur se sent beaucoup mieux.';};
+ window.addEventListener('keydown',e=>{if(e.defaultPrevented||e.target.closest('input,textarea,select,button,.language-picker'))return;const steps={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};if(steps[e.key]){e.preventDefault();move(...steps[e.key]);}});
+ $('#water').onclick=()=>{if(cell(x,y)?.kind!=='flower'){$('#status').textContent=t('Promène-toi sur une fleur pour l’arroser.');$('#tile-story').textContent=t('Va sur une case avec une fleur, puis arrose-la.');return;}watered.add(`${x},${y}`);store('sandbox.watered',[...watered]);render();$('#tile-story').textContent=t('Merci ! Cette petite fleur se sent beaucoup mieux.');};
  render();
-} catch { $('#world').innerHTML='<p class="empty">Le jardin se repose. Recharge la page.</p>'; }
+} catch { $('#world').innerHTML=`<p class="empty">${esc(t('Le jardin se repose. Recharge la page.'))}</p>`; }

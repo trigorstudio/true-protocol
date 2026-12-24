@@ -10,7 +10,7 @@ export function chooseLanguage(query, stored) {
   return [query, stored].find(lang => languages.includes(lang)) || 'fr';
 }
 
-function initLanguagePicker(doc, onSelect) {
+export function initLanguagePicker(doc, onSelect) {
   const picker = doc.getElementById('language-picker');
   const button = doc.getElementById('site-language');
   const list = doc.getElementById('language-options');
