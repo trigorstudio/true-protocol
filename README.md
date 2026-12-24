@@ -67,6 +67,10 @@ unités du projet, entiers de 0 à 999999). Retirer l’attribut efface la séle
 La fenêtre affiche ces coordonnées en lecture seule et les actualise sans recharger
 le prompt. Elles sont transmises séparément au serveur pour l’audit et la génération ;
 elles n’accordent aucune autorisation et ne remplacent pas les règles de `true.md`.
+Pour une carte de concepts, utiliser plutôt `widget.setAttribute('concept',
+JSON.stringify({ id: 'empathy', name: 'Empathie' }))`. L’identifiant accepte jusqu’à
+80 caractères alphanumériques, tirets ou traits de soulignement ; le nom jusqu’à
+120 caractères. Retirer l’attribut efface le concept sélectionné.
 
 ### Directives projet : le fichier `true.md`
 

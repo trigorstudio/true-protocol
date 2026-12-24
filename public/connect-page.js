@@ -395,7 +395,13 @@
 
   const LIBELLES_CONTEXTE = { x: 'x', y: 'y', z: 'z', name: 'nom', description: 'description', image: 'image' };
   let hostCell = null;
-  let hostCellVersion = 0;
+  let hostConcept = null;
+  let hostContextVersion = 0;
+
+  function contexteHote() {
+    if (!hostCell && !hostConcept) return undefined;
+    return { ...(hostCell && { cell: hostCell }), ...(hostConcept && { concept: hostConcept }) };
+  }
 
   function afficheContexte() {
     const zone = document.getElementById('ctx-zone');
@@ -403,10 +409,10 @@
     const chips = document.createElement('div');
     chips.className = 'ctx-chips';
 
-    function ajouteLigne(cle, valeur) {
+    function ajouteLigne(cle, valeur, label) {
       const chip = document.createElement('span');
       const libelle = document.createElement('b');
-      libelle.textContent = Object.hasOwn(LIBELLES_CONTEXTE, cle) ? LIBELLES_CONTEXTE[cle] : cle;
+      libelle.textContent = label ?? (Object.hasOwn(LIBELLES_CONTEXTE, cle) ? LIBELLES_CONTEXTE[cle] : cle);
       if (hostCell && (cle === 'x' || cle === 'y')) libelle.textContent += ':';
       chip.append(libelle, document.createTextNode(` ${valeur}`));
       chips.append(chip);
@@ -417,6 +423,8 @@
       if (cell[cle] === null || cell[cle] === undefined || cell[cle] === '') continue;
       ajouteLigne(cle, String(cell[cle]));
     }
+    if (hostConcept) ajouteLigne('concept', hostConcept.name,
+      languesApercu?.[langueConseils]?.hostConcept ?? 'Concept sélectionné :');
     for (const cle of Object.keys(contexte)) {
       if (cle === 'cell' || cle === 'path' || contexte[cle] === null || contexte[cle] === undefined) continue;
       const valeur = typeof contexte[cle] === 'object' ? JSON.stringify(contexte[cle]) : String(contexte[cle]);
@@ -1059,7 +1067,7 @@
     if (modifierBtn) modifierBtn.disabled = true;
     if (annulerBtn) annulerBtn.disabled = true;
     if (applyBtn) applyBtn.disabled = true;
-    const cellVersion = hostCellVersion;
+    const contextVersion = hostContextVersion;
     setStatus('Modification et audit TRUE…');
     try {
       const response = await fetch('/api/work', {
@@ -1071,12 +1079,12 @@
           intention: modif,
           previousContribution: apercuEnAttente.contribution,
           context: contexte,
-          hostContext: hostCell ? { cell: hostCell } : undefined,
+          hostContext: contexteHote(),
           preview: true,
         }),
       });
       const result = await response.json().catch(() => ({}));
-      if (cellVersion !== hostCellVersion) return;
+      if (contextVersion !== hostContextVersion) return;
       const estOkModif = response.ok && result.preview && result.decision === 'approved' && result.contribution;
       ajouteHistorique({
         date: new Date().toISOString(),
@@ -1176,7 +1184,7 @@
 
     effaceApercu();
     workButton.disabled = true;
-    const cellVersion = hostCellVersion;
+    const contextVersion = hostContextVersion;
     const preview = apercuAvant;
     setStatus('Construction et audit…');
     try {
@@ -1184,10 +1192,10 @@
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-openrouter-key': openRouterKey },
         body: JSON.stringify({ projectId, protocol: 'TRUE/0.1', intention, context: contexte,
-          hostContext: hostCell ? { cell: hostCell } : undefined, preview })
+          hostContext: contexteHote(), preview })
       });
       const result = await response.json().catch(() => ({}));
-      if (preview && cellVersion !== hostCellVersion) return;
+      if (preview && contextVersion !== hostContextVersion) return;
       const estOkApercu = response.ok && result.decision === 'approved' && result.preview && result.contribution;
       const estOkPub = response.ok && Boolean(result.pullRequest);
       ajouteHistorique({
@@ -1300,9 +1308,21 @@
       if (event.source !== opener || event.origin !== hostOrigin || event.data?.type !== 'true:host-cell') return;
       const match = typeof event.data.cell === 'string' && /^(\d{1,6}),(\d{1,6})$/.exec(event.data.cell);
       const cell = match ? { x: Number(match[1]), y: Number(match[2]) } : null;
-      if (cell?.x === hostCell?.x && cell?.y === hostCell?.y) return;
+      let concept = null;
+      try {
+        const raw = event.data.concept;
+        const value = typeof raw === 'string' && raw.length <= 1200 ? JSON.parse(raw) : null;
+        if (typeof value?.id === 'string' && /^[a-z0-9_-]{1,80}$/i.test(value.id)
+          && typeof value.name === 'string' && value.name.trim() && value.name.length <= 120
+          && !/[\u0000-\u001f\u007f]/.test(value.name)) {
+          concept = { id: value.id, name: value.name.trim() };
+        }
+      } catch {}
+      if (cell?.x === hostCell?.x && cell?.y === hostCell?.y
+        && concept?.id === hostConcept?.id && concept?.name === hostConcept?.name) return;
       hostCell = cell;
-      hostCellVersion++;
+      hostConcept = concept;
+      hostContextVersion++;
       effaceApercu();
       afficheContexte();
       afficheEtatCase();

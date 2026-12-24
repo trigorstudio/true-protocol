@@ -239,13 +239,25 @@ export default async function handler(req, res) {
   if (!contribution && demande.intention) {
     const legacyContext = demande.context && typeof demande.context === 'object' && !Array.isArray(demande.context)
       ? demande.context : {};
-    const cell = demande.hostContext?.cell;
+    const contexteRecu = demande.hostContext;
+    const cell = contexteRecu?.cell;
+    const concept = contexteRecu?.concept;
     const coordonnee = n => Number.isSafeInteger(n) && n >= 0 && n <= 999999;
-    if (demande.hostContext !== undefined && (!coordonnee(cell?.x) || !coordonnee(cell?.y))) {
+    if (cell !== undefined && (!coordonnee(cell?.x) || !coordonnee(cell?.y))) {
       return send(res, 400, { error: 'invalid-host-cell', message: 'Coordonnées de case invalides.' });
     }
-    const hostContext = cell ? { cell: { x: cell.x, y: cell.y } } : undefined;
-    const contexte = hostContext ? { ...hostContext, ...legacyContext, cell: hostContext.cell } : legacyContext;
+    if (contexteRecu !== undefined && ((!cell && !concept)
+      || (concept !== undefined && (typeof concept?.id !== 'string' || !/^[a-z0-9_-]{1,80}$/i.test(concept.id)
+        || typeof concept.name !== 'string' || !concept.name.trim() || concept.name.length > 120
+        || /[\u0000-\u001f\u007f]/.test(concept.name))))) {
+      return send(res, 400, { error: 'invalid-host-context', message: 'Contexte du projet invalide.' });
+    }
+    const hostContext = contexteRecu === undefined ? undefined : {
+      ...(cell && { cell: { x: cell.x, y: cell.y } }),
+      ...(concept && { concept: { id: concept.id, name: concept.name.trim() } }),
+    };
+    const contexte = hostContext ? { ...hostContext, ...legacyContext, ...(cell && { cell: hostContext.cell }),
+      ...(concept && { concept: hostContext.concept }) } : legacyContext;
 
     // ÉTAPE 1 — audit du prompt seul contre les règles TRUE et le fichier true.md du projet,
     // avant d'écrire quoi que ce soit. Un refus ici arrête tout.

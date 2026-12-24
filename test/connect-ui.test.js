@@ -444,7 +444,7 @@ test('la fenêtre de contribution est générique : aucun champ de projet, seule
   assert.equal(/<select/.test(connectPage), false, 'aucun menu déroulant');
   assert.match(connectPage, /id="ctx-zone"/, 'le contexte du projet est affiché s’il est fourni');
   assert.match(connectPage, /Prompt du contributeur/);
-  assert.match(connectPageScript, /JSON\.stringify\(\{ projectId, protocol: 'TRUE\/0\.1', intention, context: contexte,\s+hostContext: hostCell \? \{ cell: hostCell \} : undefined, preview \}\)/);
+  assert.match(connectPageScript, /JSON\.stringify\(\{ projectId, protocol: 'TRUE\/0\.1', intention, context: contexte,\s+hostContext: contexteHote\(\), preview \}\)/);
   assert.match(connectPageScript, /repoNormalise\.toLowerCase\(\) === repoHistorique \? 'publictest_true' : repoNormalise/);
   assert.match(connectEmbed, /getAttribute\('context'\)/, 'le site hôte passe ses données en paramètre');
 });
@@ -477,7 +477,7 @@ function renderContext(context, { hostOrigin, lang, onListen, opener, returnZone
       location: { search },
       opener,
       addEventListener: onListen,
-      TruePreviewTranslations: { en: { hostContext: 'Context from the project — read-only' } },
+      TruePreviewTranslations: { en: { hostContext: 'Context from the project — read-only', hostConcept: 'Selected concept:' } },
       sessionStorage: { getItem: () => null },
       localStorage: { getItem: () => 'sk-or-test-placeholder' },
     },
@@ -553,6 +553,16 @@ test('la fenêtre actualise les coordonnées en lecture seule depuis son seul h�
   assert.equal(prompt.value, 'une grenouille');
   update(null);
   assert.equal(zone.hidden, true);
+  const selectConcept = (id, name) => receive({
+    source: opener, origin, data: { type: 'true:host-cell', concept: JSON.stringify({ id, name }) },
+  });
+  selectConcept('empathy', 'Empathy');
+  assert.deepEqual(chips(), ['Selected concept: Empathy']);
+  selectConcept('regulation', 'Emotion regulation');
+  assert.deepEqual(chips(), ['Selected concept: Emotion regulation']);
+  selectConcept('invalid/identifier', 'Not a valid concept');
+  assert.equal(zone.hidden, true);
+  assert.equal(prompt.value, 'une grenouille');
 });
 
 test('le manifeste de GitHub App demande les droits d’écriture nécessaires aux PR', () => {

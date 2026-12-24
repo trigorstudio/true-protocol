@@ -4,9 +4,10 @@
   let popup;
   let activeWidget;
 
-  function updatePopupCell() {
+  function updatePopupContext() {
     if (popup && !popup.closed) {
-      popup.postMessage({ type: 'true:host-cell', cell: activeWidget.getAttribute('cell') }, scriptOrigin);
+      popup.postMessage({ type: 'true:host-cell', cell: activeWidget.getAttribute('cell'),
+        concept: activeWidget.getAttribute('concept') }, scriptOrigin);
     }
   }
 
@@ -38,11 +39,11 @@
   }
 
   class TrueConnect extends HTMLElement {
-    static observedAttributes = ['label', 'cell'];
+    static observedAttributes = ['label', 'cell', 'concept'];
 
     attributeChangedCallback(name) {
       if (name === 'label' && this.labelElement) this.labelElement.textContent = this.labelText();
-      if (name === 'cell' && this === activeWidget) updatePopupCell();
+      if ((name === 'cell' || name === 'concept') && this === activeWidget) updatePopupContext();
     }
 
     labelText() {
@@ -86,7 +87,7 @@
   window.addEventListener('message', (event) => {
     if (event.origin !== scriptOrigin) return;
     const data = event.data || {};
-    if (data.type === 'true:host-ready' && event.source === popup) updatePopupCell();
+    if (data.type === 'true:host-ready' && event.source === popup) updatePopupContext();
     if (data.type === 'true:merged') {
       window.location.reload();
     }
