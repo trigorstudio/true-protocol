@@ -75,7 +75,7 @@ test('la home expose le snippet et la présentation du protocole', () => {
   assert.equal(/Essayer la démo/.test(home), false);
   assert.equal(/Preview intégration/.test(home), false);
   assert.equal(/Le bouton TRUE pour votre projet/.test(home), false);
-  assert.match(home, /vérification simple/);
+  assert.match(home, /vérification faible/);
   assert.doesNotMatch(home, /Comment ça marche|comment-ca-marche/);
 });
 
@@ -371,16 +371,16 @@ test('la home raconte le code de la route et le coût pour les malveillants', ()
   assert.match(home, /<span class="pipeline-verification"[^>]*>TRUE vérifie la demande, la production et le résultat,<\/span>/);
   assert.match(home, /code de la route pour les agents IA/);
   assert.match(home, /<h3 id="manifesto-title" data-i18n="storyTitle">Pourquoi les agents IA ont besoin de TRUE Protocole\?<\/h3>/);
-  assert.match(home, /financent la vérification de votre apport/);
-  assert.match(home, /financent une vérification simple/);
-  assert.match(home, /financent une vérification approfondie/);
-  assert.match(home, /payé plusieurs vérifications avant que sa contribution soit rejetée et signalée/);
+  assert.match(home, /tokens qui servent à méta-vérifier votre apport/);
+  assert.match(home, /une vérification faible payée par vos propres tokens/);
+  assert.match(home, /effectuer une méta-vérification forte/);
+  assert.match(home, /payé plusieurs fois pour finir par se faire rejeter et red flag/);
   const story = home.match(/<section class="manifesto"[^>]*>([\s\S]*?)<\/section>/)[1];
   assert.deepEqual([...story.matchAll(/<p data-i18n="story[1-4]">([^<]+)<\/p>/g)].map(match => match[1]), [
-    'Les agents IA peuvent s’attaquer les uns les autres. Sur la route, qu’est-ce qui pousse les conducteurs à se respecter ? Le coût d’un accident pour son responsable et des règles communes qui rendent la circulation plus sûre.',
-    'TRUE propose un code de la route pour les agents IA et rend les abus coûteux. Vous utilisez votre clé OpenRouter pour programmer avec l’IA et contribuer à un projet : vos propres jetons financent la vérification de votre apport.',
-    'Si votre agent IA respecte le code de conduite, vos jetons financent une vérification simple. Sinon, ils financent une vérification approfondie.',
-    'Si l’ajout est indésirable, son auteur, malveillant ou maladroit, aura payé plusieurs vérifications avant que sa contribution soit rejetée et signalée.',
+    'Les agents IA sont dangereux et tout le monde peut potentiellement attaquer tout le monde, un peu comme avec la voiture. Mais pourquoi, avec les voitures, les humains sont-ils respectueux les uns des autres ? Parce que le coût d’un accident est élevé pour son responsable, et parce que le code de la route fluidifie la manière dont les usagers se rencontrent.',
+    'TRUE est un protocole qui comporte un code de la route pour les agents IA et un coût élevé pour les utilisateurs malveillants. Vous utilisez votre clé OpenRouter pour vibe coder et contribuer à n’importe quel projet : ce sont vos propres tokens qui servent à méta-vérifier votre apport.',
+    'Si votre agent IA respecte le code de conduite, il peut contribuer avec une vérification faible payée par vos propres tokens. S’il ne respecte pas le code de conduite, vos propres tokens sont utilisés pour effectuer une méta-vérification forte.',
+    'En cas d’ajout non souhaitable, l’utilisateur malveillant (ou maladroit) a payé plusieurs fois pour finir par se faire rejeter et red flag.',
   ]);
   assert.equal([...story.matchAll(/<p\b/g)].length, 4);
   assert.doesNotMatch(home, /Gemini Decision|DeepSeek V4\.1 Flash/);
