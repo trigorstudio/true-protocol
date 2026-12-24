@@ -1,4 +1,4 @@
-import { $, esc, loadData, readStore, store, contributionContext } from './common.js';
+import { $, esc, loadData, readStore, store } from './common.js';
 import { renderContributions } from '../live-content.js';
 import { translatePage, translator } from '../i18n.js';
 import messages from './translations.js';
@@ -27,7 +27,7 @@ try {
    $('#world').innerHTML = Array.from({length:width*height},(_,i)=>{const a=i%width,b=Math.floor(i/width),c=cell(a,b);return `<button class="tile ${a===x&&b===y?'selected':''} ${watered.has(`${a},${b}`)?'watered':''}" data-x="${a}" data-y="${b}" data-kind="${esc(c?.kind||'grass')}" aria-label="${esc(t('{0}, case {1}, {2}',t(c?.name||'Herbe douce'),a+1,b+1))}" aria-pressed="${a===x&&b===y}">${svg(c?.kind)}${a===x&&b===y?playerSvg:''}</button>`;}).join('');
    const c=cell(x,y); $('#tile-title').textContent=t(c?.name||'Une place pour ton imagination'); $('#tile-story').textContent=t(c?.story||'Une cabane, une fleur, un nouvel ami… Que pourrait-on ajouter ici ?'); $('#tile-art').innerHTML=svg(c?.kind||'flower');
    $('#flower-count').textContent=t(watered.size===1?'{0} fleur arrosée':'{0} fleurs arrosées',watered.size);
-   contributionContext(`Jardin enfantin : contribution sur la case ${x},${y}. ${c?'Élément actuel : '+c.name+'. Préserver le travail existant ou proposer explicitement son remplacement avec supersedes/replacedBy.':'Ajouter un objet, un ami ou un décor dans data.json, sans violence.'}`);
+   $('true-connect')?.setAttribute('cell', `${x},${y}`);
  }
  function move(dx,dy){x=Math.max(0,Math.min(width-1,x+dx));y=Math.max(0,Math.min(height-1,y+dy));render();}
  $('#world').onclick=e=>{const b=e.target.closest('[data-x]');if(b){x=+b.dataset.x;y=+b.dataset.y;render();}};

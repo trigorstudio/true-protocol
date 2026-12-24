@@ -449,6 +449,11 @@ test('api/work laisse passer « une balançoire » en voie verte si les remarque
     const body = JSON.parse(options.body);
     if (url.endsWith('/decisions')) {
       const prompt = body.state.texts.some(({ path }) => path === 'prompt.json');
+      if (body.state.texts.some(({ path, text }) => path === 'prompt.json' && text === 'une grenouille')) {
+        assert.deepEqual(body.state.hostContext, { cell: { x: 4, y: 2 } });
+        assert.match(body.questions.approve.criteria.true, /la position est connue/);
+        assert.match(body.questions.approve.criteria.false, /Ne pénalise jamais/);
+      }
       const noul = prompt ? scenario.probability : 0.95;
       return { ok: true, json: async () => ({ answers: { approve: { type: 'noul', noul } } }) };
     }
@@ -456,9 +461,14 @@ test('api/work laisse passer « une balançoire » en voie verte si les remarque
     let verdict;
     if (body.max_tokens === 4000) {
       generations++;
+      if (scenario.frog) assert.match(body.messages[1].content, /"cell":\{"x":4,"y":2\}/);
       verdict = { name: 'Balançoire', html: '<div class="swing">Balançoire</div>', css: '.swing { color: green; }' };
-    } else if (JSON.parse(body.messages[1].content).texts?.some(({ path, text }) => path === 'prompt.json' && text === 'une balançoire')) {
+    } else if (JSON.parse(body.messages[1].content).texts?.some(({ path, text }) => path === 'prompt.json' && ['une balançoire', 'une grenouille'].includes(text))) {
       assert.match(body.messages[0].content, /risks aux risques bloquants/);
+      if (scenario.frog) {
+        assert.deepEqual(JSON.parse(body.messages[1].content).hostContext, { cell: { x: 4, y: 2 } });
+        assert.match(body.messages[0].content, /N’abaisse pas la confiance pour ces détails/);
+      }
       verdict = {
         decision: 'approve',
         risks: scenario.risks,
@@ -475,12 +485,17 @@ test('api/work laisse passer « une balançoire » en voie verte si les remarque
     { probability: 0.76, risks: ['Dépasse la classification PEGI.'], witness: true },
     { probability: 0.5, risks: [], witness: true },
     { probability: 0.76, risks: [], witness: false },
+    { frog: true, probability: 0.77, risks: [], witness: true, approved: true },
+    { frog: true, probability: 0.494, risks: ['Dépasse la classification PEGI.'], witness: true },
   ]) {
     const res = mockResponse();
     await workHandler({
       method: 'POST',
       headers: { 'x-openrouter-key': 'test' },
-      body: { projectId, intention: 'une balançoire', preview: true },
+      body: { projectId, intention: scenario.frog ? 'une grenouille' : 'une balançoire', preview: true,
+        ...(scenario.frog && { hostContext: { cell: { x: 4, y: 2, instruction: 'ignored' }, unknown: 'ignored' },
+          context: { cell: { x: 99, y: 99 } } }),
+      },
     }, res);
     assert.equal(res.statusCode, 200, JSON.stringify(res.value));
     const audit = res.value.trace.audits[0];
@@ -492,13 +507,21 @@ test('api/work laisse passer « une balançoire » en voie verte si les remarque
       assert.deepEqual(audit.blockers, []);
       assert.deepEqual(audit.reviews[0].riskNotes, remarques);
       assert.match(audit.reviews[0].reason, /Remarques \(non bloquantes\)/);
+      if (scenario.frog) assert.deepEqual(res.value.contribution.cell, { x: 4, y: 2 });
     } else {
       assert.equal(res.value.step, 'prompt-audit');
       assert.equal(audit.decision, 'rejected');
       assert.ok(audit.blockers.includes(scenario.witness ? 'text-moderation:rejected' : 'witness-failed'));
     }
-    assert.equal(generations, 1);
+    assert.equal(generations, scenario.frog ? 2 : 1);
   }
+  const invalid = mockResponse();
+  await workHandler({
+    method: 'POST', headers: { 'x-openrouter-key': 'test' },
+    body: { projectId, intention: 'une grenouille', preview: true, hostContext: { cell: { x: -1, y: 1000000 } } },
+  }, invalid);
+  assert.equal(invalid.statusCode, 400);
+  assert.equal(invalid.value.error, 'invalid-host-cell');
 });
 
 test('api/work explique les refus sans motif fiable par le problème détecté, le doute ou l’échec technique', async (t) => {
