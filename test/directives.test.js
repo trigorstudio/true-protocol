@@ -173,6 +173,7 @@ test('parseDirectives refuse en fail closed un true.md vide ou sans PEGI / drape
 test('examples/true.md est valide selon parseDirectives et ne répète pas la règle du bouton dans ses priorités', () => {
   const contenu = readFileSync(new URL('../examples/true.md', import.meta.url), 'utf8');
   const parsed = parseDirectives(contenu);
+  assert.equal(parsed.fusionAuto, null);
   assert.equal(parsed.pegi, 7);
   assert.equal(parsed.drapeaux.pornographie, false);
   assert.match(parsed.interdictions, /Aucun lien vers l'extérieur/);

@@ -11,7 +11,6 @@ const projets = new Map([
     politique: POLITIQUE_DEFAUT,
     mode: 'fragment',
     chemins: CHEMINS_DEFAUT,
-    publication: 'merge-green',
   }],
 ]);
 
@@ -47,7 +46,6 @@ export function projetPour(id) {
     politique: POLITIQUE_DEFAUT,
     mode: 'fragment',
     chemins: CHEMINS_DEFAUT,
-    publication: 'pr-only',
   };
 }
 
