@@ -100,6 +100,7 @@ export function initSiteLanguage(doc, browser) {
     if (browser.localStorage.getItem(themeStorageKey) === 'light') theme = 'light';
   } catch {}
   function syncPreview() {
+    if (!frame || !widget) return;
     const params = new URLSearchParams({ demo: '1' });
     if (lang !== 'fr') params.set('lang', lang);
     if (theme === 'light') params.set('theme', theme);
@@ -127,8 +128,8 @@ export function initSiteLanguage(doc, browser) {
     for (const { node, attr, key, original } of attributes) {
       node.setAttribute(attr, text(key) ?? original);
     }
-    widget.setAttribute('label', text('widgetButton'));
-    widget.setAttribute('lang', lang);
+    widget?.setAttribute('label', text('widgetButton'));
+    widget?.setAttribute('lang', lang);
     syncPreview();
   }
 
