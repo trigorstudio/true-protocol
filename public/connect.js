@@ -56,9 +56,9 @@
         const repo = this.getAttribute('repo');
         const contexte = this.getAttribute('context');
         const demo = this.hasAttribute('demo');
+        if (this.lang) params.set('lang', this.lang);
         if (demo) {
           params.set('demo', '1');
-          if (this.lang) params.set('lang', this.lang);
           if (this.getAttribute('data-theme') === 'light') params.set('theme', 'light');
         }
         else if (projet) params.set('project', projet);

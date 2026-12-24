@@ -264,6 +264,7 @@ export default async function handler(req, res) {
       if (auditPrompt.decision !== 'approved') {
         return send(res, 200, {
           step: 'prompt-audit',
+          approvalThreshold: politique.escalation?.approveThreshold ?? 0.8,
           decision: auditPrompt.decision,
           lane: auditPrompt.lane,
           cost: auditPrompt.cost,

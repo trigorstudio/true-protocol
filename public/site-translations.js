@@ -29,6 +29,8 @@ export const translations = {
   usefulLinks: ['Useful links', 'Enlaces útiles', 'Nützliche Links', 'Links úteis', '関連リンク'],
   install: ['Install', 'Instalar', 'Installieren', 'Instalar', 'インストール'],
   demos: ['Demos', 'Demos', 'Demos', 'Demonstrações', 'デモ'],
+  backHome: ['← Back to home', '← Volver al inicio', '← Zurück zur Startseite', '← Voltar ao início', '← ホームに戻る'],
+  backDemos: ['← Back to demos', '← Volver a las demos', '← Zurück zu den Demos', '← Voltar às demonstrações', '← デモ一覧に戻る'],
   demosPageTitle: ['Demos — TRUE Protocol', 'Demos — TRUE Protocol', 'Demos — TRUE Protocol', 'Demonstrações — TRUE Protocol', 'デモ — TRUE Protocol'],
   demosHome: ['TRUE Protocol home', 'Inicio de TRUE Protocol', 'TRUE Protocol Startseite', 'Página inicial do TRUE Protocol', 'TRUE Protocol のホーム'],
   demosIntro: ['Four projects open to contributions via TRUE Protocol, ready to try in your browser.', 'Cuatro proyectos abiertos a contribuciones con TRUE Protocol que puedes probar en el navegador.', 'Vier Projekte, die Beiträge über TRUE Protocol annehmen und sich direkt im Browser ausprobieren lassen.', 'Quatro projetos abertos a contribuições com TRUE Protocol para testar direto no navegador.', 'TRUE Protocol で貢献できる 4 つのプロジェクトを、ブラウザーですぐに試せます。'],

@@ -100,7 +100,8 @@ test('le sélecteur de langue est entre le thème et GitHub et les catalogues co
   }
   const previewKeys = ['heading', 'loading', 'repo', 'key', 'or', 'signIn', 'remember', 'prompt',
     'preview', 'history', 'contribute', 'viewPreview', 'directive', 'secured', 'editKey', 'forget', 'forgotten', 'invalidKey',
-    'keyNeeded', 'browserSaved', 'sessionSaved', 'demoNotice', 'clearHistory', 'close', 'emptyHistory'];
+    'keyNeeded', 'browserSaved', 'sessionSaved', 'demoNotice', 'clearHistory', 'close', 'emptyHistory',
+    'confidence', 'noConfidence', 'guidanceTitle', 'guidanceTip'];
   for (const lang of languages.slice(1)) {
     const preview = previewTranslations[lang];
     assert.deepEqual(preview.heading, translations.widgetButton[languages.indexOf(lang) - 1]);
@@ -390,12 +391,13 @@ test('le pied de page propose GitHub, le configurateur puis les démos', () => {
   const installation = /<a\b[^>]*href="https:\/\/github\.com\/apps\/true-vibe-coding\/installations\/new"[^>]*>/;
   const pied = home.match(/<nav class="footer-links"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
   assert.match(home, installation);
-  assert.match(pied, /^\s*<a href="https:\/\/github\.com\/trigorstudio\/true">GitHub<\/a>\s*<button id="footer-install" type="button" aria-haspopup="dialog" data-i18n="install">Installer<\/button>\s*<a href="\/demos\/" data-i18n="demos">Démos<\/a>\s*$/);
+  assert.match(pied, /^\s*<a href="https:\/\/github\.com\/trigorstudio\/true">GitHub<\/a>\s*<button id="footer-install" type="button" aria-haspopup="dialog" data-i18n="install">Installer<\/button>\s*<a href="\/demos\/" data-i18n="demos" data-language-link>Démos<\/a>\s*$/);
   assert.equal(translations.install[0], 'Install');
 });
 
 test('la galerie propose quatre démos statiques, leurs sources et les six langues', () => {
   const demosPage = readFileSync(new URL('../public/demos/index.html', import.meta.url), 'utf8');
+  assert.match(demosPage, /href="\/" data-i18n="backHome" data-language-link/);
   const cards = [...demosPage.matchAll(/<article>([\s\S]+?)<\/article>/g)].map(match => match[1]);
   const slugs = ['sandbox-2d', 'dark-fantasy-rpg', 'psycho-mindmap', 'synth-lab'];
   assert.equal(cards.length, slugs.length);
@@ -406,6 +408,7 @@ test('la galerie propose quatre démos statiques, leurs sources et les six langu
     const demo = readFileSync(new URL('index.html', dir), 'utf8');
     assert.ok(demo.includes(`<base href="/demos/${slug}/">`));
     assert.match(demo, /src="\/connect\.js"/);
+    assert.match(demo, /class="demo-back"><a class="button" href="\/demos\/"/);
     for (const [, asset] of demo.matchAll(/(?:src|href)="\.\/([^"]+)"/g)) {
       assert.ok(readFileSync(new URL(asset, dir)).length > 0);
     }
@@ -823,7 +826,9 @@ test('le mode aperçu avant ajout est coché par défaut et isole la preview dan
       message: 'Le projet interdit les liens vers <exemple.test>.' };
     await ids.get('work').trigger('click');
     assert.equal(status.className, 'status error');
-    assert.equal(status.textContent, refus.message);
+    assert.equal(status.textContent.split('\n')[0], refus.message);
+    assert.match(status.textContent, /Score de confiance indisponible/);
+    assert.match(status.textContent, /Décrivez un seul changement concret/);
     assert.equal(ids.get('preview-zone').hidden, true);
   });
 
@@ -1026,6 +1031,8 @@ test('le bouton Historique enregistre le prompt complet, la vérification et les
         ok: true,
         status: 200,
         json: async () => ({
+          step: 'prompt-audit',
+          approvalThreshold: 0.8,
           decision: 'rejected',
           lane: 'green',
           message: 'Prompt refusé pour test.',
@@ -1036,7 +1043,7 @@ test('le bouton Historique enregistre le prompt complet, la vérification et les
               decision: 'rejected',
               lane: 'green',
               blockers: ['text-moderation:rejected'],
-              reviews: [{ kind: 'text-moderation', decision: 'rejected', decisionProbability: 0.12, reason: 'Raison complète de vérification.' }],
+              reviews: [{ kind: 'text-moderation', decision: 'rejected', decisionProbability: 0.12, reason: 'Raison complète de vérification.', riskNotes: ['Précisez la taille de la comète.'] }],
             }],
             calls: [{
               step: 'audit-prompt',
@@ -1070,12 +1077,15 @@ test('le bouton Historique enregistre le prompt complet, la vérification et les
   });
 
   await ids.get('work').trigger('click');
+  assert.match(ids.get('status').textContent, /Confiance : 12\s% — seuil standard : 80\s%/);
+  assert.match(ids.get('status').textContent, /Précisez la taille de la comète/);
   assert.equal(ids.get('history-toggle').textContent, 'Historique (1)');
 
   await ids.get('history-toggle').trigger('click');
   assert.equal(ids.get('history-zone').hidden, false);
   const rendu = collectText(ids.get('history-zone'));
   assert.match(rendu, /Ajoute une comète bleue brillante/);
+  assert.match(rendu, /Comment améliorer votre prompt/);
   assert.match(rendu, /Raison complète de vérification/);
   assert.match(rendu, /Consigne complète de modération/);
   assert.match(rendu, /165 tokens/);
