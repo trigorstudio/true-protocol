@@ -48,6 +48,7 @@ test('la fenêtre connect hébergée est compacte, sans texte inutile, avec dire
   assert.match(connectPage, /id="work"[^>]*><svg[^>]*fill="currentColor" aria-hidden="true"><use href="#connect-logo-mark"\/><\/svg><span id="work-label">Contribuer<\/span><\/button>/);
   assert.match(styles, /\.work-button\s*\{[^}]*\bcolor: #ffffff;/);
   assert.match(connectPageScript, /Connexion avec OpenRouter/);
+  assert.match(connectPageScript, /authUrl\.searchParams\.set\('limit', '10'\)/);
   assert.match(connectPageScript, /'key_label', 'TRUE protocol'/);
   assert.equal(/save\.textContent = 'Secure'/.test(connectPageScript), false, 'pas de bouton Secure');
   assert.match(connectPageScript, /options\.hidden = !input\.value\.trim\(\)/);
