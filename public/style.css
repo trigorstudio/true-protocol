@@ -116,7 +116,6 @@ main { max-width: 1060px; margin: auto; padding: 48px 20px; }
   white-space: nowrap;
 }
 .site-footer {
-  border-top: 1px solid #1e283b;
   padding: clamp(2rem, 4vw, 3rem) 20px 2.75rem;
 }
 .site-footer-inner {
@@ -1147,7 +1146,7 @@ pre { white-space: pre-wrap; background: #080c12; border-radius: 10px; padding: 
   border-color: var(--light-border);
   color: var(--light-ink);
 }
-[data-theme="light"] :is(.site-footer, .cfg-head, .history-head, .history-entry-body) {
+[data-theme="light"] :is(.cfg-head, .history-head, .history-entry-body) {
   border-color: var(--light-border);
 }
 [data-theme="light"] :is(.widget-preview, .connect-page) {
