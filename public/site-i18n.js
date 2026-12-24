@@ -4,8 +4,6 @@ const storageKey = 'true-site-language';
 const themeStorageKey = 'true-site-theme';
 const french = {
   widgetButton: 'Contribuer avec TRUE Protocol',
-  copied: 'Copié',
-  copyFailed: 'Échec de la copie',
 };
 
 export function chooseLanguage(query, stored) {
@@ -132,26 +130,6 @@ export function initSiteLanguage(doc, browser) {
     widget.setAttribute('label', text('widgetButton'));
     widget.setAttribute('lang', lang);
     syncPreview();
-  }
-
-  async function copy(button, content) {
-    let key;
-    try {
-      await browser.navigator.clipboard.writeText(content);
-      key = 'copied';
-    } catch {
-      key = 'copyFailed';
-    }
-    const entry = entries.find(({ node }) => node === button);
-    button.textContent = text(key);
-    browser.setTimeout(() => {
-      if (button.textContent === text(key)) button.replaceChildren(...(
-        text(entry.key) === undefined ? entry.original : [text(entry.key)]
-      ));
-    }, 1400);
-  }
-  for (const button of doc.querySelectorAll('[data-copy-target]')) {
-    button.addEventListener('click', () => copy(button, doc.getElementById(button.dataset.copyTarget).textContent));
   }
 
   const updatePicker = initLanguagePicker(doc, next => {
