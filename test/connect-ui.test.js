@@ -386,12 +386,36 @@ test('la home présente la vérification et l’audit payé par le contributeur 
   assert.match(home, /data-i18n="footerDescription">Transparent Review, User Evaluation — un protocole pour une vérification à l’entrée, à la prod et à la sortie\.<\/p>/);
 });
 
-test('le pied de page ne propose que GitHub et l’ouverture du configurateur', () => {
+test('le pied de page propose GitHub, le configurateur puis les démos', () => {
   const installation = /<a\b[^>]*href="https:\/\/github\.com\/apps\/true-vibe-coding\/installations\/new"[^>]*>/;
   const pied = home.match(/<nav class="footer-links"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
   assert.match(home, installation);
-  assert.match(pied, /^\s*<a href="https:\/\/github\.com\/trigorstudio\/true">GitHub<\/a>\s*<button id="footer-install" type="button" aria-haspopup="dialog" data-i18n="install">Installer<\/button>\s*$/);
+  assert.match(pied, /^\s*<a href="https:\/\/github\.com\/trigorstudio\/true">GitHub<\/a>\s*<button id="footer-install" type="button" aria-haspopup="dialog" data-i18n="install">Installer<\/button>\s*<a href="\/demos\/" data-i18n="demos">Démos<\/a>\s*$/);
   assert.equal(translations.install[0], 'Install');
+});
+
+test('la galerie propose quatre démos statiques, leurs sources et les six langues', () => {
+  const demosPage = readFileSync(new URL('../public/demos/index.html', import.meta.url), 'utf8');
+  const cards = [...demosPage.matchAll(/<article>([\s\S]+?)<\/article>/g)].map(match => match[1]);
+  const slugs = ['sandbox-2d', 'dark-fantasy-rpg', 'psycho-mindmap', 'synth-lab'];
+  assert.equal(cards.length, slugs.length);
+  for (const [index, slug] of slugs.entries()) {
+    const dir = new URL(`../public/demos/${slug}/`, import.meta.url);
+    assert.ok(cards[index].includes(`href="/demos/${slug}/"`));
+    assert.ok(cards[index].includes(`href="https://github.com/trigorstudio/true-preview-${slug}"`));
+    const demo = readFileSync(new URL('index.html', dir), 'utf8');
+    assert.ok(demo.includes(`<base href="/demos/${slug}/">`));
+    assert.match(demo, /src="\/connect\.js"/);
+    for (const [, asset] of demo.matchAll(/(?:src|href)="\.\/([^"]+)"/g)) {
+      assert.ok(readFileSync(new URL(asset, dir)).length > 0);
+    }
+    assert.ok(JSON.parse(readFileSync(new URL('data.json', dir), 'utf8')));
+  }
+  for (const [, key] of demosPage.matchAll(/data-i18n(?:-\w+)?="([^"]+)"/g)) {
+    assert.equal(translations[key]?.length, 5, key);
+    assert.ok(translations[key].every(Boolean), key);
+  }
+  assert.deepEqual([...demosPage.matchAll(/role="option" data-lang="([^"]+)"/g)].map(match => match[1]), ['fr', 'en', 'es', 'de', 'pt', 'ja']);
 });
 
 test('le pied de page n’a pas de bordure de séparation', () => {

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title data-i18n="demosPageTitle">Démos — TRUE Protocol</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/site-i18n.js"></script>
+</head>
+<body>
+<main class="hero">
+  <header class="hero-topbar">
+    <a class="site-brand-label demos-home" href="/" data-i18n-label="demosHome" aria-label="Accueil TRUE Protocol"><img src="/logo.svg" width="24" height="24" alt=""><strong><span class="title-true">TRUE</span> protocol</strong></a>
+    <div class="hero-controls">
+      <button type="button" class="button theme-toggle" id="theme-toggle" aria-pressed="false" aria-label="Mode clair" title="Mode clair" data-i18n-label="lightTheme" data-i18n-title="lightTheme">
+        <svg class="theme-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2m0-14-2 2M7 17l-2 2"/></svg>
+        <svg class="theme-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z"/></svg>
+      </button>
+      <div class="language-picker" id="language-picker">
+        <span id="language-label" class="visually-hidden" data-i18n="language">Langue du site</span>
+        <button type="button" class="button language-toggle" id="site-language" aria-labelledby="language-label language-value" aria-haspopup="listbox" aria-controls="language-options" aria-expanded="false">
+          <img id="language-flag" src="/flags/fr.svg" alt="" width="18" height="12"><span id="language-value" lang="fr">Français</span>
+          <svg class="language-chevron" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg>
+        </button>
+        <ul class="language-options" id="language-options" role="listbox" aria-labelledby="language-label" hidden>
+          <li role="option" data-lang="fr" lang="fr" aria-selected="true" tabindex="-1"><img src="/flags/fr.svg" alt="" width="18" height="12"><span>Français</span></li>
+          <li role="option" data-lang="en" lang="en" aria-selected="false" tabindex="-1"><img src="/flags/gb.svg" alt="" width="18" height="12"><span>English</span></li>
+          <li role="option" data-lang="es" lang="es" aria-selected="false" tabindex="-1"><img src="/flags/es.svg" alt="" width="18" height="12"><span>Español</span></li>
+          <li role="option" data-lang="de" lang="de" aria-selected="false" tabindex="-1"><img src="/flags/de.svg" alt="" width="18" height="12"><span>Deutsch</span></li>
+          <li role="option" data-lang="pt" lang="pt" aria-selected="false" tabindex="-1"><img src="/flags/pt.svg" alt="" width="18" height="12"><span>Português</span></li>
+          <li role="option" data-lang="ja" lang="ja" aria-selected="false" tabindex="-1"><img src="/flags/jp.svg" alt="" width="18" height="12"><span>日本語</span></li>
+        </ul>
+      </div>
+    </div>
+  </header>
+  <h1 class="title-true" data-i18n="demos">Démos</h1>
+  <p class="muted" data-i18n="demosIntro">Quatre projets ouverts à la contribution avec TRUE Protocol, à essayer directement dans votre navigateur.</p>
+  <div class="demos-grid">
+    <article>
+      <h2 lang="fr">Le jardin des petits mondes</h2>
+      <p data-i18n="demoSandbox">Explorez un jardin en 2D, arrosez les fleurs et découvrez les histoires cachées dans ses cases.</p>
+      <div class="demo-actions">
+        <a class="button primary" href="/demos/sandbox-2d/" data-i18n="openDemo">Ouvrir la démo</a>
+        <a class="button" href="https://github.com/trigorstudio/true-preview-sandbox-2d">GitHub</a>
+      </div>
+    </article>
+    <article>
+      <h2 lang="fr">Les Porteurs de malédictions</h2>
+      <p data-i18n="demoRpg">Explorez un monde dark fantasy, dialoguez avec ses personnages et découvrez leurs pouvoirs, malédictions et trésors.</p>
+      <div class="demo-actions">
+        <a class="button primary" href="/demos/dark-fantasy-rpg/" data-i18n="openDemo">Ouvrir la démo</a>
+        <a class="button" href="https://github.com/trigorstudio/true-preview-dark-fantasy-rpg">GitHub</a>
+      </div>
+    </article>
+    <article>
+      <h2 lang="fr">Psyché</h2>
+      <p data-i18n="demoPsyche">Parcourez un atlas de psychologie et visualisez les liens entre concepts dans un graphe interactif.</p>
+      <div class="demo-actions">
+        <a class="button primary" href="/demos/psycho-mindmap/" data-i18n="openDemo">Ouvrir la démo</a>
+        <a class="button" href="https://github.com/trigorstudio/true-preview-psycho-mindmap">GitHub</a>
+      </div>
+    </article>
+    <article>
+      <h2 lang="en">SYNTH / LAB</h2>
+      <p data-i18n="demoSynth">Composez votre studio à partir de modules carrés, jouez au clavier et programmez des séquences de 16 pas.</p>
+      <div class="demo-actions">
+        <a class="button primary" href="/demos/synth-lab/" data-i18n="openDemo">Ouvrir la démo</a>
+        <a class="button" href="https://github.com/trigorstudio/true-preview-synth-lab">GitHub</a>
+      </div>
+    </article>
+  </div>
+</main>
+</body>
+</html>

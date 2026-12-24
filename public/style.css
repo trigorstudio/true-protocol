@@ -420,6 +420,27 @@ article, .widget {
 }
 article p { color: #b8c4d8; line-height: 1.5; }
 
+.demos-home { text-decoration: none; color: inherit; }
+.demos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: 1rem;
+  margin-top: 2rem;
+}
+.demos-grid article {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1rem, 3vw, 1.5rem);
+}
+.demos-grid h2 { margin: 0; }
+.demos-grid p { flex: 1; }
+.demo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-top: .5rem;
+}
+
 textarea {
   width: 100%;
   min-height: 220px;

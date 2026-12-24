@@ -1,6 +1,10 @@
 {
   "outputDirectory": "public",
-  "rewrites": [{ "source": "/github/callback", "destination": "/index.html" }],
+  "rewrites": [
+    { "source": "/github/callback", "destination": "/index.html" },
+    { "source": "/demos", "destination": "/demos/index.html" },
+    { "source": "/demos/:demo(sandbox-2d|dark-fantasy-rpg|psycho-mindmap|synth-lab)", "destination": "/demos/:demo/index.html" }
+  ],
   "functions": {
     "api/review.js": {
       "includeFiles": "policies/**"

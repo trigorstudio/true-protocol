@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <base href="/demos/synth-lab/">
+  <title>SYNTH / LAB</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="stylesheet" href="./base.css"><link rel="stylesheet" href="./style.css">
+  <script async src="/connect.js"></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="project-header"><h1>SYNTH <span>/ LAB</span></h1><button id="add-widget" class="button primary" disabled>＋ Ajouter un widget</button></header>
+  <main class="project-body">
+    <section id="studio-controls" class="panel studio-controls" aria-label="Lecture et son" hidden>
+      <div class="transport">
+        <button id="play" class="button primary" aria-pressed="false">▶ Jouer</button>
+        <label class="tempo">TEMPO <input id="tempo" type="number" value="112" min="40" max="220" aria-label="Tempo en battements par minute"> BPM</label>
+        <label class="master">VOLUME <input id="volume" type="range" min="0" max="80" value="45" aria-label="Volume général"></label>
+        <div class="level-meter" aria-hidden="true"><i id="level"></i></div>
+      </div>
+      <details class="sound-settings"><summary>Son et presets</summary><div class="settings-grid">
+        <label class="field">Preset<select id="preset"></select></label>
+        <label class="effect-field">Filtre <output id="cutoff-value"></output><input id="cutoff" type="range" min="150" max="12000" value="8000" aria-label="Fréquence du filtre"></label>
+        <label class="effect-field">Écho <output id="delay-value"></output><input id="delay" type="range" min="0" max="70" value="20" aria-label="Quantité d’écho"></label>
+        <label class="effect-field">Grain <output id="drive-value"></output><input id="drive" type="range" min="0" max="80" value="0" aria-label="Distorsion"></label>
+        <label class="field">Nom du preset<input id="preset-name" maxlength="40" placeholder="Mon preset"></label>
+        <button id="save-preset" class="button">Garder mon preset</button>
+        <button id="randomize" class="button">Variation</button>
+      </div></details>
+    </section>
+    <div id="empty-rack" class="empty-rack"><span aria-hidden="true">＋</span><p>Ajoute un widget pour jouer.</p></div>
+    <section id="rack" class="widget-rack" aria-label="Mes widgets musicaux"></section>
+    <div class="studio-footer"><p id="audio-status" class="small" role="status">Le son démarre quand tu joues.</p><div class="contribution"><p>Un nouveau widget musical ?</p><true-connect repo="https://github.com/trigorstudio/true-preview-synth-lab" context="Créer un nouveau widget musical jouable pour SYNTH / LAB. L’ajouter au catalogue de sélection sans jamais l’afficher automatiquement dans le rack. Chaque widget est une case carrée responsive. Préserver le bouton officiel TRUE Protocol unique, le démarrage audio après interaction et les niveaux limités."></true-connect></div></div>
+  </main>
+  <dialog id="widget-picker" aria-labelledby="picker-title"><header><h2 id="picker-title">Choisir un widget</h2><button id="close-picker" class="icon-button" aria-label="Fermer">×</button></header><div id="widget-catalog" class="widget-catalog"></div></dialog>
+  <footer class="project-footer"><a href="https://github.com/trigorstudio/true-preview-synth-lab" target="_blank" rel="noopener">GitHub ↗</a><span>AGPL-3.0 · Web Audio</span></footer>
+</body></html>

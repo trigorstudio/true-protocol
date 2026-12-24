@@ -34,6 +34,19 @@ npm run dev
 
 Puis ouvrir `http://localhost:4173/demo.html`.
 
+## Démos publiques
+
+La page `/demos/` présente quatre projets statiques, sans dépendance ni mot de passe. Les données sont celles des versions ci-dessous ; les contributions ciblent les dépôts d’origine, et leur publication sur ces dépôts ne met pas à jour les copies automatiquement.
+
+| Démo | Dépôt et révision |
+| --- | --- |
+| Jardin 2D | [true-preview-sandbox-2d](https://github.com/trigorstudio/true-preview-sandbox-2d/tree/fceaed0e2c7a029c710db4ea02d8f9f5037526c9) |
+| Les Porteurs de malédictions | [true-preview-dark-fantasy-rpg](https://github.com/trigorstudio/true-preview-dark-fantasy-rpg/tree/2fc9f3d6e1e39cb823849e867a36adf6d809a1e2) |
+| Psyché | [true-preview-psycho-mindmap](https://github.com/trigorstudio/true-preview-psycho-mindmap/tree/7d1cfb580a393db57e4178cfbe8c8cc902a95a20) |
+| SYNTH / LAB | [true-preview-synth-lab, tête de la PR n°2](https://github.com/trigorstudio/true-preview-synth-lab/tree/278b9e60eb512679bec519379d9327e670f552c6) |
+
+Les quatre projets et leurs illustrations originales sont sous licence GNU AGPL-3.0-only ; chaque copie conserve son fichier `LICENSE`. Pour actualiser une copie, reporter ses fichiers statiques dans `public/demos/`, dont les sprites SVG déjà générés pour le RPG.
+
 ## Bouton « Connect with TRUE protocol »
 
 Un projet peut exposer le bouton avec ce snippet :
