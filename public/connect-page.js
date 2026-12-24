@@ -5,6 +5,7 @@
   const CLE_PKCE_METHOD = 'true.openrouter.pkce.method';
   const CLE_PKCE_RETURN = 'true.openrouter.pkce.return';
   const CLE_HISTORIQUE = 'true.history.v1';
+  const CLE_APERCU = 'true.preview-mode';
 
   const params = new URLSearchParams(window.location.search);
   const estDemo = params.get('demo') === '1';
@@ -260,7 +261,13 @@
     promptElement.placeholder = locale.prompt;
     promptElement.setAttribute('aria-label', locale.prompt);
   }
-  let apercuAvant = previewModeInput ? previewModeInput.checked !== false : true;
+  if (!estDemo && previewModeInput) {
+    try {
+      const choix = window.localStorage.getItem(CLE_APERCU);
+      if (choix === 'true' || choix === 'false') previewModeInput.checked = choix === 'true';
+    } catch {}
+  }
+  let apercuAvant;
   let apercuEnAttente = null;
   let apercuUrl = null;
 
@@ -591,7 +598,7 @@
   }
 
   function majModeApercu() {
-    apercuAvant = previewModeInput ? Boolean(previewModeInput.checked) : true;
+    apercuAvant = Boolean(previewModeInput?.checked);
     if (previewModeLabel) {
       previewModeLabel.textContent = traduire('preview', 'Aperçu avant ajout');
     }
@@ -1239,6 +1246,7 @@
   if (previewModeInput) {
     previewModeInput.addEventListener('change', () => {
       majModeApercu();
+      try { window.localStorage.setItem(CLE_APERCU, String(apercuAvant)); } catch {}
       if (!apercuAvant) effaceApercu();
     });
   }
