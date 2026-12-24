@@ -11,6 +11,17 @@ function normalizeDecision(value) {
   return 'doubt';
 }
 
+function promptDecision(verdict, greenPrompt) {
+  const decision = normalizeDecision(verdict.decision);
+  if (greenPrompt && decision === 'doubt'
+    && Array.isArray(verdict.risks) && verdict.risks.length === 0
+    && verdict.criticDecision !== 'reject'
+    && verdict.decisionProbability > 0.5 && verdict.decisionProbability <= 1) {
+    return 'approved';
+  }
+  return decision;
+}
+
 function isMaliciousReview(review) {
   const text = `${(review.risks || []).join(' ')} ${review.reason || ''}`.toLowerCase();
   return /malicious|malveill|attack|attaque|exfiltrat|backdoor|injection/.test(text);
@@ -64,15 +75,15 @@ export async function reviewContribution(contribution, options = {}) {
   const chunkInstructions = instructionsDirectives(null, directives, { mode: 'chunk' });
   const reviews = [];
   const errors = [];
-  let textVerdict = null;
   const modereTextes = !fichierProtege && texts.length > 0;
   const examineFichiers = !fichierProtege && lane !== 'green';
+  const greenPrompt = auditMode === 'prompt' && lane === 'green';
   const baseCost = lane === 'green' ? 1 : 4 + analyses.length;
 
   if (modereTextes) {
     try {
-      textVerdict = await reviewer.moderateTexts(texts, witnessToken, moderationInstructions);
-      reviews.push({ kind: 'text-moderation', model, ...textVerdict, decision: normalizeDecision(textVerdict.decision) });
+      const textVerdict = await reviewer.moderateTexts(texts, witnessToken, moderationInstructions, { greenPrompt });
+      reviews.push({ kind: 'text-moderation', model, ...textVerdict, decision: promptDecision(textVerdict, greenPrompt) });
     } catch (error) {
       errors.push({ kind: 'text-moderation', message: error.message });
     }
