@@ -1,25 +1,23 @@
 <!doctype html>
-<html lang="fr"><head><base href="/demos/dark-fantasy-rpg/"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Les gardiens — Mini RPG</title><link rel="stylesheet" href="./base.css"><link rel="stylesheet" href="./style.css"><script async src="/connect.js"></script><script type="module" src="./app.js"></script></head><body>
+<html lang="fr"><head><base href="/demos/dark-fantasy-rpg/"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Les gardiens — Mini RPG</title><link rel="stylesheet" href="./base.css"><link rel="stylesheet" href="./style.css"><script async src="/connect.js"></script><script type="module" src="./app.js"></script><link rel="stylesheet" href="../viewport.css"><script type="module" src="../pages.js"></script></head><body class="demo-viewport">
 <link rel="stylesheet" href="/demos/navigation.css"><script type="module" src="/demos/navigation.js"></script>
 <div class="demo-back"><a class="button" href="/demos/">← Retour aux démos</a></div>
-<header class="project-header"><div><span class="eyebrow">MINI RPG</span><h1>Les gardiens</h1><p>Discute. Trouve leur faille. Gagne leur trésor.</p></div><button class="button" id="configure-key">Connecter OpenRouter</button></header>
+<header class="project-header"><div><h1>Les gardiens</h1></div><button class="button" id="configure-key">Connecter OpenRouter</button></header>
 <main class="project-body">
 <nav class="tabs" aria-label="Vues du jeu"><button class="tab" data-tab="explore" aria-selected="true">Rencontre</button><button class="tab" data-tab="characters" aria-selected="false">Personnages</button><button class="tab" data-tab="inventory" aria-selected="false" id="inventory-tab">Inventaire · 0</button></nav>
-<section id="explore" class="rpg-view"><div class="split">
-<div class="stack"><div class="encounter-scene"><div class="moon"></div><div class="mountains"></div><span class="scene-location" id="location"></span><div id="character-sprite"></div><div class="scene-ground"></div><div class="encounter-name"><span class="eyebrow" id="character-role"></span><h2 id="character-name"></h2></div></div>
-<section class="panel dialogue" aria-label="Conversation"><p id="chat-empty" class="small"></p><div id="story" role="log" aria-live="polite" aria-relevant="additions"></div>
-<form id="roleplay-form"><label class="sr-only" for="player-message">Ton message au personnage</label><textarea id="player-message" maxlength="800" rows="2" placeholder="Ton message…" required></textarea><button class="button primary" type="submit">Envoyer →</button></form>
-<div id="game-error" class="error" role="alert"></div><div class="toolbar"><span class="status" id="ai-status" role="status"></span><button class="next-button" id="wander">Autre rencontre ↗</button></div></section></div>
-<aside class="stack"><section class="panel character-details">
+<section id="explore" class="rpg-view"><div class="split"><aside class="encounter-panel"><div class="encounter-scene"><div class="moon"></div><div class="mountains"></div><span class="scene-location" id="location"></span><div id="character-sprite"></div><div class="scene-ground"></div><div class="encounter-name"><span class="eyebrow" id="character-role"></span><h2 id="character-name"></h2></div></div>
+<section class="panel character-details">
 <div class="treasure-preview"><div id="treasure-sprite"></div><div><span class="eyebrow">À GAGNER</span><h3 id="treasure-name"></h3><span id="treasure-state" class="small"></span></div></div>
 <details class="character-hints"><summary>Son pouvoir et sa faiblesse</summary><span class="eyebrow">POUVOIR</span><h3 id="power-name"></h3><p id="power"></p><span class="eyebrow curse-label">MALÉDICTION</span><h3 id="curse-name"></h3><p id="curse"></p></details>
 
-</section></aside></div></section>
-<section id="characters" class="rpg-view" hidden><div class="database-toolbar"><h2>Qui veux-tu rencontrer ?</h2><label class="field"><span class="sr-only">Rechercher les personnages</span><input id="character-search" placeholder="Rechercher…" type="search"></label></div><div id="character-grid" class="character-grid"></div></section>
-<section id="inventory" class="rpg-view" hidden><h2>Tes trésors</h2><div id="inventory-grid" class="inventory-grid"></div></section>
+</section></aside><section class="panel dialogue" aria-label="Conversation"><p id="chat-empty" class="small"></p><div id="story" role="log" aria-live="polite" aria-relevant="additions"></div>
+<form id="roleplay-form"><label class="sr-only" for="player-message">Ton message au personnage</label><textarea id="player-message" maxlength="800" rows="2" placeholder="Ton message…" required></textarea><button class="button primary" type="submit">Envoyer →</button></form>
+<div id="game-error" class="error" role="alert"></div><div class="toolbar"><span class="status" id="ai-status" role="status"></span><button class="next-button" id="wander">Autre rencontre ↗</button></div></section></div></section>
+<section id="characters" class="rpg-view card-view" hidden><div class="database-toolbar"><label class="field"><span class="sr-only">Rechercher les personnages</span><input id="character-search" placeholder="Rechercher…" type="search"></label></div><div class="page-stack"><div class="page-area" data-pages=".character-card" data-page-min="150"><div id="character-grid" class="character-grid page-grid" data-page-grid></div></div></div></section>
+<section id="inventory" class="rpg-view card-view" hidden><div class="page-stack"><div class="page-area" data-pages=".inventory-item" data-page-min="150"><div id="inventory-grid" class="inventory-grid page-grid" data-page-grid></div></div></div></section>
 <div class="contribution project-contribution"><true-connect render="host" repo="https://github.com/trigorstudio/true-preview-dark-fantasy-rpg" context="Ajouter un PNJ simple à comprendre dans data.json (schemaVersion 2), avec nom court, personnalité conversationnelle, résistance initiale, pouvoir, malédiction, trésor unique et deux sprites détourés. Préserver le vrai chat OpenRouter BYOK, la résistance cachée pilotée par game.js, la mémoire par PNJ et le bouton officiel TRUE unique. Aucun dialogue prédéfini."></true-connect></div>
 </main>
-<footer class="project-footer"><a href="https://github.com/trigorstudio/true-preview-dark-fantasy-rpg" target="_blank" rel="noopener">Le projet sur GitHub ↗</a><span>Fiction 16+ · Partie locale · AGPL-3.0</span></footer>
+
 <dialog id="key-dialog" aria-labelledby="key-title"><form id="key-form">
 <div><h2 id="key-title">Jouer avec OpenRouter</h2><p class="small">Les personnages répondent avec l’IA et ton crédit OpenRouter.</p></div>
 <button class="button primary" id="connect-openrouter" type="button">Se connecter avec OpenRouter ↗</button>

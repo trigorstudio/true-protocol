@@ -7,11 +7,12 @@
   <link rel="icon" type="image/svg+xml" href="/logo.svg">
   <link rel="stylesheet" href="/style.css">
   <script type="module" src="/site-i18n.js"></script>
+  <link rel="stylesheet" href="/demos/catalog.css">
 </head>
-<body>
+<body class="demo-catalog">
 <main class="hero">
   <header class="hero-topbar">
-    <a class="site-brand-label demos-home" href="/" data-i18n-label="demosHome" aria-label="Accueil TRUE Protocol"><img src="/logo.svg" width="24" height="24" alt=""><strong><span class="title-true">TRUE</span> protocol</strong></a>
+    <a class="button demos-back" href="/" data-i18n="backHome" data-language-link>← Accueil</a>
     <div class="hero-controls">
       <button type="button" class="button theme-toggle" id="theme-toggle" aria-pressed="false" aria-label="Mode clair" title="Mode clair" data-i18n-label="lightTheme" data-i18n-title="lightTheme">
         <svg class="theme-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2m0-14-2 2M7 17l-2 2"/></svg>
@@ -34,40 +35,30 @@
       </div>
     </div>
   </header>
-  <a class="button demos-back" href="/" data-i18n="backHome" data-language-link>← Retour à l’accueil</a>
   <h1 class="title-true" data-i18n="demos">Démos</h1>
-  <p class="muted" data-i18n="demosIntro">Quatre projets ouverts à la contribution avec TRUE Protocol, à essayer directement dans votre navigateur.</p>
   <div class="demos-grid">
     <article>
       <h2 lang="fr">Le jardin des petits mondes</h2>
-      <p data-i18n="demoSandbox">Explorez un jardin en 2D, arrosez les fleurs et découvrez les histoires cachées dans ses cases.</p>
       <div class="demo-actions">
-        <a class="button primary" href="/demos/sandbox-2d/" data-i18n="openDemo" data-language-link>Ouvrir la démo</a>
-        <a class="button" href="https://github.com/trigorstudio/true-preview-sandbox-2d">GitHub</a>
+        <a class="button primary" href="/demos/sandbox-2d/" data-i18n="openDemo" data-language-link>Ouvrir la démo</a><a class="demo-source" href="https://github.com/trigorstudio/true-preview-sandbox-2d" aria-label="GitHub" title="GitHub">↗</a>
       </div>
     </article>
     <article>
       <h2 lang="fr">Les gardiens</h2>
-      <p data-i18n="demoRpg">Explorez un monde dark fantasy, dialoguez avec ses personnages et découvrez leurs pouvoirs, malédictions et trésors.</p>
       <div class="demo-actions">
-        <a class="button primary" href="/demos/dark-fantasy-rpg/" data-i18n="openDemo" data-language-link>Ouvrir la démo</a>
-        <a class="button" href="https://github.com/trigorstudio/true-preview-dark-fantasy-rpg">GitHub</a>
+        <a class="button primary" href="/demos/dark-fantasy-rpg/" data-i18n="openDemo" data-language-link>Ouvrir la démo</a><a class="demo-source" href="https://github.com/trigorstudio/true-preview-dark-fantasy-rpg" aria-label="GitHub" title="GitHub">↗</a>
       </div>
     </article>
     <article>
       <h2 lang="fr">Psyché</h2>
-      <p data-i18n="demoPsyche">Parcourez un atlas de psychologie et visualisez les liens entre concepts dans un graphe interactif.</p>
       <div class="demo-actions">
-        <a class="button primary" href="/demos/psycho-mindmap/" data-i18n="openDemo" data-language-link>Ouvrir la démo</a>
-        <a class="button" href="https://github.com/trigorstudio/true-preview-psycho-mindmap">GitHub</a>
+        <a class="button primary" href="/demos/psycho-mindmap/" data-i18n="openDemo" data-language-link>Ouvrir la démo</a><a class="demo-source" href="https://github.com/trigorstudio/true-preview-psycho-mindmap" aria-label="GitHub" title="GitHub">↗</a>
       </div>
     </article>
     <article>
       <h2 lang="en">SYNTH / LAB</h2>
-      <p data-i18n="demoSynth">Composez votre studio à partir de modules carrés, jouez au clavier et programmez des séquences de 16 pas.</p>
       <div class="demo-actions">
-        <a class="button primary" href="/demos/synth-lab/" data-i18n="openDemo" data-language-link>Ouvrir la démo</a>
-        <a class="button" href="https://github.com/trigorstudio/true-preview-synth-lab">GitHub</a>
+        <a class="button primary" href="/demos/synth-lab/" data-i18n="openDemo" data-language-link>Ouvrir la démo</a><a class="demo-source" href="https://github.com/trigorstudio/true-preview-synth-lab" aria-label="GitHub" title="GitHub">↗</a>
       </div>
     </article>
   </div>
