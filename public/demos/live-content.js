@@ -38,6 +38,7 @@ export function renderContributions(demo, contributions, doc = document) {
   if (garden) {
     const wrapper = doc.createElement('div');
     wrapper.style.position = 'relative';
+    target.style.isolation = 'isolate';
     target.before(wrapper);
     wrapper.append(target, layer);
     layer.style.cssText = 'position:absolute;inset:0;pointer-events:none;';

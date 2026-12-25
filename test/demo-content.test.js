@@ -21,6 +21,8 @@ function archive(files) {
 test('all demos use uncached default-branch archives and the sandbox renders published HTML/CSS', async t => {
   const urls = [];
   const swing = { html: '<div class="bal-scene"></div>', css: '.bal-scene{background:green}' };
+  const cat = { html: '<div class="chat-scene"></div>', css: '.chat-scene{background:orange}' };
+  const future = { html: '<div class="future"></div>', css: '.future{color:blue}' };
   t.mock.method(Date, 'now', () => 1000 + urls.length);
   t.mock.method(globalThis, 'fetch', async (url, options) => {
     const demo = demos[urls.length];
@@ -34,6 +36,11 @@ test('all demos use uncached default-branch archives and the sandbox renders pub
         'contributions/balancoire-f928.css': swing.css,
         'contributions/balancoire-f928.json': '{"supersedes":["old"],"createdAt":"2026-12-24"}',
         'contributions/old.html': '<div>Old</div>',
+        'contributions/petit-chat-caresse-7764.html': cat.html,
+        'contributions/petit-chat-caresse-7764.css': cat.css,
+        'contributions/petit-chat-caresse-7764.json': '{"cell":{"x":5,"y":2},"buildsOn":["balancoire-f928"],"createdAt":"2026-12-25"}',
+        'contributions/future.html': future.html,
+        'contributions/future.css': future.css,
       }),
     }));
   });
@@ -47,10 +54,10 @@ test('all demos use uncached default-branch archives and the sandbox renders pub
       assert.equal(response.headers.get('Cache-Control'), 'no-store');
       return response;
     });
-    assert.equal(content.contributions.length, demo === 'sandbox-2d' ? 1 : 0);
+    assert.equal(content.contributions.length, demo === 'sandbox-2d' ? 3 : 0);
     if (demo !== 'sandbox-2d') continue;
     const elements = [];
-    const world = { before() {} };
+    const world = { before() {}, style: {} };
     renderContributions(demo, content.contributions, {
       querySelector: selector => selector === '#world' ? world : null,
       createElement(tag) {
@@ -59,11 +66,19 @@ test('all demos use uncached default-branch archives and the sandbox renders pub
         return element;
       },
     });
-    const frame = elements.find(e => e.tag === 'iframe');
+    const frame = elements.find(e => e.tag === 'iframe' && e.srcdoc.includes(swing.html));
     assert.equal(frame.attrs.sandbox, '');
     assert.match(frame.srcdoc, /default-src 'none'/);
     assert.ok(frame.srcdoc.includes(swing.html));
     assert.ok(frame.srcdoc.includes(swing.css));
+    assert.equal(world.style.isolation, 'isolate');
+    const frames = elements.filter(e => e.tag === 'iframe');
+    for (const artwork of [cat, future]) {
+      const addedFrame = frames.find(e => e.srcdoc.includes(artwork.html));
+      assert.ok(addedFrame?.srcdoc.includes(artwork.css));
+      assert.equal(addedFrame.attrs.sandbox, '');
+      assert.match(addedFrame.srcdoc, /default-src 'none'/);
+    }
   }
   assert.equal(urls.length, 4);
 });
