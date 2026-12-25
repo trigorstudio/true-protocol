@@ -8,8 +8,8 @@
   <link rel="stylesheet" href="./base.css"><link rel="stylesheet" href="./style.css">
   <script async src="/connect.js"></script>
   <script type="module" src="./app.js"></script>
-</head>
-<body>
+<link rel="stylesheet" href="../viewport.css"><script type="module" src="../pages.js"></script></head>
+<body class="demo-viewport">
 <link rel="stylesheet" href="/demos/navigation.css">
 <script type="module" src="/demos/navigation.js"></script>
 <div class="demo-back"><a class="button" href="/demos/">← Retour aux démos</a></div>
@@ -32,10 +32,9 @@
         <button id="randomize" class="button">Variation</button>
       </div></details>
     </section>
-    <div id="empty-rack" class="empty-rack"><span aria-hidden="true">＋</span><p>Ajoute un widget pour jouer.</p></div>
-    <section id="rack" class="widget-rack" aria-label="Mes widgets musicaux"></section>
-    <div class="studio-footer"><p id="audio-status" class="small" role="status">Le son démarre quand tu joues.</p><div class="contribution"><p>Un nouveau widget musical ?</p><true-connect render="host" repo="https://github.com/trigorstudio/true-preview-synth-lab" context="Créer un nouveau widget musical jouable pour SYNTH / LAB. L’ajouter au catalogue de sélection sans jamais l’afficher automatiquement dans le rack. Chaque widget est une case carrée responsive. Préserver le bouton officiel TRUE Protocol unique, le démarrage audio après interaction et les niveaux limités."></true-connect></div></div>
+    <div class="rack-space"><div id="empty-rack" class="empty-rack" aria-hidden="true"></div><div class="page-stack rack-pages"><div class="page-area" data-pages=".music-widget"><section id="rack" class="widget-rack page-grid" aria-label="Mes widgets musicaux" data-page-grid></section></div></div></div>
+    <div class="studio-footer"><p id="audio-status" class="small" role="status"></p><div class="contribution"><true-connect render="host" repo="https://github.com/trigorstudio/true-preview-synth-lab" context="Créer un nouveau widget musical jouable pour SYNTH / LAB. L’ajouter au catalogue de sélection sans jamais l’afficher automatiquement dans le rack. Chaque widget est une case carrée responsive. Préserver le bouton officiel TRUE Protocol unique, le démarrage audio après interaction et les niveaux limités."></true-connect></div></div>
   </main>
   <dialog id="widget-picker" aria-labelledby="picker-title"><header><h2 id="picker-title">Choisir un widget</h2><button id="close-picker" class="icon-button" aria-label="Fermer">×</button></header><div id="widget-catalog" class="widget-catalog"></div></dialog>
-  <footer class="project-footer"><a href="https://github.com/trigorstudio/true-preview-synth-lab" target="_blank" rel="noopener">GitHub ↗</a><span>AGPL-3.0 · Web Audio</span></footer>
+  
 </body></html>

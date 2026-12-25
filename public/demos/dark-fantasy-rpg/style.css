@@ -2,3 +2,61 @@
 
 /* Chat: a real conversation, with hints kept out of the way. */
 #story{max-height:340px;font:14px/1.65 system-ui,sans-serif}#story p{padding:12px 14px;border:1px solid var(--line);border-radius:10px;margin:0 0 12px;background:var(--bg);white-space:pre-wrap;overflow-wrap:anywhere}#story .player-line{margin-left:10%;color:var(--ink);border-left:2px solid var(--accent);font:14px/1.65 system-ui,sans-serif}#story .npc-line{margin-right:6%}.message-label{display:block;font:10px/1.4 system-ui,sans-serif;color:var(--accent);margin-bottom:6px}#story .game-event{color:var(--accent);border-color:var(--accent)}#player-message{resize:vertical;min-height:64px;max-height:180px}#roleplay-form{align-items:flex-end}.character-details .treasure-preview{margin:0;padding:0;border:0;grid-column:auto;grid-row:auto;display:flex}.character-details{display:block}.character-hints{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}.character-hints summary{margin-bottom:16px}.character-hints h3{font-size:16px}.character-hints p{font-size:12px}summary{cursor:pointer;color:var(--muted);font-size:12px}#key-dialog details .field{margin-top:12px}#key-dialog .error:empty{display:none}#chat-empty{margin-bottom:8px}@media(max-width:600px){#roleplay-form{flex-wrap:wrap}#player-message{width:100%;flex-basis:100%}#roleplay-form .button{margin-left:auto}#configure-key{width:100%}}
+/* Scene and chat share the screen; only the conversation history scrolls. */
+.demo-viewport .project-body{display:flex;flex-direction:column;gap:8px}
+.demo-viewport .tabs{flex:none;flex-wrap:nowrap;gap:6px;margin:0}
+.demo-viewport .tab{padding:6px 10px;font-size:12px;min-height:34px}
+.demo-viewport .rpg-view{flex:1;min-height:0}
+.demo-viewport .rpg-view>.split{height:100%;grid-template-columns:minmax(180px,.7fr) minmax(0,1.3fr);gap:12px;align-items:stretch}
+.demo-viewport .encounter-panel{min-height:0;display:flex;flex-direction:column;gap:10px}
+.demo-viewport .encounter-scene{height:auto;min-height:90px;flex:1}
+.demo-viewport .character-details{flex:none;position:relative;display:block}
+.demo-viewport .treasure-preview img{width:44px;height:44px}
+.demo-viewport .treasure-preview h3{font-size:14px;margin:0}
+.demo-viewport .treasure-preview .eyebrow{margin:0;font-size:8px}
+.demo-viewport .treasure-preview .small{font-size:10px}
+.demo-viewport .character-hints{margin-top:8px;padding-top:8px}
+.demo-viewport .character-hints summary{margin:0;font-size:11px}
+.demo-viewport .character-hints[open]{position:absolute;z-index:5;bottom:0;left:0;right:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;max-height:min(65dvh,360px);overflow:auto}
+.demo-viewport .character-hints[open] summary{margin-bottom:12px}
+.demo-viewport .dialogue{display:flex;flex-direction:column}
+.demo-viewport #story{flex:1;min-height:0;max-height:none;overscroll-behavior:contain}
+.demo-viewport #story p{font-size:13px;line-height:1.5;padding:8px 10px;margin-bottom:8px}
+.demo-viewport #chat-empty{margin:0 0 6px}
+.demo-viewport #roleplay-form{flex:none;flex-wrap:nowrap;gap:7px;margin-top:8px;align-items:stretch}
+.demo-viewport #player-message{min-height:42px;max-height:84px;flex-basis:auto;width:0;resize:none;font-size:13px;padding:8px}
+.demo-viewport #roleplay-form .button{font-size:11px;padding:8px}
+.demo-viewport .dialogue>.toolbar{flex:none;margin-top:6px}
+.demo-viewport .project-contribution{padding:0;text-align:right}
+.demo-viewport .card-view{display:flex;flex-direction:column;gap:8px}
+.demo-viewport .card-view>.page-stack{flex:1}
+.demo-viewport .database-toolbar{display:block;flex:none;margin:0}
+.demo-viewport .database-toolbar input{width:100%;padding:7px}
+.demo-viewport .character-card,.demo-viewport .inventory-item{padding:10px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.demo-viewport .character-card img,.demo-viewport .inventory-item img{width:100%;height:45%;object-fit:contain}
+.demo-viewport .character-card h3,.demo-viewport .inventory-item h3{font-size:16px;margin:6px 0 3px}
+.demo-viewport .character-card p{font-size:10px;margin:0}
+.demo-viewport .character-card .badge{font-size:9px;margin-top:4px}
+.demo-viewport .inventory-item p{display:none}
+.demo-viewport .inventory-item .badge{font-size:9px}
+@media(max-width:600px) and (orientation:portrait){
+ .demo-viewport .rpg-view>.split{grid-template-columns:1fr;grid-template-rows:minmax(95px,.65fr) minmax(0,1.35fr);gap:8px}
+ .demo-viewport .encounter-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+ .demo-viewport .encounter-scene{min-height:0}
+ .demo-viewport #character-sprite{inset:15px 0 8px}
+ .demo-viewport .scene-location{font-size:8px;top:6px;left:8px}
+ .demo-viewport .encounter-name{bottom:7px;left:8px}
+ .demo-viewport .encounter-name h2{font-size:20px}
+ .demo-viewport .encounter-name .eyebrow{font-size:8px}
+ .demo-viewport .treasure-preview{gap:5px}
+ .demo-viewport .treasure-preview img{width:30px;height:35px}
+ .demo-viewport .treasure-preview h3{font-size:12px}
+ .demo-viewport #configure-key{font-size:10px;padding:7px}
+ .demo-viewport .toolbar .status{max-width:50%;font-size:9px}
+}
+@media(max-height:480px){
+ .demo-viewport .character-details{padding:8px}
+ .demo-viewport .character-hints{margin-top:4px;padding-top:4px}
+ .demo-viewport .encounter-name h2{font-size:22px}
+ .demo-viewport .tabs .tab{min-height:30px;padding:4px 10px}
+}

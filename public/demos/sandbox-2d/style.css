@@ -1,1 +1,27 @@
 :root{--bg:#f4f0df;--panel:#fffcf1;--line:#d9d8ba;--ink:#344e43;--muted:#73816a;--accent:#426f53;color-scheme:light}.project-header{border-bottom:0}.project-header h1{font-family:Georgia,serif;font-size:clamp(27px,3vw,42px)}.garden-panel{background:#dbe8b7;border:1px solid #b6c592;border-radius:18px;overflow:hidden}.garden-top{padding:15px 18px;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:650}.garden-top .button{background:#fffcf1;border:0;font-size:12px}.world{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;padding:12px;aspect-ratio:10/8;background:#b7ce94}.tile{border:0;background:#d0e1a8;border-radius:6px;position:relative;padding:0;min-width:0;cursor:pointer;aspect-ratio:1;display:grid;place-items:center}.tile:nth-child(3n){background:#c3dba0}.tile[data-kind=water]{background:#a4d8de}.tile[data-kind=path]{background:#e6d4ac}.tile:hover,.tile.selected{outline:2px solid #53754e;z-index:2}.tile svg{width:95%;height:95%}.player{position:absolute;inset:4%;filter:drop-shadow(0 2px 1px #6c795577);pointer-events:none}.tile.watered:after{content:'✧';position:absolute;right:3px;top:0;color:#4595af;font-size:18px}.garden-controls{padding:16px 12px;display:flex;justify-content:space-between;gap:12px;align-items:center}.dpad{display:flex;gap:5px}.dpad button{border:1px solid #9db47f;background:#eff3d9;color:#496047;border-radius:6px;width:36px;height:36px}.garden-controls .small{font-size:10px;max-width:150px;text-align:right}.panel{border-radius:16px}.panel>p{font-size:13px}.panel h2{font-family:Georgia,serif;font-size:26px}.contribution{padding-top:20px}#tile-art{width:86px;height:86px;background:#ecf0d9;border-radius:20px;margin:12px 0 24px;display:grid;place-items:center}#tile-art svg{width:76px;height:76px}.garden-note{display:flex;gap:15px;align-items:center;padding:8px}.garden-note>span{font-size:38px;color:#b28c4c}.garden-note p{font:italic 17px/1.5 Georgia,serif;margin:0}.badge{color:#426f53;background:#e8edda}.true-connect-button{font-size:12px!important}@media(max-width:760px){.world{gap:2px;padding:7px}.garden-controls .small{font-size:9px}.tile{border-radius:4px}}
+/* The map scales to the available height as well as the available width. */
+.demo-viewport .project-body.split{grid-template-columns:minmax(0,1fr) minmax(200px,26%);gap:12px;align-items:stretch}
+.demo-viewport .garden-panel{display:flex;flex-direction:column;min-height:0}
+.demo-viewport .garden-top{padding:8px 12px;justify-content:flex-end}
+.demo-viewport .garden-stage{flex:1;min-height:0;display:grid;place-items:center;container-type:size;background:#b7ce94}
+.demo-viewport .world{width:min(100cqw,calc(100cqh * 1.25));height:auto;max-height:100%;grid-template-rows:repeat(8,minmax(0,1fr));gap:2px;padding:6px}
+.demo-viewport .tile{aspect-ratio:auto;min-height:0}
+.demo-viewport .garden-controls{padding:8px;justify-content:center}
+.demo-viewport .dpad button{width:38px;height:36px}
+.demo-viewport .stack{display:block}
+.demo-viewport .stack>.panel{height:100%;display:flex;flex-direction:column}
+.demo-viewport .tile-details{flex:1;min-height:0;overflow:auto}
+.demo-viewport #tile-art{width:64px;height:64px;margin:0 0 12px}
+.demo-viewport #tile-art svg{width:56px;height:56px}
+.demo-viewport .panel h2{font-size:22px;margin-bottom:8px}
+.demo-viewport #tile-story{font-size:12px;margin:0;line-height:1.5}
+@media(max-width:600px) and (orientation:portrait){
+ .demo-viewport .project-body.split{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+ .demo-viewport .stack>.panel{padding:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+ .demo-viewport .tile-details{overflow:auto;max-height:100px}
+ .demo-viewport #tile-art{display:none}
+ .demo-viewport .panel h2{font-size:16px;margin-bottom:4px}
+ .demo-viewport #tile-story{font-size:11px}
+ .demo-viewport .contribution{max-width:160px;padding:0}
+ .demo-viewport .project-header .badge{font-size:9px}
+}

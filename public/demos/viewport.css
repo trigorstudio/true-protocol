@@ -1,0 +1,30 @@
+/* A demo is a small application, not a long document. */
+html { height: 100%; }
+body.demo-viewport { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+.demo-viewport :is(.project-body, .split, .stack, .panel) { min-width: 0; min-height: 0; }
+.demo-viewport .demo-back { flex: none; max-width: none; margin: 0; padding: 6px clamp(12px, 2vw, 24px) 0; }
+.demo-viewport .demo-back .button { min-height: 32px; padding: 5px 10px; font-size: 11px; }
+.demo-viewport .project-header { flex: none; flex-direction: row; align-items: center; gap: 12px; padding: 10px clamp(12px, 2vw, 24px); }
+.demo-viewport .project-header > div { min-width: 0; }
+.demo-viewport .project-header h1 { font-size: clamp(18px, 2.6vw, 28px); margin: 0; letter-spacing: -.5px; }
+.demo-viewport .project-header > .button { width: auto; flex: none; font-size: 11px; padding: 8px 10px; min-height: 36px; }
+.demo-viewport .project-body { flex: 1; padding: 8px clamp(12px, 2vw, 24px) 12px; }
+.demo-viewport .panel { padding: clamp(10px, 1.5vw, 18px); }
+.demo-viewport .contribution { flex: none; margin: 0; padding-top: 8px; border: 0; }
+.demo-viewport .true-connect-button { min-height: 40px; font-size: 12px !important; padding: 8px 12px; }
+.demo-viewport .error:empty { display: none; }
+.demo-viewport dialog { max-height: calc(100dvh - 24px); overflow: auto; overscroll-behavior: contain; }
+.demo-viewport .page-stack { display: grid; grid-template-rows: minmax(0, 1fr) 26px; gap: 4px; min-height: 0; min-width: 0; }
+.demo-viewport .page-area { min-height: 0; min-width: 0; display: grid; place-items: center; overflow: hidden; }
+.demo-viewport .page-grid { display: grid; gap: 12px; margin: 0; }
+.demo-viewport .page-grid > :is(.music-widget, .character-card, .inventory-item) { width: var(--page-side); height: var(--page-side); min-width: 0; min-height: 0; margin: 0; }
+.demo-viewport .page-nav { display: flex; align-items: center; justify-content: center; gap: 12px; font: 11px ui-monospace, monospace; }
+.demo-viewport .page-nav[aria-hidden="true"] { visibility: hidden; }
+.demo-viewport .page-nav button { border: 1px solid var(--line); border-radius: 5px; background: var(--panel); width: 36px; height: 26px; padding: 0; }
+.demo-viewport .page-nav button:disabled { cursor: default; }
+@media (max-height: 480px) {
+  .demo-viewport .project-header { padding-block: 5px; }
+  .demo-viewport .project-body { padding-block: 4px; }
+  .demo-viewport .demo-back { padding-top: 4px; }
+  .demo-viewport .page-stack { gap: 2px; }
+}
