@@ -8,6 +8,7 @@ import directivesHandler from '../api/directives.js';
 import openRouterAuthHandler from '../api/openrouter-auth.js';
 import installTrueMdHandler from '../api/install-true-md.js';
 import demoContentHandler from '../api/demo-content.js';
+import contributionsHandler from '../api/contributions.js';
 
 const root = new URL('../public', import.meta.url).pathname;
 const port = Number(process.env.PORT || 4173);
@@ -23,6 +24,7 @@ function bodyAdapter(req) {
 
 createServer(async (req, res) => {
   if (req.url?.split('?')[0] === '/api/demo-content') return demoContentHandler(req, res);
+  if (req.url?.split('?')[0] === '/api/contributions') return contributionsHandler(req, res);
   if (req.url === '/api/install-true-md') {
     if (req.method === 'POST') req.body = await bodyAdapter(req);
     return installTrueMdHandler(req, res);

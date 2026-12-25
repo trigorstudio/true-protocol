@@ -61,6 +61,16 @@ Work reçoit cet identifiant sous `projectId` et applique le dépôt, la politiq
 les chemins du registre. L’ancien bouton de
 `trigorstudio/publictest_true` reste compatible ; son attribut `policy` n’est plus utilisé.
 
+Pour un dépôt GitHub **public**, `repo="https://github.com/OWNER/REPO"` peut remplacer
+`project`. Le bouton affiche les fragments HTML/CSS actifs de `contributions/` de
+la branche par défaut dans une scène isolée juste en dessous, sans script ni image
+distante. La scène est actualisée en revenant sur l’onglet et après la fusion
+signalée par la fenêtre TRUE. Un échec de chargement ne bloque pas le bouton.
+Si votre site fixe une CSP, autorisez aussi `https://true-protocol.vercel.app` dans
+`connect-src` et l’affichage des iframes `srcdoc` de la page.
+Les projets qui intègrent déjà les fragments à leur propre interface peuvent
+indiquer `render="host"` pour ne pas les afficher deux fois.
+
 Pour transmettre la case sélectionnée, l’application hôte met à jour l’attribut
 `cell` du bouton, par exemple `widget.setAttribute('cell', '34,56')` (x, y dans les
 unités du projet, entiers de 0 à 999999). Retirer l’attribut efface la sélection.

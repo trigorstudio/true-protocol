@@ -158,6 +158,10 @@ export function consigneFragment(directives = null) {
     '  width:100%; height:100%. N’utilise PAS 100vw ni 100vh : ces unités débordent la carte ',
     '  et créent des barres de défilement (le conteneur mesure quelques centaines de pixels, ',
     '  pas la taille de l’écran).',
+    '- Garde l’illustration visible sans clic ni survol : la scène publiée ne capte pas les interactions.',
+    '- Si une case est sélectionnée, c’est le point d’ancrage de la demande. Tiens compte des cases ',
+    '  et décors déjà occupés ; garde l’élément à côté plutôt que dessus lorsqu’ils doivent coexister. ',
+    '  N’assimile pas des coordonnées de grille à des pixels et n’invente pas sa taille.',
     '- Synergie avec les éléments déjà présents sur la scène (s’il y en a) :',
     '  * Ne peins PAS un fond opaque plein écran (garde background:transparent et pointer-events:none ',
     '    sur le conteneur racine) afin de laisser visibles les décors existants dessous, sauf si le ',
@@ -188,7 +192,8 @@ export function formateExistants(existants, budget = 6500) {
     if (!item || typeof item.slug !== 'string') continue;
     const resume = `- slug: ${JSON.stringify(item.slug)} | nom: ${JSON.stringify(String(item.name || item.slug).slice(0, 80))}`
       + (item.note ? ` | intention: ${JSON.stringify(String(item.note).slice(0, 180))}` : '')
-      + (item.scope ? ` | portée: ${item.scope}` : '');
+      + (item.scope ? ` | portée: ${item.scope}` : '')
+      + (item.cell ? ` | case: ${JSON.stringify(item.cell)}` : '');
     if (taille + resume.length + 1 > budget) break;
     lignes.push(resume);
     taille += resume.length + 1;

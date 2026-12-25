@@ -6,7 +6,7 @@ const maxArchive = 8 * 1024 * 1024;
 const maxFile = 256 * 1024;
 const fragment = /^contributions\/([-a-z0-9][a-z0-9,_-]*)\.(html|css|json)$/;
 
-export function demoContent(archive) {
+export function contributionFiles(archive) {
   const tar = gunzipSync(archive, { maxOutputLength: maxArchive });
   const files = new Map();
   for (let offset = 0; offset + 512 <= tar.length;) {
@@ -24,16 +24,21 @@ export function demoContent(archive) {
     }
     offset = start + Math.ceil(size / 512) * 512;
   }
-  const data = JSON.parse(files.get('data.json'));
-  if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error('Invalid demo data');
-  const hidden = JSON.parse(files.get('contributions/masquees.json') ?? '[]');
+  return files;
+}
+
+export function publishedFragments(files) {
+  const parse = (path, fallback) => {
+    try { return JSON.parse(files.get(path)) ?? fallback; } catch { return fallback; }
+  };
+  const hidden = parse('contributions/masquees.json', []);
   const slugs = new Set();
   for (const path of files.keys()) {
     const match = fragment.exec(path);
-    if (match && match[2] !== 'json' && match[1] !== 'index') slugs.add(match[1]);
+    if (match && match[2] !== 'json' && !['index', 'masquees'].includes(match[1])) slugs.add(match[1]);
   }
   const contributions = [...slugs].map(slug => {
-    const meta = JSON.parse(files.get(`contributions/${slug}.json`) ?? '{}');
+    const meta = parse(`contributions/${slug}.json`, {});
     return {
       slug,
       createdAt: typeof meta?.createdAt === 'string' ? meta.createdAt : '',
@@ -42,7 +47,35 @@ export function demoContent(archive) {
       css: files.get(`contributions/${slug}.css`) ?? '',
     };
   });
-  return { data, contributions: filtreContributionsActives(contributions, hidden) };
+  return filtreContributionsActives(contributions, hidden);
+}
+
+export function demoContent(archive) {
+  const files = contributionFiles(archive);
+  const data = JSON.parse(files.get('data.json'));
+  if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error('Invalid demo data');
+  return { data, contributions: publishedFragments(files) };
+}
+
+export async function fetchPublicArchive(repo) {
+  const url = new URL(`https://codeload.github.com/${repo}/tar.gz/HEAD`);
+  url.searchParams.set('fresh', String(Date.now()));
+  const upstream = await fetch(url, { cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(5000) });
+  if (!upstream.ok || !upstream.body) throw Error('Archive unavailable');
+  const reader = upstream.body.getReader();
+  const chunks = [];
+  let size = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.length;
+    if (size > maxArchive) {
+      await reader.cancel();
+      throw Error('Archive too large');
+    }
+    chunks.push(value);
+  }
+  return Buffer.concat(chunks, size);
 }
 
 export default async function handler(req, res) {
@@ -54,24 +87,7 @@ export default async function handler(req, res) {
     return res.end('{}');
   }
   try {
-    const url = new URL(`https://codeload.github.com/trigorstudio/true-preview-${demo}/tar.gz/HEAD`);
-    url.searchParams.set('fresh', String(Date.now()));
-    const upstream = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(5000) });
-    if (!upstream.ok || !upstream.body) throw Error('Archive unavailable');
-    const reader = upstream.body.getReader();
-    const chunks = [];
-    let size = 0;
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      size += value.length;
-      if (size > maxArchive) {
-        await reader.cancel();
-        throw Error('Archive too large');
-      }
-      chunks.push(value);
-    }
-    return res.end(JSON.stringify(demoContent(Buffer.concat(chunks, size))));
+    return res.end(JSON.stringify(demoContent(await fetchPublicArchive(`trigorstudio/true-preview-${demo}`))));
   } catch {
     res.statusCode = 502;
     return res.end('{}');
