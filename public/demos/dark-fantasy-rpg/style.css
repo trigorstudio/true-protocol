@@ -7,7 +7,8 @@
 .demo-viewport .tabs{flex:none;flex-wrap:nowrap;gap:6px;margin:0}
 .demo-viewport .tab{padding:6px 10px;font-size:12px;min-height:34px}
 .demo-viewport .rpg-view{flex:1;min-height:0}
-.demo-viewport .rpg-view>.split{height:100%;grid-template-columns:minmax(180px,.7fr) minmax(0,1.3fr);gap:12px;align-items:stretch}
+.demo-viewport #encounter-conversation{height:100%;min-height:0}
+.demo-viewport #encounter-conversation>.split{height:100%;grid-template-columns:minmax(180px,.7fr) minmax(0,1.3fr);gap:12px;align-items:stretch}
 .demo-viewport .encounter-panel{min-height:0;display:flex;flex-direction:column;gap:10px}
 .demo-viewport .encounter-scene{height:auto;min-height:90px;flex:1}
 .demo-viewport .character-details{flex:none;position:relative;display:block}
@@ -17,8 +18,8 @@
 .demo-viewport .treasure-preview .small{font-size:10px}
 .demo-viewport .character-hints{margin-top:8px;padding-top:8px}
 .demo-viewport .character-hints summary{margin:0;font-size:11px}
-.demo-viewport .character-hints[open]{position:absolute;z-index:5;bottom:0;left:0;right:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;max-height:min(65dvh,360px);overflow:auto}
-.demo-viewport .character-hints[open] summary{margin-bottom:12px}
+.demo-viewport .character-hints[open]{position:fixed;z-index:20;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:min(90vw,420px);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;max-height:min(65dvh,360px);overflow:auto;box-shadow:0 12px 60px #0008}
+.demo-viewport .character-hints[open] summary{position:sticky;top:0;background:var(--panel);padding:4px 0;margin-bottom:12px}
 .demo-viewport .dialogue{display:flex;flex-direction:column}
 .demo-viewport #story{flex:1;min-height:0;max-height:none;overscroll-behavior:contain}
 .demo-viewport #story p{font-size:13px;line-height:1.5;padding:8px 10px;margin-bottom:8px}
@@ -40,7 +41,7 @@
 .demo-viewport .inventory-item p{display:none}
 .demo-viewport .inventory-item .badge{font-size:9px}
 @media(max-width:600px) and (orientation:portrait){
- .demo-viewport .rpg-view>.split{grid-template-columns:1fr;grid-template-rows:minmax(95px,.65fr) minmax(0,1.35fr);gap:8px}
+ .demo-viewport #encounter-conversation>.split{grid-template-columns:1fr;grid-template-rows:minmax(95px,.65fr) minmax(0,1.35fr);gap:8px}
  .demo-viewport .encounter-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
  .demo-viewport .encounter-scene{min-height:0}
  .demo-viewport #character-sprite{inset:15px 0 8px}
@@ -53,6 +54,45 @@
  .demo-viewport .treasure-preview h3{font-size:12px}
  .demo-viewport #configure-key{font-size:10px;padding:7px}
  .demo-viewport .toolbar .status{max-width:50%;font-size:9px}
+}
+
+/* Only three discoverable guardians, never a full character directory. */
+#encounter-selection{height:100%;min-height:0;display:flex;flex-direction:column;gap:10px}
+.selection-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}
+.selection-toolbar h2{font:18px Georgia,serif;margin:0}
+#encounter-choices{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.encounter-choice{min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--ink);background:radial-gradient(ellipse at 50% 40%,#40362a,var(--panel) 80%);cursor:pointer;font:inherit;text-align:center;overflow:hidden}
+.encounter-choice:hover,.encounter-choice:focus-visible{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:-3px}
+.encounter-choice img{display:block;width:100%;min-height:0;flex:1;object-fit:contain;filter:drop-shadow(0 8px 12px #0008)}
+.choice-copy{display:flex;flex:none;flex-direction:column;gap:5px;width:100%;overflow-wrap:anywhere}
+.choice-copy strong{font:24px Georgia,serif}
+.choice-copy .small{font-size:11px;color:var(--muted)}
+.choice-copy q{font:italic 14px/1.4 Georgia,serif}
+.demo-viewport #game-error{flex:none;margin:0;font-size:12px}
+.demo-viewport #game-error:empty{display:none}
+.demo-viewport .project-header h1{font-size:clamp(18px,3.6vw,30px)}
+@media(max-width:600px) and (orientation:portrait){
+ #encounter-choices{grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr));gap:7px}
+ .encounter-choice{flex-direction:row;padding:8px;gap:10px;text-align:left}
+ .encounter-choice img{width:32%;height:100%;flex:none}
+ .choice-copy{flex:1;width:0;gap:3px}
+ .choice-copy strong{font-size:20px}
+ .choice-copy q{font-size:12px;line-height:1.25}
+ .selection-toolbar h2{font-size:16px}
+ .selection-toolbar .button{font-size:12px;padding:8px}
+ .demo-viewport .project-header{align-items:center;gap:8px}
+ .demo-viewport .project-header h1{max-width:205px}
+}
+@media(max-height:480px){
+ .demo-viewport #character-sprite{inset:6px 0 4px 40%}
+ #encounter-selection{gap:5px}
+ .selection-toolbar h2{font-size:15px}
+ .selection-toolbar .button{padding:5px 9px;font-size:11px}
+ .encounter-choice{padding:7px;gap:4px}
+ .choice-copy{gap:2px}
+ .choice-copy strong{font-size:18px}
+ .choice-copy q{font-size:11px;line-height:1.2}
+ .choice-copy .small{font-size:9px}
 }
 @media(max-height:480px){
  .demo-viewport .character-details{padding:8px}

@@ -1,6 +1,7 @@
 import { $, esc, loadData, readStore, store } from './common.js';
 import { restoreEncounter, requestTurn, resolveTurn } from './game.js';
 import { OpenRouterSession } from './openrouter.js';
+import { drawEncounters } from './encounters.js';
 
 import { language } from '../navigation.js';
 import { translatePage, translator } from '../i18n.js';
@@ -8,9 +9,9 @@ import messages from './translations.js';
 const t = translator(messages);
 translatePage(t);
 const auth = new OpenRouterSession();
-const asset = path => /^assets\/[a-z0-9-]+\.svg$/.test(path || '') ? `./${path}` : './assets/lysandre.svg';
+const asset = path => /^assets\/[a-z0-9-]+\.(?:svg|png)$/.test(path || '') ? `./${path}` : './assets/lysandre.png';
 const image = (c, treasure = false) => `<img src="${asset(treasure ? c.treasure.sprite : c.sprite)}" alt="${esc(treasure ? c.treasure.name : c.name)}" loading="lazy">`;
-let data = { characters: [] }, current, busy = false;
+let data = { characters: [] }, choices = [], current, busy = false;
 const savedProgress = readStore('rpg.encounters.v2', {});
 const encounters = savedProgress && typeof savedProgress === 'object' && !Array.isArray(savedProgress) ? savedProgress : {};
 const savedInventory = readStore('rpg.inventory', []);
@@ -34,10 +35,8 @@ function renderInventory() {
   const found = data.characters.filter(c => inventory.has(c.treasure.id));
   $('#inventory-grid').innerHTML = found.length ? found.map(c => `<article class="inventory-item">${image(c, true)}<h3>${esc(c.treasure.name)}</h3><p>${esc(c.treasure.description)}</p><span class="badge">${esc(c.name)}</span></article>`).join('') : `<p class="empty">${esc(t("Convaincs un gardien pour obtenir son trésor."))}</p>`;
 }
-function renderCharacters() {
-  const q = $('#character-search').value.toLocaleLowerCase(language);
-  $('#character-grid').innerHTML = data.characters.filter(c => `${c.name} ${c.role} ${c.power} ${c.curse} ${c.treasure.name}`.toLocaleLowerCase(language).includes(q))
-    .map(c => `<button class="character-card" data-character="${esc(c.id)}">${image(c)}<h3>${esc(c.name)}</h3><p>${esc(c.role)}</p><span class="badge">${esc(c.treasure.name)}</span></button>`).join('') || `<p class="empty">${esc(t("Aucun personnage trouvé."))}</p>`;
+function renderChoices() {
+  $('#encounter-choices').innerHTML = choices.map(c => `<button class="encounter-choice" data-character="${esc(c.id)}" aria-pressed="${c.id === current?.id}">${image(c)}<span class="choice-copy"><strong>${esc(c.name)}</strong><span class="small">${esc(c.role)}</span><q>${esc(c.greeting)}</q></span></button>`).join('');
 }
 function story(text, player = false, event = false) {
   const p = document.createElement('p');
@@ -60,17 +59,24 @@ function encounter(c) {
   $('#treasure-sprite').innerHTML = image(c, true); $('#treasure-name').textContent = c.treasure.name;
   $('#treasure-state').textContent = inventory.has(c.treasure.id) ? t("Dans ton inventaire") : t("À obtenir en discutant");
   $('#story').replaceChildren();
+  story(c.greeting);
   for (const message of encounters[c.id].history) story(message.content, message.role === 'user');
-  $('#chat-empty').hidden = encounters[c.id].history.length > 0;
-  $('#chat-empty').textContent = t('Que dis-tu à {0} ?', c.name);
   $('#game-error').textContent = ''; $('#player-message').value = '';
   $('#player-message').placeholder = t('Écris à {0}…', c.name);
+  $('#encounter-selection').hidden = true;
+  $('#encounter-conversation').hidden = false;
   aiStatus(); tab('explore');
 }
 function wander() {
   if (busy || !data.characters.length) return;
-  const choices = data.characters.filter(c => c.id !== current?.id);
-  encounter(choices[Math.floor(Math.random() * choices.length)] || data.characters[0]);
+  choices = drawEncounters(data.characters, choices);
+  showChoices();
+}
+function showChoices() {
+  if (busy) return;
+  $('#encounter-conversation').hidden = true;
+  $('#encounter-selection').hidden = false;
+  renderChoices(); tab('explore');
 }
 function configure() {
   $('#openrouter-key').value = ''; $('#openrouter-model').value = model;
@@ -85,14 +91,13 @@ async function turn(text) {
   busy = true;
   const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 45000);
   $('#game-error').textContent = '';
-  document.querySelectorAll('#wander,#roleplay-form button,#configure-key').forEach(b => b.disabled = true);
+  document.querySelectorAll('#wander,#change-encounter,#roleplay-form button,#configure-key').forEach(b => b.disabled = true);
   $('#player-message').disabled = true; aiStatus();
   try {
     const result = await requestTurn({ key: auth.key, model, character: current, state: encounters[current.id], text,
       alreadyWon: inventory.has(current.treasure.id), signal: controller.signal, language });
     const next = resolveTurn(encounters[current.id], text, result, inventory.has(current.treasure.id));
     encounters[current.id] = next.state; store('rpg.encounters.v2', encounters);
-    $('#chat-empty').hidden = true;
     story(text, true); story(next.reply);
     if (next.won) {
       inventory.add(current.treasure.id); store('rpg.inventory', [...inventory]);
@@ -104,7 +109,7 @@ async function turn(text) {
     $('#game-error').textContent = e.name === 'AbortError' || e.name === 'TimeoutError' ? t("OpenRouter met trop de temps. Réessaie.") : e instanceof TypeError ? t("Connexion à OpenRouter impossible. Vérifie le réseau puis réessaie.") : t(e.message);
   } finally {
     clearTimeout(timeout); busy = false;
-    document.querySelectorAll('#wander,#roleplay-form button,#configure-key').forEach(b => b.disabled = false);
+    document.querySelectorAll('#wander,#change-encounter,#roleplay-form button,#configure-key').forEach(b => b.disabled = false);
     $('#player-message').disabled = false; aiStatus(); $('#player-message').focus();
   }
 }
@@ -112,10 +117,10 @@ document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => tab(b.dat
 $('#roleplay-form').onsubmit = e => { e.preventDefault(); turn($('#player-message').value); };
 $('#player-message').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#roleplay-form').requestSubmit(); } };
 $('#wander').onclick = wander;
-$('#character-search').oninput = renderCharacters;
-$('#character-grid').onclick = e => {
+$('#change-encounter').onclick = showChoices;
+$('#encounter-choices').onclick = e => {
   if (busy) return;
-  const b = e.target.closest('[data-character]'), c = data.characters.find(c => c.id === b?.dataset.character);
+  const b = e.target.closest('[data-character]'), c = choices.find(c => c.id === b?.dataset.character);
   if (c) encounter(c);
 };
 $('#configure-key').onclick = configure;
@@ -155,12 +160,11 @@ if (callback.searchParams.has('code') || callback.searchParams.has('error')) {
 try {
   data = await loadData();
   for (const c of data.characters) {
-    for (const field of ['name','role','location','powerName','power','curseName','curse']) c[field] = t(c[field]);
+    for (const field of ['name','role','location','powerName','power','curseName','curse','greeting']) c[field] = t(c[field]);
     c.treasure.name = t(c.treasure.name); c.treasure.description = t(c.treasure.description);
   }
   if (data.schemaVersion !== 2 || !Array.isArray(data.characters) || !data.characters.length) throw Error();
   inventory = new Set([...inventory].filter(id => data.characters.some(c => c.treasure.id === id)));
-  renderCharacters(); renderInventory();
-  encounter(data.characters.find(c => c.id === readStore('rpg.current', '')) || data.characters[0]);
+  renderInventory(); wander(); aiStatus();
   if (callbackError) $('#game-error').textContent = callbackError;
 } catch { $('#game-error').textContent = t("Le codex est indisponible. Recharge la page."); }

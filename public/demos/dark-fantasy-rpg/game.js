@@ -49,7 +49,8 @@ export async function requestTurn({ key, model, character, state, text, alreadyW
   if (!key) throw Error('Connecte OpenRouter pour discuter.');
   const response = await fetchImpl('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST', signal: signal || AbortSignal.timeout(45000),
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}`, 'X-OpenRouter-Title': 'TRUE Space — Les gardiens', 'X-OpenRouter-App-Visibility': 'hidden' },
+    // HTTP header values must fit a ByteString; a typographic dash prevents fetch entirely.
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}`, 'X-OpenRouter-Title': 'TRUE Space - Relic Guardians', 'X-OpenRouter-App-Visibility': 'hidden' },
     body: JSON.stringify({ model, max_tokens: 650, temperature: .8, response_format: { type: 'json_object' },
       messages: [{ role: 'system', content: systemPrompt(character, state, alreadyWon, language) }, ...state.history, { role: 'user', content: text }] })
   });

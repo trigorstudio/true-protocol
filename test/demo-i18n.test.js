@@ -11,7 +11,7 @@ import synth from '../public/demos/synth-lab/translations.js';
 const demos = [
   ['sandbox-2d', garden, data => data.cells.flatMap(c => [c.name, c.story])],
   ['dark-fantasy-rpg', rpg, data => data.characters.flatMap(c => [
-    c.name, c.role, c.location, c.powerName, c.power, c.curseName, c.curse,
+    c.name, c.role, c.location, c.powerName, c.power, c.curseName, c.curse, c.greeting,
     c.treasure.name, c.treasure.description,
   ])],
   ['psycho-mindmap', atlas, data => [

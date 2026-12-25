@@ -7,7 +7,7 @@ const strong = { effect: 'strong', reply: 'Je t’écoute, mais ma clé reste ic
 test('Les PNJ simples ont chacun une personnalité et une résistance ; les identifiants de trésors restent uniques', () => {
   assert.deepEqual(characters.map(c => c.name), ['Tom', 'Rose', 'Paul', 'Lina', 'Sam', 'Emma']);
   assert.equal(new Set(characters.map(c => c.treasure.id)).size, characters.length);
-  for (const c of characters) { assert.ok(c.personality.length > 60); assert.ok(c.resistance >= 48 && c.resistance <= 80); assert.equal(c.greeting, undefined); }
+  for (const c of characters) { assert.ok(c.personality.length > 60); assert.ok(c.resistance >= 48 && c.resistance <= 80); assert.ok(c.greeting.trim()); }
 });
 test('Même une bonne approche nécessite plusieurs échanges, puis le trésor est attribué une seule fois', () => {
   let state = restoreEncounter(characters[0]), wins = 0;
@@ -52,6 +52,9 @@ test('Le vrai client OpenRouter envoie clé et conversation seulement à OpenRou
   let calls = 0;
   const result = await requestTurn({ key: 'sk-or-fake-for-unit-test', model: 'test/model', character: c, state, text: 'Je peux t’aider ?', fetchImpl: async (url, options) => {
     calls++; assert.equal(url, 'https://openrouter.ai/api/v1/chat/completions');
+    // Native construction catches non-ByteString headers, which a plain fetch mock misses.
+    const request = new Request(url, options);
+    assert.equal(request.headers.get('x-openrouter-title'), 'TRUE Space - Relic Guardians');
     assert.equal(options.headers.Authorization, 'Bearer sk-or-fake-for-unit-test');
     const body = JSON.parse(options.body);
     assert.equal(body.model, 'test/model'); assert.deepEqual(body.messages.slice(1, -1), state.history);
