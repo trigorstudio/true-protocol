@@ -18,8 +18,8 @@
 .demo-viewport .treasure-preview .small{font-size:10px}
 .demo-viewport .character-hints{margin-top:8px;padding-top:8px}
 .demo-viewport .character-hints summary{margin:0;font-size:11px}
-.demo-viewport .character-hints[open]{position:absolute;z-index:5;bottom:0;left:0;right:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;max-height:min(65dvh,360px);overflow:auto}
-.demo-viewport .character-hints[open] summary{margin-bottom:12px}
+.demo-viewport .character-hints[open]{position:fixed;z-index:20;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:min(90vw,420px);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;max-height:min(65dvh,360px);overflow:auto;box-shadow:0 12px 60px #0008}
+.demo-viewport .character-hints[open] summary{position:sticky;top:0;background:var(--panel);padding:4px 0;margin-bottom:12px}
 .demo-viewport .dialogue{display:flex;flex-direction:column}
 .demo-viewport #story{flex:1;min-height:0;max-height:none;overscroll-behavior:contain}
 .demo-viewport #story p{font-size:13px;line-height:1.5;padding:8px 10px;margin-bottom:8px}
@@ -84,6 +84,7 @@
  .demo-viewport .project-header h1{max-width:205px}
 }
 @media(max-height:480px){
+ .demo-viewport #character-sprite{inset:6px 0 4px 40%}
  #encounter-selection{gap:5px}
  .selection-toolbar h2{font-size:15px}
  .selection-toolbar .button{padding:5px 9px;font-size:11px}
