@@ -7,7 +7,8 @@
 .demo-viewport .transport{display:flex;flex-wrap:nowrap;gap:12px}
 .demo-viewport .transport .button{min-width:74px;min-height:34px;padding:5px 9px;font-size:11px}
 .demo-viewport .tempo{gap:3px;font-size:9px}
-.demo-viewport .tempo input{width:44px;font-size:15px;padding:3px}
+.demo-viewport .tempo input{width:5ch;min-width:5ch;font-size:15px;padding:3px;appearance:textfield}
+.demo-viewport .tempo input::-webkit-inner-spin-button,.demo-viewport .tempo input::-webkit-outer-spin-button{appearance:none;margin:0}
 .demo-viewport .master{gap:6px;font-size:9px;margin-left:auto}
 .demo-viewport .master input{width:70px}
 .demo-viewport .level-meter{display:none}
