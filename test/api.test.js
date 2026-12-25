@@ -295,6 +295,10 @@ test('api/work charge la scène existante pour la synergie et enregistre buildsO
   t.mock.method(globalThis, 'fetch', async (url, options = {}) => {
     const corps = options.body ? JSON.parse(options.body) : {};
     if (url.startsWith('https://openrouter.ai/')) {
+      if (url.endsWith('/key')) {
+        assert.equal(options.headers.authorization, 'Bearer test');
+        return { ok: true, json: async () => ({ data: { creator_user_id: 'openrouter-user-example' } }) };
+      }
       if (url.endsWith('/decisions')) {
         return { ok: true, json: async () => ({ answers: { approve: { type: 'noul', noul: 0.96 } } }) };
       }
@@ -366,6 +370,7 @@ test('api/work charge la scène existante pour la synergie et enregistre buildsO
     body: {
       projectId: 'publictest_true',
       intention: 'rajoute une souris cosmique, et la souris est chassée par le chat',
+      nickname: 'trigor',
     },
   }, res);
 
@@ -379,6 +384,8 @@ test('api/work charge la scène existante pour la synergie et enregistre buildsO
 
   const metaPath = [...ecrits.keys()].find((p) => p.endsWith('.json'));
   const meta = JSON.parse(ecrits.get(metaPath));
+  assert.match(meta.author, /^trigor#\d{12}$/);
+  assert.doesNotMatch(ecrits.get(metaPath), /openrouter-user-example/);
   assert.deepEqual(meta.buildsOn, ['etoiles-v2', 'chat-cosmonaute-6e50']);
   assert.deepEqual(meta.supersedes, ['chat-cosmonaute-6e50']);
   assert.deepEqual(JSON.parse(ecrits.get('contributions/replaced-by/chat-cosmonaute-6e50.json')), {

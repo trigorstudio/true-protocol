@@ -9,13 +9,26 @@ export default async function handler(req, res) {
     res.statusCode = 405;
     return res.end('{}');
   }
-  const project = projetPour(new URL(req.url, 'http://localhost').searchParams.get('project'));
+  const params = new URL(req.url, 'http://localhost').searchParams;
+  const project = projetPour(params.get('project'));
   if (!project) {
     res.statusCode = 400;
     return res.end('{}');
   }
   try {
     const files = contributionFiles(await fetchPublicArchive(project.repo));
+    if (params.get('view') === 'history') {
+      const history = publishedFragments(files, { history: true });
+      const cursor = params.get('before');
+      const start = cursor ? history.findIndex(item => item.slug === cursor) + 1 : 0;
+      if (cursor && !start) {
+        res.statusCode = 409;
+        return res.end('{}');
+      }
+      const items = history.slice(start, start + 10);
+      const next = start + items.length < history.length ? items.at(-1).slug : null;
+      return res.end(JSON.stringify({ items, next }));
+    }
     const contributions = publishedFragments(files).map(({ slug, html, css }) => ({ slug, html, css }));
     const body = JSON.stringify({ repo: project.repo, contributions });
     if (Buffer.byteLength(body) > 4 * 1024 * 1024) throw Error('Contribution scene too large');

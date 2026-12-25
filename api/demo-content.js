@@ -1,5 +1,6 @@
 import { gunzipSync } from 'node:zlib';
 import { filtreContributionsActives } from '../src/scene.js';
+import { compareContributions } from '../src/lineage.js';
 
 const demos = new Set(['sandbox-2d', 'dark-fantasy-rpg', 'psycho-mindmap', 'synth-lab']);
 const maxArchive = 8 * 1024 * 1024;
@@ -27,7 +28,7 @@ export function contributionFiles(archive) {
   return files;
 }
 
-export function publishedFragments(files) {
+export function publishedFragments(files, { history = false } = {}) {
   const parse = (path, fallback) => {
     try { return JSON.parse(files.get(path)) ?? fallback; } catch { return fallback; }
   };
@@ -39,14 +40,24 @@ export function publishedFragments(files) {
   }
   const contributions = [...slugs].map(slug => {
     const meta = parse(`contributions/${slug}.json`, {});
+    const createdAt = typeof meta?.createdAt === 'string' ? meta.createdAt.slice(0, 40) : '';
+    if (history) return {
+      slug, createdAt,
+      name: typeof meta?.name === 'string' && meta.name.trim() ? meta.name.trim().slice(0, 80) : slug,
+      author: typeof meta?.author === 'string' ? meta.author.slice(0, 80) : '',
+    };
     return {
       slug,
-      createdAt: typeof meta?.createdAt === 'string' ? meta.createdAt : '',
+      createdAt,
       supersedes: meta?.supersedes,
       html: files.get(`contributions/${slug}.html`) ?? '',
       css: files.get(`contributions/${slug}.css`) ?? '',
     };
   });
+  if (history) {
+    const masked = new Set(Array.isArray(hidden) ? hidden.map(String) : []);
+    return contributions.filter(item => !masked.has(item.slug)).sort((a, b) => compareContributions(b, a));
+  }
   return filtreContributionsActives(contributions, hidden);
 }
 

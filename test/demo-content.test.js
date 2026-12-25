@@ -126,3 +126,27 @@ test('a public repository without data.json serves only its active default-branc
   assert.match(requests[0], /^https:\/\/codeload\.github\.com\/another\/repo\/tar\.gz\/HEAD\?fresh=\d+$/);
   assert.equal(requests.length, 1);
 });
+
+test('public history paginates ten newest published additions and keeps superseded entries', async t => {
+  const files = {};
+  for (let i = 1; i <= 12; i++) {
+    files[`contributions/item-${i}.html`] = '<div>Item</div>';
+    files[`contributions/item-${i}.json`] = JSON.stringify({
+      name: `Item ${i}`, createdAt: `2026-12-${String(i).padStart(2, '0')}`,
+      author: 'trigor#315924684262', ...(i === 12 && { supersedes: ['item-1'] }),
+    });
+  }
+  files['contributions/masquees.json'] = '["item-11"]';
+  t.mock.method(globalThis, 'fetch', async () => new Response(archive(files)));
+  const get = async (before = '') => {
+    const res = { setHeader() {}, end: body => new Response(body, { status: res.statusCode }) };
+    return contributionsHandler({ method: 'GET', url: `/api/contributions?project=owner/repo&view=history&before=${before}` }, res);
+  };
+  const first = await (await get()).json();
+  assert.equal(first.items.length, 10);
+  assert.deepEqual(first.items[0], { slug: 'item-12', name: 'Item 12', author: 'trigor#315924684262', createdAt: '2026-12-12' });
+  assert.ok(!first.items.some(item => item.slug === 'item-11'));
+  const second = await (await get(first.next)).json();
+  assert.deepEqual(second.items.map(item => item.slug), ['item-1']);
+  assert.equal(second.next, null);
+});

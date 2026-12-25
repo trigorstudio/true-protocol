@@ -444,7 +444,7 @@ test('la fenêtre de contribution est générique : aucun champ de projet, seule
   assert.equal(/<select/.test(connectPage), false, 'aucun menu déroulant');
   assert.match(connectPage, /id="ctx-zone"/, 'le contexte du projet est affiché s’il est fourni');
   assert.match(connectPage, /Prompt du contributeur/);
-  assert.match(connectPageScript, /JSON\.stringify\(\{ projectId, protocol: 'TRUE\/0\.1', intention, context: contexte,\s+hostContext: contexteHote\(\), preview \}\)/);
+  assert.match(connectPageScript, /JSON\.stringify\(\{ projectId, protocol: 'TRUE\/0\.1', intention, context: contexte,\s+hostContext: contexteHote\(\), preview, \.\.\.attribution\(\) \}\)/);
   assert.match(connectPageScript, /repoNormalise\.toLowerCase\(\) === repoHistorique \? 'publictest_true' : repoNormalise/);
   assert.match(connectEmbed, /getAttribute\('context'\)/, 'le site hôte passe ses données en paramètre');
 });
@@ -615,8 +615,16 @@ test('the generic widget refreshes the sandboxed scene after a merge from its po
     customElements: { get: () => null, define: (_, klass) => { widgetClass = klass; } },
     URL, URLSearchParams, AbortController, setTimeout, clearTimeout,
     fetch: async (url, options) => {
-      assert.equal(new URL(url).searchParams.get('project'), 'owner/repo');
+      const params = new URL(url).searchParams;
+      assert.equal(params.get('project'), 'owner/repo');
       assert.equal(options.cache, 'no-store');
+      if (params.get('view') === 'history') {
+        const older = params.get('before') === 'last';
+        return Response.json({
+          items: [{ slug: older ? 'older' : 'last', name: older ? 'Balançoire' : 'Chat', author: 'trigor#315924684262' }],
+          next: older ? null : 'last',
+        });
+      }
       renders += 1;
       return Response.json({ contributions: [{ html: `<div>Cat ${renders}</div>`, css: 'div{color:orange}' }] });
     },
@@ -626,7 +634,14 @@ test('the generic widget refreshes the sandboxed scene after a merge from its po
   widget.connectedCallback();
   await new Promise(setImmediate);
   assert.equal(renders, 1);
-  const [button, scene] = widget.children;
+  const [button, history, scene] = widget.children;
+  const [, list, more] = history.children;
+  assert.equal(list.children[0].textContent, 'Chat — trigor#315924684262');
+  assert.equal(more.hidden, false);
+  more.click();
+  await new Promise(setImmediate);
+  assert.equal(list.children[1].textContent, 'Balançoire — trigor#315924684262');
+  assert.equal(more.hidden, true);
   assert.equal(scene.hidden, false);
   assert.equal(scene.children[0].attrs.sandbox, '');
   assert.match(scene.children[0].srcdoc, /default-src 'none'/);

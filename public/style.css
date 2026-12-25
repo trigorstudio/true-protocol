@@ -682,6 +682,8 @@ pre { white-space: pre-wrap; background: #080c12; border-radius: 10px; padding: 
   white-space: pre-line;
 }
 .key-zone { margin-bottom: .55rem; }
+.nickname-zone:not([hidden]) { display: grid; gap: .22rem; margin-bottom: .5rem; font-size: .8rem; }
+.nickname-zone input { margin: 0; padding: .42rem .6rem; font-size: .84rem; }
 .field-label {
   display: block;
   color: #9aa7bd;
