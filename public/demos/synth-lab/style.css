@@ -33,3 +33,14 @@
  .demo-viewport .master input{width:50px}
  .demo-viewport .studio-controls{padding:6px}
 }
+@media(max-height:480px){
+ .demo-viewport .studio-controls{position:relative;display:flex;align-items:center;gap:12px;padding:4px 8px}
+ .demo-viewport .transport{flex:1}
+ .demo-viewport .sound-settings{position:static;flex:none;margin:0;padding:0;border:0}
+ .demo-viewport .sound-settings[open] .settings-grid{top:100%;left:0;right:0}
+ .demo-viewport .music-widget{padding:6px;gap:4px}
+ .demo-viewport .icon-button{width:20px;height:20px;font-size:18px}
+ .demo-viewport .widget-steps{gap:2px}
+ .demo-viewport .step{font-size:8px;line-height:1}
+ .demo-viewport .plain-button{font-size:8px;line-height:1.2}
+}
