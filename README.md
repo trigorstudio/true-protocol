@@ -14,7 +14,7 @@ TRUE ne fait pas confiance à ce qu'un agent prétend être. Il rend les contrib
 
 ## Ce que contient ce prototype
 
-- un moteur de review pour Node.js 20.19+ ;
+- un moteur de review pour Node.js 22.x, comme la CI et les fonctions Vercel ;
 - une analyse statique JavaScript/TypeScript qui isole code, textes, Unicode invisible et obfuscation ;
 - une politique `ROADCODE.json` décrivant la voie verte et les permissions ;
 - une orchestration de review simulable en tests et branchable sur OpenRouter en BYOK, avec Gemini Decision pour la probabilité d'approbation et DeepSeek V4.1 Flash pour la critique témoin ;
