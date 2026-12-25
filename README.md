@@ -71,6 +71,14 @@ Si votre site fixe une CSP, autorisez aussi `https://true-protocol.vercel.app` d
 Les projets qui intègrent déjà les fragments à leur propre interface peuvent
 indiquer `render="host"` pour ne pas les afficher deux fois.
 
+Sous le bouton, l’historique présente les dix derniers ajouts publics ; « Charger
+plus » affiche les précédents. Un contributeur peut choisir un pseudo public dans
+la fenêtre. Quand OpenRouter fournit l’identifiant du créateur de la clé,
+TRUE affiche le pseudo suivi d’un numéro stable dérivé de cet identifiant.
+Ni la clé ni l’identifiant OpenRouter brut ne sont publiés. Le numéro sert à
+distinguer les pseudos, pas à prouver une identité. Sans identifiant disponible,
+le pseudo reste visible sans numéro.
+
 Pour transmettre la case sélectionnée, l’application hôte met à jour l’attribut
 `cell` du bouton, par exemple `widget.setAttribute('cell', '34,56')` (x, y dans les
 unités du projet, entiers de 0 à 999999). Retirer l’attribut efface la sélection.

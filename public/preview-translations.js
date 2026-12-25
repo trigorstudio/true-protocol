@@ -1,5 +1,6 @@
 window.TruePreviewTranslations = {
   en: {
+    nickname: 'Public nickname (optional)',
     hostConcept: 'Selected concept:',
     hostContext: 'Context from the project — read-only',
     confidence: "Confidence: {score} — standard threshold: {threshold}", noConfidence: "Confidence score unavailable.",
@@ -16,6 +17,7 @@ window.TruePreviewTranslations = {
     ideas: ['an open-world RPG map', 'a collaborative OSINT web app', 'a meta-analysis of breast cancer research', 'an open-source biodiversity atlas', 'a collaborative guide to digital law', 'a catalog of local public data'],
   },
   es: {
+    nickname: 'Alias público (opcional)',
     hostConcept: 'Concepto seleccionado:',
     hostContext: 'Contexto del proyecto — solo lectura',
     confidence: "Confianza: {score} — umbral estándar: {threshold}", noConfidence: "Puntuación de confianza no disponible.",
@@ -32,6 +34,7 @@ window.TruePreviewTranslations = {
     ideas: ['un mapa para un juego de rol de mundo abierto', 'una aplicación web colaborativa de OSINT', 'un metaanálisis sobre el cáncer de mama', 'un atlas de biodiversidad de código abierto', 'una guía colaborativa de derecho digital', 'un catálogo de datos públicos locales'],
   },
   de: {
+    nickname: 'Öffentlicher Benutzername (optional)',
     hostConcept: 'Ausgewählter Begriff:',
     hostContext: 'Projektkontext — schreibgeschützt',
     confidence: "Konfidenz: {score} — Standardschwelle: {threshold}", noConfidence: "Kein Konfidenzwert verfügbar.",
@@ -48,6 +51,7 @@ window.TruePreviewTranslations = {
     ideas: ['eine Karte für ein Open-World-Rollenspiel', 'eine gemeinsame OSINT-Webanwendung', 'eine Metaanalyse zur Brustkrebsforschung', 'ein quelloffener Atlas der Artenvielfalt', 'ein gemeinsamer Leitfaden zum Digitalrecht', 'ein Katalog lokaler öffentlicher Daten'],
   },
   pt: {
+    nickname: 'Apelido público (opcional)',
     hostConcept: 'Conceito selecionado:',
     hostContext: 'Contexto do projeto — só de leitura',
     confidence: "Confiança: {score} — limite padrão: {threshold}", noConfidence: "Pontuação de confiança indisponível.",
@@ -64,6 +68,7 @@ window.TruePreviewTranslations = {
     ideas: ['um mapa para um RPG de mundo aberto', 'um aplicativo web colaborativo de OSINT', 'uma metanálise de pesquisas sobre câncer de mama', 'um atlas de biodiversidade de código aberto', 'um guia colaborativo de direito digital', 'um catálogo de dados públicos locais'],
   },
   ja: {
+    nickname: '公開ニックネーム（任意）',
     hostConcept: '選択中の概念：',
     hostContext: 'プロジェクトからの情報（編集不可）',
     confidence: "信頼度：{score} — 標準しきい値：{threshold}", noConfidence: "信頼度スコアは取得できませんでした。",

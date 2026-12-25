@@ -7,6 +7,7 @@ import { litRemplacement } from '../src/lineage.js';
 import { cheminAutorise, projetPour } from '../src/projects.js';
 import { chargeDirectives } from '../src/directives.js';
 import { cheminProtege, CODE_FICHIER_PROTEGE, MESSAGE_FICHIER_PROTEGE } from '../src/protection.js';
+import { contributorNickname, contributorLabel, stampFragmentAuthor } from '../src/contributor.js';
 
 function readBody(req) {
   if (req.body) return Promise.resolve(typeof req.body === 'string' ? JSON.parse(req.body) : req.body);
@@ -110,6 +111,10 @@ export default async function handler(req, res) {
   if (!projet) {
     return send(res, 400, { error: 'unknown-project', message: 'Projet TRUE inconnu.' });
   }
+  const nickname = contributorNickname(demande.nickname);
+  if (nickname === null) return send(res, 400, {
+    error: 'invalid-nickname', message: 'Pseudo invalide : utilisez 32 caractères maximum, sans #.',
+  });
   const { politique } = projet;
   const cheminPermis = (chemin) => cheminAutorise(projet, chemin);
   const estApercu = demande.preview === true;
@@ -449,6 +454,9 @@ export default async function handler(req, res) {
   try {
     const refus = refusFichiers(contribution.files, cheminPermis);
     if (refus) return send(res, 400, refus);
+    if (projet.mode === 'fragment' && !estApercu && contribution.files.some(file => /\.(?:html|css)$/.test(file.path))) {
+      contribution = stampFragmentAuthor(contribution, await contributorLabel(nickname, cle));
+    }
     litRemplacement(contribution);
     const verdict = await reviewContribution(contribution, {
       policy: politique,

@@ -6,6 +6,7 @@
   const CLE_PKCE_RETURN = 'true.openrouter.pkce.return';
   const CLE_HISTORIQUE = 'true.history.v1';
   const CLE_APERCU = 'true.preview-mode';
+  const CLE_PSEUDO = 'true.contributor-nickname';
 
   const params = new URLSearchParams(window.location.search);
   const estDemo = params.get('demo') === '1';
@@ -234,6 +235,7 @@
   const repoElement = document.getElementById('repo');
   const keyZone = document.getElementById('key-zone');
   const promptElement = document.getElementById('prompt');
+  const nicknameInput = document.getElementById('nickname');
   const workButton = document.getElementById('work');
   const workLabel = document.getElementById('work-label');
   const statusElement = document.getElementById('status');
@@ -267,6 +269,17 @@
       if (choix === 'true' || choix === 'false') previewModeInput.checked = choix === 'true';
     } catch {}
   }
+  if (!estDemo && nicknameInput) {
+    const dictionnaire = languesApercu?.[langueConseils];
+    document.getElementById('nickname-zone').hidden = false;
+    document.getElementById('nickname-label').textContent = dictionnaire?.nickname ?? 'Pseudo public (facultatif)';
+    nicknameInput.placeholder = 'trigor';
+    try { nicknameInput.value = window.localStorage.getItem(CLE_PSEUDO) || ''; } catch {}
+    nicknameInput.addEventListener('input', () => {
+      try { window.localStorage.setItem(CLE_PSEUDO, nicknameInput.value); } catch {}
+    });
+  }
+  const attribution = () => nicknameInput?.value.trim() ? { nickname: nicknameInput.value.trim() } : {};
   let apercuAvant;
   let apercuEnAttente = null;
   let apercuUrl = null;
@@ -1134,6 +1147,7 @@
           protocol: 'TRUE/0.1',
           contribution: apercuEnAttente.contribution,
           context: contexte,
+          ...attribution(),
           preview: false,
         }),
       });
@@ -1192,7 +1206,7 @@
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-openrouter-key': openRouterKey },
         body: JSON.stringify({ projectId, protocol: 'TRUE/0.1', intention, context: contexte,
-          hostContext: contexteHote(), preview })
+          hostContext: contexteHote(), preview, ...attribution() })
       });
       const result = await response.json().catch(() => ({}));
       if (preview && contextVersion !== hostContextVersion) return;

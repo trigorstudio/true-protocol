@@ -34,6 +34,11 @@
       .true-connect-button{display:inline-flex;align-items:center;gap:.5rem;border:1px solid #69f0c8;background:linear-gradient(135deg,#11271f,#173f34);color:#effff9;border-radius:12px;padding:.85rem 1.05rem;font-weight:750;font-size:1rem;cursor:pointer;box-shadow:0 0 0 1px rgba(121,255,225,.12),0 12px 30px rgba(0,0,0,.25)}
       .true-connect-button:hover{filter:brightness(1.12)}
       .true-connect-logo{flex:none}
+      .true-connect-history{margin-top:.55rem;max-width:24rem;font-size:.85rem;line-height:1.35;overflow-wrap:anywhere}
+      .true-connect-history h3{margin:0;font:inherit;font-weight:700}
+      .true-connect-history-list{max-height:10rem;overflow:auto;list-style:none;margin:.35rem 0;padding:0}
+      .true-connect-history-list li{padding:.25rem 0;border-bottom:1px solid color-mix(in srgb,currentColor 20%,transparent)}
+      .true-connect-history button{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:.35rem;padding:.2rem .45rem;cursor:pointer}
       .true-connect-scene{position:relative;width:min(32rem,90vw);max-width:100%;height:clamp(12rem,45vw,22rem);margin-top:.75rem;overflow:hidden;pointer-events:none}
       .true-connect-scene iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
     `;
@@ -46,7 +51,10 @@
     attributeChangedCallback(name) {
       if (name === 'label' && this.labelElement) this.labelElement.textContent = this.labelText();
       if ((name === 'cell' || name === 'concept') && this === activeWidget) updatePopupContext();
-      if (this.scene && ['project', 'repo', 'demo', 'render'].includes(name)) this.refreshScene(true);
+      if (this.scene && ['project', 'repo', 'demo', 'render'].includes(name)) {
+        this.refreshScene(true);
+        this.refreshHistory(true);
+      }
     }
 
     labelText() {
@@ -54,8 +62,78 @@
     }
 
     refreshWhenVisible = () => {
-      if (!document.hidden) this.refreshScene();
+      if (!document.hidden) {
+        this.refreshScene();
+        this.refreshHistory();
+      }
     };
+
+    historyLabels() {
+      const labels = {
+        en: ['Recent contributions', 'Load more', 'Anonymous contributor'],
+        es: ['Contribuciones recientes', 'Cargar más', 'Colaborador anónimo'],
+        de: ['Neueste Beiträge', 'Mehr laden', 'Anonymer Beitrag'],
+        pt: ['Contribuições recentes', 'Carregar mais', 'Colaborador anónimo'],
+        ja: ['最近の投稿', 'もっと読み込む', '匿名の投稿者'],
+      };
+      const language = (this.lang || document.documentElement?.lang || '').split('-')[0];
+      return Object.hasOwn(labels, language) ? labels[language] : ['Dernières contributions', 'Charger plus', 'Contributeur anonyme'];
+    }
+
+    async refreshHistory(clear = false, more = false) {
+      this.historyRequest?.abort();
+      if (clear) {
+        this.history.hidden = true;
+        this.historyItems = [];
+        this.historyCursor = null;
+      }
+      const project = this.getAttribute('project') || this.getAttribute('repo');
+      if (!project || this.hasAttribute('demo') || (more && !this.historyCursor)) return;
+      const request = new AbortController();
+      this.historyRequest = request;
+      const timeout = setTimeout(() => request.abort(), 6500);
+      this.historyMore.disabled = true;
+      try {
+        const params = new URLSearchParams({ project, view: 'history' });
+        if (more) params.set('before', this.historyCursor);
+        const response = await fetch(`${scriptOrigin}/api/contributions?${params}`, {
+          cache: 'no-store', signal: request.signal, credentials: 'omit',
+        });
+        if (response.status === 409 && more && !request.signal.aborted) {
+          this.refreshHistory();
+          return;
+        }
+        if (!response.ok) return;
+        const { items, next } = await response.json();
+        if (request.signal.aborted || !Array.isArray(items) || !items.every(item =>
+          typeof item?.slug === 'string' && typeof item?.name === 'string' && typeof item?.author === 'string')) return;
+        const [heading, loadMore, anonymous] = this.historyLabels();
+        if (more) {
+          const known = new Set(this.historyItems.map(item => item.slug));
+          const added = items.filter(item => !known.has(item.slug));
+          this.historyItems.push(...added);
+          this.historyList.append(...added.map(renderItem));
+        } else {
+          this.historyItems = items;
+          this.historyList.replaceChildren(...items.map(renderItem));
+        }
+        function renderItem({ name, author }) {
+          const row = document.createElement('li');
+          row.textContent = `${name} — ${author || anonymous}`;
+          return row;
+        }
+        this.historyHeading.textContent = heading;
+        this.historyMore.textContent = loadMore;
+        this.historyCursor = typeof next === 'string' ? next : null;
+        this.historyMore.hidden = !this.historyCursor;
+        this.history.hidden = !this.historyItems.length;
+      } catch {
+        // A temporary outage does not hide already loaded history.
+      } finally {
+        clearTimeout(timeout);
+        if (this.historyRequest === request) this.historyMore.disabled = false;
+      }
+    }
 
     async refreshScene(clear = false) {
       if (!this.scene) return;
@@ -109,6 +187,7 @@
       document.addEventListener('visibilitychange', this.refreshWhenVisible);
       if (this.rendered) {
         this.refreshScene();
+        this.refreshHistory();
         return;
       }
       this.rendered = true;
@@ -141,13 +220,27 @@
       this.scene.setAttribute('aria-hidden', 'true');
       this.scene.inert = true;
       this.scene.hidden = true;
-      this.append(button, this.scene);
+      this.history = document.createElement('section');
+      this.history.className = 'true-connect-history';
+      this.history.hidden = true;
+      this.historyItems = [];
+      this.historyHeading = document.createElement('h3');
+      this.historyList = document.createElement('ul');
+      this.historyList.className = 'true-connect-history-list';
+      this.historyList.tabIndex = 0;
+      this.historyMore = document.createElement('button');
+      this.historyMore.type = 'button';
+      this.historyMore.addEventListener('click', () => this.refreshHistory(false, true));
+      this.history.append(this.historyHeading, this.historyList, this.historyMore);
+      this.append(button, this.history, this.scene);
       this.refreshScene();
+      this.refreshHistory();
     }
 
     disconnectedCallback() {
       document.removeEventListener('visibilitychange', this.refreshWhenVisible);
       this.sceneRequest?.abort();
+      this.historyRequest?.abort();
     }
   }
 
@@ -157,7 +250,10 @@
     if (data.type === 'true:host-ready') updatePopupContext();
     if (data.type === 'true:merged') {
       if (activeWidget?.getAttribute('render') === 'host') window.location.reload();
-      else activeWidget?.refreshScene();
+      else {
+        activeWidget?.refreshScene();
+        activeWidget?.refreshHistory();
+      }
     }
   });
 
