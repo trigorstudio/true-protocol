@@ -14,7 +14,7 @@ TRUE ne fait pas confiance à ce qu'un agent prétend être. Il rend les contrib
 
 ## Ce que contient ce prototype
 
-- un moteur de review Node.js sans dépendance externe ;
+- un moteur de review pour Node.js 22.x, comme la CI et les fonctions Vercel ;
 - une analyse statique JavaScript/TypeScript qui isole code, textes, Unicode invisible et obfuscation ;
 - une politique `ROADCODE.json` décrivant la voie verte et les permissions ;
 - une orchestration de review simulable en tests et branchable sur OpenRouter en BYOK, avec Gemini Decision pour la probabilité d'approbation et DeepSeek V4.1 Flash pour la critique témoin ;
@@ -66,6 +66,10 @@ Pour un dépôt GitHub **public**, `repo="https://github.com/OWNER/REPO"` peut r
 la branche par défaut dans une scène isolée juste en dessous, sans script ni image
 distante. La scène est actualisée en revenant sur l’onglet et après la fusion
 signalée par la fenêtre TRUE. Un échec de chargement ne bloque pas le bouton.
+Les fragments acceptent le HTML de présentation et le SVG inline. Les liens
+cliquables, téléchargements, formulaires, redirections et ressources par URL
+(y compris `data:` et `blob:`) sont bloqués ; les références SVG locales
+comme `url(#degrade)` restent possibles.
 Si votre site fixe une CSP, autorisez aussi `https://true-protocol.vercel.app` dans
 `connect-src` et l’affichage des iframes `srcdoc` de la page.
 Les projets qui intègrent déjà les fragments à leur propre interface peuvent

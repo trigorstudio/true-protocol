@@ -12,7 +12,10 @@
     "check": "npm test"
   },
   "engines": {
-    "node": ">=20"
+    "node": "22.x"
   },
-  "license": "AGPL-3.0-only"
+  "license": "AGPL-3.0-only",
+  "dependencies": {
+    "parse5": "8.1.1"
+  }
 }

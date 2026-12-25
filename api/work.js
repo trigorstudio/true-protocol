@@ -8,6 +8,7 @@ import { cheminAutorise, projetPour } from '../src/projects.js';
 import { chargeDirectives } from '../src/directives.js';
 import { cheminProtege, CODE_FICHIER_PROTEGE, MESSAGE_FICHIER_PROTEGE } from '../src/protection.js';
 import { contributorNickname, contributorLabel, stampFragmentAuthor } from '../src/contributor.js';
+import { cleanContributionMarkup, cssViolation } from '../src/sandbox.js';
 
 function readBody(req) {
   if (req.body) return Promise.resolve(typeof req.body === 'string' ? JSON.parse(req.body) : req.body);
@@ -375,7 +376,7 @@ export default async function handler(req, res) {
       };
       const fichiers = [
         { path: `${baseFinale}.html`, content: `${fragment.html}\n` },
-        { path: `${baseFinale}.css`, content: `/* ${fragment.name} */\n${fragment.css}\n` },
+        { path: `${baseFinale}.css`, content: `${fragment.css}\n` },
         { path: `${baseFinale}.json`, content: `${JSON.stringify(meta, null, 2)}\n` },
       ];
       contribution = {
@@ -454,6 +455,21 @@ export default async function handler(req, res) {
   try {
     const refus = refusFichiers(contribution.files, cheminPermis);
     if (refus) return send(res, 400, refus);
+    contribution = {
+      ...contribution,
+      files: contribution.files.map(file => {
+        if (file.path.endsWith('.html')) {
+          const cleaned = cleanContributionMarkup(file.content);
+          if (cleaned.violations.length) throw Error(cleaned.violations[0]);
+          return { ...file, content: cleaned.html };
+        }
+        if (file.path.endsWith('.css')) {
+          const violation = cssViolation(file.content);
+          if (violation) throw Error(violation);
+        }
+        return file;
+      }),
+    };
     if (projet.mode === 'fragment' && !estApercu && contribution.files.some(file => /\.(?:html|css)$/.test(file.path))) {
       contribution = stampFragmentAuthor(contribution, await contributorLabel(nickname, cle));
     }

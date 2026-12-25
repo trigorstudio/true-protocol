@@ -3,6 +3,7 @@
 // des éléments présents, lignée buildsOn / supersedes) sans jamais modifier l'historique.
 
 import { compareContributions } from './lineage.js';
+import { cleanContributionMarkup } from './sandbox.js';
 
 const API = 'https://api.github.com';
 
@@ -147,8 +148,7 @@ export async function lireContributionsActives({
         c._aHtml ? lireTexteGithub({ repo, chemin: `contributions/${c.slug}.html`, token, fetchImpl }) : Promise.resolve(''),
         c._aCss ? lireTexteGithub({ repo, chemin: `contributions/${c.slug}.css`, token, fetchImpl }) : Promise.resolve(''),
       ]);
-      const htmlPropre = (html || '').trim();
-      const cssPropre = (css || '').trim();
+      const { html: htmlPropre, css: cssPropre } = cleanContributionMarkup((html || '').trim(), (css || '').trim());
       return {
         slug: c.slug,
         name: c.name,

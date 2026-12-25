@@ -161,13 +161,13 @@
         const frames = contributions.map(({ html, css }) => {
           const fragment = document.createElement('template');
           fragment.innerHTML = html;
-          for (const node of fragment.content.querySelectorAll('meta, base, link, script, iframe, frame, object, embed, template')) node.remove();
+          for (const node of fragment.content.querySelectorAll('meta, base, link, script, iframe, frame, object, embed, form, template')) node.remove();
           const frame = document.createElement('iframe');
           frame.setAttribute('sandbox', '');
           frame.setAttribute('referrerpolicy', 'no-referrer');
           frame.tabIndex = -1;
           frame.srcdoc = '<!doctype html><meta charset="utf-8">'
-            + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\'">'
+            + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">'
             + '<style>html,body{margin:0;width:100%;height:100%;overflow:hidden}</style>'
             + `<style>${css.replace(/<\/style/gi, '<\\/style')}</style>${fragment.innerHTML}`;
           return frame;

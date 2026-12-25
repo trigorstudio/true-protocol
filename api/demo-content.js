@@ -1,6 +1,7 @@
 import { gunzipSync } from 'node:zlib';
 import { filtreContributionsActives } from '../src/scene.js';
 import { compareContributions } from '../src/lineage.js';
+import { cleanContributionMarkup } from '../src/sandbox.js';
 
 const demos = new Set(['sandbox-2d', 'dark-fantasy-rpg', 'psycho-mindmap', 'synth-lab']);
 const maxArchive = 8 * 1024 * 1024;
@@ -46,12 +47,16 @@ export function publishedFragments(files, { history = false } = {}) {
       name: typeof meta?.name === 'string' && meta.name.trim() ? meta.name.trim().slice(0, 80) : slug,
       author: typeof meta?.author === 'string' ? meta.author.slice(0, 80) : '',
     };
+    const { html, css } = cleanContributionMarkup(
+      files.get(`contributions/${slug}.html`) ?? '',
+      files.get(`contributions/${slug}.css`) ?? '',
+    );
     return {
       slug,
       createdAt,
       supersedes: meta?.supersedes,
-      html: files.get(`contributions/${slug}.html`) ?? '',
-      css: files.get(`contributions/${slug}.css`) ?? '',
+      html,
+      css,
     };
   });
   if (history) {
