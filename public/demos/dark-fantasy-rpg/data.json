@@ -17,16 +17,17 @@
         "chanson",
         "fredonne"
       ],
-      "sprite": "assets/lysandre.svg",
+      "sprite": "assets/lysandre.png",
       "treasure": {
         "id": "cle-aube",
         "name": "La clé magique",
         "kind": "key",
-        "sprite": "assets/cle-aube.svg",
+        "sprite": "assets/cle-aube.png",
         "description": "Ouvre une porte oubliée, une seule fois par aurore."
       },
       "personality": "Méfiant mais gentil, il garde le pont depuis des années et se sent seul. Il aime les chansons de voyage. Il respecte un visiteur patient qui prend le temps de lui parler, mais se braque si on le menace.",
-      "resistance": 56
+      "resistance": 56,
+      "greeting": "On ne passe pas le pont sans me dire ce qui nous amène."
     },
     {
       "id": "morwen",
@@ -44,16 +45,17 @@
         "salé",
         "salière"
       ],
-      "sprite": "assets/morwen.svg",
+      "sprite": "assets/morwen.png",
       "treasure": {
         "id": "coeur-ambre",
         "name": "Le cœur doré",
         "kind": "heart",
-        "sprite": "assets/coeur-ambre.svg",
+        "sprite": "assets/coeur-ambre.png",
         "description": "Conserve le souvenir d’un être cher dans sa lumière dorée."
       },
       "personality": "Douce avec les plantes, sèche avec ceux qui les abîment. Elle rêve de réparer son jardin. Une aide sincère ou une idée pour protéger ses fleurs peut gagner sa confiance. Elle déteste qu’on piétine ses semis.",
-      "resistance": 64
+      "resistance": 64,
+      "greeting": "Approche doucement : mes fleurs écoutent tout."
     },
     {
       "id": "osric",
@@ -72,16 +74,17 @@
         "parole",
         "jure"
       ],
-      "sprite": "assets/osric.svg",
+      "sprite": "assets/osric.png",
       "treasure": {
         "id": "couronne-vide",
         "name": "La couronne",
         "kind": "crown",
-        "sprite": "assets/couronne-vide.svg",
+        "sprite": "assets/couronne-vide.png",
         "description": "Celui qui la porte entend les conseils des souverains disparus."
       },
       "personality": "Poli, fier et un peu naïf. Il prend les serments au sérieux et aime les défis honnêtes. Il peut être convaincu par un engagement précis ou piégé par une promesse bien formulée. Il ne promet pas de donner sa couronne au premier venu.",
-      "resistance": 68
+      "resistance": 68,
+      "greeting": "Un pas de plus, et tu devras prouver ton courage."
     },
     {
       "id": "neris",
@@ -100,16 +103,17 @@
         "glace",
         "réfléch"
       ],
-      "sprite": "assets/neris.svg",
+      "sprite": "assets/neris.png",
       "treasure": {
         "id": "miroir-brume",
         "name": "Le miroir magique",
         "kind": "mirror",
-        "sprite": "assets/miroir-brume.svg",
+        "sprite": "assets/miroir-brume.png",
         "description": "Montre un chemin possible, jamais une certitude."
       },
       "personality": "Joueuse et bavarde, elle adore marchander et cache sa solitude derrière des blagues. Elle respecte les bonnes affaires et les ruses élégantes. Un miroir la rend honnête, mais ne la force pas à donner gratuitement son trésor.",
-      "resistance": 60
+      "resistance": 60,
+      "greeting": "Tout a un prix. Qu’as-tu à me proposer ?"
     },
     {
       "id": "tibor",
@@ -128,16 +132,17 @@
         "gourde",
         "source"
       ],
-      "sprite": "assets/tibor.svg",
+      "sprite": "assets/tibor.png",
       "treasure": {
         "id": "cloche-silence",
         "name": "La cloche du silence",
         "kind": "bell",
-        "sprite": "assets/cloche-silence.svg",
+        "sprite": "assets/cloche-silence.png",
         "description": "Accorde une minute de silence absolu à celui qui la fait tinter."
       },
       "personality": "Fatigué, grognon et très assoiffé. Il parle fort sans le vouloir. Il se détend quand on lui apporte de l’eau, qu’on l’écoute ou qu’on l’aide à retrouver le calme. Il a peur de faire du mal avec sa voix.",
-      "resistance": 52
+      "resistance": 52,
+      "greeting": "Parle bas… ma cloche n’aime pas être réveillée."
     },
     {
       "id": "vesper",
@@ -156,16 +161,17 @@
         "raconte",
         "il était"
       ],
-      "sprite": "assets/vesper.svg",
+      "sprite": "assets/vesper.png",
       "treasure": {
         "id": "livre-absents",
         "name": "Le livre oublié",
         "kind": "book",
-        "sprite": "assets/livre-absents.svg",
+        "sprite": "assets/livre-absents.png",
         "description": "Ses pages retrouvent le nom des choses que tout le monde a oubliées."
       },
       "personality": "Curieuse, attentive et un peu espiègle. Elle collectionne les histoires et s’intéresse sincèrement à celles du voyageur. Elle ne se laisse pas prendre par « je raconte une histoire » sans histoire réelle. Un récit original et continu l’absorbe.",
-      "resistance": 64
+      "resistance": 64,
+      "greeting": "Tu m’apportes une histoire que je ne connais pas ?"
     }
   ],
   "schemaVersion": 2

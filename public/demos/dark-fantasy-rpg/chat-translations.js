@@ -92,4 +92,95 @@ Connexion OpenRouter échouée. Reconnecte-toi ou utilise ta clé API.|OpenRoute
 Le codex est indisponible. Recharge la page.|The codex is unavailable. Reload the page.|El códice no está disponible. Recarga la página.|Der Kodex ist nicht verfügbar. Lade die Seite neu.|O códice está indisponível. Recarrega a página.|古文書を利用できない。ページを再読み込みしてね。
 Connecte OpenRouter ou saisis ta clé.|Connect OpenRouter or enter your key.|Conecta OpenRouter o introduce tu clave.|Verbinde OpenRouter oder gib deinen Schlüssel ein.|Liga OpenRouter ou introduz a tua chave.|OpenRouter に接続するかキーを入力してね。
 Utilise une clé API OpenRouter (sk-or-…).|Use an OpenRouter API key (sk-or-…).|Usa una clave API OpenRouter (sk-or-…).|Nutze einen OpenRouter-API-Schlüssel (sk-or-…).|Usa uma chave API OpenRouter (sk-or-…).|OpenRouter のAPIキー（sk-or-…）を使ってね。`.split('\n').map(row => row.split('|')),
+
+  ...[
+  [
+    "On ne passe pas le pont sans me dire ce qui nous amène.",
+    "Nobody crosses this bridge without telling me why.",
+    "Nadie cruza este puente sin decirme por qué.",
+    "Niemand überquert die Brücke, ohne mir zu sagen, warum.",
+    "Ninguém passa esta ponte sem me dizer porquê.",
+    "ここを渡るなら、まず用件を聞かせてくれ。"
+  ],
+  [
+    "Approche doucement : mes fleurs écoutent tout.",
+    "Come closer gently: my flowers hear everything.",
+    "Acércate despacio: mis flores lo oyen todo.",
+    "Komm vorsichtig näher: Meine Blumen hören alles.",
+    "Aproxima-te devagar: as minhas flores ouvem tudo.",
+    "そっと来て。花たちは何でも聞いているの。"
+  ],
+  [
+    "Un pas de plus, et tu devras prouver ton courage.",
+    "One more step, and you must prove your courage.",
+    "Un paso más y tendrás que demostrar tu valor.",
+    "Noch einen Schritt, und du musst deinen Mut beweisen.",
+    "Mais um passo e terás de provar a tua coragem.",
+    "あと一歩進むなら、勇気を見せてもらおう。"
+  ],
+  [
+    "Tout a un prix. Qu’as-tu à me proposer ?",
+    "Everything has a price. What can you offer me?",
+    "Todo tiene un precio. ¿Qué me ofreces?",
+    "Alles hat seinen Preis. Was bietest du mir an?",
+    "Tudo tem um preço. O que tens para me oferecer?",
+    "何にでも値段はある。何を差し出せる？"
+  ],
+  [
+    "Parle bas… ma cloche n’aime pas être réveillée.",
+    "Speak softly… my bell dislikes being woken.",
+    "Habla bajo… a mi campana no le gusta despertar.",
+    "Sprich leise… Meine Glocke wird nicht gern geweckt.",
+    "Fala baixo… o meu sino não gosta de ser acordado.",
+    "静かに…この鐘は起こされるのが嫌いなんだ。"
+  ],
+  [
+    "Tu m’apportes une histoire que je ne connais pas ?",
+    "Have you brought a story I do not know?",
+    "¿Me traes una historia que no conozca?",
+    "Bringst du mir eine Geschichte, die ich noch nicht kenne?",
+    "Trazes-me uma história que eu ainda não conheço?",
+    "まだ知らないお話を持ってきてくれたの？"
+  ],
+  [
+    "Les gardiens des reliques",
+    "The relic guardians",
+    "Los guardianes de las reliquias",
+    "Die Wächter der Relikte",
+    "Os guardiões das relíquias",
+    "遺物の番人たち"
+  ],
+  [
+    "À qui veux-tu parler ?",
+    "Who will you talk to?",
+    "¿Con quién quieres hablar?",
+    "Mit wem möchtest du sprechen?",
+    "Com quem queres falar?",
+    "誰と話す？"
+  ],
+  [
+    "Randomiser",
+    "Shuffle",
+    "Aleatorizar",
+    "Neu mischen",
+    "Sortear",
+    "シャッフル"
+  ],
+  [
+    "Trois rencontres",
+    "Three encounters",
+    "Tres encuentros",
+    "Drei Begegnungen",
+    "Três encontros",
+    "3人との出会い"
+  ],
+  [
+    "← Rencontres",
+    "← Encounters",
+    "← Encuentros",
+    "← Begegnungen",
+    "← Encontros",
+    "← 出会い"
+  ]
+],
 ];
