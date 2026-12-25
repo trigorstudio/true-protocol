@@ -40,7 +40,7 @@ test('all demos use uncached default-branch archives and the sandbox renders pub
         'contributions/petit-chat-caresse-7764.html': cat.html,
         'contributions/petit-chat-caresse-7764.css': cat.css,
         'contributions/petit-chat-caresse-7764.json': '{"cell":{"x":5,"y":2},"buildsOn":["balancoire-f928"],"createdAt":"2026-12-25"}',
-        'contributions/future.html': future.html,
+        'contributions/future.html': `<meta http-equiv="refresh" content="0">${future.html}`,
         'contributions/future.css': future.css,
       }),
     }));
@@ -79,6 +79,7 @@ test('all demos use uncached default-branch archives and the sandbox renders pub
       assert.ok(addedFrame?.srcdoc.includes(artwork.css));
       assert.equal(addedFrame.attrs.sandbox, '');
       assert.match(addedFrame.srcdoc, /default-src 'none'/);
+      assert.doesNotMatch(addedFrame.srcdoc, /http-equiv="refresh"|img-src data:/i);
     }
   }
   assert.equal(urls.length, 4);
@@ -106,8 +107,8 @@ test('a public repository without data.json serves only its active default-branc
     assert.equal(options.redirect, 'error');
     assert.equal(options.headers, undefined);
     return new Response(archive({
-      'contributions/cat.html': '<div>Cat</div>',
-      'contributions/cat.css': 'div{color:orange}',
+      'contributions/cat.html': '<div>Cat</div><form></form>',
+      'contributions/cat.css': 'div{background:url(blob:example)}',
       'contributions/hidden.html': '<div>Hidden</div>',
       'contributions/masquees.json': '["hidden"]',
       'unrelated.html': '<div>Not a contribution</div>',
@@ -122,7 +123,7 @@ test('a public repository without data.json serves only its active default-branc
   const response = await get('https://github.com/another/repo');
   assert.equal(response.headers.get('Access-Control-Allow-Origin'), '*');
   assert.equal(response.headers.get('Cache-Control'), 'no-store');
-  assert.deepEqual(await response.json(), { repo: 'another/repo', contributions: [{ slug: 'cat', html: '<div>Cat</div>', css: 'div{color:orange}' }] });
+  assert.deepEqual(await response.json(), { repo: 'another/repo', contributions: [{ slug: 'cat', html: '<div>Cat</div>', css: '' }] });
   assert.match(requests[0], /^https:\/\/codeload\.github\.com\/another\/repo\/tar\.gz\/HEAD\?fresh=\d+$/);
   assert.equal(requests.length, 1);
 });

@@ -3,7 +3,7 @@
 // n'importe quelle contribution. Aucun menu déroulant côté interface : la seule contrainte
 // est le catalogue fermé, et c'est le validateur qui la fait respecter.
 
-import { sansEspacesDeNoms, urlExterne } from './sandbox.js';
+import { cleanContributionMarkup } from './sandbox.js';
 import { formateDirectives, REGLE_UNIVERSELLE_BOUTON } from './directives.js';
 
 const CHAT = 'https://openrouter.ai/api/v1/chat/completions';
@@ -150,9 +150,10 @@ export function consigneFragment(directives = null) {
     'Réponds uniquement en JSON avec ces clés (buildsOn et supersedes sont optionnels, [] par défaut) :',
     '{"name": "nom court", "html": "<div class=...>…</div>", "css": "sélecteurs et animations", "buildsOn": ["slug-existant"], "supersedes": []}',
     'Règles :',
-    '- html : un seul élément racine, pas de <script>, pas d’attribut on*, pas d’URL http(s).',
+    '- html : un seul élément racine, uniquement des éléments de présentation HTML ou du SVG inline.',
+    '  Pas de scripts, de formulaires, de liens, de téléchargements ni d’images chargées par URL.',
     '- css : cible tes propres classes, animations @keyframes autorisées, pas de @import, ',
-    '  pas de @font-face ; url(data:…) est toléré pour un motif SVG inline, toute autre url() est refusée. Tu peux utiliser position:absolute et @keyframes ',
+    '  pas de @font-face, de données data: ou blob:, ni d’URL (sauf url(#id) pour du SVG inline). Tu peux utiliser position:absolute et @keyframes ',
     '  pour faire traverser la carte à ton élément.',
     '- Pour couvrir toute la carte : un élément racine en position:absolute; inset:0; ',
     '  width:100%; height:100%. N’utilise PAS 100vw ni 100vh : ces unités débordent la carte ',
@@ -236,30 +237,15 @@ export function valideFragment(brut, { slugsExistants = null } = {}) {
   if (html.length < 5) throw new Error('Le HTML est vide');
   if (css.length < 5) throw new Error('Le CSS est vide');
   if ((html + css).length > 20000) throw new Error('Contribution trop lourde');
-  // Le xmlns d'un SVG inline contient une URL par nature : ce n'est pas une ressource
-  // distante, on le retire avant de chercher des adresses.
-  const htmlTeste = sansEspacesDeNoms(html);
-  const cssTeste = sansEspacesDeNoms(css);
-  const interdits = [
-    [/<script/i, 'balise <script>'],
-    [/\son[a-z]+\s*=/i, 'gestionnaire on… ='],
-    [/https?:\/\//i, 'adresse http(s)'],
-
-    [/@import/i, '@import'],
-    [/javascript:/i, 'javascript:'],
-  ];
-  if (urlExterne(htmlTeste) || urlExterne(cssTeste)) {
-    throw new Error('Interdit dans une contribution : url() vers une ressource externe (url(data:…) est toléré)');
-  }
-  for (const [motif, quoi] of interdits) {
-    if (motif.test(htmlTeste) || motif.test(cssTeste)) throw new Error(`Interdit dans une contribution : ${quoi}`);
-  }
+  const cleaned = cleanContributionMarkup(html, css);
+  if (cleaned.violations.length) throw new Error(`Interdit dans une contribution : ${cleaned.violations[0]}`);
+  if (!cleaned.html.trim()) throw new Error('Le HTML est vide');
   const supersedes = normaliseListeSlugs(brut.supersedes, slugsExistants);
   const buildsOn = normaliseListeSlugs(brut.buildsOn, slugsExistants);
   for (const slug of supersedes) {
     if (!buildsOn.includes(slug)) buildsOn.push(slug);
   }
-  return { name, html, css, buildsOn, supersedes };
+  return { name, html: cleaned.html, css, buildsOn, supersedes };
 }
 
 // Modèle dédié au code : les modèles « raisonneurs » partent en boucle de réflexion sur une

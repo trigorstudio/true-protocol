@@ -645,6 +645,7 @@ test('the generic widget refreshes the sandboxed scene after a merge from its po
   assert.equal(scene.hidden, false);
   assert.equal(scene.children[0].attrs.sandbox, '');
   assert.match(scene.children[0].srcdoc, /default-src 'none'/);
+  assert.doesNotMatch(scene.children[0].srcdoc, /img-src data:/);
   assert.match(scene.children[0].srcdoc, /Cat 1/);
   button.click();
   const event = { origin: 'https://true.example', data: { type: 'true:merged' } };
@@ -886,6 +887,9 @@ test('le mode aperçu est décoché par défaut, mémorise le choix et isole l�
   const iframe = stage.children.find((child) => child.tag === 'iframe');
   assert.ok(iframe, 'une iframe d’aperçu doit être rendue');
   assert.equal(iframe.attributes.get('sandbox'), '');
+  assert.equal(iframe.attributes.get('referrerpolicy'), 'no-referrer');
+  assert.match(iframe.srcdoc, /form-action 'none'/);
+  assert.doesNotMatch(iframe.srcdoc, /img-src data:/);
   assert.match(iframe.srcdoc, /class="stars"/);
   assert.match(iframe.srcdoc, /\.contrib-scene-0 \.stars/);
   assert.match(iframe.srcdoc, /class="ciel"/);

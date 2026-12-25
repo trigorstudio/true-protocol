@@ -100,16 +100,20 @@ test('le contexte du projet est présenté comme des données, pas comme une con
   assert.match(envoi, /Intention du contributeur : une plage/);
 });
 
-test('url(data:…) est toléré, une ressource externe est refusée', async () => {
+test('les références SVG locales sont tolérées, les URI et ressources externes sont refusées', async () => {
   const { valideFragment } = await import('../src/generateur.js');
   const ok = valideFragment({
     name: 'vagues',
-    html: '<div class="v"></div>',
-    css: ".v{background:url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\"></svg>')}",
+    html: '<svg xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="mer"></linearGradient></defs><circle r="2"></circle></svg>',
+    css: '.v{fill:url(#mer)}',
   });
   assert.equal(ok.name, 'vagues');
   assert.deepEqual(ok.buildsOn, []);
   assert.deepEqual(ok.supersedes, []);
+  assert.throws(
+    () => valideFragment({ html: '<div></div>', css: ".v{background:url('data:image/png;base64,AAAA')}" }),
+    /URI interdit/,
+  );
   assert.throws(
     () => valideFragment({ name: 'x', html: '<div></div>', css: '.x{background:url(https://exemple.com/a.png)}' }),
     /ressource externe/,

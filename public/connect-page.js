@@ -693,7 +693,7 @@
     blocsHtml.push(`<div class="contrib contrib-nouvelle">${html || ''}</div>`);
 
     return '<!doctype html><html lang="fr"><head><meta charset="utf-8">'
-      + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:;">'
+      + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">'
       + '<style>*{box-sizing:border-box}html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#000;color:#e8eef4;font-family:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace}'
       + '#scène{position:relative;width:100%;height:100%;overflow:hidden}'
       + '#contributions{position:absolute;inset:0}</style>'
@@ -998,6 +998,7 @@
       iframe.className = 'preview-frame';
       iframe.title = 'Aperçu de la contribution';
       iframe.setAttribute('sandbox', '');
+      iframe.setAttribute('referrerpolicy', 'no-referrer');
       iframe.srcdoc = documentApercu(fichierHtml.content, fichierCss?.content || '', result.scene);
       stage.append(iframe);
       visuel = stage;

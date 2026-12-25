@@ -10,7 +10,7 @@ export const CAPABILITY_PATTERNS = [
   ['external-links', /api\s*\.\s*openLink|window\s*\.\s*open\s*\(|location\s*\.\s*href\s*=/]
 ];
 
-import { sansEspacesDeNoms, urlExterne } from './sandbox.js';
+import { cleanContributionMarkup, cssViolation } from './sandbox.js';
 
 export function languageOf(path) {
   if (/\.(mjs|cjs|js|jsx)$/i.test(path)) return 'javascript';
@@ -162,24 +162,8 @@ export function analyzeFile(file) {
   };
 
   if (language === 'css' || language === 'html') {
-    // Une contribution CSS/HTML peut dessiner, pas sortir du projet : on refuse tout ce qui
-    // produit une requête réseau, exécute du script ou charge une ressource distante.
-    const interdits = [
-
-      [/@import/i, 'external-links', 'Import de feuille externe (@import)'],
-      [/https?:\/\//i, 'network', 'Adresse http(s) dans le contenu'],
-      [/<script/i, 'dynamic-code', 'Balise script dans le HTML'],
-      [/\bon[a-z]+\s*=/i, 'dynamic-code', 'Gestionnaire d’événement inline (on…)'],
-      [/javascript:/i, 'dynamic-code', 'URI javascript:'],
-      [/expression\s*\(/i, 'dynamic-code', 'expression() CSS'],
-      [/@font-face/i, 'external-links', 'Police externe (@font-face)'],
-    ];
-    // un xmlns SVG est une URL par nature, pas une ressource distante
-    const contenuTeste = sansEspacesDeNoms(content);
-    if (urlExterne(contenuTeste)) addCapability('external-links', 'URL externe (url()) dans le CSS', 0, 'high');
-    for (const [motif, capacite, message] of interdits) {
-      if (motif.test(contenuTeste)) addCapability(capacite, message, 0, 'high');
-    }
+    const violation = language === 'css' ? cssViolation(content) : cleanContributionMarkup(content).violations[0];
+    if (violation) addCapability('external-links', violation, 0, 'high');
   }
 
   if (language === 'javascript' || language === 'typescript') {

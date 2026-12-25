@@ -636,6 +636,33 @@ test('api/work en mode preview audite avec true.md et renvoie la contribution sa
   assert.equal(appels.some((a) => a.url.includes('api.github.com') && a.method !== 'GET'), false);
 });
 
+test('api/work refuse les fichiers HTML/CSS non sûrs envoyés pour confirmation', async (t) => {
+  configureJeton(t, 'oui');
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(url, 'https://api.github.com/repos/trigorstudio/publictest_true/contents/true.md');
+    assert.equal(options.method ?? 'GET', 'GET');
+    return { ok: true, status: 200, text: async () => JSON.stringify({ type: 'file', sha: 'd'.repeat(40), content: TRUE_MD_TEST }) };
+  });
+  for (const [extension, content] of [
+    ['html', '<a download href="/document">Document</a>'],
+    ['css', 'div{background:url(blob:example)}'],
+  ]) {
+    const res = mockResponse();
+    await workHandler({
+      method: 'POST',
+      headers: { 'x-openrouter-key': 'test' },
+      body: {
+        projectId: 'publictest_true',
+        contribution: { cell: { x: 0, y: 0 }, files: [{ path: `contributions/art.${extension}`, content }] },
+        preview: false,
+      },
+    }, res);
+    assert.equal(res.statusCode, 400);
+    assert.equal(res.value.error, 'work-failed');
+    assert.equal(res.value.failClosed, true);
+  }
+});
+
 test('api/work confirme et publie une contribution issue d’un aperçu sans la régénérer', async (t) => {
   configureJeton(t, 'oui');
   const shaBase = 'b'.repeat(40);
