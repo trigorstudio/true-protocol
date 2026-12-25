@@ -148,6 +148,7 @@ test('le changement de langue applique les traductions, conserve le formatage et
   const expansion = node(expansionAttrs.match(/ data-i18n="([^"]+)"/)?.[1], [expansionText]);
   const translatableNodes = [title, setup, expansion].filter(element => element.dataset.i18n);
   const frame = node(null, [], { src: '/connect.html?demo=1', title: 'Aperçu', 'data-i18n-title': 'previewTitle' });
+  const cover = node(null, [], { alt: 'Un chat dans le jardin', 'data-i18n-alt': 'demoSandboxCover' });
   const widget = node(null);
   const doc = {
     getElementById: id => ({
@@ -156,7 +157,7 @@ test('le changement de langue applique les traductions, conserve le formatage et
     })[id],
     addEventListener,
     querySelector: selector => selector === '.widget-preview' ? frame : widget,
-    querySelectorAll: selector => ({ '[data-i18n]': translatableNodes, '[data-i18n-title]': [frame] })[selector] || [],
+    querySelectorAll: selector => ({ '[data-i18n]': translatableNodes, '[data-i18n-title]': [frame], '[data-i18n-alt]': [cover] })[selector] || [],
     documentElement: node(null),
   };
   const saved = new Map([['true-site-language', 'de']]);
@@ -175,6 +176,7 @@ test('le changement de langue applique les traductions, conserve le formatage et
   assert.equal(doc.documentElement.lang, 'en');
   assert.match(title.textContent, /Transparent Review User Evaluation/);
   assert.equal(frame.getAttribute('title'), 'Contribution window preview');
+  assert.equal(cover.getAttribute('alt'), translations.demoSandboxCover[0]);
   assert.equal(frame.getAttribute('src'), '/connect.html?demo=1&lang=en');
   assert.equal(widget.getAttribute('label'), 'Contribute with TRUE Protocol');
   assert.equal(saved.get('true-site-language'), 'en');
@@ -210,12 +212,14 @@ test('le changement de langue applique les traductions, conserve le formatage et
   options.fr.click();
   assert.equal(setup.textContent, 'Dans Only select repositories, cochez votre dépôt (ex. Preview Sandbox 2D).');
   assert.equal(frame.getAttribute('title'), 'Aperçu');
+  assert.equal(cover.getAttribute('alt'), 'Un chat dans le jardin');
   assert.equal(frame.getAttribute('src'), '/connect.html?demo=1');
   assert.equal(widget.getAttribute('label'), 'Contribuer avec TRUE Protocol');
   for (const lang of languages) {
     select.click();
     options[lang].click();
     assert.equal(doc.documentElement.lang, lang);
+    assert.equal(cover.getAttribute('alt'), translations.demoSandboxCover[languages.indexOf(lang) - 1] ?? 'Un chat dans le jardin');
     assert.equal(expansion.textContent, 'Transparent Review User Evaluation', lang);
   }
   themeToggle.click();
@@ -406,6 +410,9 @@ test('la galerie propose quatre démos statiques, leurs sources et les six langu
     const dir = new URL(`../public/demos/${slug}/`, import.meta.url);
     assert.ok(cards[index].includes(`href="/demos/${slug}/"`));
     assert.ok(cards[index].includes(`href="https://github.com/trigorstudio/true-preview-${slug}"`));
+    const cover = cards[index].match(/<img class="demo-cover" src="([^"]+)" width="800" height="450" alt="[^"]+" data-i18n-alt="\w+">/);
+    assert.equal(cover?.[1], `/demos/covers/${slug}.webp`);
+    assert.equal(readFileSync(new URL(`../public${cover[1]}`, import.meta.url)).toString('ascii', 8, 12), 'WEBP');
     const demo = readFileSync(new URL('index.html', dir), 'utf8');
     assert.ok(demo.includes(`<base href="/demos/${slug}/">`));
     assert.match(demo, /src="\/connect\.js"/);

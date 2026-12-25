@@ -88,7 +88,7 @@ export function initSiteLanguage(doc, browser) {
     original: Array.from(node.childNodes),
     slots: Array.from(node.children),
   }));
-  const attributes = Object.entries({ label: 'aria-label', title: 'title', placeholder: 'placeholder' })
+  const attributes = Object.entries({ label: 'aria-label', title: 'title', placeholder: 'placeholder', alt: 'alt' })
     .flatMap(([suffix, attr]) => Array.from(doc.querySelectorAll(`[data-i18n-${suffix}]`), node => ({
       node, attr, key: node.getAttribute(`data-i18n-${suffix}`), original: node.getAttribute(attr),
     })));
