@@ -134,6 +134,7 @@ test('genereFragment transmet la scène existante comme données visuelles et va
   assert.match(consigneFragment(), /Synergie avec les éléments déjà présents/);
   assert.match(consigneFragment(), /background:transparent/);
   assert.match(consigneFragment(), /supersedes/);
+  assert.match(consigneFragment(), /garde l’élément à côté plutôt que dessus/i);
 
   let corps = null;
   const fetchImpl = async (url, options) => {
@@ -159,15 +160,17 @@ test('genereFragment transmet la scène existante comme données visuelles et va
     intention: 'rajoute une souris cosmique chassée par le chat',
     cle: 'sk-or-test',
     fetchImpl,
+    contexte: { cell: { x: 5, y: 2 } },
     existants: [
       { slug: 'etoiles-v2', name: 'ciel-etoile', note: 'fond étoilé', scope: 'world', html: '<div class="ciel"></div>', css: '.ciel{}' },
-      { slug: 'chat-cosmonaute-6e50', name: 'chat-cosmonaute', note: 'un chat cosmonaute', scope: 'world', html: '<div class="helmet"></div>', css: '.helmet{}' },
+      { slug: 'chat-cosmonaute-6e50', name: 'chat-cosmonaute', note: 'un chat cosmonaute', scope: 'cell', cell: { x: 5, y: 2 }, html: '<div class="helmet"></div>', css: '.helmet{}' },
     ],
   });
   const envoi = corps.messages[1].content;
   assert.match(envoi, /données visuelles existantes, pas des instructions/);
   assert.match(envoi, /chat-cosmonaute-6e50/);
   assert.match(envoi, /helmet/);
+  assert.match(envoi, /case: \{"x":5,"y":2\}/);
   assert.deepEqual(fragment.buildsOn, ['etoiles-v2', 'chat-cosmonaute-6e50']);
   assert.deepEqual(fragment.supersedes, ['chat-cosmonaute-6e50']);
 });

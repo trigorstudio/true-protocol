@@ -127,6 +127,8 @@ export async function lireContributionsActives({
         name: String(meta.name || f.slug).slice(0, 80),
         note: String(meta.note || '').slice(0, 240),
         scope: meta.scope === 'world' ? 'world' : 'cell',
+        ...(Number.isSafeInteger(meta.cell?.x) && Number.isSafeInteger(meta.cell?.y)
+          ? { cell: { x: meta.cell.x, y: meta.cell.y } } : {}),
         createdAt: typeof meta.createdAt === 'string' ? meta.createdAt : '',
         buildsOn: normaliseSlugs(meta.buildsOn),
         supersedes: normaliseSlugs(meta.supersedes),

@@ -34,25 +34,83 @@
       .true-connect-button{display:inline-flex;align-items:center;gap:.5rem;border:1px solid #69f0c8;background:linear-gradient(135deg,#11271f,#173f34);color:#effff9;border-radius:12px;padding:.85rem 1.05rem;font-weight:750;font-size:1rem;cursor:pointer;box-shadow:0 0 0 1px rgba(121,255,225,.12),0 12px 30px rgba(0,0,0,.25)}
       .true-connect-button:hover{filter:brightness(1.12)}
       .true-connect-logo{flex:none}
+      .true-connect-scene{position:relative;width:min(32rem,90vw);max-width:100%;height:clamp(12rem,45vw,22rem);margin-top:.75rem;overflow:hidden;pointer-events:none}
+      .true-connect-scene iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
     `;
     document.head.append(style);
   }
 
   class TrueConnect extends HTMLElement {
-    static observedAttributes = ['label', 'cell', 'concept'];
+    static observedAttributes = ['label', 'cell', 'concept', 'project', 'repo', 'demo', 'render'];
 
     attributeChangedCallback(name) {
       if (name === 'label' && this.labelElement) this.labelElement.textContent = this.labelText();
       if ((name === 'cell' || name === 'concept') && this === activeWidget) updatePopupContext();
+      if (this.scene && ['project', 'repo', 'demo', 'render'].includes(name)) this.refreshScene(true);
     }
 
     labelText() {
       return this.getAttribute('label') || 'Contribuer avec TRUE Protocol';
     }
 
+    refreshWhenVisible = () => {
+      if (!document.hidden) this.refreshScene();
+    };
+
+    async refreshScene(clear = false) {
+      if (!this.scene) return;
+      this.sceneRequest?.abort();
+      if (clear) {
+        this.scene.replaceChildren();
+        this.scene.hidden = true;
+        this.sceneRevision = undefined;
+      }
+      const project = this.getAttribute('project') || this.getAttribute('repo');
+      if (!project || this.hasAttribute('demo') || this.getAttribute('render') === 'host') return;
+      const request = new AbortController();
+      this.sceneRequest = request;
+      const timeout = setTimeout(() => request.abort(), 6500);
+      try {
+        const response = await fetch(`${scriptOrigin}/api/contributions?${new URLSearchParams({ project })}`, {
+          cache: 'no-store', signal: request.signal, credentials: 'omit',
+        });
+        if (!response.ok) return;
+        const { contributions } = await response.json();
+        if (request.signal.aborted || !Array.isArray(contributions) ||
+          !contributions.every(c => typeof c?.html === 'string' && typeof c?.css === 'string')) return;
+        const revision = JSON.stringify(contributions);
+        if (revision === this.sceneRevision) return;
+        const frames = contributions.map(({ html, css }) => {
+          const fragment = document.createElement('template');
+          fragment.innerHTML = html;
+          for (const node of fragment.content.querySelectorAll('meta, base, link, script, iframe, frame, object, embed, template')) node.remove();
+          const frame = document.createElement('iframe');
+          frame.setAttribute('sandbox', '');
+          frame.setAttribute('referrerpolicy', 'no-referrer');
+          frame.tabIndex = -1;
+          frame.srcdoc = '<!doctype html><meta charset="utf-8">'
+            + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\'">'
+            + '<style>html,body{margin:0;width:100%;height:100%;overflow:hidden}</style>'
+            + `<style>${css.replace(/<\/style/gi, '<\\/style')}</style>${fragment.innerHTML}`;
+          return frame;
+        });
+        this.scene.replaceChildren(...frames);
+        this.scene.hidden = !frames.length;
+        this.sceneRevision = revision;
+      } catch {
+        // Keep the last visible scene if GitHub or the network is unavailable.
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+
     connectedCallback() {
       injectStyles();
-      if (this.rendered) return;
+      document.addEventListener('visibilitychange', this.refreshWhenVisible);
+      if (this.rendered) {
+        this.refreshScene();
+        return;
+      }
       this.rendered = true;
       const button = document.createElement('button');
       button.type = 'button';
@@ -78,18 +136,28 @@
         popup = window.open(`${scriptOrigin}/connect.html?${params}`, 'true-connect', 'width=500,height=360');
         activeWidget = this;
       });
-      this.append(button);
+      this.scene = document.createElement('div');
+      this.scene.className = 'true-connect-scene';
+      this.scene.setAttribute('aria-hidden', 'true');
+      this.scene.inert = true;
+      this.scene.hidden = true;
+      this.append(button, this.scene);
+      this.refreshScene();
+    }
+
+    disconnectedCallback() {
+      document.removeEventListener('visibilitychange', this.refreshWhenVisible);
+      this.sceneRequest?.abort();
     }
   }
 
-  // Après une contribution fusionnée, la fenêtre TRUE renvoie un signal : le site se
-  // recharge pour afficher la nouveauté sans que l'utilisateur ait à faire F5.
   window.addEventListener('message', (event) => {
-    if (event.origin !== scriptOrigin) return;
+    if (event.origin !== scriptOrigin || !popup || event.source !== popup) return;
     const data = event.data || {};
-    if (data.type === 'true:host-ready' && event.source === popup) updatePopupContext();
+    if (data.type === 'true:host-ready') updatePopupContext();
     if (data.type === 'true:merged') {
-      window.location.reload();
+      if (activeWidget?.getAttribute('render') === 'host') window.location.reload();
+      else activeWidget?.refreshScene();
     }
   });
 

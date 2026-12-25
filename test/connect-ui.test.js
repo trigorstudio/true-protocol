@@ -589,6 +589,58 @@ test('le bouton dit « Contribuer », pas « Connect »', () => {
   assert.equal(/Connect with TRUE protocol/.test(connectEmbed), false);
 });
 
+test('the generic widget refreshes the sandboxed scene after a merge from its popup only', async () => {
+  const make = (tag = '') => ({
+    tag, attrs: {}, children: [],
+    append(...nodes) { this.children.push(...nodes); },
+    replaceChildren(...nodes) { this.children = nodes; },
+    getAttribute(name) { return this.attrs[name] ?? null; },
+    hasAttribute(name) { return Object.hasOwn(this.attrs, name); },
+    setAttribute(name, value) { this.attrs[name] = value; },
+    addEventListener(name, fn) { this[name] = fn; },
+  });
+  const popup = {};
+  const location = { origin: 'https://host.example', reload: () => assert.fail('generic widget must not reload host') };
+  let widgetClass, receive, renders = 0;
+  const document = {
+    currentScript: { src: 'https://true.example/connect.js' },
+    head: make(), getElementById: () => null,
+    createElement(tag) { return { ...make(tag), ...(tag === 'template' && { content: { querySelectorAll: () => [] } }) }; },
+    createElementNS: (_, tag) => make(tag),
+    addEventListener() {},
+  };
+  runInNewContext(connectEmbed, {
+    document, window: { location, open: () => popup, addEventListener: (_, listener) => { receive = listener; } },
+    HTMLElement: class { constructor() { Object.assign(this, make()); } },
+    customElements: { get: () => null, define: (_, klass) => { widgetClass = klass; } },
+    URL, URLSearchParams, AbortController, setTimeout, clearTimeout,
+    fetch: async (url, options) => {
+      assert.equal(new URL(url).searchParams.get('project'), 'owner/repo');
+      assert.equal(options.cache, 'no-store');
+      renders += 1;
+      return Response.json({ contributions: [{ html: `<div>Cat ${renders}</div>`, css: 'div{color:orange}' }] });
+    },
+  });
+  const widget = new widgetClass();
+  widget.setAttribute('repo', 'owner/repo');
+  widget.connectedCallback();
+  await new Promise(setImmediate);
+  assert.equal(renders, 1);
+  const [button, scene] = widget.children;
+  assert.equal(scene.hidden, false);
+  assert.equal(scene.children[0].attrs.sandbox, '');
+  assert.match(scene.children[0].srcdoc, /default-src 'none'/);
+  assert.match(scene.children[0].srcdoc, /Cat 1/);
+  button.click();
+  const event = { origin: 'https://true.example', data: { type: 'true:merged' } };
+  receive({ ...event, source: {} });
+  assert.equal(renders, 1);
+  receive({ ...event, source: popup });
+  await new Promise(setImmediate);
+  assert.equal(renders, 2);
+  assert.match(scene.children[0].srcdoc, /Cat 2/);
+});
+
 test('la fenêtre reste concise et sans doublon', () => {
   assert.match(connectPageScript, /Construction et audit…/);
   assert.equal(/vérification TRUE puis pull request/.test(connectPageScript), false);

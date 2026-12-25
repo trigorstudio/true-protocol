@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { gzipSync } from 'node:zlib';
 import handler from '../api/demo-content.js';
+import contributionsHandler from '../api/contributions.js';
 import { loadDemoContent, renderContributions } from '../public/demos/live-content.js';
 
 const demos = ['sandbox-2d', 'dark-fantasy-rpg', 'psycho-mindmap', 'synth-lab'];
@@ -95,4 +96,33 @@ test('live errors and invalid data fall back to the bundled demo data', async ()
       url === './data.json' ? Response.json(data) : failure());
     assert.deepEqual(content, { data, contributions: [] });
   }
+});
+
+test('a public repository without data.json serves only its active default-branch scene', async t => {
+  const requests = [];
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    requests.push(url.href);
+    assert.equal(options.cache, 'no-store');
+    assert.equal(options.redirect, 'error');
+    assert.equal(options.headers, undefined);
+    return new Response(archive({
+      'contributions/cat.html': '<div>Cat</div>',
+      'contributions/cat.css': 'div{color:orange}',
+      'contributions/hidden.html': '<div>Hidden</div>',
+      'contributions/masquees.json': '["hidden"]',
+      'unrelated.html': '<div>Not a contribution</div>',
+    }));
+  });
+  const get = async project => {
+    const headers = new Headers();
+    const res = { setHeader: (key, value) => headers.set(key, value), end: body => new Response(body, { status: res.statusCode, headers }) };
+    return contributionsHandler({ method: 'GET', url: `/api/contributions?${new URLSearchParams({ project })}` }, res);
+  };
+  assert.equal((await get('https://example.com/another/repo')).status, 400);
+  const response = await get('https://github.com/another/repo');
+  assert.equal(response.headers.get('Access-Control-Allow-Origin'), '*');
+  assert.equal(response.headers.get('Cache-Control'), 'no-store');
+  assert.deepEqual(await response.json(), { repo: 'another/repo', contributions: [{ slug: 'cat', html: '<div>Cat</div>', css: 'div{color:orange}' }] });
+  assert.match(requests[0], /^https:\/\/codeload\.github\.com\/another\/repo\/tar\.gz\/HEAD\?fresh=\d+$/);
+  assert.equal(requests.length, 1);
 });
