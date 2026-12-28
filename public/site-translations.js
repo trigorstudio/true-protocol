@@ -40,7 +40,7 @@ export const translations = {
   demoRpgText: ['Will you win their treasure or their heart?', '¿Conseguirás su tesoro o su corazón?', 'Gewinnen Sie ihren Schatz oder ihr Herz?', 'Você vai conquistar o tesouro ou o coração deles?', '手に入れるのは宝物？それとも心？'],
   demoSynthText: ['What sound will you add to the studio?', '¿Qué sonido vas a añadir al estudio?', 'Welchen Klang fügen Sie dem Studio hinzu?', 'Que som você vai adicionar ao estúdio?', 'スタジオにどんな音を加えますか？'],
   demoCreatureText: ['What part will you graft onto this creature?', '¿Qué parte vas a injertar en esta criatura?', 'Welches Körperteil bekommt diese Kreatur von Ihnen?', 'Que parte você vai enxertar nesta criatura?', 'この生き物にどんなパーツを付けますか？'],
-  demoBuildingText: ['What will your window look like?', '¿Cómo será tu ventana?', 'Wie wird Ihr Fenster aussehen?', 'Como será a sua janela?', 'あなたの窓はどんな景色になりますか？'],
+  demoBuildingText: ['And you, what is your place like?', 'Y tú, ¿cómo es tu casa?', 'Und wie sieht es bei Ihnen aus?', 'E você, como é a sua casa?', 'あなたのおうちはどんな感じですか？'],
   demoExplainText: ['Can you explain it more simply?', '¿Sabrás explicarlo de forma más sencilla?', 'Können Sie es einfacher erklären?', 'Você consegue explicar de um jeito mais simples?', 'もっとわかりやすく説明できますか？'],
   demoDungeonText: ['What trap will you set for the next players?', '¿Qué trampa vas a tender a los próximos jugadores?', 'Welche Falle stellen Sie den nächsten Spielern?', 'Que armadilha você vai preparar para os próximos jogadores?', '次のプレイヤーにどんな罠を仕掛けますか？'],
   openDemo: ['Open demo', 'Abrir demo', 'Demo öffnen', 'Abrir demonstração', 'デモを開く'],
