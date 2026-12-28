@@ -62,6 +62,17 @@ function dress() {
   $('#character-sprite').innerHTML = figure(current, bathing);
   $('#love-state').textContent = seduced ? t('♥ Sous ton charme') : '';
 }
+function impact() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  $('#character-sprite').animate([
+    { transform: 'none' },
+    { transform: 'scale(1.16,.8)', offset: .16 },
+    { transform: 'scale(.9,1.13)', offset: .38 },
+    { transform: 'scale(1.06,.94)', offset: .6 },
+    { transform: 'scale(.98,1.03)', offset: .8 },
+    { transform: 'none' },
+  ], { duration: 750, easing: 'ease-out' });
+}
 const voteId = c => c.vote ?? `depart/${c.id}`;
 function renderRelic() {
   const won = inventory.has(current.treasure.id);
@@ -148,6 +159,7 @@ async function turn(text) {
     const next = resolveTurn(encounters[current.id], text, result, inventory.has(current.treasure.id), harem.has(current.id));
     encounters[current.id] = next.state; store('rpg.encounters.v2', encounters);
     $('#player-message').value = '';
+    if (next.hit) impact();
     story(text, true); story(next.reply, false, false, true);
     await typing.done;
     if (next.won) {

@@ -12,7 +12,7 @@ import { textesTraduits } from '../src/langues.js';
 import { fetchPublicArchive, demoContent } from './demo-content.js';
 import { installe, porteLibre, voisinsDeLEtage } from '../public/demos/immeuble/etages.js';
 import { cleanContributionMarkup, cssViolation, SON } from '../src/sandbox.js';
-import { decodePhoto, examineImage, genereImage, MODELE_IMAGE, reencodeImage, signatureValide, signeImage } from '../src/images.js';
+import { adaptePersonnage, decodePhoto, examineImage, genereImage, MODELE_IMAGE, reencodeImage, signatureValide, signeImage } from '../src/images.js';
 import { documentFragment } from '../src/frame.js';
 import { genereSalle, joueSalle, textesSalle } from '../src/verificateur.js';
 import { ouvreSalle, scelleSalle } from '../src/secret-salle.js';
@@ -353,6 +353,25 @@ export default async function handler(req, res) {
     const contexte = hostContext ? { ...hostContext, ...legacyContext, ...(cell && { cell: hostContext.cell }),
       ...(concept && { concept: hostContext.concept }), ...(anchor && { anchor }) } : legacyContext;
 
+    let amical = false;
+    if (directives.personnages) {
+      const precedents = Array.isArray(demande.previousContribution?.files) ? demande.previousContribution.files : [];
+      const dejaAmical = precedents.some(f => typeof f?.path === 'string' && f.path.startsWith('contributions/ami-'));
+      try {
+        const adapte = await adaptePersonnage({
+          intention: demande.intention, origine: demande.previousContribution?.manifest?.intention, cle, onCall: enregistreAppel('personnage'),
+        });
+        amical = dejaAmical || adapte.enfant;
+        if (amical && adapte.sexuel) {
+          return send(res, 200, { step: 'prompt-audit', decision: 'rejected', directivesSource: directives.source, trace,
+            message: 'Ce personnage est un enfant dans son histoire d’origine : la taverne n’en accepte pas de version sexualisée, même adulte. Demandez-le sans cet aspect, ou inventez un personnage adulte.' });
+        }
+        demande.intention = adapte.intention;
+      } catch {
+        return send(res, 400, { error: 'prompt-audit-failed', message: ECHEC_AUDIT, failClosed: true });
+      }
+    }
+
     // ÉTAPE 1 — audit du prompt seul contre les règles TRUE et le fichier true.md du projet,
     // avant d'écrire quoi que ce soit. Un refus ici arrête tout.
     try {
@@ -466,12 +485,14 @@ export default async function handler(req, res) {
             reference: precedenteSure ? imagePrecedente.content : photo,
             photo: Boolean(photo) && !precedenteSure,
             dePhoto,
+            amical,
             onCall: enregistreAppel('generation'),
           });
           const examen = await examineImage({
             image, intention: demande.intention, cle, directives,
             reinterpretee: reinterpretee || (Boolean(photo) && !directe),
             dePhoto,
+            amical,
             onCall: enregistreAppel('audit-image'),
           });
           if (!examen.approuve) {
@@ -516,7 +537,7 @@ export default async function handler(req, res) {
           }));
       }
       const suffixe = Math.random().toString(16).slice(2, 6);
-      const baseFinale = `contributions/${directives.personnages && dePhoto ? 'photo-' : ''}${(!directives.nomPseudo && slugifie(fragment.name)) || 'contribution'}-${suffixe}`;
+      const baseFinale = `contributions/${!directives.personnages ? '' : amical ? 'ami-' : dePhoto ? 'photo-' : ''}${(!directives.nomPseudo && slugifie(fragment.name)) || 'contribution'}-${suffixe}`;
       const meta = {
         name: fragment.name,
         createdAt: new Date().toISOString(),

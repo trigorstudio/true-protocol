@@ -123,3 +123,24 @@ test('DeepSeek répond sans raisonnement caché, les autres modèles gardent leu
   assert.deepEqual(await sent('deepseek/deepseek-v4.1-flash-1214'), { effort: 'none' });
   assert.equal(await sent('openai/gpt-4o-mini'), undefined);
 });
+
+test('la parodie d’un personnage enfant ne peut jamais être séduite', async () => {
+  const friend = { ...characters[0], friend: true }, state = { resistance: 50, turns: 0, history: [] };
+  const prompt = systemPrompt(friend, state, false);
+  assert.match(prompt, /Aucune romance/);
+  assert.doesNotMatch(prompt, /le joueur peut te séduire|humour grivois|salope/);
+  assert.match(systemPrompt(characters[0], state, false), /le joueur peut te séduire/);
+  const result = await requestTurn({ key: 'k', model: 'm', character: friend, state, text: 'Salut', fetchImpl: async () =>
+    ({ ok: true, json: async () => ({ choices: [{ message: { content: '{"reply":"a","yieldingReply":"b","effect":"none","charm":"strong"}' } }] }) }) });
+  assert.equal(result.charm, 'none');
+});
+
+test('seule une phrase nouvelle qui rapporte beaucoup déclenche l’impact', () => {
+  const state = restoreEncounter(characters[0]);
+  const hit = (effect, charm, ...done) => resolveTurn(state, 'une belle idée', { effect, charm, reply: 'a', yieldingReply: 'b' }, ...done).hit;
+  assert.equal(hit('strong', 'none'), true);
+  assert.equal(hit('none', 'strong'), true);
+  assert.equal(hit('small', 'small'), false);
+  assert.equal(hit('strong', 'none', true), false);
+  assert.equal(resolveTurn({ ...state, attempts: ['une belle idée'] }, 'une belle idée', { effect: 'strong', charm: 'strong', reply: 'a', yieldingReply: 'b' }).hit, false);
+});

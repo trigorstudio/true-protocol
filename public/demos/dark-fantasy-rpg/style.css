@@ -177,3 +177,10 @@
  .relic-vote{margin-top:6px;padding-top:6px;gap:6px;font-size:11px;line-height:1.25}
  [data-votes="open"] .treasure-preview:has(+ .relic-vote:not([hidden])) #treasure-state{display:none}
 }
+#character-sprite{transform-origin:50% 100%}
+@media(prefers-reduced-motion:no-preference){
+ .figure{transform-origin:50% 100%;animation:breathe 4.2s ease-in-out infinite}
+ .encounter-slot:nth-child(2) .figure,.companion:nth-child(3n+2) .figure{animation-delay:-1.4s;animation-duration:4.8s}
+ .encounter-slot:nth-child(3) .figure,.companion:nth-child(3n) .figure{animation-delay:-2.7s;animation-duration:3.8s}
+}
+@keyframes breathe{50%{transform:scale(1.006,1.016)}}
