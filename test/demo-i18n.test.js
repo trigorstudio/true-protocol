@@ -9,6 +9,8 @@ import synth from '../public/demos/synth-lab/translations.js';
 import creature from '../public/demos/creature/translations.js';
 import building from '../public/demos/immeuble/translations.js';
 import explain from '../public/demos/explique-autrement/translations.js';
+import { textesSalle } from '../src/verificateur.js';
+import dungeon from '../public/demos/donjon/translations.js';
 
 const demos = [
   ['sandbox-2d', garden, data => data.cells.flatMap(c => [c.name, c.story])],
@@ -20,6 +22,7 @@ const demos = [
   ['creature', creature, data => data.pieces.map(p => p.name)],
   ['immeuble', building, data => data.rooms.flatMap(r => [r.name, r.caption])],
   ['explique-autrement', explain, data => data.concepts.flatMap(c => [c.name, ...c.cards.map(card => card.text ?? card.caption)])],
+  ['donjon', dungeon, data => data.salles.flatMap(textesSalle)],
 ];
 
 for (const [demo, rows, content] of demos) {

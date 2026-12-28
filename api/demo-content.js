@@ -5,9 +5,10 @@ import { documentFragment } from '../src/frame.js';
 import { cleanContributionMarkup } from '../src/sandbox.js';
 import { parseDirectives } from '../src/directives.js';
 import { textesPublies } from '../src/langues.js';
+import { sallePubliee } from '../src/verificateur.js';
 import { fichePersonnage } from '../src/images.js';
 
-export const demos = new Set(['sandbox-2d', 'dark-fantasy-rpg', 'synth-lab', 'creature', 'immeuble', 'explique-autrement']);
+export const demos = new Set(['sandbox-2d', 'dark-fantasy-rpg', 'synth-lab', 'creature', 'immeuble', 'explique-autrement', 'donjon']);
 const maxArchive = 48 * 1024 * 1024;
 const maxFile = 256 * 1024;
 const fragment = /^contributions\/([-a-z0-9][a-z0-9,_-]*)\.(html|css|js|json|webp)$/;
@@ -70,6 +71,7 @@ export function publishedFragments(files, { history = false, repo = '' } = {}) {
       ...(/^[a-f0-9]{24}$/.test(meta?.resident) && { resident: meta.resident }),
       ...(Number.isSafeInteger(meta?.cell?.x) && Number.isSafeInteger(meta?.cell?.y) && { cell: { x: meta.cell.x, y: meta.cell.y } }),
       ...(typeof meta?.concept?.id === 'string' && { concept: { id: meta.concept.id, name: texte(meta.concept.name, 120) } }),
+      ...(meta?.salle && { salle: sallePubliee(meta.salle) }),
       ...(typeof meta?.anchor === 'string' && { anchor: meta.anchor.slice(0, 340) }),
       ...(image && meta?.personnage && { personnage: fichePersonnage(meta.personnage) }),
       html,

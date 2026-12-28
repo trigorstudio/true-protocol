@@ -13,6 +13,7 @@ const depart = {
   'synth-lab': data => data.instruments?.map(i => ({ id: i.id, name: i.name, source: i })),
   creature: data => data.pieces?.map(p => ({ id: p.id, name: p.name, source: p })),
   immeuble: data => data.rooms?.map(r => ({ id: `appart-${r.cell.x}-${r.cell.y}`, name: r.name, source: r })),
+  donjon: data => data.salles?.map(s => ({ id: s.id, name: s.nom, source: s })),
   'explique-autrement': data => data.concepts?.flatMap(c => c.cards.map(carte => ({
     id: idCarte(c, carte).slice('depart/'.length), name: carte.caption ?? carte.text, source: carte,
   }))),

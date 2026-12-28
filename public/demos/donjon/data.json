@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "salles": [
+    {
+      "id": "bombe",
+      "nom": "La bombe des nains",
+      "image": "assets/bombe.webp",
+      "bulles": [
+        "Une bombe naine ronronne au milieu de la crypte, et sa mèche brûle déjà.",
+        "Trois fils en sortent : un rouge, un bleu et un vert.",
+        "Sur la plaque, tu lis : « Le fil couleur de sang réveille le feu. »",
+        "Une autre main a gravé dessous : « Celui qui imite l’herbe est relié au premier. »",
+        "La mèche raccourcit, et il faut couper un seul fil."
+      ],
+      "choix": [
+        { "texte": "Couper le fil rouge", "suite": "Rouge comme le sang. Le feu se réveille, et la crypte s’éclaire une dernière fois." },
+        { "texte": "Couper le fil bleu", "suite": "La mèche siffle, tousse, puis s’éteint. Ni sang ni herbe : c’était le seul fil innocent." },
+        { "texte": "Couper le fil vert", "suite": "Le vert tire sur le rouge, et le rouge tire sur le feu. Les nains sont très fiers de leur travail." }
+      ],
+      "bonne": 1
+    },
+    {
+      "id": "sphinx",
+      "nom": "La statue du sphinx",
+      "image": "assets/sphinx.webp",
+      "bulles": [
+        "Un sphinx de pierre barre la porte, et ses yeux s’allument quand tu approches.",
+        "« Je ne mange que ceux qui répondent trop vite », dit-il.",
+        "« Plus on m’enlève de matière, plus je grandis. »",
+        "« On peut tomber en moi, mais personne ne peut me soulever. »",
+        "« Dis-moi qui je suis, et la porte s’ouvrira. »"
+      ],
+      "choix": [
+        { "texte": "« Tu es une montagne. »", "suite": "« Une montagne rétrécit quand on la creuse », soupire le sphinx. Il n’a pas menti sur son repas." },
+        { "texte": "« Tu es un trou. »", "suite": "Le sphinx ferme les yeux et la porte grince. Plus on creuse un trou, plus il est grand." },
+        { "texte": "« Tu es l’océan. »", "suite": "« On tombe dans l’océan, mais il baisse quand on lui prend de l’eau. » C’est la dernière chose que tu entends." }
+      ],
+      "bonne": 1
+    },
+    {
+      "id": "serpent",
+      "nom": "Le dieu serpent",
+      "image": "assets/serpent.webp",
+      "bulles": [
+        "Un serpent plus vieux que le donjon s’enroule autour de l’autel.",
+        "Des squelettes couverts de bijoux sont alignés devant lui, un sac d’or encore à la main.",
+        "D’autres squelettes ont la tête levée, comme s’ils l’avaient regardé en face.",
+        "Sur la fresque, un seul visiteur repart vivant : il s’incline, une coupe blanche à la main.",
+        "Le dieu ouvre un œil : « Alors, étranger, comment me salues-tu ? »"
+      ],
+      "choix": [
+        { "texte": "Lui offrir tout ton or", "suite": "« Encore de l’or », siffle-t-il. Tu rejoins la rangée des visiteurs généreux." },
+        { "texte": "Soutenir son regard sans trembler", "suite": "Ses yeux dorés sont magnifiques. Tu deviens un squelette à la tête levée." },
+        { "texte": "T’incliner et lui servir du lait", "suite": "Il boit, ravi, et déroule ses anneaux pour te laisser passer. La fresque disait vrai." }
+      ],
+      "bonne": 2
+    }
+  ]
+}

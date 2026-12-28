@@ -1,3 +1,5 @@
+import { valideSalle } from './donjon/salle.js';
+
 const records = (items, valid = () => true) =>
   Array.isArray(items) && items.every(item => item && typeof item === 'object' && valid(item));
 
@@ -7,6 +9,7 @@ const validData = {
   'synth-lab': data => data.instruments?.length > 0 && records(data.instruments, i => typeof i.id === 'string') && data.presets?.length > 0 && records(data.presets, p => typeof p.id === 'string'),
   creature: data => records(data.pieces, p => typeof p.id === 'string' && typeof p.anchor === 'string' && typeof p.svg === 'string'),
   immeuble: data => records(data.rooms, r => typeof r.image === 'string'),
+  donjon: data => data.salles?.length > 0 && records(data.salles, s => { try { return typeof s.id === 'string' && Boolean(valideSalle(s)); } catch { return false; } }),
   'explique-autrement': data => data.concepts?.length > 0 && records(data.concepts, c => typeof c.id === 'string' && records(c.cards)),
 };
 
@@ -19,9 +22,10 @@ function brouillon() {
     const limite = setTimeout(() => fin([]), 5000);
     function recu({ source, origin, data }) {
       if (source !== parent || origin !== location.origin || data?.type !== 'true:draft') return;
-      const { slug, name, anchor, cell, html, css, texts, textOnly, concept, image, document } = data.contribution ?? {};
+      const { slug, name, anchor, cell, html, css, texts, textOnly, concept, image, document, salle } = data.contribution ?? {};
       fin([{ slug: texte(slug, 160), name: texte(name, 80), html: texte(html, 262144), css: texte(css, 262144), createdAt: new Date().toISOString(),
         ...(typeof anchor === 'string' && { anchor }), ...(texts && typeof texts === 'object' && { texts, textOnly: textOnly === true }),
+        ...(salle && typeof salle === 'object' && { salle }),
         ...(typeof concept?.id === 'string' && { concept: { id: texte(concept.id, 80), name: texte(concept.name, 120) } }),
         ...(/^data:image\/webp;base64,[a-z0-9+/=]+$/i.test(image) && { image }), ...(typeof document === 'string' && { document, scripts: true }),
         ...(Number.isSafeInteger(cell?.x) && Number.isSafeInteger(cell?.y) && { cell: { x: cell.x, y: cell.y } }) }]);
