@@ -9,3 +9,5 @@ h1{margin:0;font-size:clamp(20px,3vw,32px)}
 #flat{padding:0;max-width:min(720px,calc(100vw - 24px));overflow:auto}#flat img{width:100%;display:block}#flat h2{margin:14px 18px 2px}#flat p{margin:0 18px 6px}#flat small{display:block;margin:0 18px 16px;color:var(--muted)}
 #flat form{position:absolute;top:8px;right:8px}#flat form .button{width:40px;padding:0;font-size:20px}
 @media(max-width:600px){.building{gap:8px;padding:8px}}
+
+#flat .votes{margin:0 18px 16px}#flat .votes:empty{display:none}

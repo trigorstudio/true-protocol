@@ -10,6 +10,7 @@ import installTrueMdHandler from '../api/install-true-md.js';
 import createProjectHandler from '../api/create-project.js';
 import simulateProjectHandler from '../api/simulate-project.js';
 import demoContentHandler from '../api/demo-content.js';
+import votesHandler from '../api/votes.js';
 import contributionsHandler from '../api/contributions.js';
 
 const root = new URL('../public', import.meta.url).pathname;
@@ -26,6 +27,10 @@ function bodyAdapter(req) {
 
 createServer(async (req, res) => {
   if (req.url?.split('?')[0] === '/api/demo-content') return demoContentHandler(req, res);
+  if (req.url?.split('?')[0] === '/api/votes' || /^\/github\/callback\?(?:.*&)?state=vote\./.test(req.url ?? '')) {
+    if (req.method === 'POST') req.body = await bodyAdapter(req);
+    return votesHandler(req, res);
+  }
   if (req.url?.split('?')[0] === '/api/contributions') return contributionsHandler(req, res);
   if (req.url?.split('?')[0] === '/api/create-project') {
     if (req.method === 'POST') req.body = await bodyAdapter(req);

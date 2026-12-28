@@ -2,6 +2,7 @@ import { $, esc, safeColor, loadData, readStore, store, contributionContext } fr
 import { Rack } from './rack.js';
 import { language } from '../navigation.js';
 import { translatePage, translator } from '../i18n.js';
+import { initVotes } from '../votes.js';
 import messages from './translations.js';
 
 const t = translator(messages);
@@ -80,4 +81,9 @@ try{
   rack=new Rack(data.instruments);presets();loadPreset(readStore('synth.session',null)||data.presets[0]);
   contributionContext('Créer un nouveau widget musical jouable pour SYNTH / LAB, pas seulement un preset. Ajouter son instrument à data.json et, si nécessaire, sa synthèse et ses contrôles dans app.js. Le widget doit apparaître uniquement dans le catalogue de sélection : le rack est vide à chaque ouverture, seuls les widgets choisis jouent. Garder chaque widget carré et responsive. Préserver le bouton officiel TRUE Protocol unique, Web Audio après interaction, le volume limité et le compresseur. Documenter supersedes/replacedBy pour tout remplacement.');
   $('#add-widget').disabled=false;
+  initVotes('synth-lab',{data,contributions:data.contributions},{t,open:({source},test)=>{
+    if(!source.kind)return false;
+    if(!test){rack.add(source.id);activeWidget=source.id;renderRack();}
+    return true;
+  }});
 }catch{$('#audio-status').textContent=t('Le studio est indisponible. Recharge la page.');}

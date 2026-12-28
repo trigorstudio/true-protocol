@@ -3,8 +3,9 @@ import { filtreContributionsActives } from '../src/scene.js';
 import { compareContributions } from '../src/lineage.js';
 import { documentFragment } from '../src/frame.js';
 import { cleanContributionMarkup } from '../src/sandbox.js';
+import { parseDirectives } from '../src/directives.js';
 
-const demos = new Set(['sandbox-2d', 'dark-fantasy-rpg', 'psycho-mindmap', 'synth-lab', 'creature', 'immeuble', 'explique-autrement']);
+export const demos = new Set(['sandbox-2d', 'dark-fantasy-rpg', 'psycho-mindmap', 'synth-lab', 'creature', 'immeuble', 'explique-autrement']);
 const maxArchive = 48 * 1024 * 1024;
 const maxFile = 256 * 1024;
 const fragment = /^contributions\/([-a-z0-9][a-z0-9,_-]*)\.(html|css|js|json|webp)$/;
@@ -21,7 +22,7 @@ export function contributionFiles(archive) {
     const start = offset + 512;
     if (!Number.isSafeInteger(size) || size < 0 || start + size > tar.length) throw Error('Invalid archive');
     const path = name.slice(name.indexOf('/') + 1);
-    if ((header[156] === 48 || header[156] === 0) && (path === 'data.json' || fragment.test(path))) {
+    if ((header[156] === 48 || header[156] === 0) && (path === 'data.json' || path === 'true.md' || fragment.test(path))) {
       if (size > maxFile) throw Error('Demo file too large');
       files.set(path, path.endsWith('.webp') ? '' : tar.toString('utf8', start, start + size));
     }
@@ -84,6 +85,10 @@ export function demoContent(archive, repo) {
   const data = JSON.parse(files.get('data.json'));
   if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error('Invalid demo data');
   return { data, contributions: publishedFragments(files, { repo }) };
+}
+
+export function projectRules(archive) {
+  try { return parseDirectives(contributionFiles(archive).get('true.md')); } catch { return null; }
 }
 
 export async function fetchPublicArchive(repo) {
