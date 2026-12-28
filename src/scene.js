@@ -91,7 +91,7 @@ export async function lireContributionsActives({
         aMasquees = true;
         continue;
       }
-      const m = /^(.+)\.(html|css|json)$/.exec(nom);
+      const m = /^(.+)\.(html|css|js|webp|json)$/.exec(nom);
       if (!m || m[1] === 'index') continue;
       const [, slug, ext] = m;
       const fiche = parSlug.get(slug) || { slug, html: false, css: false, json: false };

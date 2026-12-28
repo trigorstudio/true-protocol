@@ -1,8 +1,9 @@
 import { parseFragment, serialize, defaultTreeAdapter } from 'parse5';
+import { IMAGE_LOCALE } from './frame.js';
 
 const HTML = 'http://www.w3.org/1999/xhtml';
 const SVG = 'http://www.w3.org/2000/svg';
-const htmlTags = new Set('a abbr article aside b blockquote br caption code dd div dl dt em figcaption figure footer h1 h2 h3 h4 h5 h6 header hr i kbd li main mark ol p pre s section small span strong sub sup table tbody td th thead tr u ul'.split(' '));
+const htmlTags = new Set('a abbr article aside b blockquote br button canvas caption code dd div dl dt em figcaption figure footer h1 h2 h3 h4 h5 h6 header hr i img kbd li main mark ol p pre s section small span strong sub sup table tbody td th thead tr u ul'.split(' '));
 const svgTags = new Set('svg g defs title desc circle ellipse line path polygon polyline rect text tspan clipPath mask linearGradient radialGradient stop pattern symbol use'.split(' '));
 const attrs = new Set('id class role title lang dir'.split(' '));
 const svgAttrs = new Set('viewBox width height x y x1 x2 y1 y2 cx cy r rx ry fx fy d points transform fill fill-opacity fill-rule stroke stroke-width stroke-opacity stroke-dasharray stroke-linejoin stroke-linecap opacity clip-path clip-rule mask gradientUnits gradientTransform offset stop-color stop-opacity patternUnits patternTransform preserveAspectRatio text-anchor dominant-baseline font-size'.split(' '));
@@ -41,7 +42,9 @@ export function cleanContributionMarkup(html = '', css = '') {
         continue;
       }
       child.attrs = child.attrs.filter(({ name, value, namespace }) => {
-        const allowed = !namespace && (attrs.has(name) || /^(?:aria|data)-[a-z0-9_-]+$/.test(name)
+        const allowed = !namespace && (attrs.has(name)
+          || (tagName === 'img' && ((name === 'src' && value === IMAGE_LOCALE) || name === 'alt'))
+          || (tagName === 'canvas' && /^(?:width|height)$/.test(name) && /^\d{1,4}$/.test(value)) || /^(?:aria|data)-[a-z0-9_-]+$/.test(name)
           || (name === 'style' && !cssViolation(value))
           || (svg && (
             (tagName === 'use' && name === 'href' && localReference.test(value))

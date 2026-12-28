@@ -1,6 +1,7 @@
 window.TruePreviewTranslations = {
   en: {
-    nickname: 'Public nickname (optional)',
+    aiImage: 'AI image', photo: '+ Photo', photoPrivate: 'Sent to the AI, never published', photoPublic: 'Published as is', photoInvalid: 'This photo cannot be read.', photoNeeded: 'Add a photo: only its illustrated version will be published.', camera: 'Camera', cameraShoot: 'Take photo', cameraClose: 'Cancel', cameraDenied: 'Camera unavailable or blocked. Allow it in your browser, or use “+ Photo”.',
+    nickname: 'Public nickname (optional)', nicknamePlaceholder: 'Your nickname',
     hostConcept: 'Selected concept:',
     hostContext: 'Context from the project — read-only',
     confidence: "Confidence: {score} — standard threshold: {threshold}", noConfidence: "Confidence score unavailable.",
@@ -17,7 +18,8 @@ window.TruePreviewTranslations = {
     ideas: ['an open-world RPG map', 'a collaborative OSINT web app', 'a meta-analysis of breast cancer research', 'an open-source biodiversity atlas', 'a collaborative guide to digital law', 'a catalog of local public data'],
   },
   es: {
-    nickname: 'Alias público (opcional)',
+    aiImage: 'Imagen IA', photo: '+ Foto', photoPrivate: 'Se envía a la IA, nunca se publica', photoPublic: 'Se publica tal cual', photoInvalid: 'No se puede leer esta foto.', photoNeeded: 'Añade una foto: solo se publicará su versión ilustrada.', camera: 'Cámara', cameraShoot: 'Hacer la foto', cameraClose: 'Cancelar', cameraDenied: 'Cámara no disponible o bloqueada. Permítela en el navegador o usa «+ Foto».',
+    nickname: 'Alias público (opcional)', nicknamePlaceholder: 'Tu alias',
     hostConcept: 'Concepto seleccionado:',
     hostContext: 'Contexto del proyecto — solo lectura',
     confidence: "Confianza: {score} — umbral estándar: {threshold}", noConfidence: "Puntuación de confianza no disponible.",
@@ -34,7 +36,8 @@ window.TruePreviewTranslations = {
     ideas: ['un mapa para un juego de rol de mundo abierto', 'una aplicación web colaborativa de OSINT', 'un metaanálisis sobre el cáncer de mama', 'un atlas de biodiversidad de código abierto', 'una guía colaborativa de derecho digital', 'un catálogo de datos públicos locales'],
   },
   de: {
-    nickname: 'Öffentlicher Benutzername (optional)',
+    aiImage: 'KI-Bild', photo: '+ Foto', photoPrivate: 'Wird an die KI gesendet, nie veröffentlicht', photoPublic: 'Wird unverändert veröffentlicht', photoInvalid: 'Dieses Foto kann nicht gelesen werden.', photoNeeded: 'Füge ein Foto hinzu: Nur die illustrierte Version wird veröffentlicht.', camera: 'Kamera', cameraShoot: 'Foto aufnehmen', cameraClose: 'Abbrechen', cameraDenied: 'Kamera nicht verfügbar oder blockiert. Erlaube sie im Browser oder nutze „+ Foto“.',
+    nickname: 'Öffentlicher Benutzername (optional)', nicknamePlaceholder: 'Dein Benutzername',
     hostConcept: 'Ausgewählter Begriff:',
     hostContext: 'Projektkontext — schreibgeschützt',
     confidence: "Konfidenz: {score} — Standardschwelle: {threshold}", noConfidence: "Kein Konfidenzwert verfügbar.",
@@ -51,7 +54,8 @@ window.TruePreviewTranslations = {
     ideas: ['eine Karte für ein Open-World-Rollenspiel', 'eine gemeinsame OSINT-Webanwendung', 'eine Metaanalyse zur Brustkrebsforschung', 'ein quelloffener Atlas der Artenvielfalt', 'ein gemeinsamer Leitfaden zum Digitalrecht', 'ein Katalog lokaler öffentlicher Daten'],
   },
   pt: {
-    nickname: 'Apelido público (opcional)',
+    aiImage: 'Imagem IA', photo: '+ Foto', photoPrivate: 'Enviada à IA, nunca publicada', photoPublic: 'Publicada tal como está', photoInvalid: 'Não é possível ler esta foto.', photoNeeded: 'Adicione uma foto: só a versão ilustrada será publicada.', camera: 'Câmera', cameraShoot: 'Tirar a foto', cameraClose: 'Cancelar', cameraDenied: 'Câmera indisponível ou bloqueada. Permita no navegador ou use “+ Foto”.',
+    nickname: 'Apelido público (opcional)', nicknamePlaceholder: 'Seu apelido',
     hostConcept: 'Conceito selecionado:',
     hostContext: 'Contexto do projeto — só de leitura',
     confidence: "Confiança: {score} — limite padrão: {threshold}", noConfidence: "Pontuação de confiança indisponível.",
@@ -68,7 +72,8 @@ window.TruePreviewTranslations = {
     ideas: ['um mapa para um RPG de mundo aberto', 'um aplicativo web colaborativo de OSINT', 'uma metanálise de pesquisas sobre câncer de mama', 'um atlas de biodiversidade de código aberto', 'um guia colaborativo de direito digital', 'um catálogo de dados públicos locais'],
   },
   ja: {
-    nickname: '公開ニックネーム（任意）',
+    aiImage: 'AI画像', photo: '+ 写真', photoPrivate: 'AIに送信、公開はされません', photoPublic: 'そのまま公開されます', photoInvalid: 'この写真を読み込めません。', photoNeeded: '写真を追加してください。公開されるのはイラスト版だけです。', camera: 'カメラ', cameraShoot: '撮影する', cameraClose: 'キャンセル', cameraDenied: 'カメラを使用できません。ブラウザで許可するか「+ 写真」を使ってください。',
+    nickname: '公開ニックネーム（任意）', nicknamePlaceholder: 'あなたのニックネーム',
     hostConcept: '選択中の概念：',
     hostContext: 'プロジェクトからの情報（編集不可）',
     confidence: "信頼度：{score} — 標準しきい値：{threshold}", noConfidence: "信頼度スコアは取得できませんでした。",

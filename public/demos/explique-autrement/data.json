@@ -1,0 +1,59 @@
+{
+  "concepts": [
+    {
+      "id": "inflation",
+      "name": "Inflation",
+      "cards": [
+        {
+          "text": "Ton billet est un glaçon. Il n’a pas changé de poche, mais il a rétréci."
+        },
+        {
+          "image": "./assets/e1.webp",
+          "caption": "Le pain n’a pas grossi. Les pièces pèsent moins."
+        },
+        {
+          "text": "Tout le stade se lève pour mieux voir. Personne ne voit mieux, et tout le monde est debout."
+        }
+      ]
+    },
+    {
+      "id": "trou-noir",
+      "name": "Trou noir",
+      "cards": [
+        {
+          "image": "./assets/e2.webp",
+          "caption": "L’évier de l’univers : passé le bord, plus rien ne remonte."
+        },
+        {
+          "text": "Nage contre une rivière qui accélère. Il existe un endroit où elle coule plus vite que le meilleur nageur. Ici, le meilleur nageur, c’est la lumière."
+        }
+      ]
+    },
+    {
+      "id": "recursivite",
+      "name": "Récursivité",
+      "cards": [
+        {
+          "text": "Pour ranger la pile : range l’assiette du dessus, puis range la pile. Arrête quand il n’y a plus d’assiette."
+        },
+        {
+          "image": "./assets/e3.webp",
+          "caption": "Le dessin contient le dessin qui contient le dessin."
+        }
+      ]
+    },
+    {
+      "id": "photosynthese",
+      "name": "Photosynthèse",
+      "cards": [
+        {
+          "image": "./assets/e4.webp",
+          "caption": "Une cuisine qui marche au soleil et laisse la fenêtre ouverte."
+        },
+        {
+          "text": "Imagine un panneau solaire qui fabriquerait son propre goûter, et dont les miettes seraient l’air que tu respires."
+        }
+      ]
+    }
+  ]
+}
