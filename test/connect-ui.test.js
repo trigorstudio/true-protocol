@@ -64,7 +64,7 @@ test('la home expose l’installation et la présentation du protocole', () => {
   assert.match(home, /<true-connect demo="true"><\/true-connect>/);
   assert.match(home, /<div class="widget-trigger">\s*<div class="arrow-note">[^\n]*Ajoutez ce module à votre projet<\/span><\/div>\s*<true-connect demo="true"><\/true-connect>\s*<\/div>\s*<svg class="widget-preview-arrow"[^>]* aria-hidden="true">[\s\S]*?<\/svg>\s*<iframe class="widget-preview" src="\/connect\.html\?demo=1"[^>]* sandbox="allow-scripts" inert><\/iframe>/);
   assert.equal(/publictest_true/.test(home), false, 'la home ne doit pas exposer le dépôt de test dans le widget');
-  assert.match(home, /id="open-true-config"[^>]*>\s*<span class="site-brand-label"><img src="\/logo\.svg"[^>]*alt=""><span[^>]*>Installez TRUE Protocole sur votre projet<\/span><\/span>\s*<\/button>/);
+  assert.match(home, /id="open-true-config"[^>]*>\s*<span class="site-brand-label"><img src="\/logo\.svg"[^>]*alt=""><span[^>]*>Installez TRUE Protocole sur un projet déjà existant<\/span><\/span>\s*<\/button>/);
   assert.match(home, /<div class="footer-brand">\s*<strong class="site-brand-label"><img src="\/logo\.svg"[^>]*alt=""><span><span class="title-true">TRUE<\/span> protocol<\/span><\/strong>/);
   assert.match(home, /id="true-config-modal"/);
   assert.match(home, /github-icon/);
@@ -247,7 +247,7 @@ test('la home présente le fonctionnement avant le bouton de configuration', () 
   assert.match(page, /<\/iframe>\s*<\/div>\s*<p class="muted widget-explanation"[^>]*>Ce bouton ouvre une fenêtre TRUE Protocol[\s\S]*?<section class="pipeline-diagram" aria-labelledby="pipeline-title">\s*<h3 id="pipeline-title"[^>]*>TRUE Protocol ajoute 3 FILTRES de vérification<\/h3>\s*<pre>[\s\S]*?<\/pre>\s*<\/section>[\s\S]*?<button[^>]*id="open-true-config"/);
   assert.match(home, /<p class="muted widget-explanation"[^>]*>Ce bouton ouvre une fenêtre TRUE Protocol qui permettra à l'utilisateur de contribuer à votre projet avec son compte OpenRouter\.<\/p>/);
   assert.doesNotMatch(home, /Le site qui intègre le bouton TRUE Protocol n'a jamais accès aux clés OpenRouter des contributeurs\./);
-  assert.match(page, /respectent un code de conduite\.<\/p>\s*<div class="project-actions">\s*<button[^>]*id="open-true-config"/);
+  assert.match(page, /respectent un code de conduite\.<\/p>\s*<div class="project-actions">\s*<button[^>]*id="open-new-project"[\s\S]*?<img src="\/logo\.svg"[\s\S]*?<\/button>\s*<span class="project-or" data-i18n="projectOr">ou<\/span>\s*<button[^>]*id="open-true-config"/);
   assert.doesNotMatch(page, /id="snippet"|Activer TRUE sur votre projet/);
 });
 
