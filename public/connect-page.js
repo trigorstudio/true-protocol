@@ -561,14 +561,25 @@
   const LIBELLES_CONTEXTE = { x: 'x', y: 'y', z: 'z', name: 'nom', description: 'description', image: 'image' };
   let hostCell = null;
   let hostConcept = null;
+  let conceptDemande = null;
   let hostAnchor = '';
   let engagee = false;
   let previensHote = () => {};
 
   function contexteHote() {
     if (!hostCell && !hostConcept && !hostAnchor) return undefined;
-    return { ...(hostCell && { cell: hostCell }), ...(hostConcept && { concept: hostConcept }), ...(hostAnchor && { anchor: hostAnchor }) };
+    const concept = conceptDemande ?? hostConcept;
+    return { ...(hostCell && { cell: hostCell }), ...(concept && { concept }), ...(hostAnchor && { anchor: hostAnchor }) };
   }
+
+  function suisConceptDemande() {
+    if (apercuEnAttente) return;
+    const demande = hostConcept ? window.nouveauConcept?.(promptElement?.value) ?? null : null;
+    if (demande?.id === conceptDemande?.id && demande?.name === conceptDemande?.name) return;
+    conceptDemande = demande;
+    afficheContexte();
+  }
+  promptElement?.addEventListener('input', suisConceptDemande);
 
   function afficheContexte() {
     const zone = document.getElementById('ctx-zone');
@@ -590,7 +601,7 @@
       if (cell[cle] === null || cell[cle] === undefined || cell[cle] === '') continue;
       ajouteLigne(cle, String(cell[cle]));
     }
-    if (hostConcept) ajouteLigne('concept', hostConcept.name,
+    if (hostConcept) ajouteLigne('concept', (conceptDemande ?? hostConcept).name,
       languesApercu?.[langueConseils]?.hostConcept ?? 'Concept sélectionné :');
     if (hostAnchor) ajouteLigne('anchor', hostAnchor.replace(':', ' · ').replaceAll(',', ' + '), texteContribution('hostAnchor', 'Emplacement :'));
     for (const cle of Object.keys(contexte)) {
@@ -1418,6 +1429,7 @@
     demandes?.propose(false);
     workButton.disabled = true;
     const preview = apercuAvant;
+    suisConceptDemande();
     engage();
     setStatus('Construction et audit…', 'encours');
     try {
@@ -1617,6 +1629,8 @@
       hostConcept = concept;
       hostAnchor = anchor;
       effaceApercu();
+      conceptDemande = null;
+      suisConceptDemande();
       afficheContexte();
       afficheEtatCase();
       setStatus('');
