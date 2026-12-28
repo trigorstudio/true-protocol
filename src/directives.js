@@ -125,7 +125,7 @@ const cleDirective = ligne => {
 // « Texte dans les images » : non par défaut. « Prompt par défaut » : affiché dans le champ, et envoyé si le contributeur n'écrit rien.
 // « Nom des contributions : pseudo » : chaque ajout porte le pseudo du contributeur ou « Anonyme », jamais un nom inventé par l'IA.
 function parseMedias(lignes) {
-  const medias = { images: 'oui', sources: { fichier: true, camera: true, ia: true }, javascript: true, sons: true, apercu: true, votes: true, texteImages: false, nomPseudo: false, personnages: false, parEtage: false, promptDefaut: '' };
+  const medias = { images: 'oui', sources: { fichier: true, camera: true, ia: true }, javascript: true, sons: true, apercu: true, votes: true, texteImages: false, nomPseudo: false, personnages: false, parEtage: false, langues: [], promptDefaut: '' };
   for (const ligne of lignes) {
     const [cle, valeur] = cleDirective(ligne);
     if (cle === 'javascript') medias.javascript = parseBooleen(valeur) !== false;
@@ -134,6 +134,7 @@ function parseMedias(lignes) {
     if (cle === 'apercu avant ajout' || cle === 'apercu') medias.apercu = parseBooleen(valeur) !== false;
     if (cle === 'nom des contributions') medias.nomPseudo = /\bpseudo\b/.test(normaliseTexte(valeur));
     if (cle === 'une contribution par personne et par etage') medias.parEtage = /^oui\b/.test(normaliseTexte(valeur));
+    if (cle === 'langues des textes') medias.langues = [...new Set(valeur.toLowerCase().match(/\b[a-z]{2}\b/g) ?? [])].slice(0, 6);
     if (cle === 'contributions') medias.personnages = /\bpersonnages?\b/.test(normaliseTexte(valeur));
     if (cle === 'texte dans les images') medias.texteImages = parseBooleen(valeur) === true;
     if (cle === 'prompt par defaut') {

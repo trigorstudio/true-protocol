@@ -4,6 +4,7 @@
 // est le catalogue fermé, et c'est le validateur qui la fait respecter.
 
 import { cleanContributionMarkup, SON } from './sandbox.js';
+import { consigneLangues, sansEcriture, textesTraduits } from './langues.js';
 import { Script } from 'node:vm';
 import { analyzeFile } from './static.js';
 import { formateDirectives, REGLE_UNIVERSELLE_BOUTON } from './directives.js';
@@ -187,6 +188,11 @@ export function consigneFragment(directives = null) {
     '    et ne mets jamais un fond (étoiles, ciel…) dans supersedes sauf remplacement explicite.',
     '- 150 lignes maximum : reste bref, commentaires courts bienvenus. Au-delà de 400 ',
     '  lignes le contrôle automatique refuse la contribution.',
+    ...(directives?.langues?.length ? [
+      `- Ajoute la clé ${consigneLangues(directives.langues)} : l’explication, 240 signes maximum par langue, écrite naturellement dans chacune de ces langues, toutes obligatoires.`,
+      '- Ce texte est affiché par le projet à côté du dessin. html, css et js ne contiennent donc AUCUN texte visible : ni mot, ni lettre, ni chiffre, ni étiquette.',
+      '- Si la demande est une explication en texte seul, laisse html, css et js à "".',
+    ] : []),
     'Aucune autre clé, aucun texte autour du JSON.',
   ].join('\n');
   const blocDirectives = formateDirectives(directives);
@@ -238,8 +244,17 @@ function normaliseListeSlugs(valeur, autorises = null) {
   return resultat;
 }
 
-export function valideFragment(brut, { slugsExistants = null, javascript = true, sons = true } = {}) {
+export function valideFragment(brut, { slugsExistants = null, javascript = true, sons = true, langues = [] } = {}) {
   if (!brut || typeof brut !== 'object') throw new Error('Fragment invalide');
+  if (langues.length) {
+    const texts = textesTraduits(brut.texts, langues);
+    const base = { slugsExistants, javascript, sons };
+    if (!String(brut.html || '').trim()) {
+      const propre = texts[langues[0]].replace(/[&<>]/g, c => `&#${c.charCodeAt(0)};`);
+      return { ...valideFragment({ ...brut, js: '', html: `<p>${propre}</p>`, css: 'p{margin:0;padding:1em;font:600 24px/1.35 system-ui}' }, base), texts, textOnly: true };
+    }
+    return { ...valideFragment({ ...brut, ...sansEcriture({ html: String(brut.html), css: String(brut.css || '') }) }, base), texts };
+  }
   const html = String(brut.html || '').trim();
   const css = String(brut.css || '').trim();
   const js = String(brut.js || '').trim();
@@ -281,7 +296,7 @@ export async function genereFragment({ intention, cle, contexte = null, existant
   const systeme = consigneFragment(directives);
   const existantsTxt = formateExistants(existants);
   const actuelTxt = fragmentActuel && (fragmentActuel.html || fragmentActuel.css)
-    ? `Aperçu actuel à modifier (données de la version précédente — applique la modification demandée en gardant le reste cohérent) :\nNom : ${String(fragmentActuel.name || '').slice(0, 80)}\nHTML : ${String(fragmentActuel.html || '').slice(0, 8000)}\nCSS : ${String(fragmentActuel.css || '').slice(0, 8000)}\n${fragmentActuel.js ? `JS : ${String(fragmentActuel.js).slice(0, 8000)}\n` : ''}\n`
+    ? `Aperçu actuel à modifier (données de la version précédente — applique la modification demandée en gardant le reste cohérent) :\nNom : ${String(fragmentActuel.name || '').slice(0, 80)}\n${fragmentActuel.texts ? `Textes : ${JSON.stringify(fragmentActuel.texts).slice(0, 2200)}\n` : ''}HTML : ${String(fragmentActuel.html || '').slice(0, 8000)}\nCSS : ${String(fragmentActuel.css || '').slice(0, 8000)}\n${fragmentActuel.js ? `JS : ${String(fragmentActuel.js).slice(0, 8000)}\n` : ''}\n`
     : '';
   const libelleDemande = actuelTxt ? 'Modification demandée par le contributeur' : 'Intention du contributeur';
   const slugsExistants = Array.isArray(existants)
@@ -335,7 +350,7 @@ export async function genereFragment({ intention, cle, contexte = null, existant
       }
     }
     try {
-      return valideFragment(extraitJson(contenu), { slugsExistants, javascript: directives?.javascript !== false, sons: directives?.sons !== false });
+      return valideFragment(extraitJson(contenu), { slugsExistants, javascript: directives?.javascript !== false, sons: directives?.sons !== false, langues: directives?.langues ?? [] });
     } catch (error) {
       derniereErreur = error.message;
     }

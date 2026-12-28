@@ -4,6 +4,7 @@ import { compareContributions } from '../src/lineage.js';
 import { documentFragment } from '../src/frame.js';
 import { cleanContributionMarkup } from '../src/sandbox.js';
 import { parseDirectives } from '../src/directives.js';
+import { textesPublies } from '../src/langues.js';
 import { fichePersonnage } from '../src/images.js';
 
 export const demos = new Set(['sandbox-2d', 'dark-fantasy-rpg', 'synth-lab', 'creature', 'immeuble', 'explique-autrement']);
@@ -65,6 +66,7 @@ export function publishedFragments(files, { history = false, repo = '' } = {}) {
       name: texte(meta?.name, 80) || slug,
       author: texte(meta?.author, 80),
       caption: texte(meta?.caption, 160),
+      ...(meta?.texts && { texts: textesPublies(meta.texts), textOnly: meta.textOnly === true }),
       ...(/^[a-f0-9]{24}$/.test(meta?.resident) && { resident: meta.resident }),
       ...(Number.isSafeInteger(meta?.cell?.x) && Number.isSafeInteger(meta?.cell?.y) && { cell: { x: meta.cell.x, y: meta.cell.y } }),
       ...(typeof meta?.concept?.id === 'string' && { concept: { id: meta.concept.id, name: texte(meta.concept.name, 120) } }),

@@ -1,4 +1,7 @@
 export default [
+  ["Langue des cartes", "Card language", "Idioma de las tarjetas", "Sprache der Karten", "Idioma dos cartões", "カードの言語"],
+  ["Ajouter un concept", "Add a concept", "Añadir un concepto", "Begriff hinzufügen", "Adicionar um conceito", "概念を追加"],
+  ["Ajouter une explication", "Add an explanation", "Añadir una explicación", "Erklärung hinzufügen", "Adicionar uma explicação", "説明を追加"],
   ["Explique-le autrement", "Explain It Differently", "Explícalo de otra forma", "Erklär es anders", "Explique de outro jeito", "別の言い方で"],
   ["Autre concept…", "Another concept…", "Otro concepto…", "Anderer Begriff …", "Outro conceito…", "ほかの概念…"],
   ["Inflation", "Inflation", "Inflación", "Inflation", "Inflação", "インフレ"],
