@@ -1080,6 +1080,11 @@ pre { white-space: pre-wrap; background: #080c12; border-radius: 10px; padding: 
   color: #9aa7bd;
   line-height: 1.35;
 }
+.preview-host { height: min(56vh, 380px); background: none; }
+.preview-host iframe { display: block; width: 100%; height: 100%; border: 0; }
+.preview-or { color: #9aa7bd; font-size: .84rem; }
+.preview-actions > button { flex: 1; min-height: 42px; margin: 0; }
+.preview-zone > .cancel-button { display: block; margin: .5rem auto 0; border: 0; padding: .35rem .6rem; }
 .preview-actions {
   display: flex;
   align-items: center;
@@ -1109,13 +1114,9 @@ pre { white-space: pre-wrap; background: #080c12; border-radius: 10px; padding: 
 }
 .modify-button:hover { border-color: #79ffe1; color: #79ffe1; }
 .modify-button:disabled { opacity: .55; cursor: wait; }
-.preview-edit {
-  margin-top: .65rem;
-  display: flex;
-  flex-direction: column;
-  gap: .5rem;
-}
 .preview-edit-input {
+  box-sizing: border-box;
+  margin-top: .6rem;
   width: 100%;
   min-height: 58px;
   resize: vertical;
@@ -1234,6 +1235,12 @@ button.image-pick { color: inherit; background: none; font: inherit; }
 .camera { display: grid; gap: .5rem; margin-top: .5rem; font-size: 12px; }
 .camera[hidden] { display: none; }
 .camera video { display: block; width: 100%; aspect-ratio: 16/9; object-fit: contain; background: #000; border-radius: 8px; transform: scaleX(-1); }
+.camera-view { position: relative; }
+.camera-count { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.camera-count[hidden] { display: none; }
+.camera-count span { color: #fff; font-size: 7rem; font-weight: 800; line-height: 1; text-shadow: 0 0 24px #000, 0 2px 6px #000; animation: camera-count 1s ease-out both; }
+@keyframes camera-count { 0% { transform: scale(1.5); opacity: 0; } 20% { transform: none; opacity: 1; } 80% { opacity: 1; } 100% { transform: scale(.8); opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .camera-count span { animation: none; } }
 .camera-actions { display: flex; justify-content: space-between; }
 .camera-actions .camera-shoot { background: #79ffe1; border-color: #79ffe1; color: #06251f; font-weight: 700; }
 .camera-shoot:disabled { opacity: .5; cursor: wait; }

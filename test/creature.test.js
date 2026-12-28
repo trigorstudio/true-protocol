@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ajoute, copie, naissance, pavage, stable } from '../public/demos/creature/form.js';
+import { estTrou, immobile, reaction, vole } from '../public/demos/creature/play.js';
 
 const coupe = (a, b, c, d) => {
   const cote = (p, q, r) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
@@ -43,4 +44,32 @@ test('un maillon s’insère entre ses deux voisins, même si l’un a disparu',
   assert.equal(s.links.length, 11);
   assert.equal(s.cells.length, 4);
   assert.ok(s.cells.every(c => Number.isFinite(c.x + c.y)));
+});
+
+test('le même point choisi par deux personnes garde les deux ajouts entre les mêmes voisins', () => {
+  const s = naissance();
+  ajoute(s, { id: 'jambe', type: 'maillon', entre: ['m4', 'm5'] });
+  ajoute(s, { id: 'premier', type: 'maillon', entre: ['jambe', 'm5'] }); stable(s, 5);
+  ajoute(s, { id: 'second', type: 'maillon', entre: ['jambe', 'm5'] });
+  const ids = s.links.map(l => l.id), debut = ids.indexOf('jambe');
+  assert.deepEqual(ids.slice(debut, debut + 4), ['jambe', 'second', 'premier', 'm5']);
+});
+
+test('la créature lancée rebondit, reste dans l’écran et finit par s’arrêter droite', () => {
+  const corps = { x: 0, y: 0, vx: 2400, vy: -900, a: 0, va: 0 }, marges = { x0: -200, y0: -100, x1: 200, y1: 100 };
+  let chocs = 0, pas = 0;
+  while (!immobile(corps) && pas++ < 3000) {
+    if (vole(corps, marges, 1 / 60)) chocs++;
+    assert.ok(corps.x >= -200 && corps.x <= 200 && corps.y >= -100 && corps.y <= 100);
+  }
+  assert.ok(chocs > 1); assert.ok(immobile(corps));
+});
+
+test('chaque pièce a une réaction, et un trou est reconnu à son nom', () => {
+  assert.equal(reaction({ id: 'tentacule-c381', name: 'tentacule à ventouses' }), 'vibre');
+  assert.equal(reaction({ id: 'coeur', name: 'Un cœur de rechange' }), 'palpite');
+  assert.equal(reaction({ id: 'main', name: 'Une main' }), 'salue');
+  assert.equal(reaction({ id: 'x1', name: 'machin' }), reaction({ id: 'x1', name: 'machin' }));
+  assert.ok(estTrou({ id: 'trou-qui-souffle-5fb8', name: 'trou-qui-souffle' }));
+  assert.ok(!estTrou({ id: 'trousse-1a', name: 'trousse' }));
 });

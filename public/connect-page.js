@@ -340,6 +340,7 @@
   const camera = document.getElementById('camera');
   const cameraVideo = document.getElementById('camera-video');
   const cameraShoot = document.getElementById('camera-shoot');
+  const cameraCount = document.getElementById('camera-count');
   const cameraOpen = document.getElementById('camera-open');
   let cameraFlux = null;
   let cameraDemande = 0;
@@ -350,6 +351,8 @@
     cameraFlux = null;
     cameraVideo.srcObject = null;
     camera.hidden = true;
+    cameraCount.hidden = true;
+    cameraCount.replaceChildren();
     cameraOpen.hidden = !sources.camera;
   }
 
@@ -381,7 +384,17 @@
       cameraShoot.disabled = !cameraFlux;
       camera.scrollIntoView({ block: 'end' });
     });
-    cameraShoot.addEventListener('click', () => {
+    cameraShoot.addEventListener('click', async () => {
+      const demande = cameraDemande;
+      cameraShoot.disabled = true;
+      cameraCount.hidden = false;
+      for (const reste of [3, 2, 1]) {
+        const chiffre = document.createElement('span');
+        chiffre.textContent = String(reste);
+        cameraCount.replaceChildren(chiffre);
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        if (demande !== cameraDemande) return;
+      }
       reduitPhoto(cameraVideo, cameraVideo.videoWidth, cameraVideo.videoHeight);
       photoSource = 'camera';
       fermeCamera();
@@ -743,7 +756,16 @@
     } catch (error) { /* silencieux : le serveur vérifiera true.md à l'envoi */ }
   }
 
+  // Ces démos savent dessiner un ajout dans leur propre page : on le montre à sa vraie place.
+  const pageApercu = projet => {
+    const demo = /(?:^|\/)true-preview-(creature|sandbox-2d)$/.exec(projet)?.[1];
+    return demo && /(?:^|\/)trigorstudio\//.test(projet) ? `/demos/${demo}` : '';
+  };
+  let ecouteHote = null;
+
   function libereApercuUrl() {
+    if (ecouteHote) window.removeEventListener('message', ecouteHote);
+    ecouteHote = null;
     if (apercuUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
       URL.revokeObjectURL(apercuUrl);
     }
@@ -1150,7 +1172,25 @@
     entete.append(titre, meta);
 
     let visuel;
-    if (typeof result.document === 'string') {
+    const hote = pageApercu(projectId);
+    if (hote && fichierHtml) {
+      const stage = document.createElement('div');
+      stage.className = 'preview-stage preview-host';
+      const iframe = document.createElement('iframe');
+      iframe.title = 'Aperçu dans le projet';
+      ecouteHote = event => {
+        if (event.source !== iframe.contentWindow || event.origin !== window.location.origin || event.data?.type !== 'true:draft-ready') return;
+        const { cell, anchor } = contexteHote() ?? {};
+        iframe.contentWindow.postMessage({ type: 'true:draft', contribution: {
+          slug: fichierHtml.path.replace(/^contributions\/|\.html$/g, ''), name: contribution.manifest?.adds || '',
+          html: fichierHtml.content, css: fichierCss?.content || '', cell, anchor,
+        } }, window.location.origin);
+      };
+      window.addEventListener('message', ecouteHote);
+      iframe.src = `${hote}?apercu=1&lang=${encodeURIComponent(lang || 'fr')}`;
+      stage.append(iframe);
+      visuel = stage;
+    } else if (typeof result.document === 'string') {
       const stage = document.createElement('div');
       stage.className = 'preview-stage';
       const iframe = document.createElement('iframe');
@@ -1181,7 +1221,7 @@
 
     const note = document.createElement('p');
     note.className = 'preview-note';
-    note.textContent = 'Rien n’a encore été envoyé sur le site. Confirmez pour publier, modifiez l’aperçu ou annulez.';
+    note.textContent = 'Rien n’a encore été envoyé sur le site. Décrivez une modification, ou confirmez pour publier.';
 
     const actions = document.createElement('div');
     actions.className = 'preview-actions';
@@ -1191,12 +1231,6 @@
     confirmer.className = 'work-button';
     confirmer.textContent = 'Confirmer l’ajout';
     confirmer.addEventListener('click', confirmerApercu);
-
-    const modifier = document.createElement('button');
-    modifier.id = 'modify-preview';
-    modifier.type = 'button';
-    modifier.className = 'modify-button';
-    modifier.textContent = 'Modifier';
 
     const annuler = document.createElement('button');
     annuler.id = 'cancel-preview';
@@ -1209,29 +1243,23 @@
       promptElement.focus?.();
     });
 
-    const editBox = document.createElement('div');
-    editBox.id = 'preview-edit-box';
-    editBox.className = 'preview-edit';
-    editBox.hidden = true;
     const editInput = document.createElement('textarea');
     editInput.id = 'modify-prompt';
     editInput.className = 'preview-edit-input';
+    editInput.setAttribute('aria-label', 'Modification à apporter');
     editInput.placeholder = 'Décrivez la modification à apporter à cet aperçu…';
     const editApply = document.createElement('button');
     editApply.id = 'apply-modify';
     editApply.type = 'button';
-    editApply.className = 'work-button';
-    editApply.textContent = 'Appliquer la modification';
+    editApply.className = 'modify-button';
+    editApply.textContent = 'Modifier';
     editApply.addEventListener('click', () => modifierApercu(editInput.value));
-    editBox.append(editInput, editApply);
 
-    modifier.addEventListener('click', () => {
-      editBox.hidden = !editBox.hidden;
-      if (!editBox.hidden) editInput.focus?.();
-    });
-
-    actions.append(confirmer, modifier, annuler);
-    previewZone.replaceChildren(entete, visuel, note, actions, editBox);
+    const ou = document.createElement('span');
+    ou.className = 'preview-or';
+    ou.textContent = 'ou';
+    actions.append(editApply, ou, confirmer);
+    previewZone.replaceChildren(entete, visuel, note, editInput, actions, annuler);
     previewZone.hidden = false;
     previewZone.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
   }
@@ -1243,12 +1271,10 @@
     if (!modif) return setStatus('Décrivez d’abord la modification souhaitée.', 'error');
 
     const confirmerBtn = document.getElementById('confirm-work');
-    const modifierBtn = document.getElementById('modify-preview');
     const annulerBtn = document.getElementById('cancel-preview');
     const applyBtn = document.getElementById('apply-modify');
     workButton.disabled = true;
     if (confirmerBtn) confirmerBtn.disabled = true;
-    if (modifierBtn) modifierBtn.disabled = true;
     if (annulerBtn) annulerBtn.disabled = true;
     if (applyBtn) applyBtn.disabled = true;
     const contextVersion = hostContextVersion;
@@ -1290,11 +1316,9 @@
     } finally {
       workButton.disabled = false;
       const c = document.getElementById('confirm-work');
-      const m = document.getElementById('modify-preview');
       const a = document.getElementById('cancel-preview');
       const ap = document.getElementById('apply-modify');
       if (c) c.disabled = false;
-      if (m) m.disabled = false;
       if (a) a.disabled = false;
       if (ap) ap.disabled = false;
     }
@@ -1305,9 +1329,11 @@
     if (!openRouterKey) return setStatus('Ajoutez d’abord votre clé OpenRouter.', 'error');
     const confirmerBtn = document.getElementById('confirm-work');
     const annulerBtn = document.getElementById('cancel-preview');
+    const modifierBtn = document.getElementById('apply-modify');
     workButton.disabled = true;
     if (confirmerBtn) confirmerBtn.disabled = true;
     if (annulerBtn) annulerBtn.disabled = true;
+    if (modifierBtn) modifierBtn.disabled = true;
     setStatus('Validation finale et publication…');
     try {
       const response = await fetch('/api/work', {
@@ -1342,6 +1368,7 @@
     } finally {
       if (!publiee) workButton.disabled = false;
       if (confirmerBtn) confirmerBtn.disabled = false;
+      if (modifierBtn) modifierBtn.disabled = false;
       if (annulerBtn) annulerBtn.disabled = false;
       afficheEtatCase();
     }

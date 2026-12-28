@@ -1,6 +1,6 @@
 export default [
   ["La Créature", "The Creature", "La Criatura", "Die Kreatur", "A Criatura", "いきもの"],
-  ["Touche une jointure de la chaîne ou un point entre deux cases.", "Tap a joint in the chain or a point between two cells.", "Toca una unión de la cadena o un punto entre dos celdas.", "Tippe auf ein Kettengelenk oder einen Punkt zwischen zwei Zellen.", "Toque numa junção da corrente ou num ponto entre duas células.", "チェーンのつなぎ目か、マスの間の点をタップ。"],
+  ["Attrape-la et lance-la ! Pour ajouter une pièce, touche un point blanc.", "Grab it and throw it! To add a piece, tap a white dot.", "¡Agárrala y lánzala! Para añadir una pieza, toca un punto blanco.", "Pack sie und wirf sie! Um ein Teil hinzuzufügen, tippe auf einen weißen Punkt.", "Agarre-a e lance-a! Para adicionar uma peça, toque num ponto branco.", "つかんで投げてみよう！パーツを足すには白い点をタップ。"],
   ["Un nouveau maillon poussera ici.", "A new link will grow here.", "Aquí crecerá un nuevo eslabón.", "Hier wächst ein neues Kettenglied.", "Um novo elo vai crescer aqui.", "ここに新しいコマが生えます。"],
   ["Une nouvelle case poussera ici.", "A new cell will grow here.", "Aquí crecerá una nueva celda.", "Hier wächst eine neue Zelle.", "Uma nova célula vai crescer aqui.", "ここに新しいマスが生えます。"],
   ["Ajouter un maillon ici", "Add a link here", "Añadir un eslabón aquí", "Hier ein Kettenglied hinzufügen", "Adicionar um elo aqui", "ここにコマを追加"],

@@ -42,6 +42,10 @@ export function ajoute(s, { id, entre, type }) {
   }
   let voisins = s.cells.filter(c => entre.includes(c.id));
   const m = s.links.findIndex(l => entre.includes(l.id));
+  if (!voisins.length && m >= 0) {
+    const p = s.links[m], loin = c => (c.x - p.x) ** 2 + (c.y - p.y) ** 2;
+    voisins = [s.cells.reduce((a, c) => (loin(c) < loin(a) ? c : a))];
+  }
   if (!voisins.length) voisins = [s.cells[empreinte(id) % s.cells.length]];
   let x = voisins.reduce((t, c) => t + c.x, 0) / voisins.length + (voisins.length === 1 ? 20 : 0), y = voisins.reduce((t, c) => t + c.y, 0) / voisins.length;
   if (m >= 0) {
@@ -54,7 +58,7 @@ export function ajoute(s, { id, entre, type }) {
 export function stable(s, vite = 1) { while (s.age < PAS) pas(s, vite); return s; }
 
 const aire = P => { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p.x * q.y - q.x * p.y; } return a / 2; };
-function dedans(P, x, y) {
+export function dedans(P, x, y) {
   let c = false;
   for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
     const a = P[i], b = P[j];

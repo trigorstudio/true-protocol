@@ -2,12 +2,9 @@
 /* The map scales to the available height as well as the available width. */
 .demo-viewport .project-body.split{grid-template-columns:minmax(0,1fr) minmax(200px,26%);gap:12px;align-items:stretch}
 .demo-viewport .garden-panel{display:flex;flex-direction:column;min-height:0}
-.demo-viewport .garden-top{padding:8px 12px;justify-content:flex-end}
 .demo-viewport .garden-stage{flex:1;min-height:0;display:grid;place-items:center;container-type:size;background:#b7ce94}
 .demo-viewport .world{width:min(100cqw,calc(100cqh * 1.25));height:auto;max-height:100%;grid-template-rows:repeat(8,minmax(0,1fr));gap:2px;padding:6px}
 .demo-viewport .tile{aspect-ratio:auto;min-height:0}
-.demo-viewport .garden-controls{padding:8px;justify-content:center}
-.demo-viewport .dpad button{width:38px;height:36px}
 .demo-viewport .stack{display:block}
 .demo-viewport .stack>.panel{height:100%;display:flex;flex-direction:column}
 .demo-viewport .tile-details{flex:1;min-height:0;overflow:auto}
@@ -27,3 +24,4 @@
 }
 
 #tile-votes{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}#tile-votes:empty,html:not([data-votes=open]) #tile-votes{display:none}
+.apercu :is(.demo-back,.project-header,.split>:not(.garden-panel)){display:none}.apercu .demo-viewport .project-body.split{grid-template:minmax(0,1fr)/minmax(0,1fr);padding:8px}
