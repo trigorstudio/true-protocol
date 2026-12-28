@@ -126,8 +126,19 @@ const cleDirective = ligne => {
 // « Texte dans les images » : non par défaut. « Prompt par défaut » : affiché dans le champ, et envoyé si le contributeur n'écrit rien.
 // « Vérificateur : salle à énigme » : TRUE publie seulement une salle jouable qu'une autre IA sait résoudre.
 // « Nom des contributions : pseudo » : chaque ajout porte le pseudo du contributeur ou « Anonyme », jamais un nom inventé par l'IA.
+// « Langue du créateur » : les demandes envoyées depuis la fenêtre TRUE sont traduites dans cette langue. Français par défaut.
+const LANGUES_CREATEUR = {
+  fr: 'francais french', en: 'anglais english', es: 'espagnol spanish espanol', de: 'allemand german deutsch', pt: 'portugais portuguese portugues',
+  ja: 'japonais japanese', it: 'italien italian italiano', nl: 'neerlandais dutch nederlands', pl: 'polonais polish', ru: 'russe russian',
+  uk: 'ukrainien ukrainian', tr: 'turc turkish', ar: 'arabe arabic', zh: 'chinois chinese', ko: 'coreen korean', hi: 'hindi', sv: 'suedois swedish',
+};
+function codeLangue(valeur) {
+  const mot = normaliseTexte(valeur).match(/[a-z]+/)?.[0] ?? '';
+  return Object.keys(LANGUES_CREATEUR).find(code => code === mot || LANGUES_CREATEUR[code].split(' ').includes(mot)) ?? 'fr';
+}
+
 function parseMedias(lignes) {
-  const medias = { images: 'oui', sources: { fichier: true, camera: true, ia: true }, javascript: true, sons: true, apercu: true, votes: true, texteImages: false, survol: false, nomPseudo: false, personnages: false, parEtage: false, langues: [], verificateur: null, promptDefaut: '' };
+  const medias = { images: 'oui', sources: { fichier: true, camera: true, ia: true }, javascript: true, sons: true, apercu: true, votes: true, texteImages: false, survol: false, nomPseudo: false, personnages: false, parEtage: false, langues: [], langueCreateur: 'fr', verificateur: null, promptDefaut: '' };
   for (const ligne of lignes) {
     const [cle, valeur] = cleDirective(ligne);
     if (cle === 'javascript') medias.javascript = parseBooleen(valeur) !== false;
@@ -137,6 +148,7 @@ function parseMedias(lignes) {
     if (cle === 'reactions au survol') medias.survol = parseBooleen(valeur) === true;
     if (cle === 'nom des contributions') medias.nomPseudo = /\bpseudo\b/.test(normaliseTexte(valeur));
     if (cle === 'une contribution par personne et par etage') medias.parEtage = /^oui\b/.test(normaliseTexte(valeur));
+    if (cle === 'langue du createur') medias.langueCreateur = codeLangue(valeur);
     if (cle === 'langues des textes') medias.langues = [...new Set(valeur.toLowerCase().match(/\b[a-z]{2}\b/g) ?? [])].slice(0, 6);
     if (cle === 'verificateur' && parseBooleen(valeur) !== false) {
       if (!/\bsalles?\b/.test(normaliseTexte(valeur))) {

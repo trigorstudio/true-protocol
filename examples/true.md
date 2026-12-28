@@ -27,6 +27,7 @@ parodique ou d’arcade, sans réalisme, sang, gore ni peur, sauf interdiction e
 - **Sons** : oui
 - **Aperçu avant ajout** : oui
 - **Votes** : oui
+- **Langue du créateur** : français
 - **Texte dans les images** : non
 - **Prompt par défaut** : Une petite amélioration utile au projet
 - **Permissivité** : Strict
