@@ -104,7 +104,7 @@ function documentApercu(fichiers) {
     const cadre = html.replace('<figure>', '<figure class="relique">').replace(IMAGE_LOCALE, `data:image/webp;base64,${relique}`);
     return { document: documentFragment({
       html: lire('.html') + cadre,
-      css: `${lire('.css')}.relique{position:absolute;inset:auto 8px 8px auto;width:22%;height:auto;padding:6px;border-radius:12px;background:#141311d9}.relique img{display:block;height:auto}`,
+      css: `${lire('.css')}.relique{position:absolute;inset:8px auto auto 40%;width:20%;box-sizing:border-box;height:auto;padding:6px;border-radius:12px;background:#141311d9}.relique img{display:block;height:auto}`,
       image: `data:image/webp;base64,${image}`,
     }) };
   }
