@@ -63,6 +63,8 @@ export default async function handler(req, res) {
       personnages: directives.personnages,
       apercu: directives.apercu,
       promptDefaut: directives.promptDefaut,
+      exempleSuggestion: directives.exempleSuggestion,
+      langueCreateur: directives.langueCreateur,
       conseils: directives.conseils,
       drapeaux: DRAPEAUX_CONTENU.map((drapeau) => ({
         id: drapeau.id,

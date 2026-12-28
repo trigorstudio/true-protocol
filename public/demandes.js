@@ -5,7 +5,8 @@ window.TrueDemandes = (() => {
   const TEXTES = {
     contribuer: ['Contribuer', 'Contribute', 'Contribuir', 'Beitragen', 'Contribuir', '貢献する'],
     demander: ['Suggestion', 'Suggestion', 'Sugerencia', 'Vorschlag', 'Sugestão', '提案'],
-    aide: ['Pour ce que TRUE ne peut pas ajouter : une grille plus grande, un défilement, un réglage… Votre suggestion est traduite, publiée et ouverte aux votes. Le créateur du projet décide.', 'For what TRUE cannot add: a larger grid, scrolling, a setting… Your suggestion is translated, published and open to votes. The project creator decides.', 'Para lo que TRUE no puede añadir: una cuadrícula más grande, desplazamiento, un ajuste… Tu sugerencia se traduce, se publica y se puede votar. El creador del proyecto decide.', 'Für alles, was TRUE nicht hinzufügen kann: ein größeres Raster, Scrollen, eine Einstellung … Dein Vorschlag wird übersetzt, veröffentlicht und zur Abstimmung gestellt. Der Ersteller des Projekts entscheidet.', 'Para o que o TRUE não pode adicionar: uma grade maior, rolagem, um ajuste… Sua sugestão é traduzida, publicada e aberta a votos. O criador do projeto decide.', 'グリッドの拡大、スクロール、設定など、TRUEでは追加できないものを提案できます。提案は翻訳されて公開され、投票の対象になります。採用はプロジェクトの作成者が決めます。'],
+    aide: ['Une idée que TRUE ne peut pas ajouter lui-même ? Proposez-la au créateur du projet.', 'An idea TRUE cannot add by itself? Suggest it to the project creator.', '¿Una idea que TRUE no puede añadir por sí solo? Propónsela al creador del proyecto.', 'Eine Idee, die TRUE nicht selbst hinzufügen kann? Schlage sie dem Ersteller des Projekts vor.', 'Uma ideia que o TRUE não pode adicionar sozinho? Sugira ao criador do projeto.', 'TRUEだけでは追加できないアイデアがありますか？プロジェクトの作成者に提案しましょう。'],
+    exemple: ['Ex. :', 'E.g.', 'P. ej.:', 'Z. B.', 'Ex.:', '例：'],
     champ: ['Votre suggestion', 'Your suggestion', 'Tu sugerencia', 'Dein Vorschlag', 'Sua sugestão', 'あなたの提案'],
     preparer: ['Traduire et relire', 'Translate and review', 'Traducir y revisar', 'Übersetzen und prüfen', 'Traduzir e revisar', '翻訳して確認'],
     traduction: ['Vérification et traduction…', 'Checking and translating…', 'Verificando y traduciendo…', 'Wird geprüft und übersetzt …', 'Verificando e traduzindo…', '確認と翻訳中…'],
@@ -63,7 +64,7 @@ window.TrueDemandes = (() => {
     const cleVotes = `true.demandes.${repo.toLowerCase()}`;
     let mesVotes;
     try { mesVotes = new Set(JSON.parse(window.localStorage.getItem(cleVotes))); } catch { mesVotes = new Set(); }
-    let etat = null, brouillon = null, apresConnexion = null, placeholder = champ.placeholder;
+    let etat = null, brouillon = null, apresConnexion = null, placeholder = champ.placeholder, exemple = '';
 
     const creer = (balise, classe, texte) => {
       const noeud = document.createElement(balise);
@@ -242,6 +243,12 @@ window.TrueDemandes = (() => {
       } catch (resultat) { erreur(resultat); } finally { preparer.disabled = champ.readOnly = false; }
     }
 
+    function invite() {
+      const demander = document.body.dataset.onglet === 'demander';
+      champ.placeholder = !demander ? placeholder : exemple ? `${dit('exemple')} ${exemple}` : dit('champ');
+      champ.setAttribute('aria-label', demander ? dit('champ') : placeholder);
+    }
+
     function ouvre(nom) {
       const demander = nom === 'demander';
       if ((document.body.dataset.onglet === 'demander') === demander) return;
@@ -251,8 +258,7 @@ window.TrueDemandes = (() => {
         bouton.setAttribute('aria-selected', String(cleOnglet === nom));
         bouton.tabIndex = cleOnglet === nom ? 0 : -1;
       }
-      champ.placeholder = demander ? dit('champ') : placeholder;
-      champ.setAttribute('aria-label', champ.placeholder);
+      invite();
       zone.hidden = $('demande-aide').hidden = !demander;
       proposer.hidden = true;
       setStatus('');
@@ -278,7 +284,12 @@ window.TrueDemandes = (() => {
     proposer.textContent = dit('proposer');
     proposer.addEventListener('click', () => ouvre('demander'));
     onglets.hidden = false;
-    return { ouvre, propose: (visible) => { proposer.hidden = !visible; } };
+    return {
+      ouvre,
+      // Appelé quand true.md est lu, donc après que la fenêtre a pu changer le texte gris de l'onglet « Contribuer ».
+      exemple: (texte) => { exemple = texte || ''; if (champ.placeholder !== dit('champ')) placeholder = champ.placeholder; invite(); },
+      propose: (visible) => { proposer.hidden = !visible; },
+    };
   }
   return { demarre };
 })();

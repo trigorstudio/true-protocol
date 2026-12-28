@@ -135,6 +135,8 @@ fichier depuis le dépôt cible — jamais depuis le client ni ailleurs — pour
   filtre et traduit chaque suggestion avec la clé OpenRouter du visiteur, puis l’app TRUE ouvre une issue. Un 👍 vaut
   un vote. Une personne ayant le droit d’écriture sur le dépôt peut la marquer appliquée, retirée ou bannie. Une suggestion
   bannie disparaît de TRUE, mais son issue fermée reste visible sur GitHub. L’app doit avoir le droit **Issues** en écriture ;
+- l’**exemple de suggestion** (facultatif, 120 caractères), par exemple `Exemple de suggestion : agrandir la grille` : il s’affiche
+  en gris dans l’onglet « Suggestion », pour les visiteurs qui utilisent la langue du créateur ;
 - les **exemples jugés** (facultatif) : une section `## Exemples jugés par le créateur` avec des lignes `- Accepté : …` et
   `- Refusé : …`. Le bouton « Tester les règles » de la création de projet la remplit à partir des choix du créateur, et l’audit
   juge ensuite les demandes comparables de la même façon, sans déroger au PEGI ni aux règles de sécurité ;

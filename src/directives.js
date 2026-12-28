@@ -139,7 +139,7 @@ function codeLangue(valeur) {
 }
 
 function parseMedias(lignes) {
-  const medias = { images: 'oui', sources: { fichier: true, camera: true, ia: true }, javascript: true, sons: true, apercu: true, votes: true, texteImages: false, survol: false, nomPseudo: false, personnages: false, parEtage: false, langues: [], langueCreateur: 'fr', verificateur: null, promptDefaut: '' };
+  const medias = { images: 'oui', sources: { fichier: true, camera: true, ia: true }, javascript: true, sons: true, apercu: true, votes: true, texteImages: false, survol: false, nomPseudo: false, personnages: false, parEtage: false, langues: [], langueCreateur: 'fr', verificateur: null, promptDefaut: '', exempleSuggestion: '' };
   for (const ligne of lignes) {
     const [cle, valeur] = cleDirective(ligne);
     if (cle === 'javascript') medias.javascript = parseBooleen(valeur) !== false;
@@ -166,6 +166,7 @@ function parseMedias(lignes) {
       const prompt = valeur.replace(/^[\s«"“]+|[\s»"”]+$/g, '').replace(/\s+/g, ' ').slice(0, 200);
       medias.promptDefaut = prompt.length < 3 ? '' : prompt;
     }
+    if (cle === 'exemple de suggestion') medias.exempleSuggestion = valeur.replace(/^[\s«"“]+|[\s»"”]+$/g, '').replace(/\s+/g, ' ').slice(0, 120);
     if (cle !== 'images') continue;
     const n = normaliseTexte(valeur);
     const reinterpretees = /^reinterprete/.test(n);
