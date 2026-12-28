@@ -106,7 +106,9 @@ export function initSiteLanguage(doc, browser) {
     if (lang !== 'fr') params.set('lang', lang);
     if (theme === 'light') params.set('theme', theme);
     const src = `/connect.html?${params}`;
-    if (frame.getAttribute('src') !== src) frame.setAttribute('src', src);
+    for (const preview of [frame, doc.getElementById('new-project-window')]) {
+      if (preview && preview.getAttribute('src') !== src) preview.setAttribute('src', src);
+    }
     widget.setAttribute('data-theme', theme);
   }
   function applyTheme() {

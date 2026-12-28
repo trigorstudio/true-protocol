@@ -301,6 +301,7 @@
     document.getElementById('photo-pick').hidden = !sources.fichier && !photo;
     if (camera?.hidden) cameraOpen.hidden = !sources.camera;
     document.getElementById('image-label').textContent = texteContribution('aiImage', 'Image IA');
+    cameraOpen.textContent = texteContribution('camera', 'Caméra');
     document.getElementById('photo-label').textContent = photo ? '×' : texteContribution('photo', '+ Photo');
     document.getElementById('photo-note').textContent = !photo ? ''
       : modeImages === 'reinterpretees' || imageMode.checked
@@ -371,7 +372,6 @@
   }
 
   if (!estDemo && camera) {
-    cameraOpen.textContent = texteContribution('camera', 'Caméra');
     cameraShoot.textContent = texteContribution('cameraShoot', 'Prendre la photo');
     document.getElementById('camera-close').textContent = texteContribution('cameraClose', 'Annuler');
     cameraOpen.addEventListener('click', ouvreCamera);
@@ -737,20 +737,7 @@
       const r = await fetch(`/api/directives?project=${encodeURIComponent(projectId)}`);
       if (!r.ok) return;
       const d = await r.json().catch(() => null);
-      if (d?.images) {
-        modeImages = d.images;
-        sources = d.sources ?? {};
-        majImage();
-      }
-      if (d?.promptDefaut) {
-        promptDefaut = d.promptDefaut;
-        promptElement.placeholder = promptDefaut;
-      }
-      if (d?.apercu === false && previewModeInput) {
-        previewModeInput.checked = false;
-        previewModeInput.closest('label').hidden = true;
-        majModeApercu();
-      }
+      if (d?.images) appliqueFormats(d);
       if (d && (d.directivePrincipale || Number.isInteger(d.pegi))) afficheDirectives(d);
     } catch (error) { /* silencieux : le serveur vérifiera true.md à l'envoi */ }
   }
@@ -769,6 +756,18 @@
       previewZone.hidden = true;
       previewZone.replaceChildren();
     }
+  }
+
+  function appliqueFormats({ images, sources: permises, apercu, promptDefaut: prompt }) {
+    promptDefaut = prompt || '';
+    promptElement.placeholder = promptDefaut || locale?.prompt || 'Prompt du contributeur';
+    modeImages = images;
+    sources = permises ?? {};
+    majImage();
+    if (!previewModeInput) return;
+    if (apercu === false) previewModeInput.checked = false;
+    previewModeInput.closest('label').hidden = apercu === false;
+    majModeApercu();
   }
 
   function majModeApercu() {
@@ -1431,7 +1430,11 @@
     const notice = document.getElementById('demo-notice');
     notice.textContent = traduire('demoNotice', notice.textContent);
     notice.hidden = false;
-    for (const control of [promptElement, workButton, previewModeInput, historyToggle]) {
+    // Le formulaire de création montre en direct les champs que le futur projet autorise.
+    window.addEventListener?.('message', event => {
+      if (event.source === window.parent && event.data?.type === 'true:demo-formats') appliqueFormats(event.data.formats);
+    });
+    for (const control of [promptElement, workButton, previewModeInput, historyToggle, photoInput, imageMode, cameraOpen]) {
       if (control) control.disabled = true;
     }
     chargeDirectivesProjet().finally(afficherInterface);

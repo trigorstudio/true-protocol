@@ -247,7 +247,7 @@ test('la home présente le fonctionnement avant le bouton de configuration', () 
   assert.match(page, /<\/iframe>\s*<\/div>\s*<p class="muted widget-explanation"[^>]*>Ce bouton ouvre une fenêtre TRUE Protocol[\s\S]*?<section class="pipeline-diagram" aria-labelledby="pipeline-title">\s*<h3 id="pipeline-title"[^>]*>TRUE Protocol ajoute 3 FILTRES de vérification<\/h3>\s*<pre>[\s\S]*?<\/pre>\s*<\/section>[\s\S]*?<button[^>]*id="open-true-config"/);
   assert.match(home, /<p class="muted widget-explanation"[^>]*>Ce bouton ouvre une fenêtre TRUE Protocol qui permettra à l'utilisateur de contribuer à votre projet avec son compte OpenRouter\.<\/p>/);
   assert.doesNotMatch(home, /Le site qui intègre le bouton TRUE Protocol n'a jamais accès aux clés OpenRouter des contributeurs\./);
-  assert.match(page, /respectent un code de conduite\.<\/p>\s*<button[^>]*id="open-true-config"/);
+  assert.match(page, /respectent un code de conduite\.<\/p>\s*<div class="project-actions">\s*<button[^>]*id="open-true-config"/);
   assert.doesNotMatch(page, /id="snippet"|Activer TRUE sur votre projet/);
 });
 

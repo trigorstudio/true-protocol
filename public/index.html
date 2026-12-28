@@ -73,9 +73,14 @@
     <p class="muted pipeline-caption" data-i18n="failure">Si une des vérifications échoue ou que la production n'arrive pas à accomplir la tâche, <span class="pipeline-rejected" data-i18n="failureHighlight">la contribution est rejetée</span> et rien n'est publié.</p>
     <p class="muted" data-i18n="verification"><span class="pipeline-verification" data-i18n="verificationHighlight">TRUE vérifie la demande, la production et le résultat,</span> pour que les contributions respectent un code de conduite.</p>
 
-    <button class="configure-true-button" id="open-true-config" type="button">
-      <span class="site-brand-label"><img src="/logo.svg" width="22" height="22" alt=""><span data-i18n="installProject">Installez TRUE Protocole sur votre projet</span></span>
-    </button>
+    <div class="project-actions">
+      <button class="configure-true-button" id="open-true-config" type="button">
+        <span class="site-brand-label"><img src="/logo.svg" width="22" height="22" alt=""><span data-i18n="installProject">Installez TRUE Protocole sur votre projet</span></span>
+      </button>
+      <button class="configure-true-button" id="open-new-project" type="button" aria-haspopup="dialog">
+        <span class="site-brand-label"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 4v14M4 11h14"/></svg><span data-i18n="createProject">Créez votre projet TRUE Protocole</span></span>
+      </button>
+    </div>
   </section>
 </main>
 
@@ -127,6 +132,96 @@
         <button type="submit" class="button" data-i18n="installConfirm">Ajouter true.md</button>
       </form>
     </div>
+  </div>
+</dialog>
+
+<dialog class="true-config-modal" id="new-project-modal" aria-labelledby="new-project-title">
+  <div class="cfg-shell">
+    <div class="cfg-head">
+      <h2 id="new-project-title" data-i18n="createTitle">Créer un projet TRUE Protocole</h2>
+      <button class="cfg-close" id="close-new-project" type="button" data-i18n="close">Fermer</button>
+    </div>
+    <form class="cfg-body" id="new-project-form">
+      <div class="project-fields">
+      <label class="cfg-field">
+        <span data-i18n="projectName">Nom du projet</span>
+        <input id="new-project-name" type="text" maxlength="100" required autocomplete="off">
+      </label>
+      <label class="cfg-field">
+        <span data-i18n="projectNature">Nature du projet</span>
+        <input id="new-project-nature" type="text" maxlength="500" data-i18n-placeholder="projectNatureHint" placeholder="Ex. Un bac à sable pour tester des jeux 2D">
+      </label>
+      <label class="cfg-field">
+        <span data-i18n="projectPrompt">Prompt par défaut (facultatif)</span>
+        <input id="new-project-prompt" type="text" maxlength="200" data-i18n-placeholder="projectPromptHint" placeholder="Ex. Moi chez moi">
+      </label>
+      <label class="cfg-field">
+        <span data-i18n="projectVisibility">Visibilité</span>
+        <select id="new-project-visibility">
+          <option value="public" data-i18n="visibilityPublic">Public, avec une page web</option>
+          <option value="private" data-i18n="visibilityPrivate">Privé, sans page web</option>
+        </select>
+      </label>
+      <fieldset class="project-formats" id="new-project-formats">
+        <legend data-i18n="formatsTitle">Ce que les visiteurs peuvent ajouter</legend>
+        <div role="group" aria-labelledby="formats-images">
+          <strong id="formats-images" data-i18n="formatsImages">Images</strong>
+          <label><input type="checkbox" data-format="fichier" checked> <span data-i18n="formatFile">Fichier envoyé</span></label>
+          <label><input type="checkbox" data-format="camera" checked> <span data-i18n="formatCamera">Photo à la caméra</span></label>
+          <label><input type="checkbox" data-format="ia" checked> <span data-i18n="formatAi">Image créée par IA</span></label>
+          <label><input type="checkbox" data-format="reinterpretees"> <span data-i18n="formatRedrawn">Ne publier que la photo redessinée par IA</span></label>
+          <label><input type="checkbox" data-format="texte"> <span data-i18n="formatText">Texte dans les images IA</span></label>
+        </div>
+        <div role="group" aria-labelledby="formats-code">
+          <strong id="formats-code" data-i18n="formatsMore">Animations et envoi</strong>
+          <label><input type="checkbox" data-format="javascript" checked> <span data-i18n="formatJs">JavaScript</span></label>
+          <label><input type="checkbox" data-format="sons" checked> <span data-i18n="formatSounds">Sons produits en JavaScript</span></label>
+          <label><input type="checkbox" data-format="apercu" checked> <span data-i18n="formatPreview">Aperçu avant ajout</span></label>
+        </div>
+      </fieldset>
+      <p class="muted" data-i18n="simulateCost">L’IA imagine 3 ajouts de visiteurs, payés avec votre compte OpenRouter. Rien n’est créé sur GitHub avant votre accord.</p>
+      <button class="button" id="new-project-simulate" type="button" data-i18n="simulateRun">Voir 3 ajouts simulés</button>
+      <button class="button primary" id="new-project-submit" type="submit" hidden data-i18n="createSubmit">Créer sur GitHub</button>
+      <p class="muted" data-i18n="createPublic">Le dépôt sera créé sur votre compte avec son true.md. La page web contient déjà le bouton TRUE Protocol.</p>
+      <div id="new-project-status" aria-live="polite">
+        <p hidden data-state="describe" data-i18n="simulateDescribe">Donnez un nom et une description pour voir l’aperçu.</p>
+        <p hidden data-state="simulating" data-i18n="simulatePending">L’IA imagine l’ajout suivant…</p>
+        <p hidden data-state="simulated" data-i18n="simulateDone">Si le résultat vous plaît, créez le projet. Sinon, modifiez la description et relancez l’aperçu.</p>
+        <p hidden data-state="simulation-key" data-i18n="simulateKey">La connexion OpenRouter a échoué ou le crédit est insuffisant. Réessayez, ou créez le projet sans aperçu.</p>
+        <p hidden data-state="simulation-error" data-i18n="simulateError">L’aperçu n’a pas abouti. Réessayez, ou créez le projet sans aperçu.</p>
+        <p hidden data-state="pending" data-i18n="createPending">Création du dépôt…</p>
+        <p hidden data-state="install" data-i18n="createInstall">Dernière étape : installez TRUE sur votre compte GitHub, puis le dépôt sera créé.</p>
+        <p hidden data-state="created" data-i18n="createDone">Votre projet est créé.</p>
+        <p hidden data-state="online" data-i18n="createOnline">Votre projet est créé. Sa page sera en ligne dans quelques minutes.</p>
+        <p hidden data-state="manual" data-i18n="createManual">Votre projet et sa page sont créés. Pour la mettre en ligne, choisissez la branche « main » dans les réglages GitHub Pages, puis enregistrez.</p>
+        <p hidden data-state="no-page" data-i18n="createNoPage">Votre projet est créé, mais sa page n’a pas pu être ajoutée.</p>
+        <p hidden data-state="incomplete" data-i18n="createIncomplete">Le dépôt est créé, mais true.md n’a pas pu être ajouté. Utilisez « Installer » pour l’ajouter.</p>
+        <p hidden data-state="name" data-i18n="createName">Ce nom est déjà pris ou n’est pas valide. Choisissez-en un autre.</p>
+        <p hidden data-state="permission" data-i18n="createPermission">Acceptez le droit de créer des dépôts dans les réglages de TRUE sur GitHub, puis réessayez.</p>
+        <p hidden data-state="authorization" data-i18n="createAuthorization">Autorisation GitHub refusée ou expirée. Réessayez.</p>
+        <p hidden data-state="unavailable" data-i18n="createUnavailable">La création automatique n’est pas configurée.</p>
+        <p hidden data-state="error" data-i18n="createError">Le dépôt n’a pas pu être créé. Réessayez.</p>
+        <a class="button primary" id="new-project-page" hidden target="_blank" rel="noopener noreferrer" data-i18n="viewPage">Voir la page</a>
+        <a class="button primary" id="new-project-pages" hidden target="_blank" rel="noopener noreferrer" data-i18n="publishPage">Mettre en ligne</a>
+        <a id="new-project-result" hidden target="_blank" rel="noopener noreferrer" data-i18n="installView">Voir sur GitHub</a>
+        <a class="button primary" id="new-project-install" hidden href="https://github.com/apps/true-vibe-coding/installations/new" data-i18n="installApp">Installer sur GitHub</a>
+      </div>
+      </div>
+      <div class="project-preview">
+        <strong data-i18n="formatsWindow">La fenêtre que verront vos visiteurs</strong>
+        <iframe id="new-project-window" class="project-window" src="/connect.html?demo=1" title="Aperçu de la fenêtre de contribution" data-i18n-title="previewTitle" sandbox="allow-scripts" inert></iframe>
+      <section class="project-simulation" id="new-project-simulation" hidden>
+        <div class="simulation-steps" id="new-project-steps">
+          <button type="button" data-step="0" data-i18n="simulateStart">Départ</button>
+          <button type="button" data-step="1" data-i18n="simulateOne">1 ajout</button>
+          <button type="button" data-step="2" data-i18n="simulateTwo">2 ajouts</button>
+          <button type="button" data-step="3" data-i18n="simulateThree">3 ajouts</button>
+        </div>
+        <div class="simulation-scene" id="new-project-scene"></div>
+        <p class="muted" id="new-project-step-name"></p>
+      </section>
+      </div>
+    </form>
   </div>
 </dialog>
 
