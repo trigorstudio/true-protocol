@@ -94,3 +94,18 @@ test('Un personnage tiré d’une photo reste dans la romance légère ; tous ac
   for (const c of characters) { assert.match(c.greeting, /étranger|inconnu/i); assert.ok(c.strangers.length > 30); }
   assert.match(invented, /ÉTRANGER/); assert.match(invented, /JAMAIS la morale/);
 });
+
+test('les personnages répondent à la provocation, sans allusion sexuelle s’ils viennent d’une photo', () => {
+  const state = { resistance: 50, turns: 0 };
+  for (const c of characters) {
+    assert.ok(c.banter && c.insults.length >= 2, c.name);
+    const prompt = systemPrompt(c, state, false);
+    assert.ok(prompt.includes(c.banter) && prompt.includes(JSON.stringify(c.insults)));
+    assert.match(prompt, /ne te laisses JAMAIS faire/);
+  }
+  const { banter, insults, ...added } = characters[0];
+  assert.doesNotMatch(systemPrompt(added, state, false), /undefined|Exemples de ta répartie/);
+  const fromPhoto = systemPrompt({ ...added, photo: true }, state, false);
+  assert.match(fromPhoto, /sans allusion sexuelle/);
+  assert.doesNotMatch(fromPhoto, /humour grivois/);
+});
