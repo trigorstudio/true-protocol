@@ -1,0 +1,49 @@
+{
+  "organs": [
+    {
+      "name": "Une antenne qui capte les rumeurs",
+      "author": "Mina",
+      "cell": {
+        "x": 35,
+        "y": 15
+      },
+      "svg": "<path d=\"M55 100Q30 60 48 25\" fill=\"none\" stroke=\"#7a1f4b\" stroke-width=\"6\" stroke-linecap=\"round\"/><circle cx=\"48\" cy=\"18\" r=\"14\" fill=\"#3bb3a3\"/><path d=\"M24 8q-8 12 0 24M72 6q8 12 0 24\" fill=\"none\" stroke=\"#3bb3a3\" stroke-width=\"4\" stroke-linecap=\"round\"/>"
+    },
+    {
+      "name": "Un champignon qui rêve",
+      "author": "Oscar",
+      "cell": {
+        "x": 64,
+        "y": 14
+      },
+      "svg": "<path d=\"M40 98c4-22 2-32 0-44h22c-2 14-2 24 3 44z\" fill=\"#fff7e3\"/><path d=\"M12 56C12 20 88 20 90 56q-38 14-78 0z\" fill=\"#6a4c93\"/><g fill=\"#f7d47c\"><circle cx=\"34\" cy=\"42\" r=\"6\"/><circle cx=\"56\" cy=\"34\" r=\"7\"/><circle cx=\"74\" cy=\"47\" r=\"4\"/></g><path d=\"M42 72q4 4 8 0M54 72q4 4 8 0\" fill=\"none\" stroke=\"#2b1433\" stroke-width=\"3\" stroke-linecap=\"round\"/>"
+    },
+    {
+      "name": "Une aile trop petite",
+      "author": "Jun",
+      "cell": {
+        "x": 83,
+        "y": 42
+      },
+      "svg": "<path d=\"M4 70C20 20 60 0 96 12 84 22 88 32 76 38c4 8-4 16-14 18 0 10-10 14-20 14Q22 84 4 70z\" fill=\"#4d9de0\"/><path d=\"M18 62Q44 34 80 22M34 64q18-14 34-20\" fill=\"none\" stroke=\"#1d5f98\" stroke-width=\"4\" stroke-linecap=\"round\"/>"
+    },
+    {
+      "name": "Une poche pour les secrets",
+      "author": "Alba",
+      "cell": {
+        "x": 50,
+        "y": 73
+      },
+      "svg": "<path d=\"M10 30h80l-8 48q-32 22-64 0z\" fill=\"#3bb3a3\"/><path d=\"M10 30h80\" stroke=\"#1d6b62\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M36 30V10h26v20\" fill=\"#fff7e3\"/><path d=\"M36 10l13 11 13-11\" fill=\"none\" stroke=\"#7a1f4b\" stroke-width=\"3\"/><path d=\"M20 42l6 30M80 42l-6 30\" stroke=\"#1d6b62\" stroke-width=\"3\" stroke-dasharray=\"5 5\"/>"
+    },
+    {
+      "name": "Un troisième œil timide",
+      "author": "Noé",
+      "cell": {
+        "x": 50,
+        "y": 27
+      },
+      "svg": "<path d=\"M8 52Q50 8 92 52 50 92 8 52z\" fill=\"#fff7e3\"/><circle cx=\"50\" cy=\"51\" r=\"19\" fill=\"#6a4c93\"/><circle cx=\"50\" cy=\"51\" r=\"9\" fill=\"#2b1433\"/><path d=\"M8 52Q50 8 92 52 50 30 8 52z\" fill=\"#b23a50\"/>"
+    }
+  ]
+}

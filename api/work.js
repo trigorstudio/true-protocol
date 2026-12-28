@@ -9,6 +9,8 @@ import { chargeDirectives } from '../src/directives.js';
 import { cheminProtege, CODE_FICHIER_PROTEGE, MESSAGE_FICHIER_PROTEGE } from '../src/protection.js';
 import { contributorNickname, contributorLabel, stampFragmentAuthor } from '../src/contributor.js';
 import { cleanContributionMarkup, cssViolation } from '../src/sandbox.js';
+import { decodePhoto, examineImage, genereImage, MODELE_IMAGE, reencodeImage, signatureValide, signeImage } from '../src/images.js';
+import { documentFragment, IMAGE_LOCALE } from '../src/frame.js';
 
 function readBody(req) {
   if (req.body) return Promise.resolve(typeof req.body === 'string' ? JSON.parse(req.body) : req.body);
@@ -16,7 +18,7 @@ function readBody(req) {
     let data = '';
     req.on('data', (chunk) => {
       data += chunk;
-      if (data.length > 100000) reject(new Error('Requête trop grande'));
+      if (data.length > 4_400_000) reject(new Error('Requête trop grande'));
     });
     req.on('end', () => {
       try { resolve(data ? JSON.parse(data) : {}); } catch (error) { reject(error); }
@@ -42,6 +44,8 @@ function refusFichiers(fichiers, cheminPermis) {
   }
   return null;
 }
+
+const echappe = texte => texte.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 function erreursAuditPubliques(erreurs) {
   return erreurs.map(({ kind }) => ({
@@ -76,6 +80,16 @@ function motifRefus({ blockers, errors, issues, reviews }) {
   if (blockers.includes('witness-failed')) return 'La réponse du service d’audit n’a pas pu être vérifiée, réessayez.';
   if (blockers.some((blocage) => blocage.endsWith(':doubt'))) return 'L’audit n’a pas pu confirmer le respect des règles du projet.';
   return 'L’audit a conclu que la demande ne respecte pas les règles du projet.';
+}
+
+// Le JavaScript et les images s'affichent dans le même document isolé avant et après publication.
+function documentApercu(fichiers) {
+  const lire = extension => fichiers.find(file => file.path.endsWith(extension))?.content || '';
+  const js = lire('.js');
+  const image = lire('.webp');
+  return js || image
+    ? { document: documentFragment({ html: lire('.html'), css: lire('.css'), js, image: image && `data:image/webp;base64,${image}` }) }
+    : {};
 }
 
 // Nom de fichier lisible : minuscules, accents retirés, tirets.
@@ -242,6 +256,17 @@ export default async function handler(req, res) {
     });
   }
 
+  const imageDemandee = demande.image === true || demande.photo !== undefined;
+  let photo = null;
+  if (!contribution && projet.mode === 'fragment' && (imageDemandee || directives.images === 'reinterpretees')) {
+    if (directives.images === 'non') return send(res, 422, { error: 'images-refused', message: 'Ce projet n’accepte pas les images.' });
+    try {
+      if (demande.photo !== undefined) photo = await reencodeImage(decodePhoto(demande.photo));
+    } catch (error) {
+      return send(res, 400, { error: 'invalid-photo', message: error.message });
+    }
+  }
+
   if (!contribution && demande.intention) {
     const legacyContext = demande.context && typeof demande.context === 'object' && !Array.isArray(demande.context)
       ? demande.context : {};
@@ -322,6 +347,16 @@ export default async function handler(req, res) {
         garderComplet: estApercu,
       });
       let fragmentActuel = null;
+      let image = null;
+      const fichiersPrecedents = Array.isArray(demande.previousContribution?.files) ? demande.previousContribution.files : [];
+      const imagePrecedente = fichiersPrecedents.find(f => typeof f?.path === 'string' && f.path.endsWith('.webp') && typeof f.content === 'string');
+      const precedenteSure = imagePrecedente
+        && signatureValide(projet.repo, imagePrecedente.path, imagePrecedente.content, imagePrecedente.signature);
+      const enImage = imageDemandee || directives.images === 'reinterpretees' || Boolean(precedenteSure);
+      const reinterpretee = directives.images === 'reinterpretees';
+      if (reinterpretee && !photo && !precedenteSure) {
+        return send(res, 422, { error: 'photo-required', message: 'Ce projet part d’une photo : ajoutez-en une, seule sa version illustrée sera publiée.' });
+      }
       if (Array.isArray(demande.previousContribution?.files)) {
         const htmlPrev = demande.previousContribution.files.find((f) => typeof f?.path === 'string' && f.path.endsWith('.html'));
         const cssPrev = demande.previousContribution.files.find((f) => typeof f?.path === 'string' && f.path.endsWith('.css'));
@@ -330,12 +365,37 @@ export default async function handler(req, res) {
             name: demande.previousContribution.manifest?.adds || '',
             html: htmlPrev?.content || '',
             css: cssPrev?.content || '',
+            js: fichiersPrecedents.find((f) => typeof f?.path === 'string' && f.path.endsWith('.js'))?.content || '',
           };
         }
       }
       let fragment;
       try {
-        fragment = await genereFragment({
+        if (enImage) {
+          const directe = photo && demande.image !== true && !reinterpretee;
+          image = directe ? photo : await genereImage({
+            intention: demande.intention, cle, directives, contexte,
+            reference: precedenteSure ? imagePrecedente.content : photo,
+            photo: Boolean(photo) && !precedenteSure,
+            onCall: enregistreAppel('generation'),
+          });
+          const examen = await examineImage({
+            image, intention: demande.intention, cle, directives,
+            reinterpretee: Boolean(photo) && !directe,
+            onCall: enregistreAppel('audit-image'),
+          });
+          if (!examen.approuve) {
+            return send(res, 200, { step: 'image-audit', decision: 'rejected', directivesSource: directives.source, trace, message: examen.motif });
+          }
+          const name = examen.name || String(demande.intention).slice(0, 40);
+          fragment = {
+            name,
+            html: `<figure><img src="${IMAGE_LOCALE}" alt="${echappe(name)}"><figcaption>${echappe(examen.caption)}</figcaption></figure>`,
+            css: 'figure{margin:0;height:100%;position:relative}img{width:100%;height:100%;object-fit:cover}figcaption{position:absolute;inset:auto 0 0;padding:.5em;background:#000a;color:#fff;font:14px system-ui}',
+            caption: examen.caption,
+            supersedes: [],
+          };
+        } else fragment = await genereFragment({
           intention: demande.intention,
           cle,
           contexte,
@@ -368,6 +428,8 @@ export default async function handler(req, res) {
         name: fragment.name,
         createdAt: new Date().toISOString(),
         ...(contexte.cell ? { cell: contexte.cell } : {}),
+        ...(hostContext?.concept ? { concept: hostContext.concept } : {}),
+        ...(fragment.caption ? { caption: fragment.caption } : {}),
         scope: contexte.scope === 'world' ? 'world' : 'cell',
         author: 'contributeur-web',
         note: String(demande.intention).slice(0, 240),
@@ -377,6 +439,8 @@ export default async function handler(req, res) {
       const fichiers = [
         { path: `${baseFinale}.html`, content: `${fragment.html}\n` },
         { path: `${baseFinale}.css`, content: `${fragment.css}\n` },
+        ...(fragment.js ? [{ path: `${baseFinale}.js`, content: `${fragment.js}\n` }] : []),
+        ...(image ? [{ path: `${baseFinale}.webp`, content: image, signature: signeImage(projet.repo, `${baseFinale}.webp`, image) }] : []),
         { path: `${baseFinale}.json`, content: `${JSON.stringify(meta, null, 2)}\n` },
       ];
       contribution = {
@@ -388,8 +452,8 @@ export default async function handler(req, res) {
           adds: fragment.name,
           permissions: ['draw'],
           files: fichiers.map((f) => f.path),
-          texts: [fragment.name, meta.note],
-          model: 'deepseek/deepseek-v4.1-flash-1214',
+          texts: [fragment.name, meta.note, ...(fragment.caption ? [fragment.caption] : [])],
+          model: image ? MODELE_IMAGE : 'deepseek/deepseek-v4.1-flash-1214',
           intention: String(demande.intention).slice(0, 240),
           ...(fragment.buildsOn?.length ? { buildsOn: fragment.buildsOn } : {}),
           supersedes: fragment.supersedes,
@@ -455,6 +519,25 @@ export default async function handler(req, res) {
   try {
     const refus = refusFichiers(contribution.files, cheminPermis);
     if (refus) return send(res, 400, refus);
+    if (directives.javascript === false && contribution.files.some(file => file.path.endsWith('.js'))) {
+      throw Error('Ce projet n’accepte pas le JavaScript.');
+    }
+    const images = contribution.files.filter(file => file.path.endsWith('.webp'));
+    if (images.length > 1) throw Error('Une seule image par contribution.');
+    if (images.length && directives.images === 'non') throw Error('Ce projet n’accepte pas les images.');
+    for (const file of images) {
+      if (signatureValide(projet.repo, file.path, file.content, file.signature)) continue;
+      // Image absente de l'aperçu signé : elle est nettoyée puis examinée comme un envoi neuf.
+      if (!estApercu || !demande.intention) {
+        if (directives.images === 'reinterpretees') throw Error('Cette image ne vient pas d’un aperçu TRUE : recommencez depuis la photo.');
+        file.content = await reencodeImage(Buffer.from(file.content, 'base64'));
+        const examen = await examineImage({
+          image: file.content, intention: contribution.manifest?.intention || '', cle, directives,
+          onCall: enregistreAppel('audit-image'),
+        });
+        if (!examen.approuve) return send(res, 200, { step: 'image-audit', decision: 'rejected', trace, message: examen.motif });
+      }
+    }
     contribution = {
       ...contribution,
       files: contribution.files.map(file => {
@@ -507,6 +590,7 @@ export default async function handler(req, res) {
         contribution,
         scene: sceneApercu,
         cellule,
+        ...documentApercu(contribution.files),
         directivesSource: directives.source,
         trace,
         message: 'Aperçu prêt : vérifiez le rendu puis confirmez ou annulez l’ajout.',

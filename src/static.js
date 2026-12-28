@@ -2,12 +2,13 @@ const INVISIBLE_UNICODE = /[\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069
 const CONTROL_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/u;
 
 export const CAPABILITY_PATTERNS = [
-  ['network', /\bfetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon/],
+  ['network', /\bfetch\b|XMLHttpRequest|WebSocket|WebTransport|EventSource|sendBeacon|RTCPeerConnection|importScripts|\bWorker\b/],
   ['secrets', /\bprocess\s*\.\s*env\b|dotenv|secret\s*[:=]|api[_-]?key\s*[:=]/i],
   ['filesystem', /node:fs|from\s+['"]fs['"]|require\s*\(\s*['"]fs['"]/],
   ['storage', /localStorage|sessionStorage|indexedDB|document\s*\.\s*cookie/],
   ['dynamic-code', /\beval\s*\(|new\s+Function\s*\(|import\s*\(|setTimeout\s*\(\s*['"`]/],
-  ['external-links', /api\s*\.\s*openLink|window\s*\.\s*open\s*\(|location\s*\.\s*href\s*=/]
+  ['external-links', /api\s*\.\s*openLink|window\s*\.\s*open\s*\(|location\s*\.\s*href\s*=|postMessage|(?<![.\w])(?:parent|top|opener)\s*[.[]|(?:window|self|globalThis)\s*(?:\[|\.\s*(?:parent|top|opener|location)\b)|document\s*\.\s*location|(?<![.\w])location\b/],
+  ['endless-loop', /while\s*\(\s*(?:true|1)\s*\)|for\s*\([^;)]*;\s*;/]
 ];
 
 import { cleanContributionMarkup, cssViolation } from './sandbox.js';
@@ -19,6 +20,7 @@ export function languageOf(path) {
   if (/\.json$/i.test(path)) return 'json';
   if (/\.css$/i.test(path)) return 'css';
   if (/\.html?$/i.test(path)) return 'html';
+  if (/\.webp$/i.test(path)) return 'image';
   return 'text';
 }
 
@@ -134,6 +136,9 @@ export function analyzeFile(file) {
   const path = typeof file.path === 'string' && file.path ? file.path : 'unknown';
   const content = String(file.content ?? '');
   const language = languageOf(path);
+  if (language === 'image') {
+    return { path, language, lines: 0, bytes: Math.floor(content.length * 3 / 4), textBytes: 0, structure: '', texts: [], capabilities: [], issues: [] };
+  }
   const { structure, texts } = separateCodeAndText(content);
   const lines = content ? content.split('\n').length : 0;
   const issues = [];

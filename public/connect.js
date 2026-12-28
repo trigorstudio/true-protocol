@@ -158,7 +158,15 @@
           !contributions.every(c => typeof c?.html === 'string' && typeof c?.css === 'string')) return;
         const revision = JSON.stringify(contributions);
         if (revision === this.sceneRevision) return;
-        const frames = contributions.map(({ html, css }) => {
+        const frames = contributions.map(({ html, css, document: isolated, scripts }) => {
+          if (typeof isolated === 'string') {
+            const frame = document.createElement('iframe');
+            frame.setAttribute('sandbox', scripts ? 'allow-scripts' : '');
+            frame.setAttribute('referrerpolicy', 'no-referrer');
+            if (scripts) frame.style.pointerEvents = 'auto';
+            frame.srcdoc = isolated;
+            return frame;
+          }
           const fragment = document.createElement('template');
           fragment.innerHTML = html;
           for (const node of fragment.content.querySelectorAll('meta, base, link, script, iframe, frame, object, embed, form, template')) node.remove();
@@ -197,7 +205,7 @@
       this.labelElement = document.createElement('span');
       this.labelElement.textContent = this.labelText();
       button.append(createLogo(), this.labelElement);
-      button.addEventListener('click', () => {
+      this.open = ({ camera = false } = {}) => {
         const params = new URLSearchParams();
         const projet = this.getAttribute('project');
         const repo = this.getAttribute('repo');
@@ -212,9 +220,11 @@
         else if (repo) params.set('repo', repo);
         if (contexte) params.set('ctx', contexte);
         if (!demo) params.set('hostOrigin', window.location.origin);
-        popup = window.open(`${scriptOrigin}/connect.html?${params}`, 'true-connect', 'width=500,height=360');
+        if (camera && !demo) params.set('camera', '1');
+        popup = window.open(`${scriptOrigin}/connect.html?${params}`, 'true-connect', camera ? 'width=500,height=720' : 'width=500,height=360');
         activeWidget = this;
-      });
+      };
+      button.addEventListener('click', () => this.open());
       this.scene = document.createElement('div');
       this.scene.className = 'true-connect-scene';
       this.scene.setAttribute('aria-hidden', 'true');

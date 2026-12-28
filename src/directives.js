@@ -113,6 +113,24 @@ function parseFusionAuto(lignes) {
   return null;
 }
 
+const cleDirective = ligne => {
+  const propre = ligne.replace(/^\s*[-*•]\s*/, '').replace(/\*\*/g, '');
+  const sep = propre.indexOf(':');
+  return sep === -1 ? ['', ''] : [normaliseTexte(propre.slice(0, sep)), propre.slice(sep + 1)];
+};
+
+// Facultatif : « Images : oui | non | réinterprétées » et « JavaScript : oui | non ».
+function parseMedias(lignes) {
+  let images = 'oui';
+  let javascript = true;
+  for (const ligne of lignes) {
+    const [cle, valeur] = cleDirective(ligne);
+    if (cle === 'images') images = /^reinterprete/.test(normaliseTexte(valeur)) ? 'reinterpretees' : parseBooleen(valeur) === false ? 'non' : 'oui';
+    if (cle === 'javascript') javascript = parseBooleen(valeur) !== false;
+  }
+  return { images, javascript };
+}
+
 function parseClassification(lignes) {
   let pegi = null;
   let permissivite = 'strict';
@@ -249,6 +267,7 @@ export function parseDirectives(markdown) {
     pegi,
     permissivite,
     fusionAuto,
+    ...parseMedias(lignes),
     drapeaux,
     primordiales,
     secondaires,

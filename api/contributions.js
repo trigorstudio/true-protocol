@@ -29,7 +29,8 @@ export default async function handler(req, res) {
       const next = start + items.length < history.length ? items.at(-1).slug : null;
       return res.end(JSON.stringify({ items, next }));
     }
-    const contributions = publishedFragments(files).map(({ slug, html, css }) => ({ slug, html, css }));
+    const contributions = publishedFragments(files, { repo: project.repo })
+      .map(({ slug, html, css, document, scripts }) => ({ slug, html, css, ...(document && { document, scripts }) }));
     const body = JSON.stringify({ repo: project.repo, contributions });
     if (Buffer.byteLength(body) > 4 * 1024 * 1024) throw Error('Contribution scene too large');
     return res.end(body);

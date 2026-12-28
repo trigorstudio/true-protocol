@@ -16,6 +16,7 @@
   },
   "license": "AGPL-3.0-only",
   "dependencies": {
-    "parse5": "8.1.1"
+    "parse5": "8.1.1",
+    "sharp": "0.34.5"
   }
 }

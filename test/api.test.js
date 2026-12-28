@@ -115,7 +115,7 @@ test('api/work refuse les chemins hors registre avant audit ou écriture', async
   configureJeton(t);
   const fetcher = t.mock.method(globalThis, 'fetch', async () => assert.fail('appel réseau inattendu'));
   for (const path of [null, 'README.md', 'contributions/../README.md', 'contributions/index.json',
-    'contributions/masquees.json', 'contributions/style.js', 'contributions/fragment.json\n']) {
+    'contributions/masquees.json', 'contributions/style.ts', 'contributions/image.svg', 'contributions/fragment.json\n']) {
     const res = mockResponse();
     await workHandler({
       method: 'POST',

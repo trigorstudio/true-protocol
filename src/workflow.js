@@ -107,7 +107,9 @@ export async function ouvreEtFusionne({
   let shaVerifie = shaBase;
   for (const fichier of fichiers) {
     const chemin = `${depot}/contents/${encodeURI(fichier.path)}`;
-    const contenu = Buffer.from(fichier.content, 'utf8').toString('base64');
+    const contenu = fichier.path.endsWith('.webp')
+      ? fichier.content
+      : Buffer.from(fichier.content, 'utf8').toString('base64');
     const ecriture = await appel(token, chemin, {
       method: 'PUT',
       body: JSON.stringify({ message: `${commit.tete}\n\n${commit.corps}`, content: contenu, branch: branche }),

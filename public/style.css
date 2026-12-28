@@ -1212,3 +1212,18 @@ pre { white-space: pre-wrap; background: #080c12; border-radius: 10px; padding: 
 [data-theme="light"] .toggle-switch input:checked + .toggle-track { background: var(--light-brand); border-color: var(--light-brand); }
 [data-theme="light"] .toggle-switch input:checked + .toggle-track::after { background: #fff; }
 [data-theme="light"] .toggle-switch input:focus-visible + .toggle-track { outline-color: var(--light-brand); }
+
+.image-zone { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; margin-top: .5rem; font-size: 12px; }
+.image-zone[hidden], .image-zone [hidden] { display: none; }
+.image-pick { position: relative; display: inline-flex; align-items: center; gap: .4rem; min-height: 32px; padding: 0 .65rem; border: 1px solid currentColor; border-radius: 8px; cursor: pointer; }
+.image-pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+.image-pick:focus-within { outline: 2px solid #79ffe1; outline-offset: 2px; }
+.image-pick img { width: 36px; height: 28px; object-fit: cover; border-radius: 4px; }
+.image-note { opacity: .75; }
+button.image-pick { color: inherit; background: none; font: inherit; }
+.camera { display: grid; gap: .5rem; margin-top: .5rem; font-size: 12px; }
+.camera[hidden] { display: none; }
+.camera video { display: block; width: 100%; aspect-ratio: 16/9; object-fit: contain; background: #000; border-radius: 8px; transform: scaleX(-1); }
+.camera-actions { display: flex; justify-content: space-between; }
+.camera-actions .camera-shoot { background: #79ffe1; border-color: #79ffe1; color: #06251f; font-weight: 700; }
+.camera-shoot:disabled { opacity: .5; cursor: wait; }

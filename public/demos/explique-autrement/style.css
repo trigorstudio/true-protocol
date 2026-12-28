@@ -1,0 +1,13 @@
+:root{--bg:#f4f1e8;--panel:#fff;--line:#1b1b1b;--ink:#1b1b1b;--muted:#5d5a52;--accent:#e4572e;color-scheme:light}
+.demo-viewport .project-body{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:10px;width:min(100%,1180px);margin:auto}
+#concepts{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:3px}
+#concepts button{border:0;background:none;padding:8px 12px;border-radius:99px;white-space:nowrap;color:var(--muted)}#concepts button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#concepts input{border:0;border-bottom:1px solid var(--muted);border-radius:0;width:140px;padding:8px 4px}
+h1{margin:0;font-size:clamp(32px,7vw,72px);font-weight:700;letter-spacing:-.04em;line-height:1}
+.scroll{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.cards{columns:3 280px;column-gap:14px;padding:2px}
+.card{break-inside:avoid;margin:0 0 14px;background:var(--panel);border-radius:14px;overflow:hidden}
+.card img{display:block;width:100%}.card figcaption,.card small{display:block;padding:10px 16px}.card small{padding-top:0;color:var(--muted)}
+.card.text p{margin:0;padding:20px 18px;font-size:19px;line-height:1.4;color:var(--ink);text-wrap:pretty}
+.card.text:nth-child(3n+1){background:#ffd23f}.card.text:nth-child(3n+2){background:#b8e0d2}
+.made iframe{display:block;width:100%;aspect-ratio:4/3;border:0}

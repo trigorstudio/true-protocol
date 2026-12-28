@@ -6,6 +6,9 @@ const validData = {
   'dark-fantasy-rpg': data => data.schemaVersion === 2 && data.characters?.length > 0 && records(data.characters, c => typeof c.id === 'string' && c.treasure && typeof c.greeting === 'string' && c.greeting.trim() && typeof c.personality === 'string' && c.personality.trim() && Number.isInteger(c.resistance) && c.resistance >= 32 && c.resistance <= 96),
   'psycho-mindmap': data => data.domains?.length > 0 && records(data.domains) && data.concepts?.length > 0 && records(data.concepts) && records(data.links),
   'synth-lab': data => data.instruments?.length > 0 && records(data.instruments, i => typeof i.id === 'string') && data.presets?.length > 0 && records(data.presets, p => typeof p.id === 'string'),
+  creature: data => data.organs?.length > 0 && records(data.organs, o => typeof o.svg === 'string'),
+  immeuble: data => data.rooms?.length > 0 && records(data.rooms, r => typeof r.image === 'string'),
+  'explique-autrement': data => data.concepts?.length > 0 && records(data.concepts, c => typeof c.id === 'string' && records(c.cards)),
 };
 
 export async function loadDemoContent(demo, fetchImpl = fetch) {
