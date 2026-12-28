@@ -93,7 +93,7 @@ function hush(slot) {
   line.typing?.stop(); line.typing = null; line.replaceChildren();
 }
 function renderChoices() {
-  $('#encounter-choices').innerHTML = choices.map(c => `<div class="encounter-slot"><button class="encounter-choice" data-character="${esc(c.id)}" aria-label="${esc(`${c.name}. ${c.greeting}`)}">${image(c)}<span class="choice-copy"><strong>${esc(c.name)}</strong><q></q></span></button></div>`).join('');
+  $('#encounter-choices').innerHTML = choices.map(c => `<div class="encounter-slot"><button class="encounter-choice" data-character="${esc(c.id)}" aria-label="${esc(`${c.name}. ${c.greeting}`)}">${image(c)}<span class="choice-copy"><q></q></span></button></div>`).join('');
   if (matchMedia('(hover: none)').matches) document.querySelectorAll('.encounter-choice').forEach(speak);
 }
 function story(text, player = false, event = false, slowly = false) {
