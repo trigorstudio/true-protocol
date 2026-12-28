@@ -4,6 +4,7 @@ import { translatePage, translator } from '../i18n.js';
 import { language } from '../navigation.js';
 import { apercu } from '../live-content.js';
 import { initVotes } from '../votes.js';
+import { ordreDecouverte } from './decouverte.js';
 import messages from './translations.js';
 
 const t = translator(messages);
@@ -22,6 +23,7 @@ try { const gardee = localStorage.getItem('explique.langue'); if (LANGUES[gardee
 const nom = concept => concept.names?.[langue] ?? concept.name;
 const explication = card => card.texts?.[langue] ?? card.texts?.fr ?? card.caption ?? card.text ?? '';
 let selected = concepts[0];
+const retour = new URL(location.href).searchParams;
 const votes = initVotes('explique-autrement', { data, contributions }, { t, ranking: false });
 votes.onSort(() => show(selected));
 $('#concept').insertAdjacentHTML('afterend', votes.sorter());
@@ -36,6 +38,11 @@ function cardHtml(card) {
   return `<article class="card made"><iframe tabindex="-1" referrerpolicy="no-referrer" title="${esc(card.name)}"></iframe>${texte ? `<p>${esc(texte)}</p>` : ''}${foot}</article>`;
 }
 
+function anime(frame, card) {
+  frame.setAttribute('sandbox', card.scripts ? 'allow-scripts' : '');
+  frame.srcdoc = card.document ?? `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden}</style><style>${card.css.replace(/<\/style/gi, '<\\/style')}</style>${card.html}`;
+}
+
 function show(concept) {
   selected = concept;
   $('#concept').textContent = nom(concept);
@@ -43,11 +50,7 @@ function show(concept) {
   const cards = votes.sorted(concept.cards.map(card => ({ id: card.voteId, createdAt: card.createdAt, card }))).map(({ card }) => card);
   $('#cards').innerHTML = cards.map(cardHtml).join('');
   const made = cards.filter(card => !card.image && !enTexte(card));
-  $('#cards').querySelectorAll('iframe').forEach((frame, i) => {
-    const card = made[i];
-    frame.setAttribute('sandbox', card.scripts ? 'allow-scripts' : '');
-    frame.srcdoc = card.document ?? `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden}</style><style>${card.css.replace(/<\/style/gi, '<\\/style')}</style>${card.html}`;
-  });
+  $('#cards').querySelectorAll('iframe').forEach((frame, i) => anime(frame, made[i]));
   $('.scroll').scrollTop = 0;
   $('true-connect').setAttribute('concept', JSON.stringify({ id: concept.id, name: nom(concept) }));
   $('#concepts').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === concept.id)));
@@ -77,8 +80,79 @@ $('#card-language').onchange = event => {
   $('#concepts .tabs').innerHTML = onglets();
   show(selected);
 };
-$('#add-concept').onclick = () => { const champ = $('#concepts input'); champ.scrollIntoView({ inline: 'nearest', block: 'nearest' }); champ.focus(); };
-$('#add-explanation').onclick = () => $('true-connect').open?.();
+const ajouteConcept = () => { const champ = $('#concepts input'); champ.scrollIntoView({ inline: 'nearest', block: 'nearest' }); champ.focus(); };
+const ajouteExplication = () => $('true-connect').open?.();
+$('#add-concept').onclick = ajouteConcept;
+$('#add-explanation').onclick = ajouteExplication;
+
+const decouverte = $('#discover'), bobine = decouverte.querySelector('.reel');
+const REPRISE = 'explique.decouverte';
+let cartes = [], connecte = false;
+const ecranActuel = () => Math.round(bobine.scrollTop / bobine.clientHeight);
+const va = (i, behavior = matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth') => bobine.scrollTo({ top: i * bobine.clientHeight, behavior });
+// Une expérience animée ne tourne que sur l'écran visible.
+const visibles = new IntersectionObserver(entrees => entrees.forEach(({ target, isIntersecting }) => {
+  const frame = target.querySelector('iframe');
+  if (!frame) return;
+  if (isIntersecting) anime(frame, cartes[target.dataset.i].card); else frame.removeAttribute('srcdoc');
+}), { root: bobine, threshold: .5 });
+function decouvre(depuis = 0) {
+  cartes = ordreDecouverte(concepts);
+  bobine.lang = langue;
+  bobine.innerHTML = cartes.map(({ concept, card }, i) => {
+    const texte = esc(explication(card));
+    const visuel = card.image ? `<img src="${esc(card.image)}" alt="${texte || esc(card.name)}">`
+      : enTexte(card) ? '' : `<iframe tabindex="-1" referrerpolicy="no-referrer" title="${esc(card.name)}"></iframe>`;
+    return `<section class="screen${visuel ? '' : ' words'}" data-i="${i}"><small>${i + 1} / ${cartes.length}</small><h2>${esc(nom(concept))}</h2>${visuel}<p>${texte}</p>
+      <div class="verdict" lang="${language}"><button type="button" data-verdict="non"><span aria-hidden="true">✕</span>${esc(t('Pas compris'))}</button><button type="button" data-verdict="oui"><span aria-hidden="true">✓</span>${esc(t('Compris'))}</button></div></section>`;
+  }).join('') + `<section class="screen end" lang="${language}"><h2>${esc(t('Contribuez en ajoutant votre concept ou votre explication'))}</h2>
+    <div class="end-actions"><button type="button" class="button primary" data-end="concept">${esc(t('Ajouter un concept'))}</button><button type="button" class="button primary" data-end="explication">${esc(t('Ajouter une explication'))}</button></div>
+    <button type="button" class="again" data-end="debut">${esc(t('Revoir depuis le début'))}</button></section>`;
+  decouverte.showModal();
+  va(depuis, 'instant');
+  bobine.querySelectorAll('.screen').forEach(ecran => visibles.observe(ecran));
+  bobine.focus();
+}
+bobine.onclick = async event => {
+  const fin = event.target.closest('[data-end]')?.dataset.end;
+  if (fin === 'debut') return va(0);
+  if (fin) {
+    decouverte.close();
+    return fin === 'concept' ? ajouteConcept() : ajouteExplication();
+  }
+  const bouton = event.target.closest('[data-verdict]');
+  if (!bouton || bouton.disabled) return;
+  const i = Number(bouton.closest('.screen').dataset.i);
+  if (bouton.dataset.verdict === 'oui') {
+    const { voteId } = cartes[i].card;
+    // Le premier vote peut partir vers la connexion GitHub : on reprend ici au retour.
+    try { sessionStorage.setItem(REPRISE, voteId); } catch {}
+    bouton.disabled = true;
+    const envoi = votes.up(voteId).finally(() => { bouton.disabled = false; });
+    if (!connecte) {
+      if (!await envoi) return;
+      connecte = document.documentElement.dataset.votes === 'open';
+    }
+  }
+  va(i + 1);
+};
+decouverte.onclose = () => {
+  const vue = cartes[Math.min(ecranActuel(), cartes.length - 1)];
+  bobine.replaceChildren();
+  visibles.disconnect();
+  if (vue) show(vue.concept);
+};
+$('#discover-open').onclick = () => decouvre();
+$('#discover-close').onclick = () => decouverte.close();
+try {
+  const reprise = sessionStorage.getItem(REPRISE);
+  sessionStorage.removeItem(REPRISE);
+  if (reprise && (retour.has('voted') || retour.has('vote-error'))) {
+    const i = ordreDecouverte(concepts).findIndex(({ card }) => card.voteId === reprise);
+    connecte = retour.has('voted');
+    if (i >= 0) decouvre(connecte ? i + 1 : i);
+  }
+} catch {}
 if (apercu) {
   document.documentElement.classList.add('apercu');
   const nouvelle = contributions.at(-1);

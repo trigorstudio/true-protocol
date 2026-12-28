@@ -1,4 +1,10 @@
 export default [
+  ["Découverte", "Discover", "Descubrir", "Entdecken", "Descobrir", "発見"],
+  ["Compris", "Got it", "Entendido", "Verstanden", "Entendi", "わかった"],
+  ["Pas compris", "Didn’t get it", "No lo entendí", "Nicht verstanden", "Não entendi", "わからない"],
+  ["Contribuez en ajoutant votre concept ou votre explication", "Contribute by adding your concept or your explanation", "Contribuye añadiendo tu concepto o tu explicación", "Mach mit: Füge deinen Begriff oder deine Erklärung hinzu", "Contribua adicionando seu conceito ou sua explicação", "あなたの概念や説明を追加して参加しよう"],
+  ["Revoir depuis le début", "Start again", "Volver a empezar", "Von vorn beginnen", "Ver desde o início", "最初から見る"],
+  ["Fermer", "Close", "Cerrar", "Schließen", "Fechar", "閉じる"],
   ["Langue des cartes", "Card language", "Idioma de las tarjetas", "Sprache der Karten", "Idioma dos cartões", "カードの言語"],
   ["Ajouter un concept", "Add a concept", "Añadir un concepto", "Begriff hinzufügen", "Adicionar um conceito", "概念を追加"],
   ["Ajouter une explication", "Add an explanation", "Añadir una explicación", "Erklärung hinzufügen", "Adicionar uma explicação", "説明を追加"],
