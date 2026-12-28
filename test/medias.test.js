@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { formateDirectives, parseDirectives } from '../src/directives.js';
 import sharp from 'sharp';
-import { adaptePersonnage, consigneImage, detoure, examineImage } from '../src/images.js';
+import { adaptePersonnage, consigneImage, detoure, examineImage, genereImage } from '../src/images.js';
 import { valideFragment } from '../src/generateur.js';
 import { cadreImage, nommeParPseudo } from '../src/contributor.js';
 
@@ -110,6 +110,39 @@ test('le fond magenta devient transparent sans toucher au personnage', async () 
   const pixel = (x, y) => [...data.subarray((y * 40 + x) * 4, (y * 40 + x) * 4 + 4)];
   assert.deepEqual(pixel(2, 2), [0, 0, 0, 0]);
   assert.deepEqual(pixel(20, 20), [122, 61, 140, 255]);
+});
+
+const portrait = (fond, tenue = '#ffffff') => sharp({ create: { width: 80, height: 60, channels: 3, background: fond } })
+  .composite([{ input: { create: { width: 40, height: 45, channels: 3, background: '#101010' } }, left: 20, top: 15 },
+    { input: { create: { width: 30, height: 40, channels: 3, background: tenue } }, left: 25, top: 20 }]).png().toBuffer();
+
+test('un fond uni d’une autre couleur est retiré sans percer un vêtement de la même teinte', async () => {
+  const { data } = await sharp(await detoure(await portrait('#ffffff'))).raw().toBuffer({ resolveWithObject: true });
+  const alpha = (x, y) => data[(y * 80 + x) * 4 + 3];
+  assert.equal(alpha(2, 2), 0);
+  assert.equal(alpha(40, 40), 255);
+});
+
+test('un décor dessiné derrière le personnage déclenche une seule reprise, à partir du dessin et non de la photo', async () => {
+  const directives = parseDirectives(md('- **Contributions** : personnages\n- **Images** : réinterprétées (fichier, caméra)'));
+  const bruit = Buffer.from(Array.from({ length: 80 * 60 * 3 }, (_, i) => (i * 7919) % 256));
+  const decor = await sharp(bruit, { raw: { width: 80, height: 60, channels: 3 } }).png().toBuffer();
+  const essaie = async (dessins) => {
+    const corps = [];
+    const image = genereImage({ intention: 'x', cle: 'k', reference: 'UEhPVE8=', photo: true, directives, fetchImpl: async (_, { body }) => {
+      corps.push(JSON.parse(body));
+      return Response.json({ data: [{ b64_json: dessins[corps.length - 1].toString('base64') }] });
+    } });
+    return { image: await image.catch(erreur => erreur), corps };
+  };
+  const reussi = await essaie([decor, await portrait('#ff00ff')]);
+  assert.equal(typeof reussi.image, 'string');
+  assert.equal(reussi.corps.length, 2);
+  assert.match(reussi.corps[0].input_references[0].image_url.url, /UEhPVE8=/);
+  assert.doesNotMatch(JSON.stringify(reussi.corps[1]), /UEhPVE8=/);
+  const rate = await essaie([decor, decor]);
+  assert.match(rate.image.message, /décor derrière le personnage/);
+  assert.equal(rate.corps.length, 2);
 });
 
 test('les conseils au contributeur sont lus, bornés et séparés des règles envoyées à l’IA', () => {
