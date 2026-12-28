@@ -169,7 +169,9 @@ export function consigneFragment(directives = null) {
     '  width:100%; height:100%. N’utilise PAS 100vw ni 100vh : ces unités débordent la carte ',
     '  et créent des barres de défilement (le conteneur mesure quelques centaines de pixels, ',
     '  pas la taille de l’écran).',
-    '- Garde l’illustration visible sans clic ni survol : la scène publiée ne capte pas les interactions.',
+    directives?.survol
+      ? '- Réaction à la souris : écris-la en CSS avec :hover et transition, jamais en JavaScript. La scène active toutes tes règles :hover quand la souris est sur la case de l’élément, et les retire quand elle la quitte. L’élément est complet et visible sans survol. Aucun clic n’est capté.'
+      : '- Garde l’illustration visible sans clic ni survol : la scène publiée ne capte pas les interactions.',
     '- Si une case est sélectionnée, c’est le point d’ancrage de la demande. Tiens compte des cases ',
     '  et décors déjà occupés ; garde l’élément à côté plutôt que dessus lorsqu’ils doivent coexister. ',
     '  N’assimile pas des coordonnées de grille à des pixels et n’invente pas sa taille.',

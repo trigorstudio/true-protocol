@@ -1,3 +1,4 @@
+import { consigneFragment } from '../src/generateur.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { formateDirectives, parseDirectives } from '../src/directives.js';
@@ -116,4 +117,16 @@ test('les conseils au contributeur sont lus, bornés et séparés des règles en
   assert.equal(directives.conseils.length, 8);
   assert.deepEqual(parseDirectives(md('')).conseils, []);
   assert.doesNotMatch(formateDirectives(directives), /Donne sa force/);
+});
+
+test('« Réactions au survol » autorise :hover dans la consigne de génération et l’audit', () => {
+  const avec = parseDirectives(md('- **Réactions au survol** : oui'));
+  assert.equal(avec.survol, true);
+  assert.match(consigneFragment(avec), /en CSS avec :hover/);
+  assert.doesNotMatch(consigneFragment(avec), /ne capte pas les interactions/);
+  assert.match(formateDirectives(avec), /Réactions au survol : acceptées/);
+  const sans = parseDirectives(md(''));
+  assert.equal(sans.survol, false);
+  assert.match(consigneFragment(sans), /ne capte pas les interactions/);
+  assert.doesNotMatch(formateDirectives(sans), /Réactions au survol/);
 });

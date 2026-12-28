@@ -151,3 +151,32 @@ test('public history paginates ten newest published additions and keeps supersed
   assert.deepEqual(second.items.map(item => item.slug), ['item-1']);
   assert.equal(second.next, null);
 });
+
+test('le jardin signale le survol d’une case à son dessin, sans jamais permettre de script', () => {
+  const ecoutes = {};
+  const frames = [];
+  const world = { before() {}, style: {}, addEventListener: (type, fn) => { ecoutes[type] = fn; } };
+  const hover = '@media (hover:hover){.chat:hover{opacity:0}}';
+  renderContributions('sandbox-2d', [
+    { html: '<i class="chat"></i>', css: hover, cell: { x: 4, y: 3 } },
+    { html: '<i></i>', css: 'i{color:red}', cell: { x: 1, y: 1 } },
+  ], {
+    querySelector: () => world,
+    createElement(tag) {
+      const element = { style: {}, attrs: {}, append() {}, setAttribute(key, value) { this.attrs[key] = value; },
+        contentDocument: { documentElement: { toggleAttribute(_, actif) { element.actif = actif; } } } };
+      if (tag === 'iframe') frames.push(element);
+      return element;
+    },
+  });
+  assert.deepEqual(frames.map(f => f.attrs.sandbox), ['allow-same-origin', '']);
+  assert.ok(frames[0].srcdoc.includes('@media (hover:hover){.chat:is([data-survol] *){opacity:0}}'));
+  const survole = (x, y) => ecoutes.pointerover({ target: { closest: () => ({ dataset: { x, y } }) } });
+  survole('4', '3');
+  assert.equal(frames[0].actif, true);
+  survole('4', '2');
+  assert.equal(frames[0].actif, false);
+  survole('4', '3');
+  ecoutes.pointerleave({ pointerType: 'mouse' });
+  assert.equal(frames[0].actif, false);
+});
