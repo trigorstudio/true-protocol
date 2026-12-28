@@ -1109,16 +1109,16 @@ pre { white-space: pre-wrap; background: #080c12; border-radius: 10px; padding: 
 .cancel-button:hover { border-color: #ff9c9c; color: #ff9c9c; }
 .cancel-button:disabled { opacity: .55; cursor: wait; }
 .modify-button {
-  border: 1px solid #3c5b7a;
-  background: #101c2d;
-  color: #cbe7ff;
+  border: 1px solid #f0850f;
+  background: #f0850f;
+  color: #1c1203;
   border-radius: 8px;
   padding: .55rem .85rem;
   font-size: .84rem;
   font-weight: 650;
   cursor: pointer;
 }
-.modify-button:hover { border-color: #79ffe1; color: #79ffe1; }
+.modify-button:hover:not(:disabled) { border-color: #ff9d2e; background: #ff9d2e; }
 .modify-button:disabled { opacity: .55; cursor: wait; }
 .preview-edit-input {
   box-sizing: border-box;
@@ -1126,7 +1126,7 @@ pre { white-space: pre-wrap; background: #080c12; border-radius: 10px; padding: 
   width: 100%;
   min-height: 58px;
   resize: vertical;
-  border: 1px solid #2b3c5a;
+  border: 1px solid #f0850f;
   border-radius: 8px;
   background: #090e1a;
   color: #edf2ff;
@@ -1134,6 +1134,7 @@ pre { white-space: pre-wrap; background: #080c12; border-radius: 10px; padding: 
   font: inherit;
   font-size: .86rem;
 }
+[data-theme="light"] .connect-shell .preview-edit-input { border-color: #f0850f; }
 
 @media (max-width: 640px) {
   true-connect { margin-left: 0; }
