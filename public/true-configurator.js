@@ -112,6 +112,13 @@
 
     initCreation();
     initInstallation(natureInput, ouvreModal);
+
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('installer')) {
+      url.searchParams.delete('installer');
+      window.history.replaceState(null, '', url);
+      ouvreModal();
+    }
   }
 
   function initCreation() {
