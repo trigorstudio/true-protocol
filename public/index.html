@@ -150,18 +150,30 @@
         <span data-i18n="projectNature">Nature du projet</span>
         <input id="new-project-nature" type="text" maxlength="500" data-i18n-placeholder="projectNatureHint" placeholder="Ex. Un bac à sable pour tester des jeux 2D">
       </label>
+      <label class="cfg-field">
+        <span data-i18n="projectVisibility">Visibilité</span>
+        <select id="new-project-visibility">
+          <option value="public" data-i18n="visibilityPublic">Public, avec une page web</option>
+          <option value="private" data-i18n="visibilityPrivate">Privé, sans page web</option>
+        </select>
+      </label>
       <button class="button primary" id="new-project-submit" type="submit" data-i18n="createSubmit">Créer sur GitHub</button>
-      <p class="muted" data-i18n="createPublic">Un dépôt public sera créé sur votre compte, avec son true.md.</p>
+      <p class="muted" data-i18n="createPublic">Le dépôt sera créé sur votre compte avec son true.md. La page web contient déjà le bouton TRUE Protocol.</p>
       <div id="new-project-status" aria-live="polite">
         <p hidden data-state="pending" data-i18n="createPending">Création du dépôt…</p>
         <p hidden data-state="install" data-i18n="createInstall">Dernière étape : installez TRUE sur votre compte GitHub, puis le dépôt sera créé.</p>
         <p hidden data-state="created" data-i18n="createDone">Votre projet est créé.</p>
+        <p hidden data-state="online" data-i18n="createOnline">Votre projet est créé. Sa page sera en ligne dans quelques minutes.</p>
+        <p hidden data-state="manual" data-i18n="createManual">Votre projet et sa page sont créés. Pour la mettre en ligne, choisissez la branche « main » dans les réglages GitHub Pages, puis enregistrez.</p>
+        <p hidden data-state="no-page" data-i18n="createNoPage">Votre projet est créé, mais sa page n’a pas pu être ajoutée.</p>
         <p hidden data-state="incomplete" data-i18n="createIncomplete">Le dépôt est créé, mais true.md n’a pas pu être ajouté. Utilisez « Installer » pour l’ajouter.</p>
         <p hidden data-state="name" data-i18n="createName">Ce nom est déjà pris ou n’est pas valide. Choisissez-en un autre.</p>
         <p hidden data-state="permission" data-i18n="createPermission">Acceptez le droit de créer des dépôts dans les réglages de TRUE sur GitHub, puis réessayez.</p>
         <p hidden data-state="authorization" data-i18n="createAuthorization">Autorisation GitHub refusée ou expirée. Réessayez.</p>
         <p hidden data-state="unavailable" data-i18n="createUnavailable">La création automatique n’est pas configurée.</p>
         <p hidden data-state="error" data-i18n="createError">Le dépôt n’a pas pu être créé. Réessayez.</p>
+        <a class="button primary" id="new-project-page" hidden target="_blank" rel="noopener noreferrer" data-i18n="viewPage">Voir la page</a>
+        <a class="button primary" id="new-project-pages" hidden target="_blank" rel="noopener noreferrer" data-i18n="publishPage">Mettre en ligne</a>
         <a id="new-project-result" hidden target="_blank" rel="noopener noreferrer" data-i18n="installView">Voir sur GitHub</a>
         <a class="button primary" id="new-project-install" hidden href="https://github.com/apps/true-vibe-coding/installations/new" data-i18n="installApp">Installer sur GitHub</a>
       </div>

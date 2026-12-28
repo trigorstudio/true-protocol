@@ -375,7 +375,7 @@ a { color: #9ecbff; }
   align-items: end;
   gap: .65rem;
 }
-:is(#cfg-install-result, #new-project-result, #new-project-install):not([hidden]) { display: inline-block; margin-top: .35rem; }
+:is(#cfg-install-result, #new-project-result, #new-project-install, #new-project-page, #new-project-pages):not([hidden]) { display: inline-block; margin-top: .35rem; }
 .cfg-field {
   display: flex;
   flex-direction: column;

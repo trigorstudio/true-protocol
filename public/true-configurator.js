@@ -87,19 +87,25 @@
     const key = 'true_pending_project';
     const nameInput = document.getElementById('new-project-name');
     const natureInput = document.getElementById('new-project-nature');
+    const visibility = document.getElementById('new-project-visibility');
     const submit = document.getElementById('new-project-submit');
+    const pageLinks = { online: document.getElementById('new-project-page'), manual: document.getElementById('new-project-pages') };
     const result = document.getElementById('new-project-result');
     const installLink = document.getElementById('new-project-install');
     const messages = document.querySelectorAll('#new-project-status [data-state]');
     let project;
 
-    function show(state, url) {
+    function show(state, url, pageUrl) {
       for (const message of messages) message.hidden = message.dataset.state !== state;
       installLink.hidden = state !== 'install';
-      submit.hidden = state === 'install';
+      submit.hidden = ['install', 'created', 'online', 'manual', 'no-page', 'incomplete'].includes(state);
       submit.disabled = state === 'pending';
       result.hidden = !url || new URL(url).origin !== 'https://github.com';
       if (!result.hidden) result.href = url;
+      for (const [name, link] of Object.entries(pageLinks)) {
+        link.hidden = name !== state || !/^https?:\/\//.test(pageUrl);
+        if (!link.hidden) link.href = pageUrl;
+      }
     }
 
     function depart(href, pending) {
@@ -120,7 +126,7 @@
       const nature = natureInput.value.trim();
       if (!nomDepot(name)) return show('name');
       try {
-        depart('/api/create-project', { name, nature });
+        depart('/api/create-project', { name, nature, private: visibility.value === 'private' });
       } catch {
         show('error');
       }
@@ -150,6 +156,7 @@
     window.history.replaceState(null, '', url);
     nameInput.value = project.name;
     natureInput.value = project.nature;
+    visibility.value = project.private ? 'private' : 'public';
     modal.showModal();
     if (!code) return show('authorization');
     return create(code);
@@ -161,15 +168,16 @@
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({
-            code, name: nomDepot(project.name), description: project.nature,
+            code, name: nomDepot(project.name), title: project.name, private: project.private === true,
+            lang: document.documentElement.lang, description: project.nature,
             content: genereTrueMd(project.nature, project.name),
           }),
         });
         const data = await response.json();
         if (response.ok) {
           if (data.action === 'install' && project.installed) return show('authorization');
-          if (!['install', 'created', 'incomplete'].includes(data.action)) throw new Error('Invalid creation result');
-          return show(data.action, data.url);
+          if (!['install', 'created', 'online', 'manual', 'no-page', 'incomplete'].includes(data.action)) throw new Error('Invalid creation result');
+          return show(data.action, data.url, data.pageUrl);
         }
         show({
           'creation-forbidden': 'permission', 'name-unavailable': 'name', 'missing-configuration': 'unavailable',

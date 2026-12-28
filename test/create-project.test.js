@@ -8,7 +8,7 @@ const env = { TRUE_GITHUB_APP_CLIENT_ID: 'client', TRUE_GITHUB_APP_CLIENT_SECRET
 const demande = { code: 'code', name: 'mon-jeu', description: 'Un jeu\nà plusieurs', content: '# true.md' };
 const github = 'https://api.github.com';
 
-function setup({ installations = [{ account: { id: 7 }, html_url: 'https://github.com/settings/installations/1' }], creation = 201, ecritures = [201], oauth = true } = {}) {
+function setup({ installations = [{ account: { id: 7 }, html_url: 'https://github.com/settings/installations/1' }], creation = 201, ecritures = [201, 201, 201], pages = 201, oauth = true } = {}) {
   const calls = [];
   const fetchImpl = async (url, { method, headers, body }) => {
     calls.push({ url, method, body: body && JSON.parse(body) });
@@ -17,9 +17,10 @@ function setup({ installations = [{ account: { id: 7 }, html_url: 'https://githu
     if (url === github + '/user') return Response.json({ id: 7 });
     if (url.startsWith(github + '/user/installations')) return Response.json({ installations });
     if (url === github + '/user/repos') {
-      return Response.json({ full_name: 'lea/mon-jeu', html_url: 'https://github.com/lea/mon-jeu' }, { status: creation });
+      return Response.json({ full_name: 'lea/mon-jeu', default_branch: 'main', html_url: 'https://github.com/lea/mon-jeu' }, { status: creation });
     }
-    if (url === github + '/repos/lea/mon-jeu/contents/true.md') return Response.json({}, { status: ecritures.shift() ?? 404 });
+    if (url === github + '/repos/lea/mon-jeu/pages') return Response.json({ html_url: 'https://lea.github.io/mon-jeu/' }, { status: pages });
+    if (url.startsWith(github + '/repos/lea/mon-jeu/contents/')) return Response.json({}, { status: ecritures.shift() ?? 404 });
     assert.fail(url);
   };
   const handler = createProjectHandler({ env, fetchImpl, attente: 0 });
@@ -42,14 +43,32 @@ test('création : envoie le visiteur s’autoriser sur GitHub avec son état', a
   assert.equal((await get('/api/create-project?state=x')).status, 400);
 });
 
-test('création : crée le dépôt public du visiteur puis y écrit true.md, malgré un accès retardé', async () => {
+test('création : crée un dépôt privé avec seulement true.md, malgré un accès retardé', async () => {
   const { calls, post } = setup({ ecritures: [404, 201] });
-  assert.deepEqual(await post(demande), {
+  assert.deepEqual(await post({ ...demande, private: true }), {
     status: 200, body: { ok: true, action: 'created', repo: 'lea/mon-jeu', url: 'https://github.com/lea/mon-jeu' },
   });
   assert.deepEqual(calls.find(call => call.url.endsWith('/user/repos')).body,
-    { name: 'mon-jeu', private: false, description: 'Un jeu à plusieurs' });
+    { name: 'mon-jeu', private: true, description: 'Un jeu à plusieurs' });
   assert.equal(Buffer.from(calls.at(-1).body.content, 'base64').toString(), '# true.md');
+});
+
+test('création : un dépôt public reçoit une page avec le bouton TRUE, puis GitHub Pages', async () => {
+  const { calls, post } = setup();
+  const { body } = await post({ ...demande, title: 'Jeu <b>"à deux"</b>', lang: 'en' });
+  assert.deepEqual(body, { ok: true, action: 'online', repo: 'lea/mon-jeu',
+    url: 'https://github.com/lea/mon-jeu', pageUrl: 'https://lea.github.io/mon-jeu/' });
+  assert.equal(calls.find(call => call.url.endsWith('/user/repos')).body.private, false);
+  const page = Buffer.from(calls.find(call => call.url.endsWith('/index.html')).body.content, 'base64').toString();
+  assert.match(page, /<true-connect repo="lea\/mon-jeu" lang="en" label="Contribute with TRUE Protocol"><\/true-connect>/);
+  assert.match(page, /<script src="https:\/\/true-protocol\.vercel\.app\/connect\.js" defer>/);
+  assert.doesNotMatch(page, /<b>/);
+  assert.deepEqual(calls.at(-1).body, { build_type: 'legacy', source: { branch: 'main', path: '/' } });
+
+  const manuel = (await setup({ pages: 403 }).post(demande)).body;
+  assert.equal(manuel.action, 'manual');
+  assert.equal(manuel.pageUrl, 'https://github.com/lea/mon-jeu/settings/pages');
+  assert.equal((await setup({ ecritures: [201] }).post(demande)).body.action, 'no-page');
 });
 
 test('création : distingue installation, droit, nom, autorisation et true.md manquants', async () => {
@@ -86,7 +105,7 @@ test('création : la page garde le projet pendant l’autorisation puis l’inst
       history: { replaceState(_a, _b, url) { window.location.href = url.href; } },
       async fetch(url, { body }) { calls.push([url, JSON.parse(body)]); return Response.json(reponse); },
     };
-    const document = { getElementById: get, querySelectorAll: s => listes[s] ??= ['pending', 'install', 'created'].map(element) };
+    const document = { documentElement: { lang: 'fr' }, getElementById: get, querySelectorAll: s => listes[s] ??= ['pending', 'install', 'created', 'online'].map(element) };
     runInNewContext(script, { window, document, URL, TextEncoder });
     const visible = () => listes['#new-project-status [data-state]'].filter(m => !m.hidden).map(m => m.dataset.state);
     return { window, get, visible };
@@ -109,9 +128,12 @@ test('création : la page garde le projet pendant l’autorisation puis l’inst
   assert.equal(retour.window.location.href, 'https://github.com/apps/true-vibe-coding/installations/new?state=etat-1');
 
   const fini = render('https://true.example/github/callback?code=deux&installation_id=1&state=etat-1',
-    { action: 'created', url: 'https://github.com/lea/mon-ete-a-deux' });
+    { action: 'online', url: 'https://github.com/lea/mon-ete-a-deux', pageUrl: 'https://lea.github.io/mon-ete-a-deux/' });
   await new Promise(resolve => setImmediate(resolve));
-  assert.deepEqual(fini.visible(), ['created']);
+  assert.deepEqual(fini.visible(), ['online']);
+  assert.equal(fini.get('new-project-page').href, 'https://lea.github.io/mon-ete-a-deux/');
+  assert.equal(fini.get('new-project-pages').hidden, true);
+  assert.equal(calls[1][1].private, false);
   assert.equal(fini.get('new-project-result').href, 'https://github.com/lea/mon-ete-a-deux');
   assert.equal(calls.length, 2);
 });

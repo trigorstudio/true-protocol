@@ -153,7 +153,10 @@ Pour ajouter le `true.md` préparé dans le configurateur lors de l’installati
 
 Pour que le bouton « Créez votre projet TRUE Protocole » crée le dépôt sur le compte du visiteur, accordez
 aussi à l'app la permission de dépôt **Repository creation** en écriture. `/api/create-project` utilise le
-jeton du visiteur, jamais conservé, pour créer un dépôt public puis y écrire `true.md`.
+jeton du visiteur, jamais conservé, pour créer le dépôt, public ou privé, puis y
+écrire `true.md`. Un dépôt public reçoit aussi une page `index.html` avec le bouton TRUE. GitHub exige les
+permissions **Pages** et **Administration** en écriture pour que TRUE active GitHub Pages lui-même ; sans elles,
+le visiteur reçoit un lien vers les réglages Pages de son dépôt.
 
 TRUE signe alors un JWT RS256 (9 minutes), demande `GET /repos/{owner}/{repo}/installation`, échange
 contre un **jeton d'installation valable une heure**, et le met en cache par dépôt (renouvelé
