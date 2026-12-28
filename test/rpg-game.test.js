@@ -70,6 +70,23 @@ test('Sans clé, en cas de panne ou de réponse invalide, aucun dialogue local n
   await assert.rejects(requestTurn({ ...base, fetchImpl: async () => Response.json({ choices: [{ message: { content: 'Réponse non JSON' } }] }) }), /illisible/);
   assert.equal(base.state.history.length, 0); assert.equal(base.state.resistance, characters[0].resistance);
 });
+test('Une réplique de don absente ne bloque que le tour qui donne la relique ; une réponse inutilisable est redemandée une seule fois', async () => {
+  const c = characters[0], start = restoreEncounter(c);
+  const ask = async (state, ...answers) => {
+    let calls = 0;
+    const fetchImpl = async () => Response.json({ choices: [{ message: { content: JSON.stringify(answers[Math.min(calls++, answers.length - 1)]) } }] });
+    const outcome = await requestTurn({ key: 'sk-or-fake-for-unit-test', model: 'test/model', character: c, state, text: 'Je surveille le pont pour toi', fetchImpl }).catch(e => e.message);
+    return { outcome, calls };
+  };
+  const { yieldingReply, ...partial } = strong;
+  assert.deepEqual(await ask(start, { ...partial, effect: ' Strong ' }), { outcome: { ...partial, yieldingReply: '', charm: 'none' }, calls: 1 });
+  const { effect, ...unrated } = strong;
+  assert.deepEqual(await ask(start, unrated, strong), { outcome: { ...strong, charm: 'none' }, calls: 2 });
+  const lastTurn = { ...start, resistance: 1, turns: 5 };
+  assert.equal((await ask(lastTurn, partial, strong)).outcome.yieldingReply, yieldingReply);
+  const failed = await ask(lastTurn, partial);
+  assert.match(failed.outcome, /incomplète/); assert.equal(failed.calls, 2);
+});
 test('La séduction progresse à part de la relique, sans récompenser la répétition', () => {
   const flirt = { ...strong, effect: 'none', charm: 'strong' };
   let state = restoreEncounter(characters[0]), seduced = 0;
