@@ -4,6 +4,8 @@
 // est le catalogue fermé, et c'est le validateur qui la fait respecter.
 
 import { cleanContributionMarkup } from './sandbox.js';
+import { Script } from 'node:vm';
+import { analyzeFile } from './static.js';
 import { formateDirectives, REGLE_UNIVERSELLE_BOUTON } from './directives.js';
 
 const CHAT = 'https://openrouter.ai/api/v1/chat/completions';
@@ -145,13 +147,17 @@ export async function genereCase({ intention, cle, contexte = null, directives =
 
 // --- Mode fragment : la contribution est du HTML + CSS libres (aucun catalogue) ---------
 export function consigneFragment(directives = null) {
+  const avecJs = directives?.javascript !== false;
   const base = [
     'Tu écris un décor ou un élément pour une scène collaborative faite de couches HTML/CSS empilées.',
     'Réponds uniquement en JSON avec ces clés (buildsOn et supersedes sont optionnels, [] par défaut) :',
-    '{"name": "nom court", "html": "<div class=...>…</div>", "css": "sélecteurs et animations", "buildsOn": ["slug-existant"], "supersedes": []}',
+    '{"name": "nom court", "html": "<div class=...>…</div>", "css": "sélecteurs et animations", "js": "", "buildsOn": ["slug-existant"], "supersedes": []}',
     'Règles :',
     '- html : un seul élément racine, uniquement des éléments de présentation HTML ou du SVG inline.',
-    '  Pas de scripts, de formulaires, de liens, de téléchargements ni d’images chargées par URL.',
+    '  <button> et <canvas> sont permis. Pas de balise <script>, d’attribut onclick, de formulaires, de liens, de téléchargements ni d’images chargées par URL.',
+    avecJs
+      ? '- js : JavaScript du navigateur, seulement si le mouvement ou l’interaction en a besoin, sinon "". Il tourne dans un cadre isolé : utilise document.querySelector, addEventListener et requestAnimationFrame. Interdits : réseau, stockage, import, eval, boucles sans fin, window.parent, window.top, location, postMessage, littéraux de gabarit avec ${} (concatène avec +).'
+      : '- js : laisse toujours "" : ce projet refuse le JavaScript.',
     '- css : cible tes propres classes, animations @keyframes autorisées, pas de @import, ',
     '  pas de @font-face, de données data: ou blob:, ni d’URL (sauf url(#id) pour du SVG inline). Tu peux utiliser position:absolute et @keyframes ',
     '  pour faire traverser la carte à ton élément.',
@@ -229,23 +235,30 @@ function normaliseListeSlugs(valeur, autorises = null) {
   return resultat;
 }
 
-export function valideFragment(brut, { slugsExistants = null } = {}) {
+export function valideFragment(brut, { slugsExistants = null, javascript = true } = {}) {
   if (!brut || typeof brut !== 'object') throw new Error('Fragment invalide');
   const html = String(brut.html || '').trim();
   const css = String(brut.css || '').trim();
+  const js = String(brut.js || '').trim();
   const name = String(brut.name || 'contribution').trim().slice(0, 60);
   if (html.length < 5) throw new Error('Le HTML est vide');
   if (css.length < 5) throw new Error('Le CSS est vide');
-  if ((html + css).length > 20000) throw new Error('Contribution trop lourde');
+  if ((html + css + js).length > 20000) throw new Error('Contribution trop lourde');
   const cleaned = cleanContributionMarkup(html, css);
   if (cleaned.violations.length) throw new Error(`Interdit dans une contribution : ${cleaned.violations[0]}`);
   if (!cleaned.html.trim()) throw new Error('Le HTML est vide');
+  if (js) {
+    if (!javascript) throw new Error('Ce projet refuse le JavaScript');
+    const [probleme] = analyzeFile({ path: 'fragment.js', content: js }).issues;
+    if (probleme) throw new Error(`JavaScript : ${probleme.message}`);
+    try { new Script(`(()=>{${js}\n})`); } catch (error) { throw new Error(`JavaScript invalide : ${error.message}`); }
+  }
   const supersedes = normaliseListeSlugs(brut.supersedes, slugsExistants);
   const buildsOn = normaliseListeSlugs(brut.buildsOn, slugsExistants);
   for (const slug of supersedes) {
     if (!buildsOn.includes(slug)) buildsOn.push(slug);
   }
-  return { name, html: cleaned.html, css, buildsOn, supersedes };
+  return { name, html: cleaned.html, css, ...(js && { js }), buildsOn, supersedes };
 }
 
 // Modèle dédié au code : les modèles « raisonneurs » partent en boucle de réflexion sur une
@@ -264,7 +277,7 @@ export async function genereFragment({ intention, cle, contexte = null, existant
   const systeme = consigneFragment(directives);
   const existantsTxt = formateExistants(existants);
   const actuelTxt = fragmentActuel && (fragmentActuel.html || fragmentActuel.css)
-    ? `Aperçu actuel à modifier (données de la version précédente — applique la modification demandée en gardant le reste cohérent) :\nNom : ${String(fragmentActuel.name || '').slice(0, 80)}\nHTML : ${String(fragmentActuel.html || '').slice(0, 8000)}\nCSS : ${String(fragmentActuel.css || '').slice(0, 8000)}\n\n`
+    ? `Aperçu actuel à modifier (données de la version précédente — applique la modification demandée en gardant le reste cohérent) :\nNom : ${String(fragmentActuel.name || '').slice(0, 80)}\nHTML : ${String(fragmentActuel.html || '').slice(0, 8000)}\nCSS : ${String(fragmentActuel.css || '').slice(0, 8000)}\n${fragmentActuel.js ? `JS : ${String(fragmentActuel.js).slice(0, 8000)}\n` : ''}\n`
     : '';
   const libelleDemande = actuelTxt ? 'Modification demandée par le contributeur' : 'Intention du contributeur';
   const slugsExistants = Array.isArray(existants)
@@ -318,7 +331,7 @@ export async function genereFragment({ intention, cle, contexte = null, existant
       }
     }
     try {
-      return valideFragment(extraitJson(contenu), { slugsExistants });
+      return valideFragment(extraitJson(contenu), { slugsExistants, javascript: directives?.javascript !== false });
     } catch (error) {
       derniereErreur = error.message;
     }

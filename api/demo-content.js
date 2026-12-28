@@ -1,12 +1,13 @@
 import { gunzipSync } from 'node:zlib';
 import { filtreContributionsActives } from '../src/scene.js';
 import { compareContributions } from '../src/lineage.js';
+import { documentFragment } from '../src/frame.js';
 import { cleanContributionMarkup } from '../src/sandbox.js';
 
-const demos = new Set(['sandbox-2d', 'dark-fantasy-rpg', 'psycho-mindmap', 'synth-lab']);
-const maxArchive = 8 * 1024 * 1024;
+const demos = new Set(['sandbox-2d', 'dark-fantasy-rpg', 'psycho-mindmap', 'synth-lab', 'creature', 'immeuble', 'explique-autrement']);
+const maxArchive = 48 * 1024 * 1024;
 const maxFile = 256 * 1024;
-const fragment = /^contributions\/([-a-z0-9][a-z0-9,_-]*)\.(html|css|json)$/;
+const fragment = /^contributions\/([-a-z0-9][a-z0-9,_-]*)\.(html|css|js|json|webp)$/;
 
 export function contributionFiles(archive) {
   const tar = gunzipSync(archive, { maxOutputLength: maxArchive });
@@ -22,14 +23,14 @@ export function contributionFiles(archive) {
     const path = name.slice(name.indexOf('/') + 1);
     if ((header[156] === 48 || header[156] === 0) && (path === 'data.json' || fragment.test(path))) {
       if (size > maxFile) throw Error('Demo file too large');
-      files.set(path, tar.toString('utf8', start, start + size));
+      files.set(path, path.endsWith('.webp') ? '' : tar.toString('utf8', start, start + size));
     }
     offset = start + Math.ceil(size / 512) * 512;
   }
   return files;
 }
 
-export function publishedFragments(files, { history = false } = {}) {
+export function publishedFragments(files, { history = false, repo = '' } = {}) {
   const parse = (path, fallback) => {
     try { return JSON.parse(files.get(path)) ?? fallback; } catch { return fallback; }
   };
@@ -51,12 +52,23 @@ export function publishedFragments(files, { history = false } = {}) {
       files.get(`contributions/${slug}.html`) ?? '',
       files.get(`contributions/${slug}.css`) ?? '',
     );
+    const js = files.get(`contributions/${slug}.js`) ?? '';
+    const image = repo && files.has(`contributions/${slug}.webp`)
+      ? `https://raw.githubusercontent.com/${repo}/HEAD/contributions/${slug}.webp` : '';
+    const texte = (valeur, max) => typeof valeur === 'string' ? valeur.slice(0, max) : '';
     return {
       slug,
       createdAt,
       supersedes: meta?.supersedes,
+      name: texte(meta?.name, 80) || slug,
+      author: texte(meta?.author, 80),
+      caption: texte(meta?.caption, 160),
+      ...(Number.isSafeInteger(meta?.cell?.x) && Number.isSafeInteger(meta?.cell?.y) && { cell: { x: meta.cell.x, y: meta.cell.y } }),
+      ...(typeof meta?.concept?.id === 'string' && { concept: { id: meta.concept.id, name: texte(meta.concept.name, 120) } }),
       html,
       css,
+      ...(image && { image }),
+      ...((js || image) && { document: documentFragment({ html, css, js, image }), scripts: Boolean(js) }),
     };
   });
   if (history) {
@@ -66,11 +78,11 @@ export function publishedFragments(files, { history = false } = {}) {
   return filtreContributionsActives(contributions, hidden);
 }
 
-export function demoContent(archive) {
+export function demoContent(archive, repo) {
   const files = contributionFiles(archive);
   const data = JSON.parse(files.get('data.json'));
   if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error('Invalid demo data');
-  return { data, contributions: publishedFragments(files) };
+  return { data, contributions: publishedFragments(files, { repo }) };
 }
 
 export async function fetchPublicArchive(repo) {
@@ -103,7 +115,8 @@ export default async function handler(req, res) {
     return res.end('{}');
   }
   try {
-    return res.end(JSON.stringify(demoContent(await fetchPublicArchive(`trigorstudio/true-preview-${demo}`))));
+    const repo = `trigorstudio/true-preview-${demo}`;
+    return res.end(JSON.stringify(demoContent(await fetchPublicArchive(repo), repo)));
   } catch {
     res.statusCode = 502;
     return res.end('{}');

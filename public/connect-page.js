@@ -279,6 +279,58 @@
       try { window.localStorage.setItem(CLE_PSEUDO, nicknameInput.value); } catch {}
     });
   }
+  const imageZone = document.getElementById('image-zone');
+  const photoInput = document.getElementById('photo');
+  const photoPreview = document.getElementById('photo-preview');
+  const imageMode = document.getElementById('image-mode');
+  let photo = null;
+  let modeImages = 'non';
+
+  function majImage() {
+    if (!imageZone) return;
+    imageZone.hidden = modeImages === 'non';
+    document.getElementById('image-toggle').hidden = modeImages === 'reinterpretees';
+    document.getElementById('image-label').textContent = traduire('aiImage', 'Image IA');
+    document.getElementById('photo-label').textContent = photo ? '×' : traduire('photo', '+ Photo');
+    document.getElementById('photo-note').textContent = !photo ? ''
+      : modeImages === 'reinterpretees' || imageMode.checked
+        ? traduire('photoPrivate', 'Envoyée à l’IA, jamais publiée')
+        : traduire('photoPublic', 'Publiée telle quelle');
+    photoPreview.hidden = !photo;
+    if (photo) photoPreview.src = photo;
+  }
+
+  // Réduite dans le navigateur : l'original et ses métadonnées ne quittent pas l'appareil.
+  async function choisirPhoto() {
+    const fichier = photoInput.files?.[0];
+    photoInput.value = '';
+    if (!fichier) return;
+    try {
+      const source = await createImageBitmap(fichier);
+      const echelle = Math.min(1, 1280 / Math.max(source.width, source.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(source.width * echelle);
+      canvas.height = Math.round(source.height * echelle);
+      canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height);
+      photo = canvas.toDataURL('image/jpeg', 0.85);
+      setStatus('');
+    } catch {
+      setStatus(traduire('photoInvalid', 'Cette photo ne peut pas être lue.'), 'error');
+    }
+    majImage();
+  }
+
+  if (!estDemo && imageZone) {
+    photoInput.addEventListener('change', choisirPhoto);
+    photoInput.addEventListener('click', event => {
+      if (!photo) return;
+      event.preventDefault();
+      photo = null;
+      majImage();
+    });
+    imageMode.addEventListener('change', majImage);
+  }
+  const demandeImage = () => ({ ...(photo && { photo }), ...(modeImages === 'oui' && imageMode?.checked && { image: true }) });
   const attribution = () => nicknameInput?.value.trim() ? { nickname: nicknameInput.value.trim() } : {};
   let apercuAvant;
   let apercuEnAttente = null;
@@ -607,6 +659,7 @@
       const r = await fetch(`/api/directives?project=${encodeURIComponent(projectId)}`);
       if (!r.ok) return;
       const d = await r.json().catch(() => null);
+      if (d?.images) { modeImages = d.images; majImage(); }
       if (d && (d.directivePrincipale || Number.isInteger(d.pegi))) afficheDirectives(d);
     } catch (error) { /* silencieux : le serveur vérifiera true.md à l'envoi */ }
   }
@@ -703,6 +756,7 @@
 
   const LIBELLES_ETAPES = {
     'audit-prompt': 'Audit du prompt',
+    'audit-image': 'Examen de l’image',
     generation: 'Génération du code',
     'audit-contribution': 'Audit de la contribution',
   };
@@ -991,7 +1045,18 @@
     entete.append(titre, meta);
 
     let visuel;
-    if (fichierHtml) {
+    if (typeof result.document === 'string') {
+      const stage = document.createElement('div');
+      stage.className = 'preview-stage';
+      const iframe = document.createElement('iframe');
+      iframe.className = 'preview-frame';
+      iframe.title = 'Aperçu de la contribution';
+      iframe.setAttribute('sandbox', 'allow-scripts');
+      iframe.addEventListener('load', () => iframe.contentWindow.postMessage(result.document, '*'), { once: true });
+      iframe.src = '/preview-frame.html';
+      stage.append(iframe);
+      visuel = stage;
+    } else if (fichierHtml) {
       const stage = document.createElement('div');
       stage.className = 'preview-stage';
       const iframe = document.createElement('iframe');
@@ -1196,6 +1261,7 @@
     }
     if (!projectId) return setStatus('Indiquez l’identifiant d’un projet enregistré dans le code à intégrer.', 'error');
     if (intention.length < 3) return setStatus('Décrivez ce que vous voulez construire.', 'error');
+    if (modeImages === 'reinterpretees' && !photo) return setStatus(traduire('photoNeeded', 'Ajoutez une photo : seule sa version illustrée sera publiée.'), 'error');
 
     effaceApercu();
     workButton.disabled = true;
@@ -1207,7 +1273,7 @@
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-openrouter-key': openRouterKey },
         body: JSON.stringify({ projectId, protocol: 'TRUE/0.1', intention, context: contexte,
-          hostContext: contexteHote(), preview, ...attribution() })
+          hostContext: contexteHote(), preview, ...demandeImage(), ...attribution() })
       });
       const result = await response.json().catch(() => ({}));
       if (preview && contextVersion !== hostContextVersion) return;

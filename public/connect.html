@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src blob:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'self' blob:; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Contribuer avec TRUE Protocol</title>
   <link rel="icon" type="image/svg+xml" href="/logo.svg">
@@ -39,6 +39,12 @@
       <input id="nickname" type="text" maxlength="32" placeholder="Ex. trigor">
     </label>
     <textarea id="prompt" aria-label="Prompt du contributeur" placeholder="Prompt du contributeur"></textarea>
+
+    <div id="image-zone" class="image-zone" hidden>
+      <label class="image-pick"><input id="photo" type="file" accept="image/*"><img id="photo-preview" alt="" hidden><span id="photo-label">+ Photo</span></label>
+      <label id="image-toggle" class="toggle-switch"><input id="image-mode" type="checkbox"><span class="toggle-track" aria-hidden="true"></span><span id="image-label" class="toggle-label">Image IA</span></label>
+      <span id="photo-note" class="image-note"></span>
+    </div>
 
     <div id="ctx-zone" class="ctx-zone" hidden aria-live="polite"></div>
     <p id="ctx-state" class="ctx-state" hidden aria-live="polite"></p>

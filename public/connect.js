@@ -158,7 +158,15 @@
           !contributions.every(c => typeof c?.html === 'string' && typeof c?.css === 'string')) return;
         const revision = JSON.stringify(contributions);
         if (revision === this.sceneRevision) return;
-        const frames = contributions.map(({ html, css }) => {
+        const frames = contributions.map(({ html, css, document: isolated, scripts }) => {
+          if (typeof isolated === 'string') {
+            const frame = document.createElement('iframe');
+            frame.setAttribute('sandbox', scripts ? 'allow-scripts' : '');
+            frame.setAttribute('referrerpolicy', 'no-referrer');
+            if (scripts) frame.style.pointerEvents = 'auto';
+            frame.srcdoc = isolated;
+            return frame;
+          }
           const fragment = document.createElement('template');
           fragment.innerHTML = html;
           for (const node of fragment.content.querySelectorAll('meta, base, link, script, iframe, frame, object, embed, form, template')) node.remove();
