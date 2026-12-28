@@ -1269,3 +1269,11 @@ button.image-pick { color: inherit; background: none; font: inherit; }
   #new-project-modal { width: min(64rem, calc(100vw - 2rem)); max-width: none; }
   #new-project-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; }
 }
+.prompt-zone { position: relative; display: grid; }
+.prompt-zone:has(.micro:not([hidden])) textarea { padding-right: 52px; }
+.micro { position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid currentColor; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.micro[hidden] { display: none; }
+.micro[data-etat="ecoute"] { background: #e5484d; border-color: #e5484d; color: #fff; animation: micro 1.4s ease-out infinite; }
+.micro[data-etat="transcrit"] { opacity: .5; cursor: wait; }
+@keyframes micro { from { box-shadow: 0 0 0 0 #e5484d99; } to { box-shadow: 0 0 0 12px #e5484d00; } }
+@media (prefers-reduced-motion: reduce) { .micro { animation: none !important; } }
