@@ -131,6 +131,16 @@ test('« Réactions au survol » autorise :hover dans la consigne de génératio
   assert.doesNotMatch(formateDirectives(sans), /Réactions au survol/);
 });
 
+test('« Réactions au personnage » explique la présence à la génération et à l’audit, seulement si le projet l’active', () => {
+  const avec = parseDirectives(md('- **JavaScript** : non\n- **Réactions au personnage** : oui'));
+  assert.equal(avec.javascript, false);
+  assert.match(consigneFragment(avec), /data-presence[\s\S]*data-perso/);
+  assert.match(formateDirectives(avec), /Réactions au personnage : acceptées/);
+  const sans = parseDirectives(md(''));
+  assert.doesNotMatch(consigneFragment(sans), /data-presence|data-perso/);
+  assert.doesNotMatch(formateDirectives(sans), /Réactions au personnage/);
+});
+
 test('un personnage connu devient une parodie adulte, sans tenue de bain si l’original est un enfant', async () => {
   const directives = parseDirectives(md('- **Contributions** : personnages'));
   const reponse = avis => async () => Response.json({ choices: [{ message: { content: JSON.stringify(avis) } }] });
