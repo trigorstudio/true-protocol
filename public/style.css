@@ -1309,3 +1309,16 @@ button.image-pick { color: inherit; background: none; font: inherit; }
 .demande-relecture p { margin: .3rem 0 .6rem; }
 .demande-relecture-actions { display: flex; justify-content: flex-end; gap: .45rem; }
 .demande-connexion { margin-top: .6rem; padding: .3rem 0; border: 0; background: none; color: #9ec0dc; font: inherit; font-size: .76rem; text-decoration: underline; cursor: pointer; }
+
+.project-tests[hidden], .project-test-status:empty { display: none; }
+.project-tests { display: grid; gap: .6rem; }
+.project-tests ul { display: grid; gap: .4rem; margin: 0; padding: 0; list-style: none; }
+.project-tests li { padding: .5rem .6rem; border: 1px solid #2b3c5a; border-radius: 8px; }
+.project-tests label { display: flex; align-items: flex-start; gap: .55rem; min-height: 24px; font-size: 14px; line-height: 1.4; cursor: pointer; }
+.project-tests input[type="checkbox"] { flex: none; width: 18px; height: 18px; margin: 0; accent-color: #79ffe1; }
+.project-tests small { display: block; margin: .2rem 0 0 calc(18px + .55rem); font-size: 12px; line-height: 1.4; color: #9fb2cb; }
+.project-tests small[data-verdict="accepted"] { color: #79ffe1; }
+.project-tests small[data-verdict="refused"], .project-tests small[data-verdict="failed"] { color: #ffb3b3; }
+[data-theme="light"] .project-tests small { color: var(--light-ink); }
+.project-test-own { display: flex; gap: .45rem; }
+.project-test-own input { flex: 1; min-width: 0; }

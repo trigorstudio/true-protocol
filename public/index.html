@@ -183,6 +183,32 @@
           <label><input type="checkbox" data-format="apercu" checked> <span data-i18n="formatPreview">Aperçu avant ajout</span></label>
         </div>
       </fieldset>
+      <p class="muted" data-i18n="testHelp">Testez vos règles : le vrai audit de TRUE juge des demandes d’exemple, payées avec votre compte OpenRouter. Cochez celles que vous acceptez. Vos choix sont écrits dans true.md et guident les audits suivants.</p>
+      <button class="button" id="new-project-test" type="button" data-i18n="testRun">Tester les règles</button>
+      <p class="project-test-status" id="new-project-test-status" role="status"></p>
+      <section class="project-tests" id="new-project-tests" hidden>
+        <ul id="new-project-test-list"></ul>
+        <div class="project-test-own">
+          <input id="new-project-test-own" type="text" maxlength="200" data-i18n-placeholder="testOwn" placeholder="Votre propre exemple">
+          <button class="button" id="new-project-test-add" type="button" data-i18n="testAdd">Tester</button>
+        </div>
+        <button class="button" id="new-project-test-again" type="button" hidden data-i18n="testAgain">Revérifier avec mes choix</button>
+        <div hidden>
+          <span data-label="accepted" data-i18n="testAccepted">TRUE accepte</span>
+          <span data-label="refused" data-i18n="testRefused">TRUE refuse</span>
+          <span data-label="judging" data-i18n="testJudging">Audit en cours…</span>
+          <span data-label="unknown" data-i18n="testUnknown">Pas encore revérifié</span>
+          <span data-label="failed" data-i18n="testFailed">Audit échoué</span>
+          <span data-label="mine-yes" data-i18n="testMineYes">vous acceptez</span>
+          <span data-label="mine-no" data-i18n="testMineNo">vous refusez</span>
+          <span data-label="describe" data-i18n="testDescribe">Donnez un nom et une description pour tester les règles.</span>
+          <span data-label="pending" data-i18n="testPending">Audit des exemples…</span>
+          <span data-label="done" data-i18n="testDone">Cochez les demandes que vous acceptez et décochez les autres.</span>
+          <span data-label="differs" data-i18n="testDiffers">TRUE ne suit pas encore tous vos choix. Revérifiez. Si rien ne change, précisez la description du projet.</span>
+          <span data-label="key" data-i18n="testKey">Connexion OpenRouter refusée ou crédit insuffisant. Réessayez.</span>
+          <span data-label="error" data-i18n="testError">Certains audits ont échoué. Revérifiez.</span>
+        </div>
+      </section>
       <p class="muted" data-i18n="simulateCost">L’IA imagine 3 ajouts de visiteurs, payés avec votre compte OpenRouter. Rien n’est créé sur GitHub avant votre accord.</p>
       <button class="button" id="new-project-simulate" type="button" data-i18n="simulateRun">Voir 3 ajouts simulés</button>
       <button class="button primary" id="new-project-submit" type="submit" hidden data-i18n="createSubmit">Créer sur GitHub</button>

@@ -180,3 +180,12 @@ test('installation : l’adresse de l’app suit son nom sur GitHub', async () =
     async () => Response.json({ html_url: 'https://github.com/apps/true-protocol-app' })), 'https://github.com/apps/true-protocol-app/installations/new?state=abc');
   assert.equal(await adresse({}, fetch), 'https://github.com/apps/true-vibe-coding/installations/new?state=abc');
 });
+
+test('les choix du testeur deviennent les exemples de true.md', async () => {
+  const { parseDirectives } = await import('../src/directives.js');
+  const module = { exports: {} };
+  runInNewContext(readFileSync(new URL('../public/true-configurator.js', import.meta.url), 'utf8'), { module });
+  const md = module.exports.genereTrueMd('Un jardin', 'Jardin', undefined, '', '', [{ demande: 'Un dinosaure\nqui crache du feu', accepte: true }, { demande: 'Un barbare', accepte: false }]);
+  assert.deepEqual(parseDirectives(md).exemples, [{ accepte: true, demande: 'Un dinosaure qui crache du feu' }, { accepte: false, demande: 'Un barbare' }]);
+  assert.doesNotMatch(module.exports.genereTrueMd('Un jardin', 'Jardin'), /Exemples/);
+});
