@@ -389,7 +389,7 @@ test('la home présente la vérification et l’audit payé par le contributeur 
   assert.equal(/Utilisez TRUE anonymement/.test(home), false);
   assert.equal(/<section class="cards">/.test(home), false);
   assert.match(home, /<footer class="site-footer">/);
-  assert.match(home, /data-i18n="footerDescription">Transparent Review, User Evaluation — un protocole pour une vérification à l’entrée, à la prod et à la sortie\.<\/p>/);
+  assert.match(home, /data-i18n="footerDescription">Transparent Review User Evaluation — un protocole pour que vos utilisateurs paient pour auditer leurs contributions à votre projet<\/p>/);
 });
 
 test('le pied de page propose GitHub, le configurateur puis les démos', () => {
