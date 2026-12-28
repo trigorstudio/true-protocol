@@ -2,17 +2,22 @@
 .demo-viewport .project-body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;gap:8px;padding-top:0}
 h1{margin:0;font-size:clamp(20px,3vw,32px)}
 .street{width:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;display:flex;flex-direction:column}
-.building{width:min(100%,900px,max(480px,(100dvh - 215px) * 1.25));margin:auto auto 0;padding:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;background:var(--brick);border-top:12px solid #d98a63;border-radius:4px 4px 0 0}
+.street{--maison:min(100%,900px,max(480px,(100dvh - 300px) * 1.25))}
+.building{flex:none;width:calc(var(--maison) * .94);margin:0 auto;padding:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;background:var(--brick);border-top:12px solid #d98a63}
+/* Le toit est posé sur le dernier étage : chaque étage ajouté dessous le fait monter. */
+.roof{position:relative;flex:none;width:var(--maison);height:clamp(64px,13vw,118px);margin:auto auto 0;filter:drop-shadow(0 5px 0 #46232b)}
+.roof::before{content:"";position:absolute;right:20%;top:0;width:8%;height:62%;background:linear-gradient(#d98a63 12px,#0000 0),repeating-linear-gradient(#0000 0 11px,#7c352966 11px 13px),#a8503f}
+.roof::after{content:"";position:absolute;inset:0;clip-path:polygon(14% 22%,86% 22%,100% 100%,0 100%);background:linear-gradient(#f0b48c,#f0b48c) 0 calc(22% + 1px)/100% 6px no-repeat,radial-gradient(circle at 50% 0,#8d3f4c 62%,#5f2a36 65% 74%,#0000 76%) 0 0/28px 20px,#73323f}
 .flat{position:relative;padding:0;border:0;aspect-ratio:4/3;cursor:pointer;border-radius:2px;background:repeating-linear-gradient(#0000 0 11px,#7c352966 11px 13px),repeating-linear-gradient(90deg,#0000 0 30px,#7c352940 30px 32px),#b85c49}
 .window{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);overflow:hidden;display:grid;place-items:center;background:#101a30;border:6px solid #fff3dc;border-radius:3px;box-shadow:0 7px 0 -1px #e0c9a4,0 10px 12px #3a140d88,inset 0 0 14px #000a}
-.window img{position:absolute;width:175%;height:175%;left:calc(var(--px)*-.75%);top:calc(var(--py)*-.75%);object-fit:cover;filter:saturate(.92) brightness(.93);transition:transform .5s,filter .3s}
+.window img{--iw:175;--ih:175;position:absolute;max-width:none;width:calc(var(--iw)*1%);height:calc(var(--ih)*1%);left:calc(var(--px)*(100 - var(--iw))*.01%);top:calc(var(--py)*(100 - var(--ih))*.01%);object-fit:cover;filter:saturate(.92) brightness(.93);transition:left .35s ease-out,top .35s ease-out,filter .3s}
 /* Montants, puis reflets de la vitre. */
 .window::before,.window::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none}
 .window::before{background:linear-gradient(#fff3dc,#fff3dc) 50%/5px 100% no-repeat}
 .window[data-panes="2"]::before{background:linear-gradient(#fff3dc,#fff3dc) 50%/5px 100% no-repeat,linear-gradient(#fff3dc,#fff3dc) 50% 36%/100% 5px no-repeat}
 .window[data-panes="3"]::before{background:linear-gradient(#fff3dc,#fff3dc) 33.3%/5px 100% no-repeat,linear-gradient(#fff3dc,#fff3dc) 66.6%/5px 100% no-repeat}
 .window::after{inset:0 -10%;background:linear-gradient(115deg,#fff0 18%,#ffffff5c 19% 29%,#fff0 30% 35%,#ffffff38 36% 40%,#fff0 41%),linear-gradient(165deg,#bfe3ff40,#bfe3ff0d 45%,#0b1c3a40);transition:translate .5s}
-.flat:is(:hover,:focus-visible) .window img{transform:scale(1.05);filter:none}.flat:is(:hover,:focus-visible) .window::after{translate:8% 0}
+.flat:is(:hover,:focus-visible) .window img{filter:none}.flat:is(:hover,:focus-visible) .window::after{translate:8% 0}
 .flat:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .empty .window{color:#a9b9dd;font-size:30px}.empty:hover .window,.empty[aria-pressed=true] .window{color:#1c2a4a;background:var(--accent)}
 #flat{padding:0;max-width:min(720px,calc(100vw - 24px));overflow:auto}#flat img{width:100%;max-height:calc(100dvh - 170px);object-fit:contain;display:block}#flat h2{margin:14px 18px}

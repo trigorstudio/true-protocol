@@ -1,6 +1,6 @@
 import { $, esc, loadData } from './common.js';
 import { translatePage, translator } from '../i18n.js';
-import { PORTES as doors, fenetre, installe } from './etages.js';
+import { PORTES as doors, fenetre, installe, plan } from './etages.js';
 import { initVotes } from '../votes.js';
 import messages from './translations.js';
 
@@ -23,6 +23,27 @@ for (let y = top; y >= 0; y--) for (let x = 0; x < doors; x++) {
 }
 const building = $('#building');
 building.innerHTML = html;
+// L'image va d'un bord à l'autre quand la souris traverse la fenêtre : 0 et 100 calent ses bords sur ceux de la vitre.
+const glisse = matchMedia('(prefers-reduced-motion:reduce)');
+building.querySelectorAll('.window img').forEach(img => {
+  const vitre = img.parentElement, porte = vitre.parentElement;
+  const cadre = () => {
+    if (!img.naturalWidth) return;
+    const { iw, ih } = plan(img.naturalWidth / img.naturalHeight, vitre.clientWidth / vitre.clientHeight);
+    img.style.setProperty('--iw', iw);
+    img.style.setProperty('--ih', ih);
+  };
+  img.addEventListener('load', cadre);
+  cadre();
+  porte.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'mouse' || glisse.matches) return;
+    const r = vitre.getBoundingClientRect();
+    const part = (v, debut, taille) => Math.min(100, Math.max(0, (v - debut) / taille * 100));
+    img.style.setProperty('--px', part(event.clientX, r.left, r.width));
+    img.style.setProperty('--py', part(event.clientY, r.top, r.height));
+  });
+  porte.addEventListener('pointerleave', () => { img.style.removeProperty('--px'); img.style.removeProperty('--py'); });
+});
 building.onclick = event => {
   const button = event.target.closest('[data-door]');
   if (!button) return;
