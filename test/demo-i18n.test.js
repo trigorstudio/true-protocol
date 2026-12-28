@@ -5,7 +5,6 @@ import { translator, translatePage } from '../public/demos/i18n.js';
 import { languages } from '../public/site-translations.js';
 import garden from '../public/demos/sandbox-2d/translations.js';
 import rpg from '../public/demos/dark-fantasy-rpg/translations.js';
-import atlas from '../public/demos/psycho-mindmap/translations.js';
 import synth from '../public/demos/synth-lab/translations.js';
 import creature from '../public/demos/creature/translations.js';
 import building from '../public/demos/immeuble/translations.js';
@@ -17,23 +16,11 @@ const demos = [
     c.name, c.role, c.location, c.powerName, c.power, c.curseName, c.curse, c.greeting,
     c.treasure.name, c.treasure.description,
   ])],
-  ['psycho-mindmap', atlas, data => [
-    ...data.domains.map(d => d.name), ...data.concepts.flatMap(c => [c.name, c.description]),
-  ]],
   ['synth-lab', synth, data => [...data.instruments, ...data.presets].map(p => p.name)],
   ['creature', creature, data => data.pieces.map(p => p.name)],
   ['immeuble', building, data => data.rooms.flatMap(r => [r.name, r.caption])],
   ['explique-autrement', explain, data => data.concepts.flatMap(c => [c.name, ...c.cards.map(card => card.text ?? card.caption)])],
 ];
-
-test('the mindmap disables selection only on the graph and offers a single contribution button', () => {
-  const read = name => readFileSync(new URL(`../public/demos/psycho-mindmap/${name}`, import.meta.url), 'utf8');
-  assert.match(read('style.css'), /(?:^|\})#graph\{[^}]*;user-select:none\}/);
-  const html = read('index.html');
-  assert.doesNotMatch(html, /id="proposal(?:-|")/);
-  assert.equal([...html.matchAll(/<true-connect\b/g)].length, 1);
-  assert.match(html, /<input id="search"/);
-});
 
 for (const [demo, rows, content] of demos) {
   test(`${demo} has six translations for every shipped game string and message`, () => {

@@ -10,7 +10,6 @@ export const idCarte = (concept, carte) => `depart/${concept.id}-${empreinte(car
 const depart = {
   'sandbox-2d': data => data.cells?.map(c => ({ id: `case-${c.x}-${c.y}`, name: c.name, source: c })),
   'dark-fantasy-rpg': data => data.characters?.map(c => ({ id: c.id, name: c.name, source: c })),
-  'psycho-mindmap': data => data.concepts?.map(c => ({ id: c.id, name: c.name, source: c })),
   'synth-lab': data => data.instruments?.map(i => ({ id: i.id, name: i.name, source: i })),
   creature: data => data.pieces?.map(p => ({ id: p.id, name: p.name, source: p })),
   immeuble: data => data.rooms?.map(r => ({ id: `appart-${r.cell.x}-${r.cell.y}`, name: r.name, source: r })),

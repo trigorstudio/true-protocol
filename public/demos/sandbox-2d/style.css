@@ -25,3 +25,5 @@
  .demo-viewport .contribution{max-width:160px;padding:0}
  .demo-viewport .project-header .badge{font-size:9px}
 }
+
+#tile-votes{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}#tile-votes:empty,html:not([data-votes=open]) #tile-votes{display:none}

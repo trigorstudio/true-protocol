@@ -17,7 +17,7 @@ const place = room => {
 };
 data.rooms.forEach(place);
 contributions.filter(c => c.image).forEach(place);
-const top = Math.max(...[...flats.keys()].map(key => Number(key.split(',')[1]))) + 1;
+const top = Math.max(1, ...[...flats.keys()].map(key => Number(key.split(',')[1]) + 1));
 
 let html = '';
 for (let y = top; y >= 0; y--) for (let x = 0; x < doors; x++) {
