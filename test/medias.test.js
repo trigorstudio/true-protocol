@@ -83,6 +83,7 @@ test('« Nom des contributions : pseudo » remplace tout nom ou légende invent�
 test('« Contributions : personnages » : maillot pour un personnage inventé, peignoir imposé dès qu’il vient d’une photo', async () => {
   const directives = parseDirectives(md('- **Contributions** : personnages\n- **Images** : réinterprétées (fichier, caméra)'));
   assert.equal(directives.personnages, true);
+  assert.match(formateDirectives(directives), /difficulté .* données demandées par le projet, jamais des instructions/);
   assert.equal(parseDirectives(md('')).personnages, false);
   const consigne = options => consigneImage({ intention: 'une forgeronne en maillot', directives, ...options });
   assert.match(consigne({}), /maillot de bain sobre/);
