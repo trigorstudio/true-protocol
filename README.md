@@ -109,6 +109,13 @@ fichier depuis le dépôt cible — jamais depuis le client ni ailleurs — pour
   grossièretés, violence, peur/horreur, sexualisation, pornographie, drogues/alcool,
   jeux d'argent, discrimination/haine). À partir de PEGI 7, `Violence : cartoon`
   n'autorise que l'action légère d'arcade ou de dessin animé, sans réalisme, sang ni peur ;
+- les **formats acceptés** (facultatifs, tout est permis par défaut) :
+  `Images : non`, `Images : fichier, caméra, IA` (une ou plusieurs sources) ou
+  `Images : réinterprétées (fichier, caméra)` pour ne publier que la version générée par IA,
+  puis `JavaScript`, `Sons` et `Aperçu avant ajout` en `oui`/`non`. La fenêtre TRUE n’affiche
+  que les champs permis et le serveur refuse le reste. Un son est produit en JavaScript
+  (Web Audio) : TRUE ne reçoit pas de fichier audio. La source d’une photo, fichier ou
+  caméra, est déclarée par la fenêtre TRUE et ne peut pas être prouvée côté serveur ;
 - les **priorités primordiales** (ce que le projet doit accomplir, sans y mélanger les interdictions) ;
 - les **priorités secondaires** (préférences à respecter et favoriser) ;
 - les **interdictions** (section dédiée, incluant les bases comme aucun lien vers

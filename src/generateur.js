@@ -3,7 +3,7 @@
 // n'importe quelle contribution. Aucun menu déroulant côté interface : la seule contrainte
 // est le catalogue fermé, et c'est le validateur qui la fait respecter.
 
-import { cleanContributionMarkup } from './sandbox.js';
+import { cleanContributionMarkup, SON } from './sandbox.js';
 import { Script } from 'node:vm';
 import { analyzeFile } from './static.js';
 import { formateDirectives, REGLE_UNIVERSELLE_BOUTON } from './directives.js';
@@ -158,6 +158,9 @@ export function consigneFragment(directives = null) {
     avecJs
       ? '- js : JavaScript du navigateur, seulement si le mouvement ou l’interaction en a besoin, sinon "". Il tourne dans un cadre isolé : utilise document.querySelector, addEventListener et requestAnimationFrame. Interdits : réseau, stockage, import, eval, boucles sans fin, window.parent, window.top, location, postMessage, littéraux de gabarit avec ${} (concatène avec +).'
       : '- js : laisse toujours "" : ce projet refuse le JavaScript.',
+    ...(avecJs ? [directives?.sons === false
+      ? '- Aucun son : ce projet les refuse.'
+      : '- Sons possibles en JavaScript avec AudioContext (oscillateurs, bruit), déclenchés par un clic. Pas de fichier audio.'] : []),
     '- css : cible tes propres classes, animations @keyframes autorisées, pas de @import, ',
     '  pas de @font-face, de données data: ou blob:, ni d’URL (sauf url(#id) pour du SVG inline). Tu peux utiliser position:absolute et @keyframes ',
     '  pour faire traverser la carte à ton élément.',
@@ -235,7 +238,7 @@ function normaliseListeSlugs(valeur, autorises = null) {
   return resultat;
 }
 
-export function valideFragment(brut, { slugsExistants = null, javascript = true } = {}) {
+export function valideFragment(brut, { slugsExistants = null, javascript = true, sons = true } = {}) {
   if (!brut || typeof brut !== 'object') throw new Error('Fragment invalide');
   const html = String(brut.html || '').trim();
   const css = String(brut.css || '').trim();
@@ -247,6 +250,7 @@ export function valideFragment(brut, { slugsExistants = null, javascript = true 
   const cleaned = cleanContributionMarkup(html, css);
   if (cleaned.violations.length) throw new Error(`Interdit dans une contribution : ${cleaned.violations[0]}`);
   if (!cleaned.html.trim()) throw new Error('Le HTML est vide');
+  if (!sons && SON.test(html + js)) throw new Error('Ce projet refuse les sons');
   if (js) {
     if (!javascript) throw new Error('Ce projet refuse le JavaScript');
     const [probleme] = analyzeFile({ path: 'fragment.js', content: js }).issues;
@@ -331,7 +335,7 @@ export async function genereFragment({ intention, cle, contexte = null, existant
       }
     }
     try {
-      return valideFragment(extraitJson(contenu), { slugsExistants, javascript: directives?.javascript !== false });
+      return valideFragment(extraitJson(contenu), { slugsExistants, javascript: directives?.javascript !== false, sons: directives?.sons !== false });
     } catch (error) {
       derniereErreur = error.message;
     }

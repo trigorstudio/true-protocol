@@ -1227,6 +1227,7 @@ pre { white-space: pre-wrap; background: #080c12; border-radius: 10px; padding: 
 .image-pick:focus-within { outline: 2px solid #79ffe1; outline-offset: 2px; }
 .image-pick img { width: 36px; height: 28px; object-fit: cover; border-radius: 4px; }
 .image-note { opacity: .75; }
+.toggle-switch[hidden] { display: none; }
 button.image-pick { color: inherit; background: none; font: inherit; }
 .camera { display: grid; gap: .5rem; margin-top: .5rem; font-size: 12px; }
 .camera[hidden] { display: none; }

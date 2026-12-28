@@ -162,7 +162,7 @@
       } catch (error) { /* ignore */ }
 
       // La photo survit à l'aller-retour OpenRouter, dans cet onglet seulement.
-      try { if (photo) window.sessionStorage.setItem(CLE_PHOTO, photo); } catch { /* ignore */ }
+      try { if (photo) window.sessionStorage.setItem(CLE_PHOTO, `${photoSource}|${photo}`); } catch { /* ignore */ }
 
       const callbackUrl = new URL(window.location.href);
       callbackUrl.search = '';
@@ -289,11 +289,16 @@
   const imageMode = document.getElementById('image-mode');
   let photo = null;
   let modeImages = 'non';
+  let sources = {};
+  let photoSource = 'fichier';
 
   function majImage() {
     if (!imageZone) return;
     imageZone.hidden = modeImages === 'non';
-    document.getElementById('image-toggle').hidden = modeImages === 'reinterpretees';
+    document.getElementById('image-toggle').hidden = !sources.ia;
+    if (!sources.ia) imageMode.checked = false;
+    document.getElementById('photo-pick').hidden = !sources.fichier && !photo;
+    if (camera?.hidden) cameraOpen.hidden = !sources.camera;
     document.getElementById('image-label').textContent = texteContribution('aiImage', 'Image IA');
     document.getElementById('photo-label').textContent = photo ? '×' : texteContribution('photo', '+ Photo');
     document.getElementById('photo-note').textContent = !photo ? ''
@@ -322,6 +327,7 @@
     try {
       const source = await createImageBitmap(fichier);
       reduitPhoto(source, source.width, source.height);
+      photoSource = 'fichier';
     } catch {
       setStatus(texteContribution('photoInvalid', 'Cette photo ne peut pas être lue.'), 'error');
     }
@@ -341,7 +347,7 @@
     cameraFlux = null;
     cameraVideo.srcObject = null;
     camera.hidden = true;
-    cameraOpen.hidden = false;
+    cameraOpen.hidden = !sources.camera;
   }
 
   async function ouvreCamera() {
@@ -375,6 +381,7 @@
     });
     cameraShoot.addEventListener('click', () => {
       reduitPhoto(cameraVideo, cameraVideo.videoWidth, cameraVideo.videoHeight);
+      photoSource = 'camera';
       fermeCamera();
       majImage();
       promptElement?.focus();
@@ -383,7 +390,8 @@
     try {
       const enAttente = window.sessionStorage.getItem(CLE_PHOTO);
       window.sessionStorage.removeItem(CLE_PHOTO);
-      if (params.get('code') && enAttente?.startsWith('data:image/jpeg;base64,')) photo = enAttente;
+      const [, source, image] = /^(camera|fichier)\|(data:image\/jpeg;base64,.+)$/.exec(enAttente ?? '') ?? [];
+      if (params.get('code') && image) { photo = image; photoSource = source; }
     } catch { /* ignore */ }
   }
 
@@ -397,7 +405,7 @@
     });
     imageMode.addEventListener('change', majImage);
   }
-  const demandeImage = () => ({ ...(photo && { photo }), ...(modeImages === 'oui' && imageMode?.checked && { image: true }) });
+  const demandeImage = () => ({ ...(photo && { photo, photoSource }), ...(modeImages === 'oui' && imageMode?.checked && { image: true }) });
   const attribution = () => nicknameInput?.value.trim() ? { nickname: nicknameInput.value.trim() } : {};
   let apercuAvant;
   let apercuEnAttente = null;
@@ -528,11 +536,12 @@
   const LIBELLES_CONTEXTE = { x: 'x', y: 'y', z: 'z', name: 'nom', description: 'description', image: 'image' };
   let hostCell = null;
   let hostConcept = null;
+  let hostAnchor = '';
   let hostContextVersion = 0;
 
   function contexteHote() {
-    if (!hostCell && !hostConcept) return undefined;
-    return { ...(hostCell && { cell: hostCell }), ...(hostConcept && { concept: hostConcept }) };
+    if (!hostCell && !hostConcept && !hostAnchor) return undefined;
+    return { ...(hostCell && { cell: hostCell }), ...(hostConcept && { concept: hostConcept }), ...(hostAnchor && { anchor: hostAnchor }) };
   }
 
   function afficheContexte() {
@@ -557,6 +566,7 @@
     }
     if (hostConcept) ajouteLigne('concept', hostConcept.name,
       languesApercu?.[langueConseils]?.hostConcept ?? 'Concept sélectionné :');
+    if (hostAnchor) ajouteLigne('anchor', hostAnchor.replace(':', ' · ').replaceAll(',', ' + '), texteContribution('hostAnchor', 'Emplacement :'));
     for (const cle of Object.keys(contexte)) {
       if (cle === 'cell' || cle === 'path' || contexte[cle] === null || contexte[cle] === undefined) continue;
       const valeur = typeof contexte[cle] === 'object' ? JSON.stringify(contexte[cle]) : String(contexte[cle]);
@@ -726,7 +736,16 @@
       const r = await fetch(`/api/directives?project=${encodeURIComponent(projectId)}`);
       if (!r.ok) return;
       const d = await r.json().catch(() => null);
-      if (d?.images) { modeImages = d.images; majImage(); }
+      if (d?.images) {
+        modeImages = d.images;
+        sources = d.sources ?? {};
+        majImage();
+      }
+      if (d?.apercu === false && previewModeInput) {
+        previewModeInput.checked = false;
+        previewModeInput.closest('label').hidden = true;
+        majModeApercu();
+      }
       if (d && (d.directivePrincipale || Number.isInteger(d.pegi))) afficheDirectives(d);
     } catch (error) { /* silencieux : le serveur vérifiera true.md à l'envoi */ }
   }
@@ -1466,10 +1485,12 @@
           concept = { id: value.id, name: value.name.trim() };
         }
       } catch {}
-      if (cell?.x === hostCell?.x && cell?.y === hostCell?.y
+      const anchor = typeof event.data.anchor === 'string' && /^[a-z]{1,20}:[a-z0-9_-]{1,80}(?:,[a-z0-9_-]{1,80}){1,3}$/.test(event.data.anchor) ? event.data.anchor : '';
+      if (anchor === hostAnchor && cell?.x === hostCell?.x && cell?.y === hostCell?.y
         && concept?.id === hostConcept?.id && concept?.name === hostConcept?.name) return;
       hostCell = cell;
       hostConcept = concept;
+      hostAnchor = anchor;
       hostContextVersion++;
       effaceApercu();
       afficheContexte();
@@ -1481,6 +1502,6 @@
   Promise.allSettled([chargeDirectivesProjet(), finaliserConnexionOpenRouter()])
     .finally(() => {
       afficherInterface();
-      if (camera && params.get('camera') === '1' && modeImages !== 'non' && !photo) ouvreCamera();
+      if (camera && params.get('camera') === '1' && sources.camera && !photo) ouvreCamera();
     });
 })();
