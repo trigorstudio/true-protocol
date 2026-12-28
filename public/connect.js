@@ -1,14 +1,15 @@
 (() => {
   const scriptOrigin = document.currentScript?.src ? new URL(document.currentScript.src).origin : window.location.origin;
   const svgNS = 'http://www.w3.org/2000/svg';
-  let popup;
-  let activeWidget;
+  // Une fenêtre suit la sélection de la page jusqu'à son premier envoi, puis garde son contexte et n'est plus réutilisée.
+  let fenetres = [];
+  let numero = 0;
 
-  function updatePopupContext() {
-    if (popup && !popup.closed) {
-      popup.postMessage({ type: 'true:host-cell', cell: activeWidget.getAttribute('cell'),
-        concept: activeWidget.getAttribute('concept'), anchor: activeWidget.getAttribute('anchor') }, scriptOrigin);
-    }
+  const contexteDe = widget => ({ cell: widget.getAttribute('cell'),
+    concept: widget.getAttribute('concept'), anchor: widget.getAttribute('anchor') });
+
+  function envoieContexte({ popup, contexte }) {
+    if (!popup.closed) popup.postMessage({ type: 'true:host-cell', ...contexte }, scriptOrigin);
   }
 
   function createLogo() {
@@ -50,7 +51,13 @@
 
     attributeChangedCallback(name) {
       if (name === 'label' && this.labelElement) this.labelElement.textContent = this.labelText();
-      if (['cell', 'concept', 'anchor'].includes(name) && this === activeWidget) updatePopupContext();
+      if (['cell', 'concept', 'anchor'].includes(name)) {
+        for (const fenetre of fenetres) {
+          if (fenetre.widget !== this || fenetre.engagee) continue;
+          fenetre.contexte = contexteDe(this);
+          envoieContexte(fenetre);
+        }
+      }
       if (this.scene && ['project', 'repo', 'demo', 'render'].includes(name)) {
         this.refreshScene(true);
         this.refreshHistory(true);
@@ -223,8 +230,12 @@
         if (contexte) params.set('ctx', contexte);
         if (!demo) params.set('hostOrigin', window.location.origin);
         if (camera && !demo) params.set('camera', '1');
-        popup = window.open(`${scriptOrigin}/connect.html?${params}`, 'true-connect', camera ? 'width=500,height=720' : 'width=500,height=360');
-        activeWidget = this;
+        fenetres = fenetres.filter(({ popup }) => !popup.closed);
+        const nom = fenetres.find(({ engagee }) => !engagee)?.nom ?? `true-connect-${Date.now()}-${++numero}`;
+        const decalage = fenetres.length ? `,left=${window.screenX + 40 * fenetres.length},top=${window.screenY + 40 * fenetres.length}` : '';
+        const popup = window.open(`${scriptOrigin}/connect.html?${params}`, nom, (camera ? 'width=500,height=720' : 'width=500,height=360') + decalage);
+        fenetres = fenetres.filter(fenetre => fenetre.nom !== nom);
+        if (popup) fenetres.push({ popup, nom, widget: this, contexte: contexteDe(this), engagee: false });
       };
       button.addEventListener('click', () => this.open());
       this.scene = document.createElement('div');
@@ -257,14 +268,21 @@
   }
 
   window.addEventListener('message', (event) => {
-    if (event.origin !== scriptOrigin || !popup || event.source !== popup) return;
+    if (event.origin !== scriptOrigin || !event.source) return;
+    const fenetre = fenetres.find(({ popup }) => popup === event.source);
+    // Après un rechargement de la page, ses fenêtres encore ouvertes ne sont reconnues que par leur opener.
+    if (!fenetre && event.source.opener !== window) return;
     const data = event.data || {};
-    if (data.type === 'true:host-ready') updatePopupContext();
+    if (data.type === 'true:host-ready' && fenetre) envoieContexte(fenetre);
+    if (data.type === 'true:engagee' && fenetre) fenetre.engagee = true;
     if (data.type === 'true:merged') {
-      if (activeWidget?.getAttribute('render') === 'host') window.location.reload();
+      const widgets = fenetre ? [fenetre.widget] : [...document.querySelectorAll('true-connect')];
+      if (widgets.some(widget => widget.getAttribute('render') === 'host')) window.location.reload();
       else {
-        activeWidget?.refreshScene();
-        activeWidget?.refreshHistory();
+        for (const widget of widgets) {
+          widget.refreshScene();
+          widget.refreshHistory();
+        }
       }
     }
   });
