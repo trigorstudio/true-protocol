@@ -2,15 +2,14 @@
 <html lang="fr"><head><base href="/demos/dark-fantasy-rpg/"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>La taverne des reliques</title><link rel="stylesheet" href="./base.css"><link rel="stylesheet" href="./style.css"><script async src="/connect.js"></script><script type="module" src="./app.js"></script><link rel="stylesheet" href="../viewport.css"><script type="module" src="../pages.js"></script></head><body class="demo-viewport">
 <link rel="stylesheet" href="/demos/navigation.css"><script type="module" src="/demos/navigation.js"></script>
 <div class="demo-back"><a class="button" href="/demos/">← Retour aux démos</a></div>
-<header class="project-header"><div><h1>La taverne des reliques <span class="badge">16+</span></h1></div><button class="button" id="configure-key">Connecter OpenRouter</button></header>
+<header class="project-header"><div><h1>La taverne des reliques <span class="badge">16+</span></h1><p class="motto">Tout ce qui se passe dans la taverne reste dans la taverne.</p></div><nav class="tabs" aria-label="Vues du jeu"><button class="tab" data-tab="explore" aria-selected="true">Taverne</button><button class="tab" data-tab="inventory" aria-selected="false" id="inventory-tab">Inventaire · 0</button><button class="tab" data-tab="harem" aria-selected="false" id="harem-tab">Harem · 0</button></nav><button class="button" id="configure-key">Connecter OpenRouter</button></header>
 <main class="project-body">
-<nav class="tabs" aria-label="Vues du jeu"><button class="tab" data-tab="explore" aria-selected="true">Taverne</button><button class="tab" data-tab="inventory" aria-selected="false" id="inventory-tab">Inventaire · 0</button><button class="tab" data-tab="harem" aria-selected="false" id="harem-tab">Harem · 0</button></nav>
 <section id="explore" class="rpg-view">
 <div id="encounter-selection"><div class="selection-toolbar"><h2>À qui veux-tu parler ?</h2><p>Toutes les heures, vous croisez des personnages différents.</p><p class="next-guests"><span>Prochains personnages dans :</span> <b id="countdown" role="timer"></b></p></div><div id="encounter-choices" aria-label="Trois rencontres"></div></div>
-<div id="encounter-conversation" hidden><div class="split"><aside class="encounter-panel"><div class="encounter-scene"><span class="scene-location" id="location"></span><div id="character-sprite"></div><button class="button" id="outfit" type="button" hidden></button><div class="encounter-name"><span class="eyebrow" id="character-role"></span><h2 id="character-name"></h2></div></div>
+<div id="encounter-conversation" hidden><div class="split"><aside class="encounter-panel"><div class="encounter-scene"><div id="character-sprite"></div><button class="button" id="outfit" type="button" hidden></button><div class="encounter-name"><h2 id="character-name"></h2></div></div>
 <section class="panel character-details">
-<div class="treasure-preview"><div id="treasure-sprite"></div><div><span class="eyebrow">À GAGNER</span><h3 id="treasure-name"></h3><span id="treasure-state" class="small"></span><span id="love-state" class="small"></span></div></div>
-<details class="character-hints"><summary>Son pouvoir et sa faiblesse</summary><span class="eyebrow">POUVOIR</span><h3 id="power-name"></h3><p id="power"></p><span class="eyebrow curse-label">MALÉDICTION</span><h3 id="curse-name"></h3><p id="curse"></p></details>
+<div class="treasure-preview"><div id="treasure-sprite"></div><div><h3 id="treasure-name"></h3><span id="treasure-state" class="small"></span><span id="love-state" class="small"></span></div></div>
+<div id="relic-vote" class="relic-vote" hidden></div>
 
 </section></aside><section class="panel dialogue" aria-label="Conversation"><div id="story" role="log" aria-live="polite" aria-relevant="additions"></div>
 <form id="roleplay-form"><label class="sr-only" for="player-message">Ton message au personnage</label><textarea id="player-message" maxlength="800" rows="2" placeholder="Ton message…" required></textarea><button class="button primary" type="submit">Envoyer →</button></form>
@@ -18,7 +17,7 @@
 <section id="inventory" class="rpg-view card-view" hidden><div class="page-stack"><div class="page-area" data-pages=".inventory-item" data-page-min="150"><div id="inventory-grid" class="inventory-grid page-grid" data-page-grid></div></div></div></section>
 <section id="harem" class="rpg-view" hidden><div class="baths"><div id="pool"></div></div></section>
 <div id="game-error" class="error" role="alert"></div>
-<div class="contribution project-contribution"><span class="join">Ajoutez un personnage à la taverne <span aria-hidden="true">→</span></span><true-connect render="host" repo="https://github.com/trigorstudio/true-preview-dark-fantasy-rpg" context="Ajouter un personnage adulte et inventé à la taverne : son apparence, son métier, son caractère et sa relique. Une photo facultative sert d’inspiration et n’est jamais publiée."></true-connect></div>
+<div class="contribution project-contribution"><span class="join">Ajoutez un personnage à la taverne <span aria-hidden="true">→</span></span><true-connect render="host" repo="https://github.com/trigorstudio/true-preview-dark-fantasy-rpg" context="Ajouter un personnage adulte et inventé à la taverne : apparence, histoire, relique, force, faiblesse et difficulté. Une photo facultative sert d’inspiration et n’est jamais publiée."></true-connect></div>
 </main>
 
 <dialog id="key-dialog" aria-labelledby="key-title"><form id="key-form">

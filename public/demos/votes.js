@@ -7,7 +7,7 @@ const index = languages.indexOf(language);
 const say = key => labels[key][index];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-export function initVotes(demo, content, { t = s => s, open, ranking = true } = {}) {
+export function initVotes(demo, content, { t = s => s, open, ranking = true, locked } = {}) {
   const items = voteItems(demo, content);
   const known = new Map(items.map(item => [item.id, item]));
   const storageKey = `true.votes.${demo}`;
@@ -99,7 +99,7 @@ export function initVotes(demo, content, { t = s => s, open, ranking = true } = 
         const signature = String(item.author ?? '').replace('contributeur-web', '');
         const author = signature.split('#')[0] === item.name ? '' : signature;
         const label = `<strong>${name}</strong>${author ? `<small>${esc(author)}</small>` : ''}`;
-        return `<li>${open?.(item, true) ? `<button type="button" class="vote-item" data-open="${i}">${label}</button>` : `<span class="vote-item">${label}</span>`}${button(item.id)}</li>`;
+        return `<li>${open?.(item, true) ? `<button type="button" class="vote-item" data-open="${i}">${label}</button>` : `<span class="vote-item">${label}</span>`}${locked?.test(item) ? `<span class="vote vote-locked" title="${esc(locked.label)}">▲ <b>${count(item.id)}</b></span>` : button(item.id)}</li>`;
       }).join('');
     };
     list.onclick = (event) => {

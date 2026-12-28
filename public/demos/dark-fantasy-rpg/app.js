@@ -2,7 +2,7 @@ import { $, esc, loadData, readStore, store } from './common.js';
 import { restoreEncounter, requestTurn, resolveTurn } from './game.js';
 import { OpenRouterSession } from './openrouter.js';
 import { HOUR, contributedCharacters, countdown, hourlyEncounters } from './encounters.js';
-
+import { typeText } from './typing.js';
 import { language } from '../navigation.js';
 import { translatePage, translator } from '../i18n.js';
 import { initVotes } from '../votes.js';
@@ -15,7 +15,7 @@ const figure = (c, bath = false) => c.image
   ? `<svg class="figure" viewBox="${bath ? 480 : 0} 0 480 720" preserveAspectRatio="xMidYMax meet" role="img" aria-label="${esc(c.name)}"><image href="${esc(c.image)}" width="960" height="720"/></svg>`
   : `<img class="figure" src="${asset(bath ? c.bath : c.sprite)}" alt="${esc(c.name)}">`;
 const image = (c, treasure = false) => !treasure ? figure(c) : `<img src="${asset(treasure ? c.treasure.sprite : c.sprite)}" alt="${esc(treasure ? c.treasure.name : c.name)}" loading="lazy">`;
-let data = { characters: [] }, choices = [], hour, current, bathing = false, busy = false, votes;
+let data = { characters: [] }, choices = [], hour, current, typing, bathing = false, busy = false, votes;
 const savedProgress = readStore('rpg.encounters.v2', {});
 const encounters = savedProgress && typeof savedProgress === 'object' && !Array.isArray(savedProgress) ? savedProgress : {};
 const savedInventory = readStore('rpg.inventory', []);
@@ -57,34 +57,53 @@ function dress() {
   $('#outfit').textContent = bathing ? t('Rhabiller') : t('Tenue de bain');
   $('.encounter-scene').toggleAttribute('data-bath', bathing);
   $('#character-sprite').innerHTML = figure(current, bathing);
-  $('#love-state').textContent = seduced ? t('♥ Sous ton charme') : t('♡ À séduire');
+  $('#love-state').textContent = seduced ? t('♥ Sous ton charme') : '';
+}
+const voteId = c => c.vote ?? `depart/${c.id}`;
+function renderRelic() {
+  const won = inventory.has(current.treasure.id);
+  $('.treasure-preview').toggleAttribute('data-unknown', !won);
+  $('#treasure-sprite').innerHTML = won ? image(current, true) : `<img src="${asset(current.treasure.sprite)}" alt="${esc(t('Relique inconnue'))}">`;
+  $('#treasure-name').textContent = won ? current.treasure.name : '?';
+  $('#treasure-state').textContent = won ? t("Dans ton inventaire") : t("À obtenir en discutant");
+  $('#relic-vote').hidden = !won;
+  $('#relic-vote').innerHTML = won ? `<span>${esc(t('{0} t’a plu ? Vote pour ce personnage.', current.name))}</span>${votes.button(voteId(current))}` : '';
+}
+function speak(slot) {
+  const line = slot.querySelector('q');
+  if (line.typing) return;
+  line.typing = typeText(line, choices.find(c => c.id === slot.dataset.character).greeting, { delay: 30 });
+}
+function hush(slot) {
+  const line = slot.querySelector('q');
+  line.typing?.stop(); line.typing = null; line.replaceChildren();
 }
 function renderChoices() {
-  $('#encounter-choices').innerHTML = choices.map(c => `<div class="encounter-slot"><button class="encounter-choice" data-character="${esc(c.id)}" aria-pressed="${c.id === current?.id}">${image(c)}<span class="choice-copy"><strong>${esc(c.name)}</strong><span class="small">${esc(c.role)}</span><q>${esc(c.greeting)}</q></span></button>${votes.button(c.vote ?? `depart/${c.id}`)}</div>`).join('');
+  $('#encounter-choices').innerHTML = choices.map(c => `<div class="encounter-slot"><button class="encounter-choice" data-character="${esc(c.id)}" aria-label="${esc(`${c.name}. ${c.greeting}`)}">${image(c)}<span class="choice-copy"><strong>${esc(c.name)}</strong><q></q></span></button></div>`).join('');
+  if (matchMedia('(hover: none)').matches) document.querySelectorAll('.encounter-choice').forEach(speak);
 }
-function story(text, player = false, event = false) {
+function story(text, player = false, event = false, slowly = false) {
   const p = document.createElement('p');
   p.className = player ? 'player-line' : event ? 'game-event' : 'npc-line';
   const label = document.createElement('span'); label.className = 'message-label';
   label.textContent = player ? t("Toi") : event ? event : current.name;
-  p.append(label, document.createTextNode(text));
+  p.append(label);
   $('#story').append(p);
+  const follow = () => { $('#story').scrollTop = $('#story').scrollHeight; };
+  if (slowly) typing = typeText(p, text, { onStep: follow });
+  else p.append(text);
   while ($('#story').children.length > 26) $('#story').firstElementChild.remove();
   $('#story').scrollTop = $('#story').scrollHeight;
 }
 function encounter(c, bath = false) {
   if (busy) return;
+  typing?.stop();
   current = c; bathing = bath; store('rpg.current', c.id);
   encounters[c.id] = restoreEncounter(c, encounters[c.id]);
   dress(); $('#character-name').textContent = c.name;
-  $('#character-role').textContent = c.role; $('#location').textContent = c.location;
-  $('#power-name').textContent = c.powerName; $('#power').textContent = c.power;
-  $('#curse-name').textContent = c.curseName; $('#curse').textContent = c.curse;
-  $('.character-hints').hidden = !c.power;
-  $('#treasure-sprite').innerHTML = image(c, true); $('#treasure-name').textContent = c.treasure.name;
-  $('#treasure-state').textContent = inventory.has(c.treasure.id) ? t("Dans ton inventaire") : t("À obtenir en discutant");
+  renderRelic();
   $('#story').replaceChildren();
-  story(c.greeting);
+  story(c.greeting, false, false, !encounters[c.id].history.length);
   for (const message of encounters[c.id].history) story(message.content, message.role === 'user');
   $('#game-error').textContent = ''; $('#player-message').value = '';
   $('#player-message').placeholder = t('Écris à {0}…', c.name);
@@ -125,10 +144,12 @@ async function turn(text) {
       alreadyWon: inventory.has(current.treasure.id), alreadySeduced: harem.has(current.id), signal: controller.signal, language });
     const next = resolveTurn(encounters[current.id], text, result, inventory.has(current.treasure.id), harem.has(current.id));
     encounters[current.id] = next.state; store('rpg.encounters.v2', encounters);
-    story(text, true); story(next.reply);
+    $('#player-message').value = '';
+    story(text, true); story(next.reply, false, false, true);
+    await typing.done;
     if (next.won) {
       inventory.add(current.treasure.id); store('rpg.inventory', [...inventory]);
-      $('#treasure-state').textContent = t("Dans ton inventaire"); renderInventory();
+      renderRelic(); renderInventory();
       story(t('Trésor obtenu : {0}.', current.treasure.name), false, t('Inventaire'));
     }
     if (next.seduced) {
@@ -136,7 +157,6 @@ async function turn(text) {
       bathing = true; dress(); renderHarem();
       story(t('{0} est sous ton charme et te rejoint aux bains thermaux.', current.name), false, t('Harem'));
     }
-    $('#player-message').value = '';
   } catch (e) {
     $('#game-error').textContent = e.name === 'AbortError' || e.name === 'TimeoutError' ? t("OpenRouter met trop de temps. Réessaie.") : e instanceof TypeError ? t("Connexion à OpenRouter impossible. Vérifie le réseau puis réessaie.") : t(e.message);
   } finally {
@@ -148,6 +168,7 @@ async function turn(text) {
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => tab(b.dataset.tab));
 $('#roleplay-form').onsubmit = e => { e.preventDefault(); turn($('#player-message').value); };
 $('#player-message').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#roleplay-form').requestSubmit(); } };
+$('#story').onclick = () => typing?.finish();
 $('#outfit').onclick = () => { bathing = !bathing; dress(); };
 $('#pool').onclick = e => {
   const c = data.characters.find(c => c.id === e.target.closest('[data-companion]')?.dataset.companion);
@@ -159,6 +180,11 @@ $('#encounter-choices').onclick = e => {
   const b = e.target.closest('[data-character]'), c = choices.find(c => c.id === b?.dataset.character);
   if (c) encounter(c);
 };
+for (const [enter, leave] of [['pointerover', 'pointerout'], ['focusin', 'focusout']]) {
+  const slot = e => { const b = e.target.closest('.encounter-choice'); return b && !b.contains(e.relatedTarget) && matchMedia('(hover: hover)').matches ? b : null; };
+  $('#encounter-choices').addEventListener(enter, e => { const b = slot(e); if (b) speak(b); });
+  $('#encounter-choices').addEventListener(leave, e => { const b = slot(e); if (b) hush(b); });
+}
 $('#configure-key').onclick = configure;
 $('#close-key').onclick = () => $('#key-dialog').close();
 $('#connect-openrouter').onclick = async () => {
@@ -197,13 +223,16 @@ try {
   data = await loadData();
   data.characters.push(...contributedCharacters(data.contributions));
   for (const c of data.characters) {
-    for (const field of ['name','role','location','powerName','power','curseName','curse','greeting']) c[field] = t(c[field]);
+    for (const field of ['name','role','power','curse','greeting']) c[field] = t(c[field] ?? '');
     c.treasure.name = t(c.treasure.name); c.treasure.description = t(c.treasure.description);
   }
   if (data.schemaVersion !== 2 || !Array.isArray(data.characters) || !data.characters.length) throw Error();
   inventory = new Set([...inventory].filter(id => data.characters.some(c => c.treasure.id === id)));
   harem = new Set([...harem].filter(id => data.characters.some(c => c.id === id)));
-  votes = initVotes('dark-fantasy-rpg', { data: { characters: data.characters.filter(c => !c.vote) }, contributions: data.contributions }, { t, open: ({ source }, test) => {
+  votes = initVotes('dark-fantasy-rpg', { data: { characters: data.characters.filter(c => !c.vote) }, contributions: data.contributions }, { t, locked: { label: t('Gagne sa relique pour pouvoir voter'), test: ({ source }) => {
+    const c = data.characters.find(c => c.id === (source.slug ?? source.id));
+    return Boolean(c) && !inventory.has(c.treasure.id);
+  } }, open: ({ source }, test) => {
     const c = data.characters.find(c => c.id === (source.slug ?? source.id));
     // The ranking must not bypass the hourly draw.
     if (!c || !(choices.includes(c) || harem.has(c.id))) return false;

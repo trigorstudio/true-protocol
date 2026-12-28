@@ -128,6 +128,16 @@ const legacy = [
 ];
 
 const tavern = [
+  ["Halte, étranger. Dis-moi d’où tu viens avant de t’asseoir.", "Hold on, stranger. Tell me where you come from before you sit.", "Alto, forastero. Dime de dónde vienes antes de sentarte.", "Halt, Fremder. Sag mir, woher du kommst, bevor du dich setzt.", "Alto, estranho. Diz-me de onde vens antes de te sentares.", "待て、よそ者。座る前に、どこから来たか言え。"],
+  ["Approche, étranger. Avec moi, tu peux parler.", "Come closer, stranger. You can talk to me.", "Acércate, forastero. Conmigo puedes hablar.", "Komm näher, Fremder. Mit mir kannst du reden.", "Aproxima-te, estranho. Comigo podes falar.", "おいで、見知らぬ人。わたしには話して大丈夫よ。"],
+  ["Un étranger… Prouve ton honneur, et nous parlerons.", "A stranger… Prove your honor, and we shall talk.", "Un forastero… Demuestra tu honor y hablaremos.", "Ein Fremder … Beweise deine Ehre, dann reden wir.", "Um estranho… Prova a tua honra e falaremos.", "よそ者か…誇りを示せ。話はそれからだ。"],
+  ["Un étranger ! J’adore. Qu’as-tu à m’échanger ?", "A stranger! I love it. What have you got to trade?", "¡Un forastero! Me encanta. ¿Qué tienes para cambiar?", "Ein Fremder! Herrlich. Was hast du zu tauschen?", "Um estranho! Adoro. O que tens para trocar?", "よそ者ね！大好きよ。何と交換してくれる？"],
+  ["Pas si fort, étranger. Je ne te connais pas, et j’ai mal au crâne.", "Not so loud, stranger. I don’t know you, and my head hurts.", "No tan alto, forastero. No te conozco y me duele la cabeza.", "Nicht so laut, Fremder. Ich kenne dich nicht, und mein Schädel brummt.", "Mais baixo, estranho. Não te conheço e dói-me a cabeça.", "静かにしろ、よそ者。お前など知らんし、頭が痛い。"],
+  ["Un visage inconnu… Raconte-moi ton histoire, étranger.", "An unfamiliar face… Tell me your story, stranger.", "Un rostro desconocido… Cuéntame tu historia, forastero.", "Ein unbekanntes Gesicht … Erzähl mir deine Geschichte, Fremder.", "Um rosto desconhecido… Conta-me a tua história, estranho.", "知らない顔ね…あなたの物語を聞かせて。"],
+  ["Tout ce qui se passe dans la taverne reste dans la taverne.", "What happens in the tavern stays in the tavern.", "Lo que pasa en la taberna se queda en la taberna.", "Was in der Taverne passiert, bleibt in der Taverne.", "O que acontece na taverna fica na taverna.", "酒場での出来事は、酒場の中だけの秘密。"],
+  ["Relique inconnue", "Unknown relic", "Reliquia desconocida", "Unbekanntes Relikt", "Relíquia desconhecida", "未知の秘宝"],
+  ["{0} t’a plu ? Vote pour ce personnage.", "Did you like {0}? Vote for this character.", "¿Te ha gustado {0}? Vota por este personaje.", "Hat dir {0} gefallen? Stimme für diese Figur.", "Gostaste de {0}? Vota nesta personagem.", "{0}は気に入りましたか？この人物に投票しましょう。"],
+  ["Gagne sa relique pour pouvoir voter", "Win their relic to vote", "Gana su reliquia para poder votar", "Gewinne das Relikt, um abzustimmen", "Ganha a relíquia para poder votar", "秘宝を手に入れると投票できます"],
   ["La taverne des reliques","The Relic Tavern","La taberna de las reliquias","Die Taverne der Relikte","A taverna das relíquias","秘宝の酒場"],
   ["Taverne","Tavern","Taberna","Taverne","Taverna","酒場"],
   ["La taverne","The tavern","La taberna","Die Taverne","A taverna","酒場"],

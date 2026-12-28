@@ -37,6 +37,7 @@
 .vote { flex: none; display: inline-flex; align-items: center; gap: .35rem; min-height: 36px; padding: 0 .7rem; border: 1px solid currentColor; border-radius: 99px; background: none; color: inherit; font: 600 13px/1 system-ui, sans-serif; cursor: pointer; }
 .vote[aria-pressed="true"] { background: var(--ink, #111); border-color: var(--ink, #111); color: var(--bg, #fff); }
 .vote:hover { border-color: var(--accent, currentColor); }
+.vote-locked { opacity: .55; cursor: default; }
 .vote:disabled { opacity: .5; cursor: wait; }
 :root:not([data-votes="open"]) :is(.vote, .vote-sort, .vote-open) { display: none !important; }
 .sr-vote { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

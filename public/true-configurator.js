@@ -13,9 +13,12 @@
     };
   }
 
-  function genereTrueMd(nature = '', nom = 'Mon projet', coches = undefined, promptDefaut = '') {
+  const listeConseils = texte => texte.split('\n').map(ligne => ligne.replace(/^\s*(?:\d+[.)]|[-*•])\s*/, '').trim().slice(0, 160)).filter(Boolean).slice(0, 8);
+
+  function genereTrueMd(nature = '', nom = 'Mon projet', coches = undefined, promptDefaut = '', conseils = '') {
     const { images, sources, javascript, sons, apercu, texteImages } = lisFormats(coches);
     const prompt = promptDefaut.trim().replace(/\s+/g, ' ');
+    const etapes = listeConseils(conseils);
     const noms = { fichier: 'fichier', camera: 'caméra', ia: 'IA' };
     const permises = Object.keys(noms).filter(source => sources[source]).map(source => noms[source]).join(', ');
     const ouiNon = valeur => (valeur ? 'oui' : 'non');
@@ -46,6 +49,7 @@
       '- **Jeux d’argent** : non',
       '- **Discrimination / haine** : non',
       '',
+      ...(etapes.length ? ['## Conseils au contributeur', '', ...etapes.map((texte, i) => `${i + 1}. ${texte}`), ''] : []),
       '## Priorités primordiales',
       '',
       '- Respecter la nature du projet et enrichir l’existant sans le détériorer.',
@@ -120,8 +124,9 @@
     const installLink = document.getElementById('new-project-install');
     const messages = document.querySelectorAll('#new-project-status [data-state]');
     let project;
-    const formats = initFormats(promptInput);
-    const simulation = initSimulation({ nameInput, natureInput, promptInput, visibility, modal, show, submit, formats });
+    const tipsInput = document.getElementById('new-project-tips');
+    const formats = initFormats(promptInput, tipsInput);
+    const simulation = initSimulation({ nameInput, natureInput, promptInput, tipsInput, visibility, modal, show, submit, formats });
 
     function show(state, url, pageUrl) {
       for (const message of messages) message.hidden = message.dataset.state !== state;
@@ -155,7 +160,7 @@
       const nature = natureInput.value.trim();
       if (!nomDepot(name)) return show('name');
       try {
-        depart('/api/create-project', { name, nature, private: visibility.value === 'private', prompt: promptInput.value, formats: formats.get() });
+        depart('/api/create-project', { name, nature, private: visibility.value === 'private', prompt: promptInput.value, tips: tipsInput?.value ?? '', formats: formats.get() });
       } catch {
         show('error');
       }
@@ -187,6 +192,7 @@
     natureInput.value = project.nature;
     visibility.value = project.private ? 'private' : 'public';
     promptInput.value = project.prompt ?? '';
+    if (tipsInput) tipsInput.value = project.tips ?? '';
     formats.set(project.formats);
     simulation.allow();
     modal.showModal();
@@ -202,7 +208,7 @@
           body: JSON.stringify({
             code, name: nomDepot(project.name), title: project.name, private: project.private === true,
             lang: document.documentElement.lang, description: project.nature,
-            content: genereTrueMd(project.nature, project.name, project.formats, project.prompt),
+            content: genereTrueMd(project.nature, project.name, project.formats, project.prompt, project.tips),
           }),
         });
         const data = await response.json();
@@ -222,7 +228,7 @@
   }
 
   // Les cases cochées règlent la fausse fenêtre TRUE affichée à côté.
-  function initFormats(promptInput) {
+  function initFormats(promptInput, tipsInput) {
     const inputs = [...document.querySelectorAll('#new-project-formats [data-format]')];
     const frame = document.getElementById('new-project-window');
     const listeners = [];
@@ -235,7 +241,7 @@
       box('reinterpretees').disabled = !photo;
       box('ia').disabled = photo && box('reinterpretees').checked;
       box('sons').disabled = !box('javascript').checked;
-      frame.contentWindow?.postMessage({ type: 'true:demo-formats', formats: { ...lisFormats(get()), promptDefaut: promptInput.value.trim() } }, '*');
+      frame.contentWindow?.postMessage({ type: 'true:demo-formats', formats: { ...lisFormats(get()), promptDefaut: promptInput.value.trim(), conseils: listeConseils(tipsInput?.value ?? '') } }, '*');
     }
     for (const input of inputs) input.addEventListener('change', () => { refresh(); listeners.forEach(listen => listen()); });
     window.addEventListener?.('message', event => {
@@ -245,6 +251,7 @@
     });
     frame?.addEventListener('load', refresh);
     promptInput?.addEventListener('input', refresh);
+    tipsInput?.addEventListener('input', refresh);
     refresh();
     return {
       get, onChange: listen => listeners.push(listen),
@@ -257,7 +264,7 @@
   }
 
   // Avant toute création : le projet vide, puis avec 1, 2 et 3 ajouts générés comme de vraies contributions.
-  function initSimulation({ nameInput, natureInput, promptInput, visibility, modal, show, submit, formats }) {
+  function initSimulation({ nameInput, natureInput, promptInput, tipsInput, visibility, modal, show, submit, formats }) {
     const KEY = 'true.openrouter.persist', SESSION = 'true.openrouter.session', PENDING = 'true.simulation';
     const button = document.getElementById('new-project-simulate');
     const zone = document.getElementById('new-project-simulation');
@@ -289,7 +296,7 @@
       const verifier = encode(window.crypto.getRandomValues(new Uint8Array(32)));
       const challenge = encode(new Uint8Array(await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
       window.sessionStorage.setItem(PENDING, JSON.stringify({
-        verifier, name: nameInput.value, nature: natureInput.value, visibility: visibility.value, prompt: promptInput.value, formats: formats.get(),
+        verifier, name: nameInput.value, nature: natureInput.value, visibility: visibility.value, prompt: promptInput.value, tips: tipsInput?.value ?? '', formats: formats.get(),
       }));
       const url = new URL('https://openrouter.ai/auth');
       url.search = new URLSearchParams({
@@ -356,6 +363,7 @@
       if (!pending) return;
       nameInput.value = pending.name; natureInput.value = pending.nature; visibility.value = pending.visibility;
       promptInput.value = pending.prompt ?? '';
+      if (tipsInput) tipsInput.value = pending.tips ?? '';
       formats.set(pending.formats);
       modal.showModal();
       try {
