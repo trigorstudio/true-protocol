@@ -57,7 +57,7 @@ test('la fenêtre connect hébergée est compacte, sans texte inutile, avec dire
 });
 
 test('la home expose l’installation et la présentation du protocole', () => {
-  assert.match(home, /<p class="eyebrow" data-i18n="tagline">Laissez vos visiteurs payer pour contribuer<\/p>/);
+  assert.match(home, /<p class="eyebrow" data-i18n="tagline">Vos utilisateurs paient pour contribuer à votre projet<\/p>/);
   assert.match(home, /<header class="hero-topbar">\s*<p class="eyebrow"[^>]*>/);
   assert.match(home, /<h1>\s*<span class="hero-title-brand title-true"><img src="\/logo\.svg"[^>]*alt="">TRUE protocol:<\/span>\s*<span class="hero-title-expansion" lang="en">Transparent Review User Evaluation<\/span>\s*<\/h1>/);
   assert.match(home, /Ajoutez ce module à votre projet/);
@@ -389,7 +389,7 @@ test('la home présente la vérification et l’audit payé par le contributeur 
   assert.equal(/Utilisez TRUE anonymement/.test(home), false);
   assert.equal(/<section class="cards">/.test(home), false);
   assert.match(home, /<footer class="site-footer">/);
-  assert.match(home, /data-i18n="footerDescription">Transparent Review User Evaluation — un protocole pour que vos utilisateurs paient pour auditer leurs contributions à votre projet<\/p>/);
+  assert.match(home, /data-i18n="footerDescription">Transparent Review User Evaluation — parce que vos utilisateurs sont prêts à payer pour contribuer en toute sécurité\.<\/p>/);
 });
 
 test('le pied de page propose GitHub, le configurateur puis les démos', () => {
@@ -1466,7 +1466,7 @@ test('en mode démo, la fenêtre avertit et ne lit aucune clé ni ne s’authent
   await new Promise((r) => setTimeout(r, 15));
   assert.deepEqual(requests, [], 'la démo ne charge pas le dépôt et ne traite pas le code OAuth');
   assert.deepEqual(storageReads, []);
-  assert.equal(ids.get('demo-notice').hidden, false);
+  assert.equal(ids.get('demo-notice').hidden, true, 'l’aperçu intégré à l’accueil n’affiche pas la mention');
   assert.equal(ids.get('demo-notice').textContent, 'Démo — aucune contribution ne sera envoyée');
   assert.equal(bodyClasses.has('connect-page--embedded-demo'), true);
   assert.equal(documentRoot.attributes.get('data-theme'), 'light');
