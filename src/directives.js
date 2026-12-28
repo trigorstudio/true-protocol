@@ -124,6 +124,7 @@ const cleDirective = ligne => {
 // Facultatif, tout est permis par défaut :
 // « Images : non | fichier, caméra, IA | réinterprétées (fichier, caméra) », « JavaScript », « Sons » et « Aperçu avant ajout » : oui | non.
 // « Réactions au survol » : non par défaut. Oui : la scène active les règles :hover d'un ajout quand la souris est sur sa case.
+// « Réactions au personnage » : non par défaut. Oui : la scène signale à un ajout que le personnage du joueur est sur sa case, et peut l'y placer.
 // « Texte dans les images » : non par défaut. « Prompt par défaut » : affiché dans le champ, et envoyé si le contributeur n'écrit rien.
 // « Vérificateur : salle à énigme » : TRUE publie seulement une salle jouable qu'une autre IA sait résoudre.
 // « Nom des contributions : pseudo » : chaque ajout porte le pseudo du contributeur ou « Anonyme », jamais un nom inventé par l'IA.
@@ -139,13 +140,14 @@ function codeLangue(valeur) {
 }
 
 function parseMedias(lignes) {
-  const medias = { images: 'oui', sources: { fichier: true, camera: true, ia: true }, javascript: true, sons: true, apercu: true, votes: true, texteImages: false, survol: false, nomPseudo: false, personnages: false, parEtage: false, langues: [], langueCreateur: 'fr', verificateur: null, promptDefaut: '', exempleSuggestion: '' };
+  const medias = { images: 'oui', sources: { fichier: true, camera: true, ia: true }, javascript: true, sons: true, apercu: true, votes: true, texteImages: false, survol: false, presence: false, nomPseudo: false, personnages: false, parEtage: false, langues: [], langueCreateur: 'fr', verificateur: null, promptDefaut: '', exempleSuggestion: '' };
   for (const ligne of lignes) {
     const [cle, valeur] = cleDirective(ligne);
     if (cle === 'javascript') medias.javascript = parseBooleen(valeur) !== false;
     if (cle === 'votes' || cle === 'vote') medias.votes = parseBooleen(valeur) !== false;
     if (cle === 'sons' || cle === 'son') medias.sons = parseBooleen(valeur) !== false;
     if (cle === 'apercu avant ajout' || cle === 'apercu') medias.apercu = parseBooleen(valeur) !== false;
+    if (cle === 'reactions au personnage') medias.presence = parseBooleen(valeur) === true;
     if (cle === 'reactions au survol') medias.survol = parseBooleen(valeur) === true;
     if (cle === 'nom des contributions') medias.nomPseudo = /\bpseudo\b/.test(normaliseTexte(valeur));
     if (cle === 'une contribution par personne et par etage') medias.parEtage = /^oui\b/.test(normaliseTexte(valeur));
@@ -362,7 +364,7 @@ function formateClassification(pegi, drapeaux) {
   return lignes.join('\n');
 }
 
-function formateMedias({ images, sources, javascript, sons, apercu, survol, personnages, verificateur }) {
+function formateMedias({ images, sources, javascript, sons, apercu, survol, presence, personnages, verificateur }) {
   const noms = { fichier: 'fichier envoyé', camera: 'photo prise à la caméra', ia: 'générées par IA' };
   const permises = Object.keys(noms).filter(source => sources?.[source]).map(source => noms[source]).join(', ');
   const ouiNon = valeur => (valeur === false ? 'refusé' : 'accepté');
@@ -375,6 +377,7 @@ function formateMedias({ images, sources, javascript, sons, apercu, survol, pers
     `- Sons : ${ouiNon(sons)}`,
     `- Aperçu avant ajout : ${ouiNon(apercu)}`,
     survol ? '- Réactions au survol : acceptées, en CSS. Un élément visible au départ peut donc se cacher ou bouger quand la souris passe dessus' : '',
+    presence ? '- Réactions au personnage : acceptées, en CSS et sans JavaScript. La scène signale elle-même à l’ajout que le personnage du joueur est sur sa case : l’ajout peut alors s’animer, et porter le personnage (il s’assoit sur une balançoire, monte dans une barque…)' : '',
   ].filter(Boolean).join('\n');
 }
 

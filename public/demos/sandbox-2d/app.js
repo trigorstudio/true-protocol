@@ -17,12 +17,13 @@ const shapes = {
  grass:'<path d="M21 48L23 42 27 48M39 26L41 21 44 27" stroke="#a1c17f" stroke-width="2" fill="none"/>'
 };
 const svg = kind => `<svg viewBox="0 0 64 64" aria-hidden="true">${shapes[kind] || shapes.grass}</svg>`;
-const playerSvg = '<svg class="player" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="55" rx="13" ry="3" fill="#74936855"/><path d="M24 36L18 49H46L40 36Z" fill="#e6b673"/><path d="M25 48V57M38 48V57" stroke="#665d54" stroke-width="5"/><circle cx="32" cy="25" r="11" fill="#efd1aa"/><path d="M19 24Q18 9 32 10Q47 10 45 25L39 19 25 19Z" fill="#7e6355"/><path d="M17 20H48L43 12H23Z" fill="#eacb88"/><circle cx="28" cy="25" r="1.2" fill="#4c5144"/><circle cx="36" cy="25" r="1.2" fill="#4c5144"/><path d="M29 30Q32 33 35 30" stroke="#bf8c78" fill="none"/></svg>';
+const playerBody = '<path d="M24 36L18 49H46L40 36Z" fill="#e6b673"/><path d="M25 48V57M38 48V57" stroke="#665d54" stroke-width="5"/><circle cx="32" cy="25" r="11" fill="#efd1aa"/><path d="M19 24Q18 9 32 10Q47 10 45 25L39 19 25 19Z" fill="#7e6355"/><path d="M17 20H48L43 12H23Z" fill="#eacb88"/><circle cx="28" cy="25" r="1.2" fill="#4c5144"/><circle cx="36" cy="25" r="1.2" fill="#4c5144"/><path d="M29 30Q32 33 35 30" stroke="#bf8c78" fill="none"/>';
+const playerSvg = `<svg class="player" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="55" rx="13" ry="3" fill="#74936855"/>${playerBody}</svg>`;
 try {
  const { data, contributions } = await loadData();
  const width = Math.min(16, Math.max(4, Number(data.width)||6)), height = Math.min(12, Math.max(4,Number(data.height)||5));
  const cells = Array.isArray(data.cells) ? data.cells : [];
- let { x, y } = (apercu && contributions.at(-1)?.cell) || { x: 1, y: height - 2 }, votes;
+ let { x, y } = (apercu && contributions.at(-1)?.cell) || { x: 1, y: height - 2 }, votes, signalePresence = () => false;
  const cell = (a,b) => cells.find(c=>c.x===a&&c.y===b);
  function render() {
    $('#world').style.setProperty('--cols',width); $('#world').style.setProperty('--rows',height);
@@ -31,12 +32,13 @@ try {
    const ajouts = contributions.filter(a=>a.cell?.x===x&&a.cell?.y===y);
    $('#tile-votes').innerHTML=votes ? [c?.name&&votes.button(`depart/case-${x}-${y}`),...ajouts.map(a=>`<span>${esc(a.name.replaceAll('-',' '))}</span>${votes.button(`ajout/${a.slug}`)}`)].filter(Boolean).join('') : '';
    $('true-connect')?.setAttribute('cell', `${x},${y}`);
+   if (signalePresence({ x, y })) $('#world .player')?.remove();
  }
  function move(dx,dy){x=Math.max(0,Math.min(width-1,x+dx));y=Math.max(0,Math.min(height-1,y+dy));render();}
  $('#world').onclick=e=>{const b=e.target.closest('[data-x]');if(b){x=+b.dataset.x;y=+b.dataset.y;render();}};
  window.addEventListener('keydown',e=>{if(e.defaultPrevented||e.target.closest('input,textarea,select,button,.language-picker'))return;const steps={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};if(steps[e.key]){e.preventDefault();move(...steps[e.key]);}});
  render();
- renderContributions('sandbox-2d', contributions);
+ signalePresence = renderContributions('sandbox-2d', contributions, document, `<svg viewBox="0 0 64 64" style="display:block;width:100%;height:100%">${playerBody}</svg>`);
  votes = initVotes('sandbox-2d', { data, contributions }, { t, open: ({ source }, test) => {
    const place = source.cell ?? source;
    if (!Number.isInteger(place.x)) return false;

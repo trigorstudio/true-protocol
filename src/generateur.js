@@ -172,6 +172,11 @@ export function consigneFragment(directives = null) {
     directives?.survol
       ? '- Réaction à la souris : écris-la en CSS avec :hover et transition, jamais en JavaScript. La scène active toutes tes règles :hover quand la souris est sur la case de l’élément, et les retire quand elle la quitte. Pour transformer une partie d’un SVG, ajoute transform-box:fill-box et un transform-origin adapté. L’élément est complet et visible sans survol. Aucun clic n’est capté.'
       : '- Garde l’illustration visible sans clic ni survol : la scène publiée ne capte pas les interactions.',
+    ...(directives?.presence ? [
+      '- Réaction au personnage du joueur : la scène pose l’attribut data-presence sur <html> quand il est sur la case de l’élément, et le retire quand il la quitte. Écris donc [data-presence] .ma-classe{…} en CSS, jamais en JavaScript.',
+      '  Si le personnage doit bouger avec l’élément (s’asseoir, se balancer, monter dedans), ajoute un seul emplacement vide dans la partie animée : <svg data-perso="" x="…" y="…" width="…" height="…" viewBox="0 0 64 64"></svg> dans un SVG, ou <div data-perso=""></div> en HTML, avec une taille. La scène y dessine le personnage, debout de face, tête vers y=10 et pieds vers y=57 sur 64, seulement quand il est là. Place-le entre l’arrière et l’avant de l’élément. Ne dessine jamais toi-même le personnage.',
+      '  Sans cette demande, n’utilise ni data-presence ni data-perso. L’élément reste complet et visible quand le personnage est ailleurs.',
+    ] : []),
     '- Si une case est sélectionnée, c’est le point d’ancrage de la demande. Tiens compte des cases ',
     '  et décors déjà occupés ; garde l’élément à côté plutôt que dessus lorsqu’ils doivent coexister. ',
     '  N’assimile pas des coordonnées de grille à des pixels et n’invente pas sa taille.',

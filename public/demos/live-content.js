@@ -62,9 +62,12 @@ async function chargeContenu(demo, fetchImpl) {
 // « (hover:hover) » dans une media query n'est pas un sélecteur.
 const SURVOLS = /(?<!hover):hover\b/g;
 const SURVOL = new RegExp(SURVOLS.source);
+const PRESENCE = /\bdata-(?:presence|perso)\b/;
 
-export function renderContributions(demo, contributions, doc = document) {
-  if (!contributions.length) return;
+// Dans le jardin, renvoie de quoi signaler la case du personnage. Un ajout y réagit avec [data-presence]
+// et peut porter le personnage dans un élément data-perso.
+export function renderContributions(demo, contributions, doc = document, personnage = '') {
+  if (!contributions.length) return () => false;
   const garden = demo === 'sandbox-2d';
   const target = doc.querySelector(garden ? '#world' : '.project-body');
   const layer = doc.createElement('div');
@@ -82,11 +85,14 @@ export function renderContributions(demo, contributions, doc = document) {
     target.after(layer);
   }
   const survolables = [];
+  const presents = [];
+  let place = null;
   for (const { html, css, cell } of contributions) {
     const survol = garden && cell && SURVOL.test(css);
+    const presence = garden && cell && PRESENCE.test(html + css);
     const frame = doc.createElement('iframe');
-    // allow-same-origin sans allow-scripts : la page peut signaler le survol, mais aucun script ne tourne dans le cadre.
-    frame.setAttribute('sandbox', survol ? 'allow-same-origin' : '');
+    // allow-same-origin sans allow-scripts : la page peut signaler le survol et la présence, mais aucun script ne tourne dans le cadre.
+    frame.setAttribute('sandbox', survol || presence ? 'allow-same-origin' : '');
     frame.setAttribute('referrerpolicy', 'no-referrer');
     frame.tabIndex = -1;
     frame.style.cssText = garden
@@ -98,8 +104,25 @@ export function renderContributions(demo, contributions, doc = document) {
       + `<style>${(survol ? css.replace(SURVOLS, ':is([data-survol] *)') : css).replace(/<\/style/gi, '<\\/style')}</style>${html}`;
     layer.append(frame);
     if (survol) survolables.push({ frame, cell });
+    if (presence) {
+      presents.push({ frame, cell, porte: /\bdata-perso\b/.test(html) });
+      frame.addEventListener('load', () => signalePresence(place));
+    }
   }
-  if (!survolables.length) return;
+  // Renvoie vrai si un ajout porte le personnage, que le jardin ne dessine alors plus lui-même.
+  function signalePresence(nouvelle) {
+    place = nouvelle;
+    const ici = presents.filter(({ cell }) => cell.x === place?.x && cell.y === place?.y);
+    const porteur = ici.findLast(({ porte }) => porte);
+    for (const present of presents) {
+      const racine = present.frame.contentDocument?.documentElement;
+      racine?.toggleAttribute('data-presence', ici.includes(present));
+      const siege = racine?.querySelector('[data-perso]');
+      if (siege) siege.innerHTML = present === porteur ? personnage : '';
+    }
+    return Boolean(porteur);
+  }
+  if (!survolables.length) return signalePresence;
   const signale = tile => {
     for (const { frame, cell } of survolables) {
       frame.contentDocument?.documentElement?.toggleAttribute('data-survol', Boolean(tile) && +tile.dataset.x === cell.x && +tile.dataset.y === cell.y);
@@ -112,4 +135,5 @@ export function renderContributions(demo, contributions, doc = document) {
   });
   // Au doigt, la réaction reste jusqu'au toucher suivant.
   target.addEventListener('pointerleave', event => { if (event.pointerType !== 'touch') signale(null); });
+  return signalePresence;
 }

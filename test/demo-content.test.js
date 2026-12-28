@@ -180,3 +180,35 @@ test('le jardin signale le survol d’une case à son dessin, sans jamais permet
   ecoutes.pointerleave({ pointerType: 'mouse' });
   assert.equal(frames[0].actif, false);
 });
+
+test('le jardin signale la présence du personnage à l’ajout de sa case et le lui confie, sans script', () => {
+  const frames = [];
+  const world = { before() {}, style: {}, addEventListener() {} };
+  const siege = '<div data-perso=""></div>';
+  const signale = renderContributions('sandbox-2d', [
+    { html: siege, css: '[data-presence] div{color:red}', cell: { x: 4, y: 2 } },
+    { html: siege, css: '', cell: { x: 4, y: 2 } },
+    { html: '<i></i>', css: '[data-presence] i{color:red}', cell: { x: 1, y: 1 } },
+    { html: '<i></i>', css: '', cell: { x: 0, y: 0 } },
+  ], {
+    querySelector: () => world,
+    createElement(tag) {
+      const place = { innerHTML: '' };
+      const element = { style: {}, attrs: {}, place, append() {}, setAttribute(key, value) { this.attrs[key] = value; },
+        addEventListener(type, fn) { this[type] = fn; },
+        contentDocument: { documentElement: { toggleAttribute(_, actif) { element.actif = actif; }, querySelector: () => element.srcdoc.includes('data-perso=') ? place : null } } };
+      if (tag === 'iframe') frames.push(element);
+      return element;
+    },
+  }, '<svg>perso</svg>');
+  assert.deepEqual(frames.map(f => f.attrs.sandbox), ['allow-same-origin', 'allow-same-origin', 'allow-same-origin', '']);
+  assert.equal(signale({ x: 4, y: 2 }), true);
+  assert.deepEqual(frames.slice(0, 3).map(f => f.actif), [true, true, false]);
+  assert.deepEqual(frames.slice(0, 2).map(f => f.place.innerHTML), ['', '<svg>perso</svg>'], 'un seul ajout porte le personnage');
+  frames[1].place.innerHTML = '';
+  frames[1].load();
+  assert.equal(frames[1].place.innerHTML, '<svg>perso</svg>', 'un cadre chargé après coup reçoit l’état');
+  assert.equal(signale({ x: 1, y: 1 }), false);
+  assert.deepEqual(frames.slice(0, 3).map(f => f.actif), [false, false, true]);
+  assert.equal(frames[1].place.innerHTML, '');
+});
