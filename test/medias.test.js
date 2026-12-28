@@ -109,3 +109,11 @@ test('le fond magenta devient transparent sans toucher au personnage', async () 
   assert.deepEqual(pixel(2, 2), [0, 0, 0, 0]);
   assert.deepEqual(pixel(20, 20), [122, 61, 140, 255]);
 });
+
+test('les conseils au contributeur sont lus, bornés et séparés des règles envoyées à l’IA', () => {
+  const directives = parseDirectives(`${md('')}\n## Conseils au contributeur\n\n1. Décris son **apparence**\n2. Donne sa force\n${Array(12).fill('- encore').join('\n')}\n`);
+  assert.deepEqual(directives.conseils.slice(0, 2), ['Décris son apparence', 'Donne sa force']);
+  assert.equal(directives.conseils.length, 8);
+  assert.deepEqual(parseDirectives(md('')).conseils, []);
+  assert.doesNotMatch(formateDirectives(directives), /Donne sa force/);
+});

@@ -83,4 +83,14 @@ test('La séduction progresse à part de la relique, sans récompenser la répé
   assert.equal(resolveTurn(first, 'Tu chantes si bien !', flirt).state.affection, first.affection);
   assert.equal(parseReply(JSON.stringify({ ...strong, charm: 'seduced' })).charm, 'none');
   assert.equal(restoreEncounter(characters[0], { affection: 9999 }).affection, 48);
+  const quick = restoreEncounter({ ...characters[0], seduction: 'easy' });
+  assert.ok(quick.loveGoal < restoreEncounter({ ...characters[0], seduction: 'hard' }).loveGoal);
+});
+test('Un personnage tiré d’une photo reste dans la romance légère ; tous accueillent un étranger sans faire la morale', () => {
+  const state = restoreEncounter(characters[0]);
+  const invented = systemPrompt(characters[0], state, false), fromPhoto = systemPrompt({ ...characters[0], photo: true }, state, false);
+  assert.match(invented, /sous-entendus/); assert.match(invented, /Ne décris jamais un acte sexuel/);
+  assert.doesNotMatch(fromPhoto, /sous-entendus|désir/); assert.match(fromPhoto, /ni contenu sexuel/);
+  for (const c of characters) { assert.match(c.greeting, /étranger|inconnu/i); assert.ok(c.strangers.length > 30); }
+  assert.match(invented, /ÉTRANGER/); assert.match(invented, /JAMAIS la morale/);
 });

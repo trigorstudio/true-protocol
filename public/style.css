@@ -611,6 +611,8 @@ pre { white-space: pre-wrap; background: #080c12; border-radius: 10px; padding: 
   gap: .45rem;
   margin-top: .45rem;
 }
+.directives-tips { margin: .5rem 0 0; padding-left: 1.4rem; color: #dce6f5; font-size: .82rem; line-height: 1.5; }
+[data-theme="light"] .directives-tips { color: var(--light-ink); }
 .directives-toggle {
   flex: none;
   border: 1px solid #2d4a66;

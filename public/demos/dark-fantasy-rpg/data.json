@@ -26,9 +26,12 @@
         "description": "Ouvre une porte oubliée, une seule fois par aurore."
       },
       "personality": "Méfiant mais gentil, il garde le pont depuis des années et se sent seul. Il aime les chansons de voyage. Il respecte un visiteur patient qui prend le temps de lui parler, mais se braque si on le menace.",
-      "resistance": 56,
-      "greeting": "On ne passe pas le pont sans me dire ce qui nous amène.",
-      "bath": "assets/lysandre-bain.webp"
+      "resistance": 60,
+      "greeting": "Halte, étranger. Dis-moi d’où tu viens avant de t’asseoir.",
+      "bath": "assets/lysandre-bain.webp",
+      "strangers": "Méfiant : il observe un étranger avant de lui accorder quoi que ce soit, mais la patience le rassure.",
+      "difficulty": "medium",
+      "seduction": "medium"
     },
     {
       "id": "morwen",
@@ -54,10 +57,13 @@
         "sprite": "assets/coeur-ambre.png",
         "description": "Conserve le souvenir d’un être cher dans sa lumière dorée."
       },
-      "personality": "Douce avec les plantes, sèche avec ceux qui les abîment. Elle rêve de réparer son jardin. Une aide sincère ou une idée pour protéger ses fleurs peut gagner sa confiance. Elle déteste qu’on piétine ses semis.",
-      "resistance": 64,
-      "greeting": "Approche doucement : mes fleurs écoutent tout.",
-      "bath": "assets/morwen-bain.webp"
+      "personality": "Douce avec les plantes, sèche avec ceux qui les abîment. Elle rêve de réparer son jardin. Une aide sincère ou une idée pour protéger ses fleurs peut gagner sa confiance. Elle déteste qu’on piétine ses semis. Rien ne la dégoûte dans la nature : pour elle, crachat, fumier et pourriture nourrissent la terre.",
+      "resistance": 48,
+      "greeting": "Approche, étranger. Avec moi, tu peux parler.",
+      "bath": "assets/morwen-bain.webp",
+      "strangers": "Accueillante : elle fait confiance à un étranger dès le début, tant qu’il respecte la nature.",
+      "difficulty": "easy",
+      "seduction": "medium"
     },
     {
       "id": "osric",
@@ -85,9 +91,12 @@
         "description": "Celui qui la porte entend les conseils des souverains disparus."
       },
       "personality": "Poli, fier et un peu naïf. Il prend les serments au sérieux et aime les défis honnêtes. Il peut être convaincu par un engagement précis ou piégé par une promesse bien formulée. Il ne promet pas de donner sa couronne au premier venu.",
-      "resistance": 68,
-      "greeting": "Un pas de plus, et tu devras prouver ton courage.",
-      "bath": "assets/osric-bain.webp"
+      "resistance": 80,
+      "greeting": "Un étranger… Prouve ton honneur, et nous parlerons.",
+      "bath": "assets/osric-bain.webp",
+      "strangers": "Froid et protocolaire : un étranger n’est rien pour lui tant qu’il n’a pas montré son honneur.",
+      "difficulty": "hard",
+      "seduction": "medium"
     },
     {
       "id": "neris",
@@ -116,8 +125,11 @@
       },
       "personality": "Joueuse et bavarde, elle adore marchander et cache sa solitude derrière des blagues. Elle respecte les bonnes affaires et les ruses élégantes. Un miroir la rend honnête, mais ne la force pas à donner gratuitement son trésor.",
       "resistance": 60,
-      "greeting": "Tout a un prix. Qu’as-tu à me proposer ?",
-      "bath": "assets/neris-bain.webp"
+      "greeting": "Un étranger ! J’adore. Qu’as-tu à m’échanger ?",
+      "bath": "assets/neris-bain.webp",
+      "strangers": "Ravie : un étranger est un nouveau client, donc elle joue avec lui et cherche à l’avoir.",
+      "difficulty": "medium",
+      "seduction": "easy"
     },
     {
       "id": "tibor",
@@ -145,9 +157,12 @@
         "description": "Accorde une minute de silence absolu à celui qui la fait tinter."
       },
       "personality": "Fatigué, grognon et très assoiffé. Il parle fort sans le vouloir. Il se détend quand on lui apporte de l’eau, qu’on l’écoute ou qu’on l’aide à retrouver le calme. Il a peur de faire du mal avec sa voix.",
-      "resistance": 52,
-      "greeting": "Parle bas… ma cloche n’aime pas être réveillée.",
-      "bath": "assets/tibor-bain.webp"
+      "resistance": 80,
+      "greeting": "Pas si fort, étranger. Je ne te connais pas, et j’ai mal au crâne.",
+      "bath": "assets/tibor-bain.webp",
+      "strangers": "Hostile : les étrangers l’agacent, il les rembarre jusqu’à ce que l’un d’eux s’occupe vraiment de lui.",
+      "difficulty": "hard",
+      "seduction": "hard"
     },
     {
       "id": "vesper",
@@ -175,9 +190,12 @@
         "description": "Ses pages retrouvent le nom des choses que tout le monde a oubliées."
       },
       "personality": "Curieuse, attentive et un peu espiègle. Elle collectionne les histoires et s’intéresse sincèrement à celles du voyageur. Elle ne se laisse pas prendre par « je raconte une histoire » sans histoire réelle. Un récit original et continu l’absorbe.",
-      "resistance": 64,
-      "greeting": "Tu m’apportes une histoire que je ne connais pas ?",
-      "bath": "assets/vesper-bain.webp"
+      "resistance": 48,
+      "greeting": "Un visage inconnu… Raconte-moi ton histoire, étranger.",
+      "bath": "assets/vesper-bain.webp",
+      "strangers": "Curieuse : un étranger est une histoire qu’elle n’a pas lue, mais elle garde ses sentiments pour elle.",
+      "difficulty": "easy",
+      "seduction": "hard"
     }
   ],
   "schemaVersion": 2

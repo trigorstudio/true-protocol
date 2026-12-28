@@ -47,6 +47,7 @@ function normaliseTexte(texte) {
 function classeSection(titre) {
   const n = normaliseTexte(titre);
   if (!n) return null;
+  if (/^(conseil|indication)/.test(n)) return 'conseils';
   if (/classification|pegi|public|moderation|drapeau/.test(n)) {
     return 'classification';
   }
@@ -203,9 +204,10 @@ export function parseDirectives(markdown) {
     throw erreur;
   }
 
-  const brut = texte.length > TAILLE_MAX_PROMPT
-    ? `${texte.slice(0, TAILLE_MAX_PROMPT)}\n[… tronqué]`
-    : texte;
+  const regles = texte.replace(/^#{1,6}\s+(?:conseil|indication)[^\n]*\n(?:(?!#)[^\n]*(?:\n|$))*/gim, '').trim();
+  const brut = regles.length > TAILLE_MAX_PROMPT
+    ? `${regles.slice(0, TAILLE_MAX_PROMPT)}\n[… tronqué]`
+    : regles;
 
   const lignes = texte.split(/\r?\n/);
   let titre = '';
@@ -216,6 +218,7 @@ export function parseDirectives(markdown) {
     primordiales: [],
     secondaires: [],
     interdictions: [],
+    conseils: [],
   };
   let categorieCourante = null;
   let vuSection = false;
@@ -279,10 +282,15 @@ export function parseDirectives(markdown) {
   const primordiales = sections.primordiales.join('\n').trim();
   const secondaires = sections.secondaires.join('\n').trim();
   const interdictions = sections.interdictions.join('\n').trim();
+  // Affichés au contributeur sous la classification, jamais envoyés à l'IA.
+  const conseils = sections.conseils
+    .map(ligne => /^\s*(?:\d+[.)]|[-*•])\s+(.+)/.exec(ligne)?.[1].replace(/[*_`]/g, '').trim().slice(0, 160))
+    .filter(Boolean).slice(0, 8);
   const structuree = Boolean(nature || primordiales || secondaires || interdictions);
 
   return {
     titre,
+    conseils,
     introduction,
     nature,
     pegi,

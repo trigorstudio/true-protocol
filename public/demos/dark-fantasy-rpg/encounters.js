@@ -45,10 +45,13 @@ export function countdown(now = Date.now()) {
 export function contributedCharacters(contributions = []) {
   return contributions.filter(c => c.image && c.personnage).map(c => {
     const p = c.personnage;
+    // A character drawn from a photo keeps to light romance: see systemPrompt().
+    const photo = c.slug.startsWith('photo-');
     return {
       id: c.slug, vote: `ajout/${c.slug}`, name: c.name, role: p.role, location: 'La taverne', image: c.image,
-      greeting: p.greeting || '…', personality: p.personality || c.caption || c.name, resistance: 60,
-      power: '', powerName: '', curse: '', curseName: '',
+      greeting: p.greeting || '…', personality: p.personality || c.caption || c.name, photo,
+      story: p.story, strangers: p.strangers, power: p.power, curse: p.curse,
+      resistance: { easy: 48, hard: 80 }[p.difficulty] ?? 60, seduction: p.seduction,
       treasure: { id: `relique-${c.slug}`, name: p.treasure || 'Relique mystérieuse', sprite: 'assets/relique.svg', description: p.treasureDescription },
     };
   });

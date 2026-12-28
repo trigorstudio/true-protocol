@@ -320,7 +320,7 @@ export default async function handler(req, res) {
         ...(precedente && { retouche: { nom: court(precedente.adds), demandeOrigine: court(precedente.intention) } }),
         ...(photo && { photoJointe: true }),
       };
-      const textePrompt = JSON.stringify({ intention: String(demande.intention).slice(0, 600) });
+      const textePrompt = JSON.stringify({ intention: String(demande.intention).slice(0, 1200) });
       const auditPrompt = await reviewContribution(
         {
           operation: 'add',
@@ -329,7 +329,7 @@ export default async function handler(req, res) {
             permissions: ['draw'],
             files: ['prompt.json'],
             texts: [textePrompt],
-            intent: String(demande.intention).slice(0, 600),
+            intent: String(demande.intention).slice(0, 1200),
           },
           files: [{ path: 'prompt.json', content: textePrompt }],
         },

@@ -759,7 +759,20 @@
     }
   }
 
-  function appliqueFormats({ images, personnages, sources: permises, apercu, promptDefaut: prompt }) {
+  function afficheConseils(conseils) {
+    const liste = document.getElementById('directives-tips');
+    if (!liste) return;
+    const textes = Array.isArray(conseils) ? conseils : [];
+    liste.hidden = !textes.length;
+    liste.replaceChildren(...textes.map(texte => {
+      const point = document.createElement('li');
+      point.textContent = texte;
+      return point;
+    }));
+  }
+
+  function appliqueFormats({ images, personnages, sources: permises, apercu, promptDefaut: prompt, conseils }) {
+    afficheConseils(conseils);
     promptDefaut = prompt || '';
     promptElement.placeholder = promptDefaut || locale?.prompt || 'Prompt du contributeur';
     modeImages = images;
