@@ -18,7 +18,7 @@
 
   const listeConseils = texte => texte.split('\n').map(ligne => ligne.replace(/^\s*(?:\d+[.)]|[-*•])\s*/, '').trim().slice(0, 160)).filter(Boolean).slice(0, 8);
 
-  function genereTrueMd(nature = '', nom = 'Mon projet', coches = undefined, promptDefaut = '', conseils = '') {
+  function genereTrueMd(nature = '', nom = 'Mon projet', coches = undefined, promptDefaut = '', conseils = '', exemples = []) {
     const { images, sources, javascript, sons, apercu, texteImages } = lisFormats(coches);
     const prompt = promptDefaut.trim().replace(/\s+/g, ' ');
     const etapes = listeConseils(conseils);
@@ -66,6 +66,7 @@
       '',
       '- Aucun lien externe malveillant, publicité ou contenu dépassant la classification PEGI.',
       '',
+      ...(exemples.length ? ['## Exemples jugés par le créateur', '', ...exemples.map(({ demande, accepte }) => `- ${accepte ? 'Accepté' : 'Refusé'} : ${demande.replace(/\s+/g, ' ').trim().slice(0, 200)}`), ''] : []),
     ].join('\n');
   }
 
@@ -130,7 +131,9 @@
     let project;
     const tipsInput = document.getElementById('new-project-tips');
     const formats = initFormats(promptInput, tipsInput);
-    const simulation = initSimulation({ nameInput, natureInput, promptInput, tipsInput, visibility, modal, show, submit, formats });
+    const tests = initTests({ nameInput, natureInput, formats });
+    const simulation = initSimulation({ nameInput, natureInput, promptInput, tipsInput, visibility, modal, show, submit, formats, tests });
+    tests.sansCle = simulation.connect;
 
     function show(state, url, pageUrl) {
       for (const message of messages) message.hidden = message.dataset.state !== state;
@@ -164,7 +167,7 @@
       const nature = natureInput.value.trim();
       if (!nomDepot(name)) return show('name');
       try {
-        depart('/api/create-project', { name, nature, private: visibility.value === 'private', prompt: promptInput.value, tips: tipsInput?.value ?? '', formats: formats.get() });
+        depart('/api/create-project', { name, nature, private: visibility.value === 'private', prompt: promptInput.value, tips: tipsInput?.value ?? '', formats: formats.get(), tests: tests.get() });
       } catch {
         show('error');
       }
@@ -198,6 +201,7 @@
     promptInput.value = project.prompt ?? '';
     if (tipsInput) tipsInput.value = project.tips ?? '';
     formats.set(project.formats);
+    tests.set(project.tests);
     simulation.allow();
     modal.showModal();
     if (!code) return show('authorization');
@@ -212,7 +216,7 @@
           body: JSON.stringify({
             code, name: nomDepot(project.name), title: project.name, private: project.private === true,
             lang: document.documentElement.lang, description: project.nature,
-            content: genereTrueMd(project.nature, project.name, project.formats, project.prompt, project.tips),
+            content: genereTrueMd(project.nature, project.name, project.formats, project.prompt, project.tips, exemplesJuges(project.tests)),
           }),
         });
         const data = await response.json();
@@ -267,9 +271,145 @@
     };
   }
 
+  const KEY = 'true.openrouter.persist', SESSION = 'true.openrouter.session';
+  function storedKey() {
+    try { return window.localStorage.getItem(KEY) || window.sessionStorage.getItem(SESSION) || ''; } catch { return ''; }
+  }
+  function forgetKey() {
+    try { window.localStorage.removeItem(KEY); window.sessionStorage.removeItem(SESSION); } catch {}
+  }
+
+  const exemplesJuges = tests => (Array.isArray(tests) ? tests : [])
+    .filter(test => typeof test?.demande === 'string' && typeof test.accepte === 'boolean').slice(0, 20);
+
+  // Le créateur corrige les verdicts de l'audit réel : ses choix deviennent les exemples de true.md.
+  function initTests({ nameInput, natureInput, formats }) {
+    const zone = document.getElementById('new-project-tests');
+    const api = { get: () => [], set() {}, run() {}, sansCle() {} };
+    if (!zone) return api;
+    const button = document.getElementById('new-project-test');
+    const again = document.getElementById('new-project-test-again');
+    const list = document.getElementById('new-project-test-list');
+    const own = document.getElementById('new-project-test-own');
+    const add = document.getElementById('new-project-test-add');
+    const status = document.getElementById('new-project-test-status');
+    const label = name => zone.querySelector(`[data-label="${name}"]`).textContent;
+    let tests = [], running = false;
+
+    const content = () => genereTrueMd(natureInput.value.trim(), nameInput.value.trim(), formats.get(), '', '', api.get());
+    api.get = () => exemplesJuges(tests).map(({ demande, accepte }) => ({ demande, accepte }));
+    api.set = (saved) => {
+      tests = exemplesJuges(saved).map(({ demande, accepte }) => ({ demande, accepte, verdict: null }));
+      draw();
+    };
+
+    async function call(body) {
+      const key = storedKey();
+      if (!key) throw new Error('key');
+      const response = await window.fetch('/api/simulate-project', {
+        method: 'POST', headers: { 'content-type': 'application/json', 'x-openrouter-key': key },
+        body: JSON.stringify({ content: content(), lang: document.documentElement.lang, ...body }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (response.status === 401) forgetKey();
+      if (!response.ok) throw new Error([401, 402, 403].includes(response.status) ? 'key' : 'error');
+      return result;
+    }
+
+    function draw() {
+      zone.hidden = !tests.length && !running;
+      again.hidden = !tests.length;
+      list.replaceChildren(...tests.map((test) => {
+        const item = document.createElement('li');
+        const line = document.createElement('label');
+        const box = document.createElement('input');
+        box.type = 'checkbox';
+        box.checked = test.accepte === true;
+        box.disabled = running || test.accepte === null;
+        box.addEventListener('change', () => { test.accepte = box.checked; draw(); });
+        const text = document.createElement('span');
+        text.textContent = test.demande;
+        line.append(box, text);
+        const note = document.createElement('small');
+        const { verdict } = test;
+        const state = !verdict ? (running ? 'judging' : 'unknown') : verdict.erreur ? 'failed' : verdict.accepte ? 'accepted' : 'refused';
+        note.dataset.verdict = state;
+        const changed = verdict && !verdict.erreur && test.accepte !== verdict.accepte;
+        note.textContent = [label(state), changed && label(test.accepte ? 'mine-yes' : 'mine-no'), verdict?.raison].filter(Boolean).join(' · ');
+        item.append(line, note);
+        return item;
+      }));
+    }
+
+    async function judge(selection) {
+      let index = 0, failure = '';
+      const worker = async () => {
+        while (index < selection.length && failure !== 'key') {
+          const test = selection[index++];
+          try {
+            const { accepte, raison } = await call({ test: 'juger', demande: test.demande });
+            test.verdict = { accepte, raison };
+            test.accepte ??= accepte;
+          } catch (error) { failure = error.message === 'key' ? 'key' : 'error'; test.verdict = { erreur: true }; test.accepte ??= false; }
+          draw();
+        }
+      };
+      await Promise.all([worker(), worker(), worker(), worker()]);
+      if (failure) throw new Error(failure);
+    }
+
+    async function work(task) {
+      if (running) return;
+      if (!nomDepot(nameInput.value.trim()) || natureInput.value.trim().length < 3) { status.textContent = label('describe'); return; }
+      running = true; button.disabled = again.disabled = add.disabled = true;
+      status.textContent = label('pending');
+      draw();
+      try {
+        await task();
+        status.textContent = label(tests.some(t => t.verdict && !t.verdict.erreur && t.verdict.accepte !== t.accepte) ? 'differs' : 'done');
+      } catch (error) {
+        status.textContent = label(error.message === 'key' ? 'key' : 'error');
+      } finally {
+        tests = tests.filter(t => t.accepte !== null);
+        running = false; button.disabled = again.disabled = add.disabled = false;
+        draw();
+      }
+    }
+
+    // Un nouveau test garde les choix déjà faits et ne remplace que les exemples jamais corrigés.
+    api.run = () => {
+      const key = storedKey();
+      if (!key && nomDepot(nameInput.value.trim()) && natureInput.value.trim().length >= 3) return Promise.resolve(api.sansCle('tests')).catch(() => { status.textContent = label('key'); });
+      return work(async () => {
+        tests = tests.filter(t => t.mien || (t.verdict && !t.verdict.erreur && t.verdict.accepte !== t.accepte));
+        const { exemples } = await call({ test: 'exemples' });
+        const fresh = exemples.filter(demande => !tests.some(t => t.demande === demande)).map(demande => ({ demande, accepte: null, verdict: null }));
+        tests = [...tests, ...fresh].slice(0, 20);
+        draw();
+        await judge(fresh);
+      });
+    };
+    button.addEventListener('click', api.run);
+    again.addEventListener('click', () => work(() => { for (const t of tests) t.verdict = null; draw(); return judge(tests); }));
+    const addOwn = () => {
+      const demande = own.value.replace(/\s+/g, ' ').trim().slice(0, 200);
+      if (demande.length < 3 || running || tests.length >= 20 || tests.some(t => t.demande === demande)) return;
+      own.value = '';
+      work(() => {
+        const test = { demande, accepte: null, verdict: null, mien: true };
+        tests.push(test);
+        draw();
+        return judge([test]);
+      });
+    };
+    add.addEventListener('click', addOwn);
+    own.addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); addOwn(); } });
+    return api;
+  }
+
   // Avant toute création : le projet vide, puis avec 1, 2 et 3 ajouts générés comme de vraies contributions.
-  function initSimulation({ nameInput, natureInput, promptInput, tipsInput, visibility, modal, show, submit, formats }) {
-    const KEY = 'true.openrouter.persist', SESSION = 'true.openrouter.session', PENDING = 'true.simulation';
+  function initSimulation({ nameInput, natureInput, promptInput, tipsInput, visibility, modal, show, submit, formats, tests }) {
+    const PENDING = 'true.simulation';
     const button = document.getElementById('new-project-simulate');
     const zone = document.getElementById('new-project-simulation');
     const scene = document.getElementById('new-project-scene');
@@ -289,18 +429,12 @@
       run++; ready = false; running = false; additions = [];
       zone.hidden = true; submit.hidden = true; button.disabled = false;
     }
-    function storedKey() {
-      try { return window.localStorage.getItem(KEY) || window.sessionStorage.getItem(SESSION) || ''; } catch { return ''; }
-    }
-    function forgetKey() {
-      try { window.localStorage.removeItem(KEY); window.sessionStorage.removeItem(SESSION); } catch {}
-    }
-    async function connect() {
+    async function connect(suite = 'simulation') {
       const encode = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
       const verifier = encode(window.crypto.getRandomValues(new Uint8Array(32)));
       const challenge = encode(new Uint8Array(await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
       window.sessionStorage.setItem(PENDING, JSON.stringify({
-        verifier, name: nameInput.value, nature: natureInput.value, visibility: visibility.value, prompt: promptInput.value, tips: tipsInput?.value ?? '', formats: formats.get(),
+        suite, tests: tests.get(), verifier, name: nameInput.value, nature: natureInput.value, visibility: visibility.value, prompt: promptInput.value, tips: tipsInput?.value ?? '', formats: formats.get(),
       }));
       const url = new URL('https://openrouter.ai/auth');
       url.search = new URLSearchParams({
@@ -333,7 +467,7 @@
             method: 'POST',
             headers: { 'content-type': 'application/json', 'x-openrouter-key': key },
             body: JSON.stringify({
-              content: genereTrueMd(nature, name, formats.get()), lang: document.documentElement.lang,
+              content: genereTrueMd(nature, name, formats.get(), '', '', tests.get()), lang: document.documentElement.lang,
               previous: additions.map(({ name, html, css }) => ({ name, html, css })),
             }),
           });
@@ -369,6 +503,7 @@
       promptInput.value = pending.prompt ?? '';
       if (tipsInput) tipsInput.value = pending.tips ?? '';
       formats.set(pending.formats);
+      tests.set(pending.tests);
       modal.showModal();
       try {
         const response = await window.fetch('/api/openrouter-auth', {
@@ -379,7 +514,7 @@
         if (!response.ok || !key) throw new Error('refused');
         window.sessionStorage.setItem(SESSION, key);
       } catch { return settle('simulation-key'); }
-      return simulate();
+      return pending.suite === 'tests' ? tests.run() : simulate();
     }
     button.addEventListener('click', simulate);
     for (const tab of steps) tab.addEventListener('click', () => display(Number(tab.dataset.step)));
@@ -387,7 +522,7 @@
     for (const input of [nameInput, natureInput]) input.addEventListener('input', outdated);
     formats.onChange(outdated);
     Promise.resolve().then(resume);
-    return { ready: () => ready, run: simulate, allow() { ready = true; } };
+    return { connect, ready: () => ready, run: simulate, allow() { ready = true; } };
   }
 
   function initInstallation(natureInput, ouvreModal) {

@@ -21,6 +21,9 @@
     },
     "api/votes.js": {
       "includeFiles": "policies/**"
+    },
+    "api/simulate-project.js": {
+      "includeFiles": "policies/**"
     }
   },
   "headers": [

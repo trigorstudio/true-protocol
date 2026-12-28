@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-const POLITIQUE_DEFAUT = JSON.parse(readFileSync(new URL('../policies/archipel-css.json', import.meta.url), 'utf8'));
+export const POLITIQUE_DEFAUT = JSON.parse(readFileSync(new URL('../policies/archipel-css.json', import.meta.url), 'utf8'));
 const CHEMINS_DEFAUT = /^contributions\/(?!index\.|masquees\.)[-a-z0-9][a-z0-9,_-]*\.(?:html|css|js|json|webp)$/;
 const SEGMENT_OWNER = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
 const SEGMENT_REPO = /^[A-Za-z0-9._-]{1,100}$/;
