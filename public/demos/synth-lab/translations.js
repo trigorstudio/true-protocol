@@ -40,6 +40,7 @@ export default [
   ["Coche des cases pour les écouter","Tick some steps to hear them","Marca pasos para escucharlos","Aktiviere Schritte, um sie zu hören","Marque passos para ouvi-los","ステップを選ぶと試聴できます"],
   ["Écouter {0}","Listen to {0}","Escuchar {0}","{0} anhören","Ouvir {0}","{0}を試聴"],
   ["Créez votre widget musical","Create your music widget","Crea tu widget musical","Erstelle dein Musik-Widget","Crie o seu widget musical","音楽ウィジェットを作ろう"],
+  ["Random : {0}","Random: {0}","Random: {0}","Random: {0}","Random: {0}","Random：{0}"],
   ["Couper {0}","Mute {0}","Silenciar {0}","{0} stummschalten","Silenciar {0}","{0}をミュート"],
   ["Son coupé","Muted","Silenciado","Stumm","Silenciado","ミュート"],
   ["Son activé","Sound on","Sonido activado","Ton an","Som ligado","サウンドオン"],
