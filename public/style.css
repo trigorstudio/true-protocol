@@ -1018,6 +1018,18 @@ pre { white-space: pre-wrap; background: #080c12; border-radius: 10px; padding: 
 .work-button:hover:not(:disabled) { background: #086653; }
 .work-button:disabled { opacity: .55; cursor: wait; }
 .status { margin-top: .55rem; white-space: pre-wrap; color: #c8d4ea; font-size: .8rem; line-height: 1.35; }
+.status.encours::before {
+  content: '';
+  display: inline-block;
+  width: .85em;
+  height: .85em;
+  margin-right: .5em;
+  vertical-align: -.1em;
+  border: 2px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: trueSpin .75s linear infinite;
+}
 .status:empty { margin-top: 0; }
 .status.error { color: #ff9c9c; }
 .status.ok { color: #79ffe1; }

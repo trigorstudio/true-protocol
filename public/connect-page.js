@@ -216,7 +216,7 @@
       return;
     }
 
-    setStatus('Connexion à OpenRouter…');
+    setStatus('Connexion à OpenRouter…', 'encours');
     try {
       const r = await fetch('/api/openrouter-auth', {
         method: 'POST',
@@ -526,6 +526,12 @@
     if (editing) input.focus();
   }
 
+  // Dès le premier envoi, la fenêtre garde sa case : la page hôte en ouvrira une autre.
+  function engage() {
+    engagee = true;
+    previensHote('true:engagee');
+  }
+
   function setStatus(message, kind = '') {
     statusElement.textContent = message;
     statusElement.className = `status ${kind}`;
@@ -556,7 +562,8 @@
   let hostCell = null;
   let hostConcept = null;
   let hostAnchor = '';
-  let hostContextVersion = 0;
+  let engagee = false;
+  let previensHote = () => {};
 
   function contexteHote() {
     if (!hostCell && !hostConcept && !hostAnchor) return undefined;
@@ -944,7 +951,7 @@
   }
 
   function ajouteHistorique(entree) {
-    historique = [entree, ...historique].slice(0, 20);
+    historique = [entree, ...lireHistorique()].slice(0, 20);
     ecrireHistorique(historique);
     majBoutonHistorique();
     if (historyZone && !historyZone.hidden) renderHistorique();
@@ -1289,8 +1296,7 @@
     if (confirmerBtn) confirmerBtn.disabled = true;
     if (annulerBtn) annulerBtn.disabled = true;
     if (applyBtn) applyBtn.disabled = true;
-    const contextVersion = hostContextVersion;
-    setStatus('Modification et audit TRUE…');
+    setStatus('Modification et audit TRUE…', 'encours');
     try {
       const response = await fetch('/api/work', {
         method: 'POST',
@@ -1306,7 +1312,6 @@
         }),
       });
       const result = await response.json().catch(() => ({}));
-      if (contextVersion !== hostContextVersion) return;
       const estOkModif = response.ok && result.preview && result.decision === 'approved' && result.contribution;
       ajouteHistorique({
         date: new Date().toISOString(),
@@ -1346,7 +1351,7 @@
     if (confirmerBtn) confirmerBtn.disabled = true;
     if (annulerBtn) annulerBtn.disabled = true;
     if (modifierBtn) modifierBtn.disabled = true;
-    setStatus('Validation finale et publication…');
+    setStatus('Validation finale et publication…', 'encours');
     try {
       const response = await fetch('/api/work', {
         method: 'POST',
@@ -1412,9 +1417,9 @@
     effaceApercu();
     demandes?.propose(false);
     workButton.disabled = true;
-    const contextVersion = hostContextVersion;
     const preview = apercuAvant;
-    setStatus('Construction et audit…');
+    engage();
+    setStatus('Construction et audit…', 'encours');
     try {
       const response = await fetch('/api/work', {
         method: 'POST',
@@ -1423,7 +1428,6 @@
           hostContext: contexteHote(), preview, ...demandeImage(), ...attribution() })
       });
       const result = await response.json().catch(() => ({}));
-      if (preview && contextVersion !== hostContextVersion) return;
       const estOkApercu = response.ok && result.decision === 'approved' && result.preview && result.contribution;
       const estOkPub = response.ok && Boolean(result.pullRequest);
       ajouteHistorique({
@@ -1512,7 +1516,7 @@
     const transcrit = async (blob) => {
       arrete = null;
       etat('transcrit');
-      setStatus(texteContribution('microWait', 'Transcription…'));
+      setStatus(texteContribution('microWait', 'Transcription…'), 'encours');
       try {
         const reponse = await fetch('/api/transcribe', {
           method: 'POST', headers: { 'content-type': 'application/json', 'x-openrouter-key': openRouterKey },
@@ -1549,7 +1553,7 @@
   workButton.addEventListener('click', work);
   if (repo) {
     demandes = window.TrueDemandes?.demarre({
-      repo, langue: langueConseils, champ: promptElement, setStatus,
+      repo, langue: langueConseils, champ: promptElement, setStatus, engage,
       cle: () => openRouterKey, pseudo: () => nicknameInput?.value ?? '',
       sansCle: () => traduire('keyNeeded', 'Ajoutez d’abord votre clé OpenRouter ou cliquez sur « Connexion avec OpenRouter ».'),
     }) ?? null;
@@ -1593,7 +1597,7 @@
   if (!estDemo && window.opener && hostUrl?.origin === hostOrigin && /^https?:$/.test(hostUrl.protocol)) {
     const opener = window.opener;
     window.addEventListener('message', event => {
-      if (event.source !== opener || event.origin !== hostOrigin || event.data?.type !== 'true:host-cell') return;
+      if (event.source !== opener || event.origin !== hostOrigin || event.data?.type !== 'true:host-cell' || engagee) return;
       const match = typeof event.data.cell === 'string' && /^(\d{1,6}),(\d{1,6})$/.exec(event.data.cell);
       const cell = match ? { x: Number(match[1]), y: Number(match[2]) } : null;
       let concept = null;
@@ -1612,13 +1616,13 @@
       hostCell = cell;
       hostConcept = concept;
       hostAnchor = anchor;
-      hostContextVersion++;
       effaceApercu();
       afficheContexte();
       afficheEtatCase();
       setStatus('');
     });
-    opener.postMessage({ type: 'true:host-ready' }, hostOrigin);
+    previensHote = type => opener.postMessage({ type }, hostOrigin);
+    previensHote('true:host-ready');
   }
   Promise.allSettled([chargeDirectivesProjet(), finaliserConnexionOpenRouter()])
     .finally(() => {

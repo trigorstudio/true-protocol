@@ -668,6 +668,59 @@ test('the generic widget refreshes the sandboxed scene after a merge from its po
   assert.match(scene.children[0].srcdoc, /Cat 2/);
 });
 
+test('une fenêtre qui a lancé un envoi garde sa case, le clic suivant en ouvre une autre', () => {
+  const make = () => ({
+    attrs: {}, append() {}, replaceChildren() {},
+    getAttribute(name) { return this.attrs[name] ?? null; },
+    hasAttribute(name) { return Object.hasOwn(this.attrs, name); },
+    setAttribute(name, value) { this.attrs[name] = value; this.attributeChangedCallback?.(name); },
+    addEventListener() {},
+  });
+  const ouvertes = new Map();
+  let widgetClass, receive, reloads = 0;
+  const window = {
+    location: { origin: 'https://host.example', reload: () => { reloads += 1; } }, screenX: 0, screenY: 0,
+    open(url, nom) {
+      if (!ouvertes.has(nom)) ouvertes.set(nom, { cases: [], postMessage(data) { this.cases.push(data.cell); } });
+      return ouvertes.get(nom);
+    },
+    addEventListener: (_, listener) => { receive = listener; },
+  };
+  let widget;
+  runInNewContext(connectEmbed, {
+    document: {
+      currentScript: { src: 'https://true.example/connect.js' }, head: make(), getElementById: () => null,
+      createElement: make, createElementNS: make, addEventListener() {}, querySelectorAll: () => [widget],
+    },
+    window, HTMLElement: class { constructor() { Object.assign(this, make()); } },
+    customElements: { get: () => null, define: (_, klass) => { widgetClass = klass; } },
+    URL, URLSearchParams, AbortController, setTimeout, clearTimeout,
+    fetch: async () => Response.json({}, { status: 500 }),
+  });
+  widget = new widgetClass();
+  widget.setAttribute('render', 'host');
+  widget.setAttribute('cell', '1,1');
+  widget.connectedCallback();
+  const recoit = (source, type) => receive({ origin: 'https://true.example', source, data: { type } });
+  widget.open();
+  widget.open();
+  assert.equal(ouvertes.size, 1, 'une fenêtre encore libre est réutilisée');
+  const [premiere] = ouvertes.values();
+  recoit(premiere, 'true:engagee');
+  widget.setAttribute('cell', '2,2');
+  widget.open();
+  assert.equal(ouvertes.size, 2);
+  const deuxieme = [...ouvertes.values()][1];
+  recoit(premiere, 'true:host-ready');
+  recoit(deuxieme, 'true:host-ready');
+  assert.deepEqual(premiere.cases, ['1,1']);
+  assert.deepEqual(deuxieme.cases, ['2,2']);
+  recoit({ opener: {} }, 'true:merged');
+  assert.equal(reloads, 0);
+  recoit({ opener: window }, 'true:merged');
+  assert.equal(reloads, 1, 'une fenêtre ouverte avant un rechargement actualise encore la page');
+});
+
 test('la fenêtre reste concise et sans doublon', () => {
   assert.match(connectPageScript, /Construction et audit…/);
   assert.equal(/vérification TRUE puis pull request/.test(connectPageScript), false);

@@ -53,7 +53,7 @@ window.TrueDemandes = (() => {
     echec: ['GitHub n’a pas répondu. Réessayez.', 'GitHub did not respond. Try again.', 'GitHub no respondió. Inténtalo de nuevo.', 'GitHub hat nicht geantwortet. Versuche es erneut.', 'O GitHub não respondeu. Tente de novo.', 'GitHubから応答がありません。もう一度お試しください。'],
   };
 
-  function demarre({ repo, langue, champ, setStatus, cle, pseudo, sansCle }) {
+  function demarre({ repo, langue, champ, setStatus, engage, cle, pseudo, sansCle }) {
     const $ = id => document.getElementById(id);
     const onglets = $('connect-tabs');
     if (!onglets) return null;
@@ -169,7 +169,7 @@ window.TrueDemandes = (() => {
       const publier = creer('button', 'work-button', dit('publier'));
       publier.addEventListener('click', async () => {
         publier.disabled = annuler.disabled = true;
-        setStatus(dit('envoi'));
+        setStatus(dit('envoi'), 'encours');
         try {
           const { demande } = await envoie({ action: 'publier', jeton: brouillon.jeton });
           brouillon = null;
@@ -234,8 +234,9 @@ window.TrueDemandes = (() => {
       const texte = champ.value.trim();
       if (texte.length < 5 || texte.length > 800) return erreur({ error: 'invalid-request' });
       if (!cle()) return setStatus(sansCle(), 'error');
+      engage();
       preparer.disabled = champ.readOnly = true;
-      setStatus(dit('traduction'));
+      setStatus(dit('traduction'), 'encours');
       try {
         brouillon = await envoie({ action: 'preparer', texte, auteur: pseudo(), lang: LANGUES[index] }, { 'x-openrouter-key': cle() });
         setStatus('');
