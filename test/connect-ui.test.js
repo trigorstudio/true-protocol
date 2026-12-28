@@ -608,7 +608,7 @@ test('the generic widget refreshes the sandboxed scene after a merge from its po
   });
   const popup = {};
   const location = { origin: 'https://host.example', reload: () => assert.fail('generic widget must not reload host') };
-  let widgetClass, receive, renders = 0;
+  let widgetClass, receive, ouvert, renders = 0;
   const document = {
     currentScript: { src: 'https://true.example/connect.js' },
     head: make(), getElementById: () => null,
@@ -617,7 +617,7 @@ test('the generic widget refreshes the sandboxed scene after a merge from its po
     addEventListener() {},
   };
   runInNewContext(connectEmbed, {
-    document, window: { location, open: () => popup, addEventListener: (_, listener) => { receive = listener; } },
+    document, window: { location, open: url => { ouvert = new URL(url); return popup; }, addEventListener: (_, listener) => { receive = listener; } },
     HTMLElement: class { constructor() { Object.assign(this, make()); } },
     customElements: { get: () => null, define: (_, klass) => { widgetClass = klass; } },
     URL, URLSearchParams, AbortController, setTimeout, clearTimeout,
@@ -654,7 +654,11 @@ test('the generic widget refreshes the sandboxed scene after a merge from its po
   assert.match(scene.children[0].srcdoc, /default-src 'none'/);
   assert.doesNotMatch(scene.children[0].srcdoc, /img-src data:/);
   assert.match(scene.children[0].srcdoc, /Cat 1/);
+  widget.open({ camera: true });
+  assert.equal(ouvert.origin, 'https://true.example');
+  assert.equal(ouvert.searchParams.get('camera'), '1');
   button.click();
+  assert.equal(ouvert.searchParams.has('camera'), false);
   const event = { origin: 'https://true.example', data: { type: 'true:merged' } };
   receive({ ...event, source: {} });
   assert.equal(renders, 1);

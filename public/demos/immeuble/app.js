@@ -23,7 +23,7 @@ for (let y = top; y >= 0; y--) for (let x = 0; x < doors; x++) {
   const room = flats.get(`${x},${y}`);
   html += room
     ? `<button class="flat" data-door="${x},${y}" aria-label="${esc(t(room.name))}"><img loading="lazy" src="${esc(room.image)}" alt=""></button>`
-    : `<button class="flat empty" data-door="${x},${y}" aria-pressed="false" aria-label="${esc(t('Appartement libre'))}">+</button>`;
+    : `<button class="flat empty" data-door="${x},${y}" aria-pressed="false" aria-label="${esc(t('Appartement libre : prendre une photo'))}">+</button>`;
 }
 const building = $('#building');
 building.innerHTML = html;
@@ -35,6 +35,7 @@ building.onclick = event => {
     building.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
     button.setAttribute('aria-pressed', 'true');
     $('true-connect').setAttribute('cell', button.dataset.door);
+    $('true-connect').open?.({ camera: true });
     return;
   }
   const dialog = $('#flat');

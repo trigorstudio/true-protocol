@@ -6,6 +6,7 @@
   const CLE_PKCE_RETURN = 'true.openrouter.pkce.return';
   const CLE_HISTORIQUE = 'true.history.v1';
   const CLE_APERCU = 'true.preview-mode';
+  const CLE_PHOTO = 'true.pending-photo';
   const CLE_PSEUDO = 'true.contributor-nickname';
 
   const params = new URLSearchParams(window.location.search);
@@ -63,6 +64,7 @@
   const locale = estDemo && languesApercu && Object.hasOwn(languesApercu, lang) ? languesApercu[lang] : null;
   const langueConseils = languesApercu && Object.hasOwn(languesApercu, lang) ? lang : 'fr';
   const traduire = (cle, francais) => locale?.[cle] ?? francais;
+  const texteContribution = (cle, francais) => languesApercu?.[langueConseils]?.[cle] ?? francais;
   const brutParam = estDemo ? '' : (params.get('project') || params.get('repo') || '');
   const repoNormalise = normaliseRepoClient(brutParam);
   const projectId = params.get('project')
@@ -158,6 +160,9 @@
         window.localStorage.setItem(CLE_PKCE_METHOD, method);
         window.localStorage.setItem(CLE_PKCE_RETURN, etatRetour);
       } catch (error) { /* ignore */ }
+
+      // La photo survit à l'aller-retour OpenRouter, dans cet onglet seulement.
+      try { if (photo) window.sessionStorage.setItem(CLE_PHOTO, photo); } catch { /* ignore */ }
 
       const callbackUrl = new URL(window.location.href);
       callbackUrl.search = '';
@@ -270,10 +275,9 @@
     } catch {}
   }
   if (!estDemo && nicknameInput) {
-    const dictionnaire = languesApercu?.[langueConseils];
     document.getElementById('nickname-zone').hidden = false;
-    document.getElementById('nickname-label').textContent = dictionnaire?.nickname ?? 'Pseudo public (facultatif)';
-    nicknameInput.placeholder = 'trigor';
+    document.getElementById('nickname-label').textContent = texteContribution('nickname', 'Pseudo public (facultatif)');
+    nicknameInput.placeholder = texteContribution('nicknamePlaceholder', 'Votre pseudo');
     try { nicknameInput.value = window.localStorage.getItem(CLE_PSEUDO) || ''; } catch {}
     nicknameInput.addEventListener('input', () => {
       try { window.localStorage.setItem(CLE_PSEUDO, nicknameInput.value); } catch {}
@@ -290,34 +294,97 @@
     if (!imageZone) return;
     imageZone.hidden = modeImages === 'non';
     document.getElementById('image-toggle').hidden = modeImages === 'reinterpretees';
-    document.getElementById('image-label').textContent = traduire('aiImage', 'Image IA');
-    document.getElementById('photo-label').textContent = photo ? '×' : traduire('photo', '+ Photo');
+    document.getElementById('image-label').textContent = texteContribution('aiImage', 'Image IA');
+    document.getElementById('photo-label').textContent = photo ? '×' : texteContribution('photo', '+ Photo');
     document.getElementById('photo-note').textContent = !photo ? ''
       : modeImages === 'reinterpretees' || imageMode.checked
-        ? traduire('photoPrivate', 'Envoyée à l’IA, jamais publiée')
-        : traduire('photoPublic', 'Publiée telle quelle');
+        ? texteContribution('photoPrivate', 'Envoyée à l’IA, jamais publiée')
+        : texteContribution('photoPublic', 'Publiée telle quelle');
     photoPreview.hidden = !photo;
     if (photo) photoPreview.src = photo;
   }
 
   // Réduite dans le navigateur : l'original et ses métadonnées ne quittent pas l'appareil.
+  function reduitPhoto(source, width, height) {
+    const echelle = Math.min(1, 1280 / Math.max(width, height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(width * echelle);
+    canvas.height = Math.round(height * echelle);
+    canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height);
+    photo = canvas.toDataURL('image/jpeg', 0.85);
+    setStatus('');
+  }
+
   async function choisirPhoto() {
     const fichier = photoInput.files?.[0];
     photoInput.value = '';
     if (!fichier) return;
     try {
       const source = await createImageBitmap(fichier);
-      const echelle = Math.min(1, 1280 / Math.max(source.width, source.height));
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.round(source.width * echelle);
-      canvas.height = Math.round(source.height * echelle);
-      canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height);
-      photo = canvas.toDataURL('image/jpeg', 0.85);
-      setStatus('');
+      reduitPhoto(source, source.width, source.height);
     } catch {
-      setStatus(traduire('photoInvalid', 'Cette photo ne peut pas être lue.'), 'error');
+      setStatus(texteContribution('photoInvalid', 'Cette photo ne peut pas être lue.'), 'error');
     }
     majImage();
+  }
+
+  const camera = document.getElementById('camera');
+  const cameraVideo = document.getElementById('camera-video');
+  const cameraShoot = document.getElementById('camera-shoot');
+  const cameraOpen = document.getElementById('camera-open');
+  let cameraFlux = null;
+  let cameraDemande = 0;
+
+  function fermeCamera() {
+    cameraDemande++;
+    cameraFlux?.getTracks().forEach(track => track.stop());
+    cameraFlux = null;
+    cameraVideo.srcObject = null;
+    camera.hidden = true;
+    cameraOpen.hidden = false;
+  }
+
+  async function ouvreCamera() {
+    fermeCamera();
+    const demande = cameraDemande;
+    camera.hidden = false;
+    cameraOpen.hidden = true;
+    cameraShoot.disabled = true;
+    setStatus('');
+    try {
+      const flux = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 } }, audio: false });
+      if (demande !== cameraDemande) return flux.getTracks().forEach(track => track.stop());
+      cameraFlux = flux;
+      cameraVideo.srcObject = flux;
+    } catch {
+      if (demande !== cameraDemande) return;
+      fermeCamera();
+      setStatus(texteContribution('cameraDenied', 'Caméra indisponible ou refusée. Autorisez-la dans le navigateur, ou utilisez « + Photo ».'), 'error');
+    }
+  }
+
+  if (!estDemo && camera) {
+    cameraOpen.textContent = texteContribution('camera', 'Caméra');
+    cameraShoot.textContent = texteContribution('cameraShoot', 'Prendre la photo');
+    document.getElementById('camera-close').textContent = texteContribution('cameraClose', 'Annuler');
+    cameraOpen.addEventListener('click', ouvreCamera);
+    document.getElementById('camera-close').addEventListener('click', fermeCamera);
+    cameraVideo.addEventListener('loadeddata', () => {
+      cameraShoot.disabled = !cameraFlux;
+      camera.scrollIntoView({ block: 'end' });
+    });
+    cameraShoot.addEventListener('click', () => {
+      reduitPhoto(cameraVideo, cameraVideo.videoWidth, cameraVideo.videoHeight);
+      fermeCamera();
+      majImage();
+      promptElement?.focus();
+    });
+    window.addEventListener('pagehide', fermeCamera);
+    try {
+      const enAttente = window.sessionStorage.getItem(CLE_PHOTO);
+      window.sessionStorage.removeItem(CLE_PHOTO);
+      if (params.get('code') && enAttente?.startsWith('data:image/jpeg;base64,')) photo = enAttente;
+    } catch { /* ignore */ }
   }
 
   if (!estDemo && imageZone) {
@@ -1261,7 +1328,7 @@
     }
     if (!projectId) return setStatus('Indiquez l’identifiant d’un projet enregistré dans le code à intégrer.', 'error');
     if (intention.length < 3) return setStatus('Décrivez ce que vous voulez construire.', 'error');
-    if (modeImages === 'reinterpretees' && !photo) return setStatus(traduire('photoNeeded', 'Ajoutez une photo : seule sa version illustrée sera publiée.'), 'error');
+    if (modeImages === 'reinterpretees' && !photo) return setStatus(texteContribution('photoNeeded', 'Ajoutez une photo : seule sa version illustrée sera publiée.'), 'error');
 
     effaceApercu();
     workButton.disabled = true;
@@ -1412,5 +1479,8 @@
     opener.postMessage({ type: 'true:host-ready' }, hostOrigin);
   }
   Promise.allSettled([chargeDirectivesProjet(), finaliserConnexionOpenRouter()])
-    .finally(afficherInterface);
+    .finally(() => {
+      afficherInterface();
+      if (camera && params.get('camera') === '1' && modeImages !== 'non' && !photo) ouvreCamera();
+    });
 })();

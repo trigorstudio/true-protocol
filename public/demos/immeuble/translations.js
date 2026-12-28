@@ -1,6 +1,6 @@
 export default [
   ["L’immeuble", "The Building", "El edificio", "Das Haus", "O prédio", "みんなのアパート"],
-  ["Appartement libre", "Vacant apartment", "Apartamento libre", "Freie Wohnung", "Apartamento livre", "空き部屋"],
+  ["Appartement libre : prendre une photo", "Vacant apartment: take a photo", "Apartamento libre: hacer una foto", "Freie Wohnung: Foto aufnehmen", "Apartamento livre: tirar uma foto", "空き部屋：写真を撮る"],
   ["Fermer", "Close", "Cerrar", "Schließen", "Fechar", "閉じる"],
   ["Yann, marin à terre", "Yann, sailor on land", "Yann, marinero en tierra", "Yann, Seemann an Land", "Yann, marinheiro em terra", "ヤン、陸の船乗り"],
   ["Il répare chaque nuit le bateau qu’il n’a jamais pris.", "Every night he repairs the boat he never took.", "Cada noche repara el barco que nunca tomó.", "Jede Nacht repariert er das Schiff, das er nie bestieg.", "Todas as noites conserta o barco que nunca pegou.", "乗らなかった船を毎晩直している。"],
