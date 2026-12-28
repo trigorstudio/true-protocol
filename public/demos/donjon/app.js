@@ -20,6 +20,7 @@ const ecran = $('#ecran');
 let decor = $('#decor');
 const ENTREE = './assets/entree.webp';
 const GARDE = 'donjon.partie';
+const INSCRIT = 'donjon.inscrit';
 const son = initSon({ actif: !apercu });
 let descente = false;
 let retourConnexion = retour.has('score');
@@ -54,7 +55,6 @@ function accueil() {
   decor.src = ENTREE;
   ecran.className = 'ecran accueil';
   ecran.innerHTML = `<h1>${esc(t('Le donjon de tous les dangers'))}</h1>
-    <p>${esc(t('Des salles tirées au hasard, inventées par les joueurs. Lis les indices, puis choisis. Une seule erreur et tu meurs.'))}</p>
     <div class="actions"><button type="button" class="button primary" data-action="entre">${esc(t('Entrer dans le donjon'))}</button></div>
     <section class="scores"><p>${esc(t('Chargement…'))}</p></section>`;
   if (scores) tableau();
@@ -183,8 +183,9 @@ async function choisis(bouton) {
   $('.bulles').insertAdjacentHTML('beforeend', `<p class="bulle joueur">${esc(t(salle.choix[choix].texte))}</p>`);
   partie = { ...repond(partie, juste), suite };
   garde();
-  setTimeout(() => son.joue(juste ? 'victoire' : 'mort'), 250);
+  if (!juste) setTimeout(() => son.joue('mort'), 250);
   await pose(t(suite), partie.phase);
+  if (juste) son.joue('victoire');
   if (apercu) {
     ecran.insertAdjacentHTML('beforeend', `<div class="actions"><button type="button" class="button primary" data-action="rejoue">${esc(t('Rejouer cette salle'))}</button></div>`);
     ecran.scrollTop = ecran.scrollHeight;
@@ -202,31 +203,41 @@ function victoire() {
   $('[data-action=avance]').focus({ preventScroll: true });
 }
 
+// Un nom GitHub n'est publié sans clic que si le joueur a déjà inscrit un score lui-même.
+const dejaInscrit = () => { try { return localStorage.getItem(INSCRIT) === '1'; } catch { return false; } };
+
 function fin() {
   garde();
+  const auto = partie.resultat && !partie.inscrit && !retourConnexion && dejaInscrit();
   const gagne = partie.phase === 'sortie';
   decor.src = ENTREE;
   ecran.className = 'ecran fin';
   ecran.innerHTML = `<h2>${esc(t(gagne ? 'Tu es sorti vivant' : 'Tu es mort'))}</h2>
     <p class="score">${esc(franchies(partie.franchies))}${partie.temps ? ` · ${duree(partie.temps)}` : ''}</p>
     ${gagne ? `<p>${esc(t('Tu as vaincu toutes les salles. Ajoute la tienne pour piéger les suivants.'))}</p>` : ''}
-    <div class="actions">${partie.resultat && !partie.inscrit ? `<button type="button" class="button primary" data-action="inscrit">${esc(t('Inscrire mon score avec GitHub'))}</button>` : ''}
+    <div class="actions">${partie.resultat && !partie.inscrit ? `<button type="button" class="button primary" data-action="inscrit"${auto ? ' hidden' : ''}>${esc(t('Inscrire mon score avec GitHub'))}</button>` : ''}
       <button type="button" class="button" data-action="entre">${esc(t('Rejouer'))}</button></div>
     <p class="erreur" role="status" hidden></p><section class="scores"></section>`;
   tableau();
+  if (auto) inscrit({ auto });
 }
 
-async function inscrit() {
-  const bouton = $('[data-action=inscrit]');
+async function inscrit({ auto = false } = {}) {
+  const bouton = $('[data-action=inscrit]'), jouee = partie;
   if (bouton) bouton.disabled = true;
   try {
-    const resultat = await api('', { resultat: partie.resultat });
+    const resultat = await api('', { resultat: jouee.resultat });
     ({ scores, joueur: moi } = resultat);
-    partie.inscrit = true;
+    jouee.inscrit = true;
+    try { localStorage.setItem(INSCRIT, '1'); } catch {}
     garde();
     bouton?.remove();
     tableau();
   } catch (erreur) {
+    if (auto) {
+      if (bouton) { bouton.hidden = false; bouton.disabled = false; }
+      return;
+    }
     if (erreur.code === 'login-required' && !retourConnexion) {
       location.assign(`/api/votes?${new URLSearchParams({ login: 'donjon', item: 'score', lang: language })}`);
       return;
@@ -237,7 +248,8 @@ async function inscrit() {
 }
 
 const actions = {
-  entre, fin, inscrit,
+  entre, fin,
+  inscrit: () => inscrit(),
   suite: () => frappe?.finish(),
   avance: () => { partie = avance(partie); if (partie.phase === 'sortie') fin(); else joue(); },
   rejoue: () => { partie = nouvellePartie(partie.ordre); joue(); },
