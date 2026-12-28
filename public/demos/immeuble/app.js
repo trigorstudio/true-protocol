@@ -17,7 +17,9 @@ const place = room => {
 };
 data.rooms.forEach(place);
 contributions.filter(c => c.image).forEach(place);
-const top = Math.max(1, ...[...flats.keys()].map(key => Number(key.split(',')[1]) + 1));
+const highest = Math.max(0, ...[...flats.keys()].map(key => Number(key.split(',')[1])));
+// Un nouvel étage n'apparaît que lorsque tous les appartements en dessous sont habités.
+const top = flats.size === (highest + 1) * doors ? highest + 1 : highest;
 
 let html = '';
 for (let y = top; y >= 0; y--) for (let x = 0; x < doors; x++) {
