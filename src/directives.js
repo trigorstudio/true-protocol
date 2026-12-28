@@ -123,9 +123,10 @@ const cleDirective = ligne => {
 // Facultatif, tout est permis par défaut :
 // « Images : non | fichier, caméra, IA | réinterprétées (fichier, caméra) », « JavaScript », « Sons » et « Aperçu avant ajout » : oui | non.
 // « Texte dans les images » : non par défaut. « Prompt par défaut » : affiché dans le champ, et envoyé si le contributeur n'écrit rien.
+// « Vérificateur : salle à énigme » : TRUE publie seulement une salle jouable qu'une autre IA sait résoudre.
 // « Nom des contributions : pseudo » : chaque ajout porte le pseudo du contributeur ou « Anonyme », jamais un nom inventé par l'IA.
 function parseMedias(lignes) {
-  const medias = { images: 'oui', sources: { fichier: true, camera: true, ia: true }, javascript: true, sons: true, apercu: true, votes: true, texteImages: false, nomPseudo: false, personnages: false, parEtage: false, langues: [], promptDefaut: '' };
+  const medias = { images: 'oui', sources: { fichier: true, camera: true, ia: true }, javascript: true, sons: true, apercu: true, votes: true, texteImages: false, nomPseudo: false, personnages: false, parEtage: false, langues: [], verificateur: null, promptDefaut: '' };
   for (const ligne of lignes) {
     const [cle, valeur] = cleDirective(ligne);
     if (cle === 'javascript') medias.javascript = parseBooleen(valeur) !== false;
@@ -135,6 +136,15 @@ function parseMedias(lignes) {
     if (cle === 'nom des contributions') medias.nomPseudo = /\bpseudo\b/.test(normaliseTexte(valeur));
     if (cle === 'une contribution par personne et par etage') medias.parEtage = /^oui\b/.test(normaliseTexte(valeur));
     if (cle === 'langues des textes') medias.langues = [...new Set(valeur.toLowerCase().match(/\b[a-z]{2}\b/g) ?? [])].slice(0, 6);
+    if (cle === 'verificateur' && parseBooleen(valeur) !== false) {
+      if (!/\bsalles?\b/.test(normaliseTexte(valeur))) {
+        const erreur = new Error(`Le fichier true.md demande un vérificateur inconnu : « ${valeur.trim().slice(0, 60)} ». Valeur acceptée : « salle à énigme ».`);
+        erreur.code = 'invalid-true-md';
+        erreur.manquants = ['vérificateur'];
+        throw erreur;
+      }
+      medias.verificateur = 'salle';
+    }
     if (cle === 'contributions') medias.personnages = /\bpersonnages?\b/.test(normaliseTexte(valeur));
     if (cle === 'texte dans les images') medias.texteImages = parseBooleen(valeur) === true;
     if (cle === 'prompt par defaut') {
@@ -327,12 +337,13 @@ function formateClassification(pegi, drapeaux) {
   return lignes.join('\n');
 }
 
-function formateMedias({ images, sources, javascript, sons, apercu, personnages }) {
+function formateMedias({ images, sources, javascript, sons, apercu, personnages, verificateur }) {
   const noms = { fichier: 'fichier envoyé', camera: 'photo prise à la caméra', ia: 'générées par IA' };
   const permises = Object.keys(noms).filter(source => sources?.[source]).map(source => noms[source]).join(', ');
   const ouiNon = valeur => (valeur === false ? 'refusé' : 'accepté');
   return [
     '## Formats acceptés par le projet',
+    verificateur ? '- Contributions : des salles à énigme, décrites par un texte ; TRUE écrit la salle, dessine son décor par IA et vérifie qu’elle est jouable. Une énigme, un piège ou un monstre est donc une demande normale' : '',
     personnages ? '- Contributions : des personnages, décrits par un texte ou par une photo facultative ; TRUE dessine toujours leur portrait par IA' : '',
     `- Images : ${images === 'non' ? 'refusées, tout est dessiné en vectoriel (SVG) ou en CSS' : images === 'reinterpretees' ? `seulement réinterprétées par IA (${permises})` : permises}`,
     `- JavaScript : ${ouiNon(javascript)}`,

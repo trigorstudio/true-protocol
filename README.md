@@ -36,7 +36,7 @@ Puis ouvrir `http://localhost:4173/demo.html`.
 
 ## Démos publiques
 
-La page `/demos/` présente six projets sans mot de passe. À chaque ouverture, elle charge les données et les contributions HTML/CSS/JS et images publiées sur la branche par défaut de chaque dépôt GitHub, sans cache. Les contributions sont isolées dans des iframes sans réseau ; seules celles qui contiennent du JavaScript peuvent exécuter des scripts, sans accès à la page. L’interface, les traductions et les données de repli restent hébergées sur le site ; les révisions ci-dessous indiquent la provenance de ces copies.
+La page `/demos/` présente sept projets sans mot de passe. À chaque ouverture, elle charge les données et les contributions HTML/CSS/JS et images publiées sur la branche par défaut de chaque dépôt GitHub, sans cache. Les contributions sont isolées dans des iframes sans réseau ; seules celles qui contiennent du JavaScript peuvent exécuter des scripts, sans accès à la page. L’interface, les traductions et les données de repli restent hébergées sur le site ; les révisions ci-dessous indiquent la provenance de ces copies.
 
 | Démo | Dépôt et révision |
 | --- | --- |
@@ -46,8 +46,15 @@ La page `/demos/` présente six projets sans mot de passe. À chaque ouverture, 
 | La Créature | [true-preview-creature](https://github.com/trigorstudio/true-preview-creature) |
 | La maison des voisins | [true-preview-immeuble](https://github.com/trigorstudio/true-preview-immeuble) |
 | Explique-le autrement | [true-preview-explique-autrement](https://github.com/trigorstudio/true-preview-explique-autrement) |
+| Le donjon de tous les dangers | [true-preview-donjon](https://github.com/trigorstudio/true-preview-donjon) |
 
-Les six projets et leurs illustrations originales sont sous licence GNU AGPL-3.0-only ; chaque copie conserve son fichier `LICENSE`. Pour actualiser une copie, reporter ses fichiers statiques dans `public/demos/`, dont les sprites SVG déjà générés pour le RPG.
+Les sept projets et leurs illustrations originales sont sous licence GNU AGPL-3.0-only ; chaque copie conserve son fichier `LICENSE`. Pour actualiser une copie, reporter ses fichiers statiques dans `public/demos/`, dont les sprites SVG déjà générés pour le RPG.
+
+Le donjon garde ses meilleurs scores dans une issue de son dépôt : un commentaire par joueur, écrit par l’app TRUE. Le serveur tire l’ordre des salles et recompte les réponses.
+
+### Vérificateur
+
+Avec `- **Vérificateur** : salle à énigme` dans `true.md`, chaque contribution est une salle (bulles, 2 ou 3 choix, une seule bonne réponse) illustrée par IA. TRUE contrôle sa structure, puis une deuxième IA la joue deux fois sans la réponse. La salle est réécrite jusqu’à trois fois, puis refusée si elle reste incohérente. Une valeur inconnue bloque les contributions.
 
 ## Bouton « Connect with TRUE protocol »
 

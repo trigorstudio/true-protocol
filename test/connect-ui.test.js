@@ -400,11 +400,11 @@ test('le pied de page propose GitHub, le configurateur puis les démos', () => {
   assert.equal(translations.install[0], 'Install');
 });
 
-test('la galerie propose six démos statiques, leurs sources et les six langues', () => {
+test('la galerie propose sept démos statiques, leurs sources et les six langues', () => {
   const demosPage = readFileSync(new URL('../public/demos/index.html', import.meta.url), 'utf8');
   assert.match(demosPage, /href="\/" data-i18n="backHome" data-language-link/);
   const cards = [...demosPage.matchAll(/<article>([\s\S]+?)<\/article>/g)].map(match => match[1]);
-  const slugs = ['sandbox-2d', 'dark-fantasy-rpg', 'synth-lab', 'creature', 'immeuble', 'explique-autrement'];
+  const slugs = ['sandbox-2d', 'dark-fantasy-rpg', 'synth-lab', 'creature', 'immeuble', 'explique-autrement', 'donjon'];
   assert.equal(cards.length, slugs.length);
   for (const [index, slug] of slugs.entries()) {
     const dir = new URL(`../public/demos/${slug}/`, import.meta.url);

@@ -14,6 +14,7 @@ import { installe, porteLibre, voisinsDeLEtage } from '../public/demos/immeuble/
 import { cleanContributionMarkup, cssViolation, SON } from '../src/sandbox.js';
 import { decodePhoto, examineImage, genereImage, MODELE_IMAGE, reencodeImage, signatureValide, signeImage } from '../src/images.js';
 import { documentFragment } from '../src/frame.js';
+import { genereSalle, joueSalle, sallePubliee, textesSalle } from '../src/verificateur.js';
 
 function readBody(req) {
   if (req.body) return Promise.resolve(typeof req.body === 'string' ? JSON.parse(req.body) : req.body);
@@ -87,11 +88,11 @@ function motifRefus({ blockers, errors, issues, reviews }) {
   return 'L’audit a conclu que la demande ne respecte pas les règles du projet.';
 }
 
-// Le JavaScript et les images s'affichent dans le même document isolé avant et après publication.
-function textesPrecedents(fichiers) {
-  try { return JSON.parse(fichiers.find(f => typeof f?.path === 'string' && f.path.endsWith('.json')).content).texts; } catch { return undefined; }
+function fiche(fichiers) {
+  try { return JSON.parse(fichiers.find(f => typeof f?.path === 'string' && f.path.endsWith('.json')).content) ?? {}; } catch { return {}; }
 }
 
+// Le JavaScript et les images s'affichent dans le même document isolé avant et après publication.
 function documentApercu(fichiers) {
   const lire = extension => fichiers.find(file => file.path.endsWith(extension))?.content || '';
   const js = lire('.js');
@@ -295,7 +296,7 @@ export default async function handler(req, res) {
 
   const imageDemandee = demande.image === true || demande.photo !== undefined;
   let photo = null;
-  if (!contribution && projet.mode === 'fragment' && (imageDemandee || directives.images === 'reinterpretees')) {
+  if (!contribution && !directives.verificateur && projet.mode === 'fragment' && (imageDemandee || directives.images === 'reinterpretees')) {
     if (directives.images === 'non') return send(res, 422, { error: 'images-refused', message: 'Ce projet n’accepte pas les images.' });
     const { fichier, camera, ia } = directives.sources;
     const photoPermise = { camera, fichier }[demande.photoSource] ?? (fichier || camera);
@@ -425,14 +426,26 @@ export default async function handler(req, res) {
             name: demande.previousContribution.manifest?.adds || '',
             html: htmlPrev?.content || '',
             css: cssPrev?.content || '',
-            texts: textesPrecedents(fichiersPrecedents),
+            texts: fiche(fichiersPrecedents).texts,
             js: fichiersPrecedents.find((f) => typeof f?.path === 'string' && f.path.endsWith('.js'))?.content || '',
           };
         }
       }
       let fragment;
       try {
-        if (enImage) {
+        if (directives.verificateur) {
+          const actuelle = sallePubliee(fiche(fichiersPrecedents).salle);
+          const salle = await genereSalle({ intention: demande.intention, cle, directives, actuelle, onCall: enregistreAppel('verificateur') });
+          if (precedenteSure && actuelle?.decor === salle.decor) image = imagePrecedente.content;
+          else {
+            image = await genereImage({ intention: salle.decor, cle, directives, contexte: null, onCall: enregistreAppel('generation') });
+            const examen = await examineImage({ image, intention: salle.decor, cle, directives, onCall: enregistreAppel('audit-image') });
+            if (!examen.approuve) {
+              return send(res, 200, { step: 'image-audit', decision: 'rejected', directivesSource: directives.source, trace, message: examen.motif });
+            }
+          }
+          fragment = { name: salle.nom, ...cadreImage(salle.nom), salle, supersedes: [] };
+        } else if (enImage) {
           const directe = photo && demande.image !== true && !reinterpretee;
           image = directe ? photo : await genereImage({
             intention: demande.intention, cle, directives, contexte,
@@ -499,6 +512,7 @@ export default async function handler(req, res) {
         ...(fragment.caption ? { caption: fragment.caption } : {}),
         ...(fragment.texts ? { texts: fragment.texts, ...(fragment.textOnly && { textOnly: true }) } : {}),
         ...(fragment.personnage ? { personnage: fragment.personnage } : {}),
+        ...(fragment.salle ? { salle: fragment.salle } : {}),
         scope: contexte.scope === 'world' ? 'world' : 'cell',
         author: 'contributeur-web',
         note: String(demande.intention).slice(0, 240),
@@ -512,6 +526,10 @@ export default async function handler(req, res) {
         ...(image ? [{ path: `${baseFinale}.webp`, content: image, signature: signeImage(projet.repo, `${baseFinale}.webp`, image) }] : []),
         { path: `${baseFinale}.json`, content: `${JSON.stringify(meta, null, 2)}\n` },
       ];
+      if (fragment.salle) {
+        const ficheSalle = fichiers.at(-1);
+        ficheSalle.signature = signeImage(projet.repo, ficheSalle.path, ficheSalle.content);
+      }
       contribution = {
         operation: 'add',
         author: 'contributeur-web',
@@ -521,7 +539,7 @@ export default async function handler(req, res) {
           adds: fragment.name,
           permissions: ['draw'],
           files: fichiers.map((f) => f.path),
-          texts: [fragment.name, meta.note, ...(fragment.caption ? [fragment.caption] : []), ...Object.values(fragment.texts ?? {}), ...Object.values(fragment.personnage ?? {}).filter(Boolean)],
+          texts: [fragment.name, meta.note, ...(fragment.caption ? [fragment.caption] : []), ...Object.values(fragment.texts ?? {}), ...Object.values(fragment.personnage ?? {}).filter(Boolean), ...(fragment.salle ? textesSalle(fragment.salle) : [])],
           model: image ? MODELE_IMAGE : 'deepseek/deepseek-v4.1-flash-1214',
           intention: String(demande.intention).slice(0, 240),
           ...(fragment.buildsOn?.length ? { buildsOn: fragment.buildsOn } : {}),
@@ -593,6 +611,17 @@ export default async function handler(req, res) {
     }
     if (directives.sons === false && contribution.files.some(file => /\.(?:html|js)$/.test(file.path) && SON.test(file.content))) {
       throw Error('Ce projet n’accepte pas les sons.');
+    }
+    if (directives.verificateur) {
+      const salle = sallePubliee(fiche(contribution.files).salle);
+      if (!salle || !contribution.files.some(file => file.path.endsWith('.webp'))) throw Error('Cette contribution n’est pas une salle jouable.');
+      // La signature prouve que cette salle exacte a passé le vérificateur pendant l'aperçu.
+      const source = contribution.files.find(file => file.path.endsWith('.json'));
+      if (!estApercu && !signatureValide(projet.repo, source.path, source.content, source.signature)) {
+        const partie = await joueSalle({ salle, cle, onCall: enregistreAppel('verificateur') });
+        if (!partie.ok) throw Error(`Salle refusée par le vérificateur : ${partie.motif}`);
+      }
+      contribution = { ...contribution, manifest: { ...contribution.manifest, texts: [contribution.manifest?.intention ?? '', ...textesSalle(salle)] } };
     }
     const images = contribution.files.filter(file => file.path.endsWith('.webp'));
     if (images.length > 1) throw Error('Une seule image par contribution.');

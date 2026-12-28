@@ -3,12 +3,16 @@ import { demoContent, demos, fetchPublicArchive, projectRules } from './demo-con
 import { echangeCode, github, json, send } from './install-true-md.js';
 import { voteItems } from '../public/demos/vote-items.js';
 import { ficheApp, jetonPour } from '../src/githubapp.js';
+import { inscrisScore, litScores } from '../src/scores.js';
+import { compte, melange, sallesDuDonjon } from '../public/demos/donjon/salle.js';
 
 // Un vote est un 👍 GitHub sur une issue ouverte par l'app TRUE pour chaque élément : aucune base de données.
 const TITRE = /^TRUE vote · ((?:depart|ajout)\/[\w,-]{1,120})$/;
 const SESSION = 'true_vote';
 const ATTENTE = 'true_vote_state';
 const HUIT_HEURES = 8 * 60 * 60;
+const DONJON = 'donjon';
+const SCORE = 'score';
 
 const cle = secret => createHash('sha256').update('true-votes-v1.').update(secret).digest();
 
@@ -102,6 +106,34 @@ export function createVotesHandler({ fetchImpl = fetch, env = process.env, archi
     return { item, value, votes: urne.votes - (nouveau ? 0 : 1) };
   }
 
+  async function donjon() {
+    const repo = `trigorstudio/true-preview-${DONJON}`;
+    const contenu = await archive(repo);
+    if (projectRules(contenu)?.votes === false) throw new Refus(403, 'votes-closed');
+    return { repo, salles: sallesDuDonjon(demoContent(contenu, repo)) };
+  }
+
+  // Le serveur tire l'ordre, garde l'heure de départ et recompte les réponses : le navigateur n'envoie jamais un score.
+  async function termine({ partie, reponses }, secret) {
+    const depart = descelle(String(partie), secret);
+    if (depart?.type !== 'partie' || !Array.isArray(reponses)) throw new Refus(400, 'invalid-request');
+    const { salles } = await donjon();
+    const score = compte(depart.ordre, reponses, new Map(salles.map(s => [s.id, s.bonne])));
+    const temps = Math.max(0, Date.now() - depart.debut);
+    return { score, temps, resultat: scelle({ type: 'resultat', score, temps }, secret, HUIT_HEURES) };
+  }
+
+  async function inscrit(resultat, secret, token) {
+    const gagne = descelle(String(resultat), secret);
+    if (gagne?.type !== 'resultat' || !(gagne.score > 0)) throw new Refus(400, 'invalid-request');
+    if (!token) throw new Refus(401, 'login-required');
+    const profil = await github(fetchImpl, token, '/user');
+    if (profil.status === 401) throw new Refus(401, 'login-required');
+    const { login } = await json(profil);
+    const { repo } = await donjon();
+    return { joueur: login, scores: await inscrisScore(await appelApp(repo), repo, { joueur: login, score: gagne.score, temps: gagne.temps }) };
+  }
+
   const refuse = (res, erreur) => erreur instanceof Refus
     ? send(res, erreur.status, { error: erreur.code, missing: erreur.missing })
     : send(res, 502, { error: 'github-vote-failed' });
@@ -130,6 +162,7 @@ export function createVotesHandler({ fetchImpl = fetch, env = process.env, archi
         const token = await echangeCode({ fetchImpl, clientId, secret, code: p.get('code') });
         if (!token) return va(retour({ 'vote-error': 'login-required' }), fini);
         const session = cookie(SESSION, scelle(token, secret, HUIT_HEURES), '/api/votes', HUIT_HEURES);
+        if (item === SCORE) return va(retour({ score: 'connecte' }), fini, session);
         try {
           await vote({ demo, item, value: true, token });
           return va(retour({ voted: item }), fini, session);
@@ -141,13 +174,27 @@ export function createVotesHandler({ fetchImpl = fetch, env = process.env, archi
 
     if (req.method === 'GET' && p.has('login')) {
       const [demo, item, lang] = [p.get('login'), p.get('item'), p.get('lang')];
-      if (!demos.has(demo) || !TITRE.test(`TRUE vote · ${item}`)) return send(res, 400, { error: 'invalid-request' });
+      if (!demos.has(demo) || !(TITRE.test(`TRUE vote · ${item}`) || (demo === DONJON && item === SCORE))) return send(res, 400, { error: 'invalid-request' });
       if (!clientId || !secret) return send(res, 503, { error: 'votes-unavailable' });
       const nonce = randomBytes(16).toString('base64url');
       const attente = { nonce, demo, item, lang: /^[a-z]{2}$/.test(lang) ? lang : 'fr' };
       const depart = new URL('https://github.com/login/oauth/authorize');
       depart.search = new URLSearchParams({ client_id: clientId, state: `vote.${scelle(nonce, secret, 600)}` });
       return va(depart.href, cookie(ATTENTE, scelle(attente, secret, 600), '/', 600));
+    }
+
+    if (req.method === 'GET' && p.has('partie')) {
+      try {
+        if (!secret) throw new Refus(503, 'votes-unavailable');
+        const ordre = melange((await donjon()).salles.map(s => s.id));
+        return send(res, 200, { ordre, partie: scelle({ type: 'partie', ordre, debut: Date.now() }, secret, HUIT_HEURES) });
+      } catch (erreur) { return refuse(res, erreur); }
+    }
+    if (req.method === 'GET' && p.has('scores')) {
+      try {
+        const { repo } = await donjon();
+        return send(res, 200, { scores: await litScores(await appelApp(repo), repo) });
+      } catch (erreur) { return refuse(res, erreur); }
     }
 
     if (req.method === 'GET') {
@@ -169,6 +216,11 @@ export function createVotesHandler({ fetchImpl = fetch, env = process.env, archi
     let body;
     try { body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body; } catch {}
     const { demo, item, value } = body || {};
+    if (demo === DONJON && secret && (body.partie || body.resultat)) {
+      try {
+        return send(res, 200, body.partie ? await termine(body, secret) : await inscrit(body.resultat, secret, descelle(cookies(req)[SESSION], secret)));
+      } catch (erreur) { return refuse(res, erreur); }
+    }
     if (!demos.has(demo) || typeof item !== 'string' || typeof value !== 'boolean') return send(res, 400, { error: 'invalid-request' });
     const token = secret && descelle(cookies(req)[SESSION], secret);
     if (!token) return send(res, 401, { error: 'login-required' });

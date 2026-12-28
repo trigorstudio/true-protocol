@@ -57,7 +57,8 @@ export default async function handler(req, res) {
       directivePrincipale: resumeUneLigne(directives.nature || directives.primordiales || directives.introduction),
       pegi: directives.pegi,
       permissivite: directives.permissivite,
-      images: directives.images,
+      // L'illustration d'une salle est toujours générée : aucun réglage d'image à montrer.
+      images: directives.verificateur ? 'non' : directives.images,
       sources: directives.sources,
       personnages: directives.personnages,
       apercu: directives.apercu,
