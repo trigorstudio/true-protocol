@@ -1,49 +1,52 @@
 {
-  "organs": [
+  "pieces": [
     {
+      "id": "antenne",
       "name": "Une antenne qui capte les rumeurs",
-      "author": "Mina",
-      "cell": {
-        "x": 35,
-        "y": 15
-      },
-      "svg": "<path d=\"M55 100Q30 60 48 25\" fill=\"none\" stroke=\"#7a1f4b\" stroke-width=\"6\" stroke-linecap=\"round\"/><circle cx=\"48\" cy=\"18\" r=\"14\" fill=\"#3bb3a3\"/><path d=\"M24 8q-8 12 0 24M72 6q8 12 0 24\" fill=\"none\" stroke=\"#3bb3a3\" stroke-width=\"4\" stroke-linecap=\"round\"/>"
+      "anchor": "maillon:m8,m1",
+      "svg": "<path d=\"M0 4Q-16-30 4-62\" fill=\"none\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#7a1f4b\"/><circle cx=\"6\" cy=\"-70\" r=\"14\" fill=\"#3bb3a3\"/><circle cx=\"2\" cy=\"-74\" r=\"4\" fill=\"#d9fff5\"/>"
     },
     {
+      "id": "main",
+      "name": "Une main qui dit bonjour",
+      "anchor": "maillon:m2,m3",
+      "svg": "<path d=\"M-9 4-11-34C-26-34-32-48-24-52-18-54-14-48-12-46L-14-70C-13-80-3-80-2-70L0-54 6-74C10-83 20-78 17-69L12-50 24-60C32-65 38-56 32-50L14-30 11 4z\" fill=\"#d1495b\"/>"
+    },
+    {
+      "id": "jambe",
+      "name": "Une jambe pressée",
+      "anchor": "maillon:m4,m5",
+      "svg": "<path d=\"M-13 4V-44Q-13-50-6-50H8V4z\" fill=\"#4d9de0\"/><path d=\"M-13-40h38q14 0 14-14v-6h-52z\" fill=\"#1d3f72\"/><path d=\"M-13-20H8\" fill=\"none\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#1d5f98\"/>"
+    },
+    {
+      "id": "jambe2",
+      "name": "L’autre jambe, moins pressée",
+      "anchor": "maillon:m5,m6",
+      "svg": "<path d=\"M-13 4V-44Q-13-50-6-50H8V4z\" fill=\"#4d9de0\"/><path d=\"M-13-40h38q14 0 14-14v-6h-52z\" fill=\"#1d3f72\"/><path d=\"M-13-20H8\" fill=\"none\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#1d5f98\"/>"
+    },
+    {
+      "id": "champignon",
       "name": "Un champignon qui rêve",
-      "author": "Oscar",
-      "cell": {
-        "x": 64,
-        "y": 14
-      },
-      "svg": "<path d=\"M40 98c4-22 2-32 0-44h22c-2 14-2 24 3 44z\" fill=\"#fff7e3\"/><path d=\"M12 56C12 20 88 20 90 56q-38 14-78 0z\" fill=\"#6a4c93\"/><g fill=\"#f7d47c\"><circle cx=\"34\" cy=\"42\" r=\"6\"/><circle cx=\"56\" cy=\"34\" r=\"7\"/><circle cx=\"74\" cy=\"47\" r=\"4\"/></g><path d=\"M42 72q4 4 8 0M54 72q4 4 8 0\" fill=\"none\" stroke=\"#2b1433\" stroke-width=\"3\" stroke-linecap=\"round\"/>"
+      "anchor": "maillon:antenne,m1",
+      "svg": "<path d=\"M-10 4C-6-16-8-26-9-38H11C10-24 9-14 13 4z\" fill=\"#fff7e3\"/><path d=\"M-36-34C-36-78 38-78 38-34Q0-22-36-34z\" fill=\"#6a4c93\"/><g fill=\"#f7d47c\"><circle cx=\"-14\" cy=\"-46\" r=\"6\"/><circle cx=\"8\" cy=\"-56\" r=\"7\"/><circle cx=\"24\" cy=\"-41\" r=\"4\"/></g>"
     },
     {
+      "id": "aile",
       "name": "Une aile trop petite",
-      "author": "Jun",
-      "cell": {
-        "x": 83,
-        "y": 42
-      },
-      "svg": "<path d=\"M4 70C20 20 60 0 96 12 84 22 88 32 76 38c4 8-4 16-14 18 0 10-10 14-20 14Q22 84 4 70z\" fill=\"#4d9de0\"/><path d=\"M18 62Q44 34 80 22M34 64q18-14 34-20\" fill=\"none\" stroke=\"#1d5f98\" stroke-width=\"4\" stroke-linecap=\"round\"/>"
+      "anchor": "maillon:m7,m8",
+      "svg": "<path d=\"M-14 4C-40-30-38-66-8-88-6-74 4-70 14-74 12-62 22-56 32-58 28-46 34-38 40-38 38-14 24 0 14 4z\" fill=\"#4d9de0\"/><path d=\"M-4-4Q-14-36-4-64M6-4Q4-30 16-48\" fill=\"none\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#1d5f98\"/>"
     },
     {
-      "name": "Une poche pour les secrets",
-      "author": "Alba",
-      "cell": {
-        "x": 50,
-        "y": 73
-      },
-      "svg": "<path d=\"M10 30h80l-8 48q-32 22-64 0z\" fill=\"#3bb3a3\"/><path d=\"M10 30h80\" stroke=\"#1d6b62\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M36 30V10h26v20\" fill=\"#fff7e3\"/><path d=\"M36 10l13 11 13-11\" fill=\"none\" stroke=\"#7a1f4b\" stroke-width=\"3\"/><path d=\"M20 42l6 30M80 42l-6 30\" stroke=\"#1d6b62\" stroke-width=\"3\" stroke-dasharray=\"5 5\"/>"
+      "id": "coeur",
+      "name": "Un cœur de rechange",
+      "anchor": "case:c1,c2,c3",
+      "svg": "<path d=\"M0 26C-40-4-26-30-10-26-4-25 0-18 0-14 0-18 4-25 10-26 26-30 40-4 0 26z\" fill=\"#d1495b\"/><path d=\"M-17-12q0-7 6-8\" fill=\"none\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#ffd6cf\"/>"
     },
     {
-      "name": "Un troisième œil timide",
-      "author": "Noé",
-      "cell": {
-        "x": 50,
-        "y": 27
-      },
-      "svg": "<path d=\"M8 52Q50 8 92 52 50 92 8 52z\" fill=\"#fff7e3\"/><circle cx=\"50\" cy=\"51\" r=\"19\" fill=\"#6a4c93\"/><circle cx=\"50\" cy=\"51\" r=\"9\" fill=\"#2b1433\"/><path d=\"M8 52Q50 8 92 52 50 30 8 52z\" fill=\"#b23a50\"/>"
+      "id": "graine",
+      "name": "Une graine en attente",
+      "anchor": "case:c2,c3,main",
+      "svg": "<path d=\"M0 24C-24 10-20-14 0-26 20-14 24 10 0 24z\" fill=\"#3b9c70\"/><path d=\"M0 24V-8M0 8l9-9M0 0l-8-8\" fill=\"none\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#bfe8cf\"/>"
     }
   ]
 }

@@ -7,7 +7,7 @@
   function updatePopupContext() {
     if (popup && !popup.closed) {
       popup.postMessage({ type: 'true:host-cell', cell: activeWidget.getAttribute('cell'),
-        concept: activeWidget.getAttribute('concept') }, scriptOrigin);
+        concept: activeWidget.getAttribute('concept'), anchor: activeWidget.getAttribute('anchor') }, scriptOrigin);
     }
   }
 
@@ -46,11 +46,11 @@
   }
 
   class TrueConnect extends HTMLElement {
-    static observedAttributes = ['label', 'cell', 'concept', 'project', 'repo', 'demo', 'render'];
+    static observedAttributes = ['label', 'cell', 'concept', 'anchor', 'project', 'repo', 'demo', 'render'];
 
     attributeChangedCallback(name) {
       if (name === 'label' && this.labelElement) this.labelElement.textContent = this.labelText();
-      if ((name === 'cell' || name === 'concept') && this === activeWidget) updatePopupContext();
+      if (['cell', 'concept', 'anchor'].includes(name) && this === activeWidget) updatePopupContext();
       if (this.scene && ['project', 'repo', 'demo', 'render'].includes(name)) {
         this.refreshScene(true);
         this.refreshHistory(true);

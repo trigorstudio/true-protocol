@@ -8,7 +8,7 @@ import { cheminAutorise, projetPour } from '../src/projects.js';
 import { chargeDirectives } from '../src/directives.js';
 import { cheminProtege, CODE_FICHIER_PROTEGE, MESSAGE_FICHIER_PROTEGE } from '../src/protection.js';
 import { contributorNickname, contributorLabel, stampFragmentAuthor } from '../src/contributor.js';
-import { cleanContributionMarkup, cssViolation } from '../src/sandbox.js';
+import { cleanContributionMarkup, cssViolation, SON } from '../src/sandbox.js';
 import { decodePhoto, examineImage, genereImage, MODELE_IMAGE, reencodeImage, signatureValide, signeImage } from '../src/images.js';
 import { documentFragment, IMAGE_LOCALE } from '../src/frame.js';
 
@@ -26,6 +26,9 @@ function readBody(req) {
     req.on('error', reject);
   });
 }
+
+// Emplacement nommé par le projet hôte : un type, puis les identifiants voisins (« maillon:m1,m2 »).
+const ANCRE = /^[a-z]{1,20}:[a-z0-9_-]{1,80}(?:,[a-z0-9_-]{1,80}){1,3}$/;
 
 function send(res, status, value) {
   if (typeof res.status === 'function') return res.status(status).json(value);
@@ -256,10 +259,22 @@ export default async function handler(req, res) {
     });
   }
 
+  if (estApercu && directives.apercu === false) {
+    return send(res, 422, { error: 'preview-refused', message: 'Ce projet n’accepte pas l’aperçu avant ajout.' });
+  }
+
   const imageDemandee = demande.image === true || demande.photo !== undefined;
   let photo = null;
   if (!contribution && projet.mode === 'fragment' && (imageDemandee || directives.images === 'reinterpretees')) {
     if (directives.images === 'non') return send(res, 422, { error: 'images-refused', message: 'Ce projet n’accepte pas les images.' });
+    const { fichier, camera, ia } = directives.sources;
+    const photoPermise = { camera, fichier }[demande.photoSource] ?? (fichier || camera);
+    if (demande.photo !== undefined && !photoPermise) {
+      return send(res, 422, { error: 'photo-refused', message: 'Ce projet n’accepte pas cette source de photo.' });
+    }
+    if (demande.image === true && !ia) {
+      return send(res, 422, { error: 'ai-image-refused', message: 'Ce projet n’accepte pas les images générées par IA.' });
+    }
     try {
       if (demande.photo !== undefined) photo = await reencodeImage(decodePhoto(demande.photo));
     } catch (error) {
@@ -273,11 +288,13 @@ export default async function handler(req, res) {
     const contexteRecu = demande.hostContext;
     const cell = contexteRecu?.cell;
     const concept = contexteRecu?.concept;
+    const anchor = contexteRecu?.anchor;
     const coordonnee = n => Number.isSafeInteger(n) && n >= 0 && n <= 999999;
     if (cell !== undefined && (!coordonnee(cell?.x) || !coordonnee(cell?.y))) {
       return send(res, 400, { error: 'invalid-host-cell', message: 'Coordonnées de case invalides.' });
     }
-    if (contexteRecu !== undefined && ((!cell && !concept)
+    if (contexteRecu !== undefined && ((!cell && !concept && !anchor)
+      || (anchor !== undefined && (typeof anchor !== 'string' || !ANCRE.test(anchor)))
       || (concept !== undefined && (typeof concept?.id !== 'string' || !/^[a-z0-9_-]{1,80}$/i.test(concept.id)
         || typeof concept.name !== 'string' || !concept.name.trim() || concept.name.length > 120
         || /[\u0000-\u001f\u007f]/.test(concept.name))))) {
@@ -286,9 +303,10 @@ export default async function handler(req, res) {
     const hostContext = contexteRecu === undefined ? undefined : {
       ...(cell && { cell: { x: cell.x, y: cell.y } }),
       ...(concept && { concept: { id: concept.id, name: concept.name.trim() } }),
+      ...(anchor && { anchor }),
     };
     const contexte = hostContext ? { ...hostContext, ...legacyContext, ...(cell && { cell: hostContext.cell }),
-      ...(concept && { concept: hostContext.concept }) } : legacyContext;
+      ...(concept && { concept: hostContext.concept }), ...(anchor && { anchor }) } : legacyContext;
 
     // ÉTAPE 1 — audit du prompt seul contre les règles TRUE et le fichier true.md du projet,
     // avant d'écrire quoi que ce soit. Un refus ici arrête tout.
@@ -429,6 +447,7 @@ export default async function handler(req, res) {
         createdAt: new Date().toISOString(),
         ...(contexte.cell ? { cell: contexte.cell } : {}),
         ...(hostContext?.concept ? { concept: hostContext.concept } : {}),
+        ...(anchor ? { anchor } : {}),
         ...(fragment.caption ? { caption: fragment.caption } : {}),
         scope: contexte.scope === 'world' ? 'world' : 'cell',
         author: 'contributeur-web',
@@ -522,11 +541,15 @@ export default async function handler(req, res) {
     if (directives.javascript === false && contribution.files.some(file => file.path.endsWith('.js'))) {
       throw Error('Ce projet n’accepte pas le JavaScript.');
     }
+    if (directives.sons === false && contribution.files.some(file => /\.(?:html|js)$/.test(file.path) && SON.test(file.content))) {
+      throw Error('Ce projet n’accepte pas les sons.');
+    }
     const images = contribution.files.filter(file => file.path.endsWith('.webp'));
     if (images.length > 1) throw Error('Une seule image par contribution.');
     if (images.length && directives.images === 'non') throw Error('Ce projet n’accepte pas les images.');
     for (const file of images) {
       if (signatureValide(projet.repo, file.path, file.content, file.signature)) continue;
+      if (!estApercu && !directives.sources.fichier && !directives.sources.camera) throw Error('Ce projet n’accepte pas les photos.');
       // Image absente de l'aperçu signé : elle est nettoyée puis examinée comme un envoi neuf.
       if (!estApercu || !demande.intention) {
         if (directives.images === 'reinterpretees') throw Error('Cette image ne vient pas d’un aperçu TRUE : recommencez depuis la photo.');

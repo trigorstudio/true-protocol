@@ -2,7 +2,7 @@ window.TruePreviewTranslations = {
   en: {
     aiImage: 'AI image', photo: '+ Photo', photoPrivate: 'Sent to the AI, never published', photoPublic: 'Published as is', photoInvalid: 'This photo cannot be read.', photoNeeded: 'Add a photo: only its illustrated version will be published.', camera: 'Camera', cameraShoot: 'Take photo', cameraClose: 'Cancel', cameraDenied: 'Camera unavailable or blocked. Allow it in your browser, or use “+ Photo”.',
     nickname: 'Public nickname (optional)', nicknamePlaceholder: 'Your nickname',
-    hostConcept: 'Selected concept:',
+    hostConcept: 'Selected concept:', hostAnchor: 'Location:',
     hostContext: 'Context from the project — read-only',
     confidence: "Confidence: {score} — standard threshold: {threshold}", noConfidence: "Confidence score unavailable.",
     guidanceTitle: "How to improve your prompt", guidanceTip: "Describe one concrete change, explain how it fits the project, and check its rules before retrying.",
@@ -20,7 +20,7 @@ window.TruePreviewTranslations = {
   es: {
     aiImage: 'Imagen IA', photo: '+ Foto', photoPrivate: 'Se envía a la IA, nunca se publica', photoPublic: 'Se publica tal cual', photoInvalid: 'No se puede leer esta foto.', photoNeeded: 'Añade una foto: solo se publicará su versión ilustrada.', camera: 'Cámara', cameraShoot: 'Hacer la foto', cameraClose: 'Cancelar', cameraDenied: 'Cámara no disponible o bloqueada. Permítela en el navegador o usa «+ Foto».',
     nickname: 'Alias público (opcional)', nicknamePlaceholder: 'Tu alias',
-    hostConcept: 'Concepto seleccionado:',
+    hostConcept: 'Concepto seleccionado:', hostAnchor: 'Ubicación:',
     hostContext: 'Contexto del proyecto — solo lectura',
     confidence: "Confianza: {score} — umbral estándar: {threshold}", noConfidence: "Puntuación de confianza no disponible.",
     guidanceTitle: "Cómo mejorar tu solicitud", guidanceTip: "Describe un cambio concreto, explica cómo encaja en el proyecto y revisa sus reglas antes de intentarlo de nuevo.",
@@ -38,7 +38,7 @@ window.TruePreviewTranslations = {
   de: {
     aiImage: 'KI-Bild', photo: '+ Foto', photoPrivate: 'Wird an die KI gesendet, nie veröffentlicht', photoPublic: 'Wird unverändert veröffentlicht', photoInvalid: 'Dieses Foto kann nicht gelesen werden.', photoNeeded: 'Füge ein Foto hinzu: Nur die illustrierte Version wird veröffentlicht.', camera: 'Kamera', cameraShoot: 'Foto aufnehmen', cameraClose: 'Abbrechen', cameraDenied: 'Kamera nicht verfügbar oder blockiert. Erlaube sie im Browser oder nutze „+ Foto“.',
     nickname: 'Öffentlicher Benutzername (optional)', nicknamePlaceholder: 'Dein Benutzername',
-    hostConcept: 'Ausgewählter Begriff:',
+    hostConcept: 'Ausgewählter Begriff:', hostAnchor: 'Position:',
     hostContext: 'Projektkontext — schreibgeschützt',
     confidence: "Konfidenz: {score} — Standardschwelle: {threshold}", noConfidence: "Kein Konfidenzwert verfügbar.",
     guidanceTitle: "So verbessern Sie Ihre Anfrage", guidanceTip: "Beschreiben Sie eine konkrete Änderung, erklären Sie, wie sie zum Projekt passt, und prüfen Sie vor einem neuen Versuch die Regeln.",
@@ -56,7 +56,7 @@ window.TruePreviewTranslations = {
   pt: {
     aiImage: 'Imagem IA', photo: '+ Foto', photoPrivate: 'Enviada à IA, nunca publicada', photoPublic: 'Publicada tal como está', photoInvalid: 'Não é possível ler esta foto.', photoNeeded: 'Adicione uma foto: só a versão ilustrada será publicada.', camera: 'Câmera', cameraShoot: 'Tirar a foto', cameraClose: 'Cancelar', cameraDenied: 'Câmera indisponível ou bloqueada. Permita no navegador ou use “+ Foto”.',
     nickname: 'Apelido público (opcional)', nicknamePlaceholder: 'Seu apelido',
-    hostConcept: 'Conceito selecionado:',
+    hostConcept: 'Conceito selecionado:', hostAnchor: 'Local:',
     hostContext: 'Contexto do projeto — só de leitura',
     confidence: "Confiança: {score} — limite padrão: {threshold}", noConfidence: "Pontuação de confiança indisponível.",
     guidanceTitle: "Como melhorar seu pedido", guidanceTip: "Descreva uma mudança concreta, explique como ela se encaixa no projeto e confira as regras antes de tentar de novo.",
@@ -74,7 +74,7 @@ window.TruePreviewTranslations = {
   ja: {
     aiImage: 'AI画像', photo: '+ 写真', photoPrivate: 'AIに送信、公開はされません', photoPublic: 'そのまま公開されます', photoInvalid: 'この写真を読み込めません。', photoNeeded: '写真を追加してください。公開されるのはイラスト版だけです。', camera: 'カメラ', cameraShoot: '撮影する', cameraClose: 'キャンセル', cameraDenied: 'カメラを使用できません。ブラウザで許可するか「+ 写真」を使ってください。',
     nickname: '公開ニックネーム（任意）', nicknamePlaceholder: 'あなたのニックネーム',
-    hostConcept: '選択中の概念：',
+    hostConcept: '選択中の概念：', hostAnchor: '場所：',
     hostContext: 'プロジェクトからの情報（編集不可）',
     confidence: "信頼度：{score} — 標準しきい値：{threshold}", noConfidence: "信頼度スコアは取得できませんでした。",
     guidanceTitle: "プロンプトを改善するには", guidanceTip: "具体的な変更を一つ示し、プロジェクトに合う理由を説明し、ルールを確認してから再試行してください。",

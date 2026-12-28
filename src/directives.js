@@ -119,16 +119,27 @@ const cleDirective = ligne => {
   return sep === -1 ? ['', ''] : [normaliseTexte(propre.slice(0, sep)), propre.slice(sep + 1)];
 };
 
-// Facultatif : « Images : oui | non | réinterprétées » et « JavaScript : oui | non ».
+// Facultatif, tout est permis par défaut :
+// « Images : non | fichier, caméra, IA | réinterprétées (fichier, caméra) », « JavaScript », « Sons » et « Aperçu avant ajout » : oui | non.
 function parseMedias(lignes) {
-  let images = 'oui';
-  let javascript = true;
+  const medias = { images: 'oui', sources: { fichier: true, camera: true, ia: true }, javascript: true, sons: true, apercu: true };
   for (const ligne of lignes) {
     const [cle, valeur] = cleDirective(ligne);
-    if (cle === 'images') images = /^reinterprete/.test(normaliseTexte(valeur)) ? 'reinterpretees' : parseBooleen(valeur) === false ? 'non' : 'oui';
-    if (cle === 'javascript') javascript = parseBooleen(valeur) !== false;
+    if (cle === 'javascript') medias.javascript = parseBooleen(valeur) !== false;
+    if (cle === 'sons' || cle === 'son') medias.sons = parseBooleen(valeur) !== false;
+    if (cle === 'apercu avant ajout' || cle === 'apercu') medias.apercu = parseBooleen(valeur) !== false;
+    if (cle !== 'images') continue;
+    const n = normaliseTexte(valeur);
+    const reinterpretees = /^reinterprete/.test(n);
+    const citees = {
+      fichier: /\b(fichiers?|uploads?|files?)\b/.test(n), camera: /\b(camera|webcam|cam)\b/.test(n), ia: !reinterpretees && /\b(ia|ai)\b/.test(n),
+    };
+    const refusees = !reinterpretees && parseBooleen(valeur) === false;
+    medias.images = reinterpretees ? 'reinterpretees' : refusees ? 'non' : 'oui';
+    medias.sources = refusees ? { fichier: false, camera: false, ia: false }
+      : Object.values(citees).some(Boolean) ? citees : { fichier: true, camera: true, ia: !reinterpretees };
   }
-  return { images, javascript };
+  return medias;
 }
 
 function parseClassification(lignes) {
@@ -296,6 +307,19 @@ function formateClassification(pegi, drapeaux) {
   return lignes.join('\n');
 }
 
+function formateMedias({ images, sources, javascript, sons, apercu }) {
+  const noms = { fichier: 'fichier envoyé', camera: 'photo prise à la caméra', ia: 'générées par IA' };
+  const permises = Object.keys(noms).filter(source => sources?.[source]).map(source => noms[source]).join(', ');
+  const ouiNon = valeur => (valeur === false ? 'refusé' : 'accepté');
+  return [
+    '## Formats acceptés par le projet',
+    `- Images : ${images === 'non' ? 'refusées, tout est dessiné en vectoriel (SVG) ou en CSS' : images === 'reinterpretees' ? `seulement réinterprétées par IA (${permises})` : permises}`,
+    `- JavaScript : ${ouiNon(javascript)}`,
+    `- Sons : ${ouiNon(sons)}`,
+    `- Aperçu avant ajout : ${ouiNon(apercu)}`,
+  ].join('\n');
+}
+
 export function formateDirectives(directives) {
   if (!directives) return '';
   const parsed = typeof directives === 'string' ? parseDirectives(directives) : directives;
@@ -310,6 +334,7 @@ export function formateDirectives(directives) {
   }
 
   blocs.push(formateClassification(parsed.pegi, parsed.drapeaux));
+  if (parsed.images) blocs.push(formateMedias(parsed));
 
   if (parsed.hasPriorities) {
     if (parsed.nature) {
