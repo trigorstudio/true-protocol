@@ -7,6 +7,9 @@ import garden from '../public/demos/sandbox-2d/translations.js';
 import rpg from '../public/demos/dark-fantasy-rpg/translations.js';
 import atlas from '../public/demos/psycho-mindmap/translations.js';
 import synth from '../public/demos/synth-lab/translations.js';
+import creature from '../public/demos/creature/translations.js';
+import building from '../public/demos/immeuble/translations.js';
+import explain from '../public/demos/explique-autrement/translations.js';
 
 const demos = [
   ['sandbox-2d', garden, data => data.cells.flatMap(c => [c.name, c.story])],
@@ -18,6 +21,9 @@ const demos = [
     ...data.domains.map(d => d.name), ...data.concepts.flatMap(c => [c.name, c.description]),
   ]],
   ['synth-lab', synth, data => [...data.instruments, ...data.presets].map(p => p.name)],
+  ['creature', creature, data => data.organs.map(o => o.name)],
+  ['immeuble', building, data => data.rooms.flatMap(r => [r.name, r.caption])],
+  ['explique-autrement', explain, data => data.concepts.flatMap(c => [c.name, ...c.cards.map(card => card.text ?? card.caption)])],
 ];
 
 test('the mindmap disables selection only on the graph and offers a single contribution button', () => {

@@ -1,0 +1,17 @@
+export default [
+  ["L’immeuble", "The Building", "El edificio", "Das Haus", "O prédio", "みんなのアパート"],
+  ["Appartement libre", "Vacant apartment", "Apartamento libre", "Freie Wohnung", "Apartamento livre", "空き部屋"],
+  ["Fermer", "Close", "Cerrar", "Schließen", "Fechar", "閉じる"],
+  ["Yann, marin à terre", "Yann, sailor on land", "Yann, marinero en tierra", "Yann, Seemann an Land", "Yann, marinheiro em terra", "ヤン、陸の船乗り"],
+  ["Il répare chaque nuit le bateau qu’il n’a jamais pris.", "Every night he repairs the boat he never took.", "Cada noche repara el barco que nunca tomó.", "Jede Nacht repariert er das Schiff, das er nie bestieg.", "Todas as noites conserta o barco que nunca pegou.", "乗らなかった船を毎晩直している。"],
+  ["Odile, gardienne de jungle", "Odile, jungle keeper", "Odile, guardiana de la jungla", "Odile, Hüterin des Dschungels", "Odile, guardiã da selva", "オディール、ジャングルの番人"],
+  ["Le canapé a disparu en mars. Elle l’arrose encore.", "The sofa vanished in March. She still waters it.", "El sofá desapareció en marzo. Ella aún lo riega.", "Das Sofa verschwand im März. Sie gießt es noch immer.", "O sofá sumiu em março. Ela ainda o rega.", "ソファは3月に消えた。今も水をやっている。"],
+  ["Kim, batteuse silencieuse", "Kim, silent drummer", "Kim, baterista silenciosa", "Kim, stille Trommlerin", "Kim, baterista silenciosa", "キム、静かなドラマー"],
+  ["Tout l’immeuble connaît son rythme. Personne n’ose le dire.", "The whole building knows her beat. Nobody dares to say so.", "Todo el edificio conoce su ritmo. Nadie se atreve a decirlo.", "Das ganze Haus kennt ihren Rhythmus. Niemand traut sich, es zu sagen.", "O prédio inteiro conhece seu ritmo. Ninguém ousa dizer.", "建物中が彼女のリズムを知っている。誰も言い出せない。"],
+  ["Marcel, 212 défaites", "Marcel, 212 defeats", "Marcel, 212 derrotas", "Marcel, 212 Niederlagen", "Marcel, 212 derrotas", "マルセル、212敗"],
+  ["Son chat triche. Il fait semblant de ne pas le voir.", "His cat cheats. He pretends not to notice.", "Su gato hace trampas. Él finge no verlo.", "Seine Katze schummelt. Er tut so, als sähe er es nicht.", "Seu gato trapaceia. Ele finge não ver.", "猫がずるをする。彼は見ないふり。"],
+  ["Inès, boulangère de nuit", "Inès, night baker", "Inès, panadera nocturna", "Inès, Nachtbäckerin", "Inès, padeira da noite", "イネス、夜のパン職人"],
+  ["Un pain par voisin, même pour ceux qui ne disent pas bonjour.", "One loaf per neighbor, even those who never say hello.", "Un pan por vecino, incluso para quien no saluda.", "Ein Brot für jeden Nachbarn, auch für die, die nie grüßen.", "Um pão por vizinho, até para quem não dá bom-dia.", "隣人に一つずつ。挨拶しない人にも。"],
+  ["Léo et l’orange", "Leo and the orange one", "Leo y el naranja", "Leo und der Orangene", "Leo e o laranja", "レオと茶トラ"],
+  ["Le chat choisit les morceaux.", "The cat picks the songs.", "El gato elige las canciones.", "Der Kater sucht die Lieder aus.", "O gato escolhe as músicas.", "選曲は猫の担当。"],
+];

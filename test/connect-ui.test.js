@@ -400,11 +400,11 @@ test('le pied de page propose GitHub, le configurateur puis les démos', () => {
   assert.equal(translations.install[0], 'Install');
 });
 
-test('la galerie propose quatre démos statiques, leurs sources et les six langues', () => {
+test('la galerie propose sept démos statiques, leurs sources et les six langues', () => {
   const demosPage = readFileSync(new URL('../public/demos/index.html', import.meta.url), 'utf8');
   assert.match(demosPage, /href="\/" data-i18n="backHome" data-language-link/);
   const cards = [...demosPage.matchAll(/<article>([\s\S]+?)<\/article>/g)].map(match => match[1]);
-  const slugs = ['sandbox-2d', 'dark-fantasy-rpg', 'psycho-mindmap', 'synth-lab'];
+  const slugs = ['sandbox-2d', 'dark-fantasy-rpg', 'psycho-mindmap', 'synth-lab', 'creature', 'immeuble', 'explique-autrement'];
   assert.equal(cards.length, slugs.length);
   for (const [index, slug] of slugs.entries()) {
     const dir = new URL(`../public/demos/${slug}/`, import.meta.url);
@@ -451,7 +451,7 @@ test('la fenêtre de contribution est générique : aucun champ de projet, seule
   assert.equal(/<select/.test(connectPage), false, 'aucun menu déroulant');
   assert.match(connectPage, /id="ctx-zone"/, 'le contexte du projet est affiché s’il est fourni');
   assert.match(connectPage, /Prompt du contributeur/);
-  assert.match(connectPageScript, /JSON\.stringify\(\{ projectId, protocol: 'TRUE\/0\.1', intention, context: contexte,\s+hostContext: contexteHote\(\), preview, \.\.\.attribution\(\) \}\)/);
+  assert.match(connectPageScript, /JSON\.stringify\(\{ projectId, protocol: 'TRUE\/0\.1', intention, context: contexte,\s+hostContext: contexteHote\(\), preview, \.\.\.demandeImage\(\), \.\.\.attribution\(\) \}\)/);
   assert.match(connectPageScript, /repoNormalise\.toLowerCase\(\) === repoHistorique \? 'publictest_true' : repoNormalise/);
   assert.match(connectEmbed, /getAttribute\('context'\)/, 'le site hôte passe ses données en paramètre');
 });
@@ -712,7 +712,7 @@ test('la permissivité apparaît après le PEGI avec la couleur de son niveau', 
 test('le mode aperçu est décoché par défaut, mémorise le choix et isole l’aperçu dans une iframe sandboxée', async (t) => {
   assert.match(connectPage, /<input id="preview-mode" type="checkbox">/);
   assert.match(connectPage, /id="preview-zone"/);
-  assert.match(connectPage, /frame-src blob:/);
+  assert.match(connectPage, /frame-src 'self' blob:/);
 
   function element(tag) {
     const listeners = new Map();
