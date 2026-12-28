@@ -105,7 +105,11 @@ export function renderContributions(demo, contributions, doc = document) {
       frame.contentDocument?.documentElement?.toggleAttribute('data-survol', Boolean(tile) && +tile.dataset.x === cell.x && +tile.dataset.y === cell.y);
     }
   };
-  target.addEventListener('pointerover', event => signale(event.target.closest('[data-x]')));
+  target.addEventListener('pointerover', event => {
+    // Un clic redessine les cases : l'événement intermédiaire sans case ferait clignoter le dessin.
+    const tile = event.target.closest('[data-x]');
+    if (tile) signale(tile);
+  });
   // Au doigt, la réaction reste jusqu'au toucher suivant.
   target.addEventListener('pointerleave', event => { if (event.pointerType !== 'touch') signale(null); });
 }

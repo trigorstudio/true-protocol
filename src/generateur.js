@@ -170,7 +170,7 @@ export function consigneFragment(directives = null) {
     '  et créent des barres de défilement (le conteneur mesure quelques centaines de pixels, ',
     '  pas la taille de l’écran).',
     directives?.survol
-      ? '- Réaction à la souris : écris-la en CSS avec :hover et transition, jamais en JavaScript. La scène active toutes tes règles :hover quand la souris est sur la case de l’élément, et les retire quand elle la quitte. L’élément est complet et visible sans survol. Aucun clic n’est capté.'
+      ? '- Réaction à la souris : écris-la en CSS avec :hover et transition, jamais en JavaScript. La scène active toutes tes règles :hover quand la souris est sur la case de l’élément, et les retire quand elle la quitte. Pour transformer une partie d’un SVG, ajoute transform-box:fill-box et un transform-origin adapté. L’élément est complet et visible sans survol. Aucun clic n’est capté.'
       : '- Garde l’illustration visible sans clic ni survol : la scène publiée ne capte pas les interactions.',
     '- Si une case est sélectionnée, c’est le point d’ancrage de la demande. Tiens compte des cases ',
     '  et décors déjà occupés ; garde l’élément à côté plutôt que dessus lorsqu’ils doivent coexister. ',
