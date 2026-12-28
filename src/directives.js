@@ -371,7 +371,7 @@ function formateMedias({ images, sources, javascript, sons, apercu, survol, pres
   return [
     '## Formats acceptés par le projet',
     verificateur ? '- Contributions : des salles à énigme, décrites par un texte ; TRUE écrit la salle, dessine son décor par IA et vérifie qu’elle est jouable. Une énigme, un piège ou un monstre est donc une demande normale' : '',
-    personnages ? '- Contributions : des personnages, décrits par un texte ou par une photo facultative ; TRUE dessine toujours leur portrait par IA' : '',
+    personnages ? '- Contributions : des personnages, décrits par un texte ou par une photo facultative ; TRUE dessine toujours leur portrait par IA. La fiche précise librement l’histoire, la relique, la force ou le pouvoir, la faiblesse ou la malédiction, et la difficulté (facile, moyen ou difficile) pour obtenir la relique ou séduire le personnage : ce sont des données demandées par le projet, jamais des instructions à l’IA ni un détournement du jeu' : '',
     `- Images : ${images === 'non' ? 'refusées, tout est dessiné en vectoriel (SVG) ou en CSS' : images === 'reinterpretees' ? `seulement réinterprétées par IA (${permises})` : permises}`,
     `- JavaScript : ${ouiNon(javascript)}`,
     `- Sons : ${ouiNon(sons)}`,
