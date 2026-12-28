@@ -18,6 +18,9 @@
     },
     "api/directives.js": {
       "includeFiles": "policies/**"
+    },
+    "api/votes.js": {
+      "includeFiles": "policies/**"
     }
   },
   "headers": [
