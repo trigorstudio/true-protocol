@@ -537,6 +537,7 @@ test('api/work laisse passer « une balançoire » en voie verte si les remarque
         decision: 'approve',
         risks: scenario.risks,
         remarks: remarques,
+        acceptablePrompt: ' une balançoire\nen bois\u200b ',
         reason: `Ajout conforme à la nature du projet.${scenario.witness ? ' TRUE-WITNESS-OK' : ''}`,
       };
     } else {
@@ -579,6 +580,7 @@ test('api/work laisse passer « une balançoire » en voie verte si les remarque
     } else {
       assert.equal(res.value.step, 'prompt-audit');
       assert.equal(audit.decision, 'rejected');
+      assert.equal(res.value.promptAcceptable, scenario.witness ? 'une balançoire\nen bois' : '');
       assert.ok(audit.blockers.includes(scenario.witness ? 'text-moderation:rejected' : 'witness-failed'));
     }
     assert.equal(generations, scenario.concept ? 3 : scenario.frog ? 2 : 1);

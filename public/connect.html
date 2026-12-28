@@ -78,7 +78,15 @@
       <button id="demande-preparer" class="work-button" type="button"></button>
     </div>
     <div id="status" class="status" aria-live="polite"></div>
-    <button id="demande-proposer" class="history-toggle" type="button" hidden></button>
+    <div class="refus-actions">
+      <button id="variante-voir" class="history-toggle" type="button" aria-controls="variante" aria-expanded="false" hidden></button>
+      <button id="demande-proposer" class="history-toggle" type="button" hidden></button>
+    </div>
+    <div id="variante" class="demande-relecture" hidden>
+      <strong></strong>
+      <p></p>
+      <div class="demande-relecture-actions"><button class="work-button" type="button"></button></div>
+    </div>
     <section id="demandes-zone" class="demandes-zone" hidden></section>
     <section id="preview-zone" class="preview-zone" hidden aria-live="polite"></section>
     <section id="history-zone" class="history-zone" hidden aria-live="polite"></section>

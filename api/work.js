@@ -415,6 +415,7 @@ export default async function handler(req, res) {
           directivesSource: directives.source,
           trace,
           message: motifRefus(auditPrompt),
+          promptAcceptable: (auditPrompt.reviews || []).find(r => r.witnessOk && r.acceptablePrompt)?.acceptablePrompt || '',
         });
       }
     } catch {
