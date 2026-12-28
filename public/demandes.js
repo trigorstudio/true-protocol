@@ -1,0 +1,288 @@
+// Onglet « Demander au créateur » de la fenêtre TRUE : demandes traduites, votes et statuts.
+window.TrueDemandes = (() => {
+  // Ordre des langues : fr, en, es, de, pt, ja.
+  const LANGUES = ['fr', 'en', 'es', 'de', 'pt', 'ja'];
+  const TEXTES = {
+    contribuer: ['Contribuer', 'Contribute', 'Contribuir', 'Beitragen', 'Contribuir', '貢献する'],
+    demander: ['Demander au créateur', 'Ask the creator', 'Pedir al creador', 'Ersteller fragen', 'Pedir ao criador', '作成者に依頼'],
+    aide: ['Pour ce que TRUE ne peut pas ajouter : une grille plus grande, un défilement, un réglage… Votre demande est traduite, publiée et ouverte aux votes.',
+      'For what TRUE cannot add: a larger grid, scrolling, a setting… Your request is translated, published and open to votes.',
+      'Para lo que TRUE no puede añadir: una cuadrícula más grande, desplazamiento, un ajuste… Tu petición se traduce, se publica y se puede votar.',
+      'Für alles, was TRUE nicht hinzufügen kann: ein größeres Raster, Scrollen, eine Einstellung … Deine Anfrage wird übersetzt, veröffentlicht und zur Abstimmung gestellt.',
+      'Para o que o TRUE não pode adicionar: uma grade maior, rolagem, um ajuste… Seu pedido é traduzido, publicado e aberto a votos.',
+      'グリッドの拡大、スクロール、設定など、TRUEでは追加できないものを依頼できます。依頼は翻訳されて公開され、投票の対象になります。'],
+    champ: ['Votre demande au créateur', 'Your request to the creator', 'Tu petición al creador', 'Deine Anfrage an den Ersteller', 'Seu pedido ao criador', '作成者への依頼'],
+    preparer: ['Traduire et relire', 'Translate and review', 'Traducir y revisar', 'Übersetzen und prüfen', 'Traduzir e revisar', '翻訳して確認'],
+    traduction: ['Vérification et traduction…', 'Checking and translating…', 'Verificando y traduciendo…', 'Wird geprüft und übersetzt …', 'Verificando e traduzindo…', '確認と翻訳中…'],
+    recu: ['Le créateur lira :', 'The creator will read:', 'El creador leerá:', 'Der Ersteller liest:', 'O criador lerá:', '作成者に届く文章：'],
+    publier: ['Envoyer la demande', 'Send the request', 'Enviar la petición', 'Anfrage senden', 'Enviar o pedido', '依頼を送信'],
+    annuler: ['Modifier', 'Edit', 'Modificar', 'Bearbeiten', 'Editar', '編集'],
+    envoi: ['Envoi…', 'Sending…', 'Enviando…', 'Wird gesendet …', 'Enviando…', '送信中…'],
+    envoyee: ['Demande envoyée. Elle est maintenant ouverte aux votes.', 'Request sent. It is now open to votes.', 'Petición enviada. Ya se puede votar.', 'Anfrage gesendet. Sie steht jetzt zur Abstimmung.', 'Pedido enviado. Já está aberto a votos.', '依頼を送信しました。投票を受け付けています。'],
+    liste: ['Demandes', 'Requests', 'Peticiones', 'Anfragen', 'Pedidos', '依頼一覧'],
+    chargement: ['Chargement des demandes…', 'Loading requests…', 'Cargando peticiones…', 'Anfragen werden geladen …', 'Carregando pedidos…', '依頼を読み込み中…'],
+    vide: ['Aucune demande pour l’instant. Écrivez la première.', 'No requests yet. Write the first one.', 'Todavía no hay peticiones. Escribe la primera.', 'Noch keine Anfragen. Schreibe die erste.', 'Ainda não há pedidos. Escreva o primeiro.', 'まだ依頼はありません。最初の依頼を書いてください。'],
+    traitees: ['Demandes traitées', 'Closed requests', 'Peticiones cerradas', 'Erledigte Anfragen', 'Pedidos encerrados', '対応済みの依頼'],
+    original: ['Message original', 'Original message', 'Mensaje original', 'Originalnachricht', 'Mensagem original', '元のメッセージ'],
+    anonyme: ['Anonyme', 'Anonymous', 'Anónimo', 'Anonym', 'Anônimo', '匿名'],
+    voter: ['Voter pour cette demande', 'Vote for this request', 'Votar por esta petición', 'Für diese Anfrage stimmen', 'Votar neste pedido', 'この依頼に投票'],
+    connexion: ['Vous êtes le créateur ? Connectez-vous avec GitHub', 'Are you the creator? Sign in with GitHub', '¿Eres el creador? Conéctate con GitHub', 'Bist du der Ersteller? Mit GitHub anmelden', 'Você é o criador? Entre com o GitHub', '作成者の方はGitHubでログイン'],
+    attente: ['Terminez la connexion dans la fenêtre GitHub.', 'Finish signing in in the GitHub window.', 'Termina la conexión en la ventana de GitHub.', 'Schließe die Anmeldung im GitHub-Fenster ab.', 'Conclua o acesso na janela do GitHub.', 'GitHubのウィンドウでログインを完了してください。'],
+    bloquee: ['Le navigateur a bloqué la fenêtre GitHub. Autorisez-la puis réessayez.', 'The browser blocked the GitHub window. Allow it and try again.', 'El navegador bloqueó la ventana de GitHub. Permítela e inténtalo de nuevo.', 'Der Browser hat das GitHub-Fenster blockiert. Erlaube es und versuche es erneut.', 'O navegador bloqueou a janela do GitHub. Permita-a e tente de novo.', 'ブラウザがGitHubのウィンドウをブロックしました。許可してからもう一度お試しください。'],
+    proposer: ['Demander plutôt au créateur du projet', 'Ask the project creator instead', 'Pedirlo al creador del proyecto', 'Stattdessen den Ersteller fragen', 'Pedir ao criador do projeto', '代わりにプロジェクト作成者に依頼'],
+  };
+  const STATUTS = {
+    ouverte: ['Ouverte', 'Open', 'Abierta', 'Offen', 'Aberto', '受付中'],
+    appliquee: ['Appliquée', 'Applied', 'Aplicada', 'Umgesetzt', 'Aplicado', '対応済み'],
+    retiree: ['Retirée', 'Withdrawn', 'Retirada', 'Zurückgezogen', 'Retirado', '取り下げ'],
+    bannie: ['Bannie', 'Banned', 'Bloqueada', 'Gesperrt', 'Banido', '禁止'],
+  };
+  const ACTIONS = {
+    ouverte: ['Rouvrir', 'Reopen', 'Reabrir', 'Wieder öffnen', 'Reabrir', '再開'],
+    appliquee: ['Appliquée', 'Applied', 'Aplicada', 'Umgesetzt', 'Aplicado', '対応済みにする'],
+    retiree: ['Retirer', 'Withdraw', 'Retirar', 'Zurückziehen', 'Retirar', '取り下げる'],
+    bannie: ['Bannir', 'Ban', 'Bloquear', 'Sperren', 'Banir', '禁止する'],
+  };
+  const ERREURS = {
+    'request-rejected': ['Demande refusée.', 'Request refused.', 'Petición rechazada.', 'Anfrage abgelehnt.', 'Pedido recusado.', '依頼は受け付けられませんでした。'],
+    'invalid-request': ['Écrivez une demande de 5 à 800 caractères.', 'Write a request of 5 to 800 characters.', 'Escribe una petición de 5 a 800 caracteres.', 'Schreibe eine Anfrage mit 5 bis 800 Zeichen.', 'Escreva um pedido de 5 a 800 caracteres.', '5〜800文字で依頼を書いてください。'],
+    'openrouter-refused': ['OpenRouter a refusé la clé, ou elle n’a plus de crédit.', 'OpenRouter refused the key, or it has no credit left.', 'OpenRouter rechazó la clave o no le queda saldo.', 'OpenRouter hat den Schlüssel abgelehnt oder das Guthaben ist aufgebraucht.', 'O OpenRouter recusou a chave ou ela está sem crédito.', 'OpenRouterにキーが拒否されたか、残高がありません。'],
+    'translation-failed': ['La vérification a échoué. Réessayez.', 'The check failed. Try again.', 'La verificación falló. Inténtalo de nuevo.', 'Die Prüfung ist fehlgeschlagen. Versuche es erneut.', 'A verificação falhou. Tente de novo.', '確認に失敗しました。もう一度お試しください。'],
+    'request-expired': ['Cette relecture a expiré. Relancez la traduction.', 'This review has expired. Translate again.', 'Esta revisión ha caducado. Vuelve a traducir.', 'Diese Prüfung ist abgelaufen. Übersetze erneut.', 'Esta revisão expirou. Traduza de novo.', '確認の有効期限が切れました。もう一度翻訳してください。'],
+    'not-owner': ['Ce compte GitHub n’a pas les droits sur ce projet.', 'This GitHub account has no rights on this project.', 'Esta cuenta de GitHub no tiene permisos en este proyecto.', 'Dieses GitHub-Konto hat keine Rechte an diesem Projekt.', 'Esta conta do GitHub não tem permissão neste projeto.', 'このGitHubアカウントにはこのプロジェクトの権限がありません。'],
+    'app-missing': ['Ce projet n’a pas encore installé l’app GitHub de TRUE.', 'This project has not installed the TRUE GitHub app yet.', 'Este proyecto aún no ha instalado la app de TRUE en GitHub.', 'Dieses Projekt hat die TRUE-GitHub-App noch nicht installiert.', 'Este projeto ainda não instalou o app do TRUE no GitHub.', 'このプロジェクトにはTRUEのGitHubアプリがまだインストールされていません。'],
+    'issues-permission': ['Le créateur doit autoriser les « Issues » pour l’app TRUE sur ce dépôt.', 'The creator must allow “Issues” for the TRUE app on this repository.', 'El creador debe autorizar las «Issues» para la app TRUE en este repositorio.', 'Der Ersteller muss „Issues“ für die TRUE-App in diesem Repository erlauben.', 'O criador precisa permitir “Issues” para o app TRUE neste repositório.', '作成者がこのリポジトリでTRUEアプリに「Issues」を許可する必要があります。'],
+    'unknown-request': ['Cette demande n’est plus ouverte.', 'This request is no longer open.', 'Esta petición ya no está abierta.', 'Diese Anfrage ist nicht mehr offen.', 'Este pedido não está mais aberto.', 'この依頼は受付を終了しています。'],
+    echec: ['GitHub n’a pas répondu. Réessayez.', 'GitHub did not respond. Try again.', 'GitHub no respondió. Inténtalo de nuevo.', 'GitHub hat nicht geantwortet. Versuche es erneut.', 'O GitHub não respondeu. Tente de novo.', 'GitHubから応答がありません。もう一度お試しください。'],
+  };
+
+  function demarre({ repo, langue, champ, setStatus, cle, pseudo, sansCle }) {
+    const $ = id => document.getElementById(id);
+    const onglets = $('connect-tabs');
+    if (!onglets) return null;
+    const index = Math.max(0, LANGUES.indexOf(langue));
+    const dit = nom => TEXTES[nom][index];
+    const zone = $('demandes-zone'), preparer = $('demande-preparer'), proposer = $('demande-proposer');
+    const boutons = { contribuer: $('tab-contribuer'), demander: $('tab-demander') };
+    const cleVotes = `true.demandes.${repo.toLowerCase()}`;
+    let mesVotes;
+    try { mesVotes = new Set(JSON.parse(window.localStorage.getItem(cleVotes))); } catch { mesVotes = new Set(); }
+    let etat = null, brouillon = null, apresConnexion = null, placeholder = champ.placeholder;
+
+    const creer = (balise, classe, texte) => {
+      const noeud = document.createElement(balise);
+      if (classe) noeud.className = classe;
+      if (texte !== undefined) noeud.textContent = texte;
+      if (balise === 'button') noeud.type = 'button';
+      return noeud;
+    };
+    const erreur = resultat => setStatus([(ERREURS[resultat?.error] ?? ERREURS.echec)[index],
+      resultat?.error === 'request-rejected' ? resultat.missing : ''].filter(Boolean).join(' '), 'error');
+
+    async function envoie(corps, entetes = {}) {
+      const reponse = await fetch('/api/votes', {
+        method: 'POST', headers: { 'content-type': 'application/json', ...entetes }, body: JSON.stringify({ projet: repo, ...corps }),
+      });
+      const resultat = await reponse.json().catch(() => ({}));
+      return reponse.ok ? resultat : Promise.reject(resultat);
+    }
+
+    function connecte(suite) {
+      apresConnexion = suite ?? null;
+      const fenetre = window.open(`/api/votes?${new URLSearchParams({ login: 'fenetre', lang: LANGUES[index] })}`, 'true-github', 'width=620,height=760');
+      setStatus(fenetre ? dit('attente') : dit('bloquee'), fenetre ? '' : 'error');
+    }
+    window.addEventListener('storage', async (event) => {
+      if (event.key !== 'true.github-connecte') return;
+      const suite = apresConnexion;
+      apresConnexion = null;
+      setStatus('');
+      await charge();
+      if (etat?.connecte && !etat.admin && !suite) return erreur({ error: 'not-owner' });
+      suite?.();
+    });
+
+    // Une action GitHub : si la session a expiré, on se connecte puis on la rejoue une fois.
+    async function agit(bouton, corps, surFin) {
+      const essaie = async (premier) => {
+        bouton.disabled = true;
+        try { surFin(await envoie(corps)); rendu(); } catch (resultat) {
+          if (resultat?.error === 'login-required' && premier) connecte(() => essaie(false)); else erreur(resultat);
+        } finally { bouton.disabled = false; }
+      };
+      if (etat?.connecte) await essaie(true); else connecte(() => essaie(false));
+    }
+
+    // Se connecter recharge la liste entre le clic et la réponse.
+    const actuelle = numero => etat.demandes.find(d => d.numero === numero) ?? {};
+
+    function carte(demande) {
+      const item = creer('li', 'demande');
+      const mien = mesVotes.has(demande.numero);
+      const vote = creer('button', 'demande-vote', `▲ ${demande.votes}`);
+      vote.setAttribute('aria-pressed', String(mien));
+      vote.setAttribute('aria-label', `${dit('voter')} (${demande.votes})`);
+      vote.disabled = demande.statut !== 'ouverte';
+      vote.addEventListener('click', () => agit(vote, { action: 'voter', numero: demande.numero, value: !mien }, ({ value, votes }) => {
+        actuelle(demande.numero).votes = votes;
+        if (value) mesVotes.add(demande.numero); else mesVotes.delete(demande.numero);
+        try { window.localStorage.setItem(cleVotes, JSON.stringify([...mesVotes])); } catch {}
+        setStatus('');
+      }));
+      const corps = creer('div', 'demande-corps');
+      corps.append(creer('p', '', demande.textes[LANGUES[index]] ?? demande.original));
+      const infos = creer('div', 'demande-infos');
+      if (demande.statut !== 'ouverte') infos.append(creer('b', `demande-statut ${demande.statut}`, STATUTS[demande.statut][index]));
+      infos.append(creer('span', '', demande.auteur || dit('anonyme')),
+        creer('span', '', new Date(demande.date).toLocaleDateString(LANGUES[index])));
+      const lien = creer('a', '', `GitHub #${demande.numero}`);
+      if (/^https:\/\/github\.com\//.test(demande.url)) { lien.href = demande.url; lien.target = '_blank'; lien.rel = 'noopener noreferrer'; }
+      infos.append(lien);
+      corps.append(infos);
+      if (demande.langue !== LANGUES[index]) {
+        const details = creer('details', 'demande-original');
+        const original = creer('p', '', demande.original);
+        original.lang = demande.langue;
+        details.append(creer('summary', '', `${dit('original')} (${demande.langue})`), original);
+        corps.append(details);
+      }
+      if (etat.admin) {
+        const gestion = creer('div', 'demande-gestion');
+        for (const statut of demande.statut === 'ouverte' ? ['appliquee', 'retiree', 'bannie'] : ['ouverte']) {
+          const bouton = creer('button', 'history-close', ACTIONS[statut][index]);
+          bouton.addEventListener('click', () => agit(bouton, { action: 'statut', numero: demande.numero, statut }, (resultat) => {
+            Object.assign(actuelle(demande.numero), resultat.demande);
+            setStatus('');
+          }));
+          gestion.append(bouton);
+        }
+        corps.append(gestion);
+      }
+      item.append(vote, corps);
+      return item;
+    }
+
+    function relecture() {
+      const bloc = creer('div', 'demande-relecture');
+      const { textes, createur } = brouillon;
+      const texte = creer('p', '', textes[createur]);
+      texte.lang = createur;
+      const annuler = creer('button', 'history-toggle', dit('annuler'));
+      annuler.addEventListener('click', () => { brouillon = null; rendu(); champ.focus(); });
+      const publier = creer('button', 'work-button', dit('publier'));
+      publier.addEventListener('click', async () => {
+        publier.disabled = annuler.disabled = true;
+        setStatus(dit('envoi'));
+        try {
+          const { demande } = await envoie({ action: 'publier', jeton: brouillon.jeton });
+          brouillon = null;
+          champ.value = '';
+          etat = etat ?? { demandes: [] };
+          etat.demandes = [demande, ...etat.demandes.filter(d => d.numero !== demande.numero)];
+          rendu();
+          setStatus(dit('envoyee'), 'ok');
+        } catch (resultat) {
+          publier.disabled = annuler.disabled = false;
+          erreur(resultat);
+        }
+      });
+      const actions = creer('div', 'demande-relecture-actions');
+      actions.append(annuler, publier);
+      bloc.append(creer('strong', '', `${dit('recu')} (${createur})`), texte, actions);
+      return bloc;
+    }
+
+    function rendu() {
+      preparer.parentElement.hidden = zone.hidden || Boolean(brouillon);
+      const contenu = brouillon ? [relecture()] : [];
+      if (etat) {
+        const tri = (a, b) => b.votes - a.votes || b.numero - a.numero;
+        const ouvertes = etat.demandes.filter(d => d.statut === 'ouverte').sort(tri);
+        const fermees = etat.demandes.filter(d => d.statut !== 'ouverte').sort((a, b) => b.numero - a.numero);
+        contenu.push(creer('h2', '', `${dit('liste')} (${ouvertes.length})`));
+        if (ouvertes.length) {
+          const liste = creer('ul', 'demande-liste');
+          liste.append(...ouvertes.map(carte));
+          contenu.push(liste);
+        } else contenu.push(creer('p', 'history-empty', dit('vide')));
+        if (fermees.length) {
+          const bloc = creer('details', 'demande-fermees');
+          bloc.open = Boolean(zone.querySelector('.demande-fermees')?.open);
+          const liste = creer('ul', 'demande-liste');
+          liste.append(...fermees.map(carte));
+          bloc.append(creer('summary', '', `${dit('traitees')} (${fermees.length})`), liste);
+          contenu.push(bloc);
+        }
+        if (!etat.connecte) {
+          const lien = creer('button', 'demande-connexion', dit('connexion'));
+          lien.addEventListener('click', () => connecte());
+          contenu.push(lien);
+        }
+      }
+      zone.replaceChildren(...contenu);
+    }
+
+    async function charge() {
+      if (!etat) zone.replaceChildren(creer('p', 'history-empty', dit('chargement')));
+      try {
+        const reponse = await fetch(`/api/votes?projet=${encodeURIComponent(repo)}`, { cache: 'no-store' });
+        const resultat = await reponse.json();
+        if (!reponse.ok) throw resultat;
+        etat = resultat;
+      } catch (resultat) { erreur(resultat); }
+      rendu();
+    }
+
+    async function prepare() {
+      const texte = champ.value.trim();
+      if (texte.length < 5 || texte.length > 800) return erreur({ error: 'invalid-request' });
+      if (!cle()) return setStatus(sansCle(), 'error');
+      preparer.disabled = champ.readOnly = true;
+      setStatus(dit('traduction'));
+      try {
+        brouillon = await envoie({ action: 'preparer', texte, auteur: pseudo(), lang: LANGUES[index] }, { 'x-openrouter-key': cle() });
+        setStatus('');
+        rendu();
+      } catch (resultat) { erreur(resultat); } finally { preparer.disabled = champ.readOnly = false; }
+    }
+
+    function ouvre(nom) {
+      const demander = nom === 'demander';
+      if ((document.body.dataset.onglet === 'demander') === demander) return;
+      if (demander) placeholder = champ.placeholder;
+      document.body.dataset.onglet = nom;
+      for (const [cleOnglet, bouton] of Object.entries(boutons)) {
+        bouton.setAttribute('aria-selected', String(cleOnglet === nom));
+        bouton.tabIndex = cleOnglet === nom ? 0 : -1;
+      }
+      champ.placeholder = demander ? dit('champ') : placeholder;
+      champ.setAttribute('aria-label', champ.placeholder);
+      zone.hidden = $('demande-aide').hidden = !demander;
+      proposer.hidden = true;
+      setStatus('');
+      rendu();
+      if (demander) charge();
+    }
+
+    for (const [nom, bouton] of Object.entries(boutons)) {
+      bouton.textContent = dit(nom);
+      bouton.addEventListener('click', () => ouvre(nom));
+      bouton.addEventListener('keydown', (event) => {
+        if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+        const autre = nom === 'demander' ? 'contribuer' : 'demander';
+        ouvre(autre);
+        boutons[autre].focus();
+      });
+    }
+    // Le texte relu est celui qui sera publié : le modifier relance la traduction.
+    champ.addEventListener('input', () => { if (brouillon) { brouillon = null; rendu(); } });
+    $('demande-aide').textContent = dit('aide');
+    preparer.textContent = dit('preparer');
+    preparer.addEventListener('click', prepare);
+    proposer.textContent = dit('proposer');
+    proposer.addEventListener('click', () => ouvre('demander'));
+    onglets.hidden = false;
+    return { ouvre, propose: (visible) => { proposer.hidden = !visible; } };
+  }
+  return { demarre };
+})();

@@ -1,8 +1,10 @@
-import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
+import { createCipheriv, createDecipheriv, createHash, randomBytes, randomUUID } from 'node:crypto';
 import { demoContent, demos, fetchPublicArchive, projectRules } from './demo-content.js';
 import { echangeCode, github, json, send } from './install-true-md.js';
 import { voteItems } from '../public/demos/vote-items.js';
 import { ficheApp, jetonPour } from '../src/githubapp.js';
+import { Refus, createDemandes } from '../src/demandes.js';
+import { normaliseRepoGithub, projetPour } from '../src/projects.js';
 import { inscrisScore, litScores } from '../src/scores.js';
 import { avance, melange, nouvellePartie, repond, sallesDuDonjon } from '../public/demos/donjon/salle.js';
 
@@ -56,10 +58,6 @@ async function urnes(appel, repo) {
   return trouvees;
 }
 
-class Refus extends Error {
-  constructor(status, code, missing) { super(code); this.status = status; this.code = code; this.missing = missing; }
-}
-
 export function createVotesHandler({ fetchImpl = fetch, env = process.env, archive = fetchPublicArchive } = {}) {
   const lit = async (demo) => {
     const repo = `trigorstudio/true-preview-${demo}`;
@@ -75,6 +73,13 @@ export function createVotesHandler({ fetchImpl = fetch, env = process.env, archi
       throw new Refus(503, 'issues-permission', app?.permissions?.issues === 'write' ? 'installation' : 'app');
     }
     return (...args) => github(fetchImpl, jeton, ...args);
+  };
+
+  const demandes = createDemandes({ fetchImpl, appelApp, scelle, descelle, nouvelId: randomUUID });
+  const depotDe = (projet) => {
+    const repo = projetPour(projet)?.repo ?? normaliseRepoGithub(projet);
+    if (!repo) throw new Refus(400, 'unknown-project');
+    return repo;
   };
 
   async function vote({ demo, item, value, token }) {
@@ -146,7 +151,7 @@ export function createVotesHandler({ fetchImpl = fetch, env = process.env, archi
   }
 
   const refuse = (res, erreur) => erreur instanceof Refus
-    ? send(res, erreur.status, { error: erreur.code, missing: erreur.missing })
+    ? send(res, erreur.status, { error: erreur.code, missing: erreur.detail })
     : send(res, 502, { error: 'github-vote-failed' });
 
   return async function handler(req, res) {
@@ -166,6 +171,11 @@ export function createVotesHandler({ fetchImpl = fetch, env = process.env, archi
       const attendu = descelle(cookies(req)[ATTENTE], secret);
       if (!nonce || !attendu || nonce !== attendu.nonce) return va('/demos/', cookie(ATTENTE, '', '/', 0));
       const { demo, item, lang } = attendu;
+      if (attendu.fenetre) {
+        const token = p.get('code') ? await echangeCode({ fetchImpl, clientId, secret, code: p.get('code') }).catch(() => null) : null;
+        return va(`/github-connecte.html?${new URLSearchParams({ lang, ok: token ? 1 : 0 })}`, cookie(ATTENTE, '', '/', 0),
+          ...(token ? [cookie(SESSION, scelle(token, secret, HUIT_HEURES), '/api/votes', HUIT_HEURES)] : []));
+      }
       const retour = suite => `/demos/${demo}?${new URLSearchParams({ lang, ...suite })}`;
       const fini = cookie(ATTENTE, '', '/', 0);
       if (!p.get('code')) return va(retour({}), fini);
@@ -185,10 +195,11 @@ export function createVotesHandler({ fetchImpl = fetch, env = process.env, archi
 
     if (req.method === 'GET' && p.has('login')) {
       const [demo, item, lang] = [p.get('login'), p.get('item'), p.get('lang')];
-      if (!demos.has(demo) || !(TITRE.test(`TRUE vote · ${item}`) || (demo === DONJON && item === SCORE))) return send(res, 400, { error: 'invalid-request' });
+      const fenetre = demo === 'fenetre';
+      if (!fenetre && (!demos.has(demo) || !(TITRE.test(`TRUE vote · ${item}`) || (demo === DONJON && item === SCORE)))) return send(res, 400, { error: 'invalid-request' });
       if (!clientId || !secret) return send(res, 503, { error: 'votes-unavailable' });
       const nonce = randomBytes(16).toString('base64url');
-      const attente = { nonce, demo, item, lang: /^[a-z]{2}$/.test(lang) ? lang : 'fr' };
+      const attente = { nonce, ...(fenetre ? { fenetre } : { demo, item }), lang: /^[a-z]{2}$/.test(lang) ? lang : 'fr' };
       const depart = new URL('https://github.com/login/oauth/authorize');
       depart.search = new URLSearchParams({ client_id: clientId, state: `vote.${scelle(nonce, secret, 600)}` });
       return va(depart.href, cookie(ATTENTE, scelle(attente, secret, 600), '/', 600));
@@ -208,6 +219,10 @@ export function createVotesHandler({ fetchImpl = fetch, env = process.env, archi
       } catch (erreur) { return refuse(res, erreur); }
     }
 
+    const session = () => secret && descelle(cookies(req)[SESSION], secret);
+    if (req.method === 'GET' && p.has('projet')) {
+      try { return send(res, 200, await demandes.liste(depotDe(p.get('projet')), session())); } catch (erreur) { return refuse(res, erreur); }
+    }
     if (req.method === 'GET') {
       const demo = p.get('demo');
       if (!demos.has(demo)) return send(res, 404, { error: 'unknown-demo' });
@@ -227,6 +242,20 @@ export function createVotesHandler({ fetchImpl = fetch, env = process.env, archi
     let body;
     try { body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body; } catch {}
     const { demo, item, value } = body || {};
+    if (body?.projet !== undefined) {
+      try {
+        if (!secret) throw new Refus(503, 'votes-unavailable');
+        const repo = depotDe(body.projet);
+        const actions = {
+          preparer: () => demandes.prepare(repo, body, req.headers?.['x-openrouter-key'], secret),
+          publier: () => demandes.publie(repo, body.jeton, secret),
+          voter: () => demandes.vote(repo, body, session()),
+          statut: () => demandes.change(repo, body, session()),
+        };
+        if (!Object.hasOwn(actions, body.action)) throw new Refus(400, 'invalid-request');
+        return send(res, 200, await actions[body.action]());
+      } catch (erreur) { return refuse(res, erreur); }
+    }
     if (demo === DONJON && secret && (body.partie || body.resultat)) {
       try {
         return send(res, 200, body.partie ? await choisit(body, secret) : await inscrit(body.resultat, secret, descelle(cookies(req)[SESSION], secret)));

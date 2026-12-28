@@ -13,6 +13,9 @@
     };
   }
 
+  // Les demandes des visiteurs sont traduites dans la langue où le créateur utilise le site.
+  const langueCreateur = () => ({ en: 'anglais', es: 'espagnol', de: 'allemand', pt: 'portugais', ja: 'japonais' })[globalThis.document?.documentElement?.lang] ?? 'français';
+
   const listeConseils = texte => texte.split('\n').map(ligne => ligne.replace(/^\s*(?:\d+[.)]|[-*•])\s*/, '').trim().slice(0, 160)).filter(Boolean).slice(0, 8);
 
   function genereTrueMd(nature = '', nom = 'Mon projet', coches = undefined, promptDefaut = '', conseils = '') {
@@ -39,6 +42,7 @@
       `- **Sons** : ${ouiNon(sons)}`,
       `- **Aperçu avant ajout** : ${ouiNon(apercu)}`,
       `- **Texte dans les images** : ${ouiNon(texteImages)}`,
+      `- **Langue du créateur** : ${langueCreateur()}`,
       ...(prompt ? [`- **Prompt par défaut** : ${prompt}`] : []),
       '- **Grossièretés** : non',
       '- **Violence** : non',

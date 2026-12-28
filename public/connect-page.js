@@ -12,6 +12,7 @@
   const params = new URLSearchParams(window.location.search);
   const estDemo = params.get('demo') === '1';
   let promptRestaure = '';
+  let ongletRestaure = '';
   if (!estDemo && params.get('code')) {
     let brut = '';
     try {
@@ -30,6 +31,7 @@
           if (k !== 'code' && !params.has(k)) params.set(k, v);
         }
         if (typeof etat.prompt === 'string') promptRestaure = etat.prompt;
+        ongletRestaure = etat.onglet;
       } catch (error) { /* ignore */ }
     }
   }
@@ -150,6 +152,7 @@
       const etatRetour = JSON.stringify({
         search: window.location.search || '',
         prompt: promptElement ? promptElement.value : '',
+        onglet: document.body?.dataset?.onglet,
       });
       try {
         window.sessionStorage.setItem(CLE_PKCE_VERIFIER, verifier);
@@ -651,13 +654,15 @@
       badges.push(permissivite);
     }
     const drapeaux = Array.isArray(data.drapeaux) ? data.drapeaux : [];
-    const autorises = drapeaux.filter((d) => d.autorise);
-    const interdits = drapeaux.filter((d) => !d.autorise);
+    const permis = (d) => d.autorise || d.niveau === 'cartoon';
+    const libelle = (d) => (d.niveau === 'cartoon' ? `${d.libelle} (cartoon)` : d.libelle);
+    const autorises = drapeaux.filter(permis);
+    const interdits = drapeaux.filter((d) => !permis(d));
     if (autorises.length) {
       for (const drapeau of autorises) {
         const pill = document.createElement('span');
         pill.className = 'flag-badge ok';
-        pill.textContent = `✓ ${drapeau.libelle}`;
+        pill.textContent = `✓ ${libelle(drapeau)}`;
         badges.push(pill);
       }
       if (interdits.length) {
@@ -680,8 +685,8 @@
       grille.className = 'directives-flags-all';
       for (const drapeau of drapeaux) {
         const item = document.createElement('span');
-        item.className = `flag-badge ${drapeau.autorise ? 'ok' : 'off'}`;
-        item.textContent = `${drapeau.autorise ? '✓' : '✕'} ${drapeau.libelle}`;
+        item.className = `flag-badge ${permis(drapeau) ? 'ok' : 'off'}`;
+        item.textContent = `${permis(drapeau) ? '✓' : '✕'} ${libelle(drapeau)}`;
         grille.append(item);
       }
       blocs.push(grille);
@@ -1380,6 +1385,8 @@
     }
   }
 
+  let demandes = null;
+
   async function work() {
     const intention = promptElement.value.trim() || promptDefaut;
     setStatus('');
@@ -1402,6 +1409,7 @@
     if (modeImages === 'reinterpretees' && !photoFacultative && !photo) return setStatus(texteContribution('photoNeeded', 'Ajoutez une photo : seule sa version illustrée sera publiée.'), 'error');
 
     effaceApercu();
+    demandes?.propose(false);
     workButton.disabled = true;
     const contextVersion = hostContextVersion;
     const preview = apercuAvant;
@@ -1441,6 +1449,7 @@
         setStatus(result.message || 'Aperçu prêt : confirmez pour publier ou annulez.', 'ok');
       } else {
         traiterPublication(response, result);
+        if (result.decision === 'rejected') demandes?.propose(true);
       }
     } catch (error) {
       setStatus(error.message, 'error');
@@ -1537,6 +1546,14 @@
   }
 
   workButton.addEventListener('click', work);
+  if (repo) {
+    demandes = window.TrueDemandes?.demarre({
+      repo, langue: langueConseils, champ: promptElement, setStatus,
+      cle: () => openRouterKey, pseudo: () => nicknameInput?.value ?? '',
+      sansCle: () => traduire('keyNeeded', 'Ajoutez d’abord votre clé OpenRouter ou cliquez sur « Connexion avec OpenRouter ».'),
+    }) ?? null;
+    if (ongletRestaure === 'demander') demandes?.ouvre('demander');
+  }
   if (previewModeInput) {
     previewModeInput.addEventListener('change', () => {
       majModeApercu();
