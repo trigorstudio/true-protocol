@@ -1234,3 +1234,14 @@ button.image-pick { color: inherit; background: none; font: inherit; }
 .camera-actions { display: flex; justify-content: space-between; }
 .camera-actions .camera-shoot { background: #79ffe1; border-color: #79ffe1; color: #06251f; font-weight: 700; }
 .camera-shoot:disabled { opacity: .5; cursor: wait; }
+
+.project-simulation[hidden] { display: none; }
+.project-simulation { display: grid; gap: .5rem; }
+.simulation-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: .35rem; }
+.simulation-steps button { min-height: 36px; padding: 0 .25rem; border: 1px solid currentColor; border-radius: 8px; background: none; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+.simulation-steps button[aria-pressed="true"] { background: #79ffe1; border-color: #79ffe1; color: #06251f; }
+.simulation-steps button:disabled { opacity: .4; cursor: default; }
+.simulation-scene { position: relative; height: clamp(13rem, 34vh, 22rem); overflow: hidden; border-radius: 8px; background: #080c16; color: #e6eefb; }
+.simulation-scene strong { position: absolute; top: .75rem; left: 1rem; right: 1rem; overflow-wrap: anywhere; }
+.simulation-scene iframe { color-scheme: light; position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+.simulation-scene iframe[hidden] { display: none; }

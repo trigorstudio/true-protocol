@@ -93,6 +93,8 @@ test('création : la page garde le projet pendant l’autorisation puis l’inst
     const element = (state) => ({
       hidden: true, value: '', dataset: { state }, listeners: {},
       addEventListener(name, handler) { this.listeners[name] = handler; }, showModal() { this.open = true; }, close() {},
+      children: [], append(...items) { this.children.push(...items); }, replaceChildren(...items) { this.children = items; },
+      querySelectorAll() { return this.children.slice(1); }, setAttribute(name, value) { this[name] = value; },
     });
     const ids = new Map();
     const get = id => ids.get(id) ?? ids.set(id, element()).get(id);
@@ -105,15 +107,25 @@ test('création : la page garde le projet pendant l’autorisation puis l’inst
       history: { replaceState(_a, _b, url) { window.location.href = url.href; } },
       async fetch(url, { body }) { calls.push([url, JSON.parse(body)]); return Response.json(reponse); },
     };
-    const document = { documentElement: { lang: 'fr' }, getElementById: get, querySelectorAll: s => listes[s] ??= ['pending', 'install', 'created', 'online'].map(element) };
+    const document = { documentElement: { lang: 'fr' }, getElementById: get, querySelectorAll: s => listes[s] ??= (s.includes('step') ? [0, 1, 2, 3].map(step => ({ ...element(), dataset: { step } })) : ['simulated', 'pending', 'install', 'created', 'online'].map(element)),
+      createElement: () => element() };
     runInNewContext(script, { window, document, URL, TextEncoder });
     const visible = () => listes['#new-project-status [data-state]'].filter(m => !m.hidden).map(m => m.dataset.state);
     return { window, get, visible };
   }
   const click = { preventDefault() {} };
-  const accueil = render('https://true.example/');
+  storage.set('true.openrouter.persist', 'cle');
+  const accueil = render('https://true.example/', { name: 'Page', html: '<i>1</i>', css: '', document: 'isolé' });
   accueil.get('new-project-name').value = 'Mon  Été à deux !';
   accueil.get('new-project-nature').value = 'Un journal';
+  accueil.get('new-project-form').listeners.submit(click);
+  await new Promise(resolve => setTimeout(resolve, 20));
+  assert.equal(accueil.window.location.href, 'https://true.example/');
+  assert.deepEqual(accueil.visible(), ['simulated']);
+  assert.deepEqual(calls.map(([url, body]) => [url, body.previous.length]), [0, 1, 2].map(n => ['/api/simulate-project', n]));
+  assert.equal(accueil.get('new-project-submit').hidden, false);
+  assert.ok(accueil.get('new-project-scene').children.slice(1).every(frame => frame.sandbox === '' && !frame.hidden));
+  calls.length = 0;
   accueil.get('new-project-form').listeners.submit(click);
   assert.equal(accueil.window.location.href, 'https://true.example/api/create-project?state=etat-0');
 

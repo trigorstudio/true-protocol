@@ -157,9 +157,26 @@
           <option value="private" data-i18n="visibilityPrivate">Privé, sans page web</option>
         </select>
       </label>
-      <button class="button primary" id="new-project-submit" type="submit" data-i18n="createSubmit">Créer sur GitHub</button>
+      <section class="project-simulation" id="new-project-simulation" hidden>
+        <div class="simulation-steps" id="new-project-steps">
+          <button type="button" data-step="0" data-i18n="simulateStart">Départ</button>
+          <button type="button" data-step="1" data-i18n="simulateOne">1 ajout</button>
+          <button type="button" data-step="2" data-i18n="simulateTwo">2 ajouts</button>
+          <button type="button" data-step="3" data-i18n="simulateThree">3 ajouts</button>
+        </div>
+        <div class="simulation-scene" id="new-project-scene"></div>
+        <p class="muted" id="new-project-step-name"></p>
+      </section>
+      <p class="muted" data-i18n="simulateCost">L’IA imagine 3 ajouts de visiteurs, payés avec votre compte OpenRouter. Rien n’est créé sur GitHub avant votre accord.</p>
+      <button class="button" id="new-project-simulate" type="button" data-i18n="simulateRun">Voir 3 ajouts simulés</button>
+      <button class="button primary" id="new-project-submit" type="submit" hidden data-i18n="createSubmit">Créer sur GitHub</button>
       <p class="muted" data-i18n="createPublic">Le dépôt sera créé sur votre compte avec son true.md. La page web contient déjà le bouton TRUE Protocol.</p>
       <div id="new-project-status" aria-live="polite">
+        <p hidden data-state="describe" data-i18n="simulateDescribe">Donnez un nom et une description pour voir l’aperçu.</p>
+        <p hidden data-state="simulating" data-i18n="simulatePending">L’IA imagine l’ajout suivant…</p>
+        <p hidden data-state="simulated" data-i18n="simulateDone">Si le résultat vous plaît, créez le projet. Sinon, modifiez la description et relancez l’aperçu.</p>
+        <p hidden data-state="simulation-key" data-i18n="simulateKey">La connexion OpenRouter a échoué ou le crédit est insuffisant. Réessayez, ou créez le projet sans aperçu.</p>
+        <p hidden data-state="simulation-error" data-i18n="simulateError">L’aperçu n’a pas abouti. Réessayez, ou créez le projet sans aperçu.</p>
         <p hidden data-state="pending" data-i18n="createPending">Création du dépôt…</p>
         <p hidden data-state="install" data-i18n="createInstall">Dernière étape : installez TRUE sur votre compte GitHub, puis le dépôt sera créé.</p>
         <p hidden data-state="created" data-i18n="createDone">Votre projet est créé.</p>

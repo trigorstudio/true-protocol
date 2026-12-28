@@ -94,11 +94,12 @@
     const installLink = document.getElementById('new-project-install');
     const messages = document.querySelectorAll('#new-project-status [data-state]');
     let project;
+    const simulation = initSimulation({ nameInput, natureInput, visibility, modal, show, submit });
 
     function show(state, url, pageUrl) {
       for (const message of messages) message.hidden = message.dataset.state !== state;
       installLink.hidden = state !== 'install';
-      submit.hidden = ['install', 'created', 'online', 'manual', 'no-page', 'incomplete'].includes(state);
+      submit.hidden = !simulation.ready() || ['install', 'created', 'online', 'manual', 'no-page', 'incomplete'].includes(state);
       submit.disabled = state === 'pending';
       result.hidden = !url || new URL(url).origin !== 'https://github.com';
       if (!result.hidden) result.href = url;
@@ -122,6 +123,7 @@
 
     document.getElementById('new-project-form').addEventListener('submit', event => {
       event.preventDefault();
+      if (!simulation.ready()) return simulation.run();
       const name = nameInput.value.trim().replace(/\s+/g, ' ');
       const nature = natureInput.value.trim();
       if (!nomDepot(name)) return show('name');
@@ -157,6 +159,7 @@
     nameInput.value = project.name;
     natureInput.value = project.nature;
     visibility.value = project.private ? 'private' : 'public';
+    simulation.allow();
     modal.showModal();
     if (!code) return show('authorization');
     return create(code);
@@ -187,6 +190,126 @@
         show('error');
       }
     }
+  }
+
+  // Avant toute création : le projet vide, puis avec 1, 2 et 3 ajouts générés comme de vraies contributions.
+  function initSimulation({ nameInput, natureInput, visibility, modal, show, submit }) {
+    const KEY = 'true.openrouter.persist', SESSION = 'true.openrouter.session', PENDING = 'true.simulation';
+    const button = document.getElementById('new-project-simulate');
+    const zone = document.getElementById('new-project-simulation');
+    const scene = document.getElementById('new-project-scene');
+    const steps = document.querySelectorAll('#new-project-steps [data-step]');
+    const stepName = document.getElementById('new-project-step-name');
+    let ready = false, running = false, run = 0, additions = [];
+
+    function display(step) {
+      for (const tab of steps) {
+        tab.disabled = Number(tab.dataset.step) > additions.length;
+        tab.setAttribute('aria-pressed', String(Number(tab.dataset.step) === step));
+      }
+      scene.querySelectorAll('iframe').forEach((frame, i) => { frame.hidden = i >= step; });
+      stepName.textContent = step ? additions[step - 1].name : '';
+    }
+    function reset() {
+      run++; ready = false; running = false; additions = [];
+      zone.hidden = true; submit.hidden = true; button.disabled = false;
+    }
+    function storedKey() {
+      try { return window.localStorage.getItem(KEY) || window.sessionStorage.getItem(SESSION) || ''; } catch { return ''; }
+    }
+    function forgetKey() {
+      try { window.localStorage.removeItem(KEY); window.sessionStorage.removeItem(SESSION); } catch {}
+    }
+    async function connect() {
+      const encode = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      const verifier = encode(window.crypto.getRandomValues(new Uint8Array(32)));
+      const challenge = encode(new Uint8Array(await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
+      window.sessionStorage.setItem(PENDING, JSON.stringify({
+        verifier, name: nameInput.value, nature: natureInput.value, visibility: visibility.value,
+      }));
+      const url = new URL('https://openrouter.ai/auth');
+      url.search = new URLSearchParams({
+        callback_url: `${window.location.origin}/?simulation=1`, code_challenge: challenge,
+        code_challenge_method: 'S256', key_label: 'TRUE protocol', limit: '10',
+      });
+      window.location.assign(url.href);
+    }
+    function settle(state) {
+      ready = true; running = false; button.disabled = false;
+      show(state);
+      document.getElementById('new-project-status').scrollIntoView?.({ block: 'end' });
+    }
+    async function simulate() {
+      if (running) return;
+      const name = nameInput.value.trim(), nature = natureInput.value.trim();
+      if (!nomDepot(name) || nature.length < 3) return show('describe');
+      const key = storedKey();
+      if (!key) return connect().catch(() => settle('simulation-key'));
+      reset();
+      const current = run;
+      const title = document.createElement('strong');
+      title.textContent = name;
+      scene.replaceChildren(title);
+      zone.hidden = false; button.disabled = true; running = true;
+      display(0); show('simulating');
+      try {
+        while (additions.length < 3) {
+          const response = await window.fetch('/api/simulate-project', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', 'x-openrouter-key': key },
+            body: JSON.stringify({
+              content: genereTrueMd(nature, name), lang: document.documentElement.lang,
+              previous: additions.map(({ name, html, css }) => ({ name, html, css })),
+            }),
+          });
+          const addition = await response.json().catch(() => ({}));
+          if (current !== run) return;
+          if (!response.ok || typeof addition.document !== 'string') {
+            if (response.status === 401) forgetKey();
+            return settle([401, 402, 403].includes(response.status) ? 'simulation-key' : 'simulation-error');
+          }
+          const frame = document.createElement('iframe');
+          frame.setAttribute('sandbox', addition.scripts ? 'allow-scripts' : '');
+          frame.setAttribute('referrerpolicy', 'no-referrer');
+          frame.tabIndex = -1;
+          frame.srcdoc = addition.document;
+          scene.append(frame);
+          additions.push(addition);
+          display(additions.length);
+        }
+        settle('simulated');
+      } catch {
+        if (current === run) settle('simulation-error');
+      }
+    }
+    async function resume() {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get('simulation') !== '1') return;
+      const code = url.searchParams.get('code');
+      let pending;
+      try { pending = JSON.parse(window.sessionStorage.getItem(PENDING)); window.sessionStorage.removeItem(PENDING); } catch {}
+      window.history.replaceState(null, '', url.pathname);
+      if (!pending) return;
+      nameInput.value = pending.name; natureInput.value = pending.nature; visibility.value = pending.visibility;
+      modal.showModal();
+      try {
+        const response = await window.fetch('/api/openrouter-auth', {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ code, code_verifier: pending.verifier, code_challenge_method: 'S256' }),
+        });
+        const { key } = await response.json();
+        if (!response.ok || !key) throw new Error('refused');
+        window.sessionStorage.setItem(SESSION, key);
+      } catch { return settle('simulation-key'); }
+      return simulate();
+    }
+    button.addEventListener('click', simulate);
+    for (const tab of steps) tab.addEventListener('click', () => display(Number(tab.dataset.step)));
+    for (const input of [nameInput, natureInput]) input.addEventListener('input', () => {
+      if (ready || running) { reset(); show(''); }
+    });
+    Promise.resolve().then(resume);
+    return { ready: () => ready, run: simulate, allow() { ready = true; } };
   }
 
   function initInstallation(natureInput, ouvreModal) {
