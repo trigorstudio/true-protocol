@@ -107,7 +107,7 @@ test('création : la page garde le projet pendant l’autorisation puis l’inst
       history: { replaceState(_a, _b, url) { window.location.href = url.href; } },
       async fetch(url, { body }) { calls.push([url, JSON.parse(body)]); return Response.json(reponse); },
     };
-    const document = { documentElement: { lang: 'fr' }, getElementById: get, querySelectorAll: s => listes[s] ??= (s.includes('step') ? [0, 1, 2, 3].map(step => ({ ...element(), dataset: { step } })) : ['simulated', 'pending', 'install', 'created', 'online'].map(element)),
+    const document = { documentElement: { lang: 'fr' }, getElementById: get, querySelectorAll: s => listes[s] ??= s.includes('format') ? [] : (s.includes('step') ? [0, 1, 2, 3].map(step => ({ ...element(), dataset: { step } })) : ['simulated', 'pending', 'install', 'created', 'online'].map(element)),
       createElement: () => element() };
     runInNewContext(script, { window, document, URL, TextEncoder });
     const visible = () => listes['#new-project-status [data-state]'].filter(m => !m.hidden).map(m => m.dataset.state);
@@ -148,4 +148,18 @@ test('création : la page garde le projet pendant l’autorisation puis l’inst
   assert.equal(calls[1][1].private, false);
   assert.equal(fini.get('new-project-result').href, 'https://github.com/lea/mon-ete-a-deux');
   assert.equal(calls.length, 2);
+});
+
+test('création : les cases cochées deviennent des réglages lisibles par true.md', async () => {
+  const { parseDirectives } = await import('../src/directives.js');
+  const module = { exports: {} };
+  runInNewContext(readFileSync(new URL('../public/true-configurator.js', import.meta.url), 'utf8'), { module });
+  const lit = coches => {
+    const { images, sources, javascript, sons, apercu } = parseDirectives(module.exports.genereTrueMd('Un essai', 'Essai', coches));
+    return [images, Object.keys(sources).filter(s => sources[s]).join(), javascript, sons, apercu];
+  };
+  assert.deepEqual(lit(undefined), ['oui', 'fichier,camera,ia', true, true, true]);
+  assert.deepEqual(lit([]), ['non', '', false, false, false]);
+  assert.deepEqual(lit(['camera', 'reinterpretees', 'ia', 'sons']), ['reinterpretees', 'camera', false, false, false]);
+  assert.deepEqual(lit(['ia', 'javascript', 'apercu']), ['oui', 'ia', true, false, true]);
 });

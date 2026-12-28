@@ -1246,3 +1246,17 @@ button.image-pick { color: inherit; background: none; font: inherit; }
 .simulation-scene strong { position: absolute; top: .75rem; left: 1rem; right: 1rem; overflow-wrap: anywhere; }
 .simulation-scene iframe { color-scheme: light; position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
 .simulation-scene iframe[hidden] { display: none; }
+
+.project-fields, .project-preview { display: grid; align-content: start; gap: 1rem; min-width: 0; }
+.project-formats { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .75rem 1rem; margin: 0; padding: .75rem; border: 1px solid #2b3c5a; border-radius: 8px; }
+.project-formats legend { padding: 0 .35rem; }
+.project-formats div { display: grid; align-content: start; gap: .35rem; }
+.project-formats strong, .project-preview > strong { font-size: 14px; }
+.project-formats label { display: flex; align-items: center; gap: .5rem; min-height: 28px; font-size: 14px; cursor: pointer; }
+.project-formats label:has(:disabled) { opacity: .45; cursor: default; }
+.project-formats input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: #79ffe1; }
+.project-window { width: 100%; height: 22rem; border: 1px solid #2b3c5a; border-radius: 8px; }
+@media (min-width: 60rem) {
+  #new-project-modal { width: min(64rem, calc(100vw - 2rem)); max-width: none; }
+  #new-project-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; }
+}

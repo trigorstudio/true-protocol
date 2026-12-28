@@ -142,6 +142,7 @@
       <button class="cfg-close" id="close-new-project" type="button" data-i18n="close">Fermer</button>
     </div>
     <form class="cfg-body" id="new-project-form">
+      <div class="project-fields">
       <label class="cfg-field">
         <span data-i18n="projectName">Nom du projet</span>
         <input id="new-project-name" type="text" maxlength="100" required autocomplete="off">
@@ -157,16 +158,22 @@
           <option value="private" data-i18n="visibilityPrivate">Privé, sans page web</option>
         </select>
       </label>
-      <section class="project-simulation" id="new-project-simulation" hidden>
-        <div class="simulation-steps" id="new-project-steps">
-          <button type="button" data-step="0" data-i18n="simulateStart">Départ</button>
-          <button type="button" data-step="1" data-i18n="simulateOne">1 ajout</button>
-          <button type="button" data-step="2" data-i18n="simulateTwo">2 ajouts</button>
-          <button type="button" data-step="3" data-i18n="simulateThree">3 ajouts</button>
+      <fieldset class="project-formats" id="new-project-formats">
+        <legend data-i18n="formatsTitle">Ce que les visiteurs peuvent ajouter</legend>
+        <div role="group" aria-labelledby="formats-images">
+          <strong id="formats-images" data-i18n="formatsImages">Images</strong>
+          <label><input type="checkbox" data-format="fichier" checked> <span data-i18n="formatFile">Fichier envoyé</span></label>
+          <label><input type="checkbox" data-format="camera" checked> <span data-i18n="formatCamera">Photo à la caméra</span></label>
+          <label><input type="checkbox" data-format="ia" checked> <span data-i18n="formatAi">Image créée par IA</span></label>
+          <label><input type="checkbox" data-format="reinterpretees"> <span data-i18n="formatRedrawn">Ne publier que la photo redessinée par IA</span></label>
         </div>
-        <div class="simulation-scene" id="new-project-scene"></div>
-        <p class="muted" id="new-project-step-name"></p>
-      </section>
+        <div role="group" aria-labelledby="formats-code">
+          <strong id="formats-code" data-i18n="formatsMore">Animations et envoi</strong>
+          <label><input type="checkbox" data-format="javascript" checked> <span data-i18n="formatJs">JavaScript</span></label>
+          <label><input type="checkbox" data-format="sons" checked> <span data-i18n="formatSounds">Sons produits en JavaScript</span></label>
+          <label><input type="checkbox" data-format="apercu" checked> <span data-i18n="formatPreview">Aperçu avant ajout</span></label>
+        </div>
+      </fieldset>
       <p class="muted" data-i18n="simulateCost">L’IA imagine 3 ajouts de visiteurs, payés avec votre compte OpenRouter. Rien n’est créé sur GitHub avant votre accord.</p>
       <button class="button" id="new-project-simulate" type="button" data-i18n="simulateRun">Voir 3 ajouts simulés</button>
       <button class="button primary" id="new-project-submit" type="submit" hidden data-i18n="createSubmit">Créer sur GitHub</button>
@@ -193,6 +200,21 @@
         <a class="button primary" id="new-project-pages" hidden target="_blank" rel="noopener noreferrer" data-i18n="publishPage">Mettre en ligne</a>
         <a id="new-project-result" hidden target="_blank" rel="noopener noreferrer" data-i18n="installView">Voir sur GitHub</a>
         <a class="button primary" id="new-project-install" hidden href="https://github.com/apps/true-vibe-coding/installations/new" data-i18n="installApp">Installer sur GitHub</a>
+      </div>
+      </div>
+      <div class="project-preview">
+        <strong data-i18n="formatsWindow">La fenêtre que verront vos visiteurs</strong>
+        <iframe id="new-project-window" class="project-window" src="/connect.html?demo=1" title="Aperçu de la fenêtre de contribution" data-i18n-title="previewTitle" sandbox="allow-scripts" inert></iframe>
+      <section class="project-simulation" id="new-project-simulation" hidden>
+        <div class="simulation-steps" id="new-project-steps">
+          <button type="button" data-step="0" data-i18n="simulateStart">Départ</button>
+          <button type="button" data-step="1" data-i18n="simulateOne">1 ajout</button>
+          <button type="button" data-step="2" data-i18n="simulateTwo">2 ajouts</button>
+          <button type="button" data-step="3" data-i18n="simulateThree">3 ajouts</button>
+        </div>
+        <div class="simulation-scene" id="new-project-scene"></div>
+        <p class="muted" id="new-project-step-name"></p>
+      </section>
       </div>
     </form>
   </div>

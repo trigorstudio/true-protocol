@@ -1,5 +1,23 @@
 (() => {
-  function genereTrueMd(nature = '', nom = 'Mon projet') {
+  const FORMATS = ['fichier', 'camera', 'ia', 'javascript', 'sons', 'apercu'];
+
+  // Formats cochés → réglages lus par la fenêtre TRUE et écrits dans true.md.
+  function lisFormats(coches = FORMATS) {
+    const a = nom => coches.includes(nom);
+    const photo = a('fichier') || a('camera');
+    const reinterpretees = photo && a('reinterpretees');
+    const sources = { fichier: a('fichier'), camera: a('camera'), ia: a('ia') && !reinterpretees };
+    return {
+      images: reinterpretees ? 'reinterpretees' : photo || sources.ia ? 'oui' : 'non',
+      sources, javascript: a('javascript'), sons: a('javascript') && a('sons'), apercu: a('apercu'),
+    };
+  }
+
+  function genereTrueMd(nature = '', nom = 'Mon projet', coches = undefined) {
+    const { images, sources, javascript, sons, apercu } = lisFormats(coches);
+    const noms = { fichier: 'fichier', camera: 'caméra', ia: 'IA' };
+    const permises = Object.keys(noms).filter(source => sources[source]).map(source => noms[source]).join(', ');
+    const ouiNon = valeur => (valeur ? 'oui' : 'non');
     const description = nature.trim().replace(/\s+/g, ' ');
     return [
       `# true.md — ${nom}`,
@@ -12,6 +30,10 @@
       '',
       '- **PEGI** : 7',
       '- **Permissivité** : Strict',
+      `- **Images** : ${images === 'non' ? 'non' : images === 'reinterpretees' ? `réinterprétées (${permises})` : permises}`,
+      `- **JavaScript** : ${ouiNon(javascript)}`,
+      `- **Sons** : ${ouiNon(sons)}`,
+      `- **Aperçu avant ajout** : ${ouiNon(apercu)}`,
       '- **Grossièretés** : non',
       '- **Violence** : non',
       '- **Peur / horreur** : non',
@@ -94,7 +116,8 @@
     const installLink = document.getElementById('new-project-install');
     const messages = document.querySelectorAll('#new-project-status [data-state]');
     let project;
-    const simulation = initSimulation({ nameInput, natureInput, visibility, modal, show, submit });
+    const formats = initFormats();
+    const simulation = initSimulation({ nameInput, natureInput, visibility, modal, show, submit, formats });
 
     function show(state, url, pageUrl) {
       for (const message of messages) message.hidden = message.dataset.state !== state;
@@ -128,7 +151,7 @@
       const nature = natureInput.value.trim();
       if (!nomDepot(name)) return show('name');
       try {
-        depart('/api/create-project', { name, nature, private: visibility.value === 'private' });
+        depart('/api/create-project', { name, nature, private: visibility.value === 'private', formats: formats.get() });
       } catch {
         show('error');
       }
@@ -159,6 +182,7 @@
     nameInput.value = project.name;
     natureInput.value = project.nature;
     visibility.value = project.private ? 'private' : 'public';
+    formats.set(project.formats);
     simulation.allow();
     modal.showModal();
     if (!code) return show('authorization');
@@ -173,7 +197,7 @@
           body: JSON.stringify({
             code, name: nomDepot(project.name), title: project.name, private: project.private === true,
             lang: document.documentElement.lang, description: project.nature,
-            content: genereTrueMd(project.nature, project.name),
+            content: genereTrueMd(project.nature, project.name, project.formats),
           }),
         });
         const data = await response.json();
@@ -192,8 +216,41 @@
     }
   }
 
+  // Les cases cochées règlent la fausse fenêtre TRUE affichée à côté.
+  function initFormats() {
+    const inputs = [...document.querySelectorAll('#new-project-formats [data-format]')];
+    const frame = document.getElementById('new-project-window');
+    const listeners = [];
+    const box = name => inputs.find(input => input.dataset.format === name);
+    const get = () => inputs.filter(input => input.checked && !input.disabled).map(input => input.dataset.format);
+    function refresh() {
+      if (!inputs.length) return;
+      const photo = box('fichier').checked || box('camera').checked;
+      box('reinterpretees').disabled = !photo;
+      box('ia').disabled = photo && box('reinterpretees').checked;
+      box('sons').disabled = !box('javascript').checked;
+      frame.contentWindow?.postMessage({ type: 'true:demo-formats', formats: lisFormats(get()) }, '*');
+    }
+    for (const input of inputs) input.addEventListener('change', () => { refresh(); listeners.forEach(listen => listen()); });
+    window.addEventListener?.('message', event => {
+      if (!frame?.contentWindow || event.source !== frame.contentWindow || event.origin !== 'null') return;
+      const height = event.data?.height;
+      if (event.data?.type === 'true:demo-height' && Number.isSafeInteger(height) && height > 0) frame.style.height = `${height + 2}px`;
+    });
+    frame?.addEventListener('load', refresh);
+    refresh();
+    return {
+      get, onChange: listen => listeners.push(listen),
+      set(names) {
+        if (!Array.isArray(names)) return;
+        for (const input of inputs) input.checked = names.includes(input.dataset.format);
+        refresh();
+      },
+    };
+  }
+
   // Avant toute création : le projet vide, puis avec 1, 2 et 3 ajouts générés comme de vraies contributions.
-  function initSimulation({ nameInput, natureInput, visibility, modal, show, submit }) {
+  function initSimulation({ nameInput, natureInput, visibility, modal, show, submit, formats }) {
     const KEY = 'true.openrouter.persist', SESSION = 'true.openrouter.session', PENDING = 'true.simulation';
     const button = document.getElementById('new-project-simulate');
     const zone = document.getElementById('new-project-simulation');
@@ -225,7 +282,7 @@
       const verifier = encode(window.crypto.getRandomValues(new Uint8Array(32)));
       const challenge = encode(new Uint8Array(await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
       window.sessionStorage.setItem(PENDING, JSON.stringify({
-        verifier, name: nameInput.value, nature: natureInput.value, visibility: visibility.value,
+        verifier, name: nameInput.value, nature: natureInput.value, visibility: visibility.value, formats: formats.get(),
       }));
       const url = new URL('https://openrouter.ai/auth');
       url.search = new URLSearchParams({
@@ -237,7 +294,7 @@
     function settle(state) {
       ready = true; running = false; button.disabled = false;
       show(state);
-      document.getElementById('new-project-status').scrollIntoView?.({ block: 'end' });
+      (state === 'simulated' ? zone : document.getElementById('new-project-status')).scrollIntoView?.({ block: 'nearest' });
     }
     async function simulate() {
       if (running) return;
@@ -258,7 +315,7 @@
             method: 'POST',
             headers: { 'content-type': 'application/json', 'x-openrouter-key': key },
             body: JSON.stringify({
-              content: genereTrueMd(nature, name), lang: document.documentElement.lang,
+              content: genereTrueMd(nature, name, formats.get()), lang: document.documentElement.lang,
               previous: additions.map(({ name, html, css }) => ({ name, html, css })),
             }),
           });
@@ -291,6 +348,7 @@
       window.history.replaceState(null, '', url.pathname);
       if (!pending) return;
       nameInput.value = pending.name; natureInput.value = pending.nature; visibility.value = pending.visibility;
+      formats.set(pending.formats);
       modal.showModal();
       try {
         const response = await window.fetch('/api/openrouter-auth', {
@@ -305,9 +363,9 @@
     }
     button.addEventListener('click', simulate);
     for (const tab of steps) tab.addEventListener('click', () => display(Number(tab.dataset.step)));
-    for (const input of [nameInput, natureInput]) input.addEventListener('input', () => {
-      if (ready || running) { reset(); show(''); }
-    });
+    const outdated = () => { if (ready || running) { reset(); show(''); } };
+    for (const input of [nameInput, natureInput]) input.addEventListener('input', outdated);
+    formats.onChange(outdated);
     Promise.resolve().then(resume);
     return { ready: () => ready, run: simulate, allow() { ready = true; } };
   }
