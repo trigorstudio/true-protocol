@@ -1,41 +1,36 @@
-// Onglet « Demander au créateur » de la fenêtre TRUE : demandes traduites, votes et statuts.
+// Onglet « Suggestion » de la fenêtre TRUE : demandes traduites, votes et statuts.
 window.TrueDemandes = (() => {
   // Ordre des langues : fr, en, es, de, pt, ja.
   const LANGUES = ['fr', 'en', 'es', 'de', 'pt', 'ja'];
   const TEXTES = {
     contribuer: ['Contribuer', 'Contribute', 'Contribuir', 'Beitragen', 'Contribuir', '貢献する'],
-    demander: ['Demander au créateur', 'Ask the creator', 'Pedir al creador', 'Ersteller fragen', 'Pedir ao criador', '作成者に依頼'],
-    aide: ['Pour ce que TRUE ne peut pas ajouter : une grille plus grande, un défilement, un réglage… Votre demande est traduite, publiée et ouverte aux votes.',
-      'For what TRUE cannot add: a larger grid, scrolling, a setting… Your request is translated, published and open to votes.',
-      'Para lo que TRUE no puede añadir: una cuadrícula más grande, desplazamiento, un ajuste… Tu petición se traduce, se publica y se puede votar.',
-      'Für alles, was TRUE nicht hinzufügen kann: ein größeres Raster, Scrollen, eine Einstellung … Deine Anfrage wird übersetzt, veröffentlicht und zur Abstimmung gestellt.',
-      'Para o que o TRUE não pode adicionar: uma grade maior, rolagem, um ajuste… Seu pedido é traduzido, publicado e aberto a votos.',
-      'グリッドの拡大、スクロール、設定など、TRUEでは追加できないものを依頼できます。依頼は翻訳されて公開され、投票の対象になります。'],
-    champ: ['Votre demande au créateur', 'Your request to the creator', 'Tu petición al creador', 'Deine Anfrage an den Ersteller', 'Seu pedido ao criador', '作成者への依頼'],
+    demander: ['Suggestion', 'Suggestion', 'Sugerencia', 'Vorschlag', 'Sugestão', '提案'],
+    aide: ['Pour ce que TRUE ne peut pas ajouter : une grille plus grande, un défilement, un réglage… Votre suggestion est traduite, publiée et ouverte aux votes. Le créateur du projet décide.', 'For what TRUE cannot add: a larger grid, scrolling, a setting… Your suggestion is translated, published and open to votes. The project creator decides.', 'Para lo que TRUE no puede añadir: una cuadrícula más grande, desplazamiento, un ajuste… Tu sugerencia se traduce, se publica y se puede votar. El creador del proyecto decide.', 'Für alles, was TRUE nicht hinzufügen kann: ein größeres Raster, Scrollen, eine Einstellung … Dein Vorschlag wird übersetzt, veröffentlicht und zur Abstimmung gestellt. Der Ersteller des Projekts entscheidet.', 'Para o que o TRUE não pode adicionar: uma grade maior, rolagem, um ajuste… Sua sugestão é traduzida, publicada e aberta a votos. O criador do projeto decide.', 'グリッドの拡大、スクロール、設定など、TRUEでは追加できないものを提案できます。提案は翻訳されて公開され、投票の対象になります。採用はプロジェクトの作成者が決めます。'],
+    champ: ['Votre suggestion', 'Your suggestion', 'Tu sugerencia', 'Dein Vorschlag', 'Sua sugestão', 'あなたの提案'],
     preparer: ['Traduire et relire', 'Translate and review', 'Traducir y revisar', 'Übersetzen und prüfen', 'Traduzir e revisar', '翻訳して確認'],
     traduction: ['Vérification et traduction…', 'Checking and translating…', 'Verificando y traduciendo…', 'Wird geprüft und übersetzt …', 'Verificando e traduzindo…', '確認と翻訳中…'],
     recu: ['Le créateur lira :', 'The creator will read:', 'El creador leerá:', 'Der Ersteller liest:', 'O criador lerá:', '作成者に届く文章：'],
-    publier: ['Envoyer la demande', 'Send the request', 'Enviar la petición', 'Anfrage senden', 'Enviar o pedido', '依頼を送信'],
+    publier: ['Envoyer la suggestion', 'Send the suggestion', 'Enviar la sugerencia', 'Vorschlag senden', 'Enviar a sugestão', '提案を送信'],
     annuler: ['Modifier', 'Edit', 'Modificar', 'Bearbeiten', 'Editar', '編集'],
     envoi: ['Envoi…', 'Sending…', 'Enviando…', 'Wird gesendet …', 'Enviando…', '送信中…'],
-    envoyee: ['Demande envoyée. Elle est maintenant ouverte aux votes.', 'Request sent. It is now open to votes.', 'Petición enviada. Ya se puede votar.', 'Anfrage gesendet. Sie steht jetzt zur Abstimmung.', 'Pedido enviado. Já está aberto a votos.', '依頼を送信しました。投票を受け付けています。'],
-    liste: ['Demandes', 'Requests', 'Peticiones', 'Anfragen', 'Pedidos', '依頼一覧'],
-    chargement: ['Chargement des demandes…', 'Loading requests…', 'Cargando peticiones…', 'Anfragen werden geladen …', 'Carregando pedidos…', '依頼を読み込み中…'],
-    vide: ['Aucune demande pour l’instant. Écrivez la première.', 'No requests yet. Write the first one.', 'Todavía no hay peticiones. Escribe la primera.', 'Noch keine Anfragen. Schreibe die erste.', 'Ainda não há pedidos. Escreva o primeiro.', 'まだ依頼はありません。最初の依頼を書いてください。'],
-    traitees: ['Demandes traitées', 'Closed requests', 'Peticiones cerradas', 'Erledigte Anfragen', 'Pedidos encerrados', '対応済みの依頼'],
+    envoyee: ['Suggestion envoyée. Elle est maintenant ouverte aux votes.', 'Suggestion sent. It is now open to votes.', 'Sugerencia enviada. Ya se puede votar.', 'Vorschlag gesendet. Er steht jetzt zur Abstimmung.', 'Sugestão enviada. Já está aberta a votos.', '提案を送信しました。投票を受け付けています。'],
+    liste: ['Suggestions', 'Suggestions', 'Sugerencias', 'Vorschläge', 'Sugestões', '提案一覧'],
+    chargement: ['Chargement des suggestions…', 'Loading suggestions…', 'Cargando sugerencias…', 'Vorschläge werden geladen …', 'Carregando sugestões…', '提案を読み込み中…'],
+    vide: ['Aucune suggestion pour l’instant. Écrivez la première.', 'No suggestions yet. Write the first one.', 'Todavía no hay sugerencias. Escribe la primera.', 'Noch keine Vorschläge. Schreibe den ersten.', 'Ainda não há sugestões. Escreva a primeira.', 'まだ提案はありません。最初の提案を書いてください。'],
+    traitees: ['Suggestions traitées', 'Closed suggestions', 'Sugerencias cerradas', 'Erledigte Vorschläge', 'Sugestões encerradas', '対応済みの提案'],
     original: ['Message original', 'Original message', 'Mensaje original', 'Originalnachricht', 'Mensagem original', '元のメッセージ'],
     anonyme: ['Anonyme', 'Anonymous', 'Anónimo', 'Anonym', 'Anônimo', '匿名'],
-    voter: ['Voter pour cette demande', 'Vote for this request', 'Votar por esta petición', 'Für diese Anfrage stimmen', 'Votar neste pedido', 'この依頼に投票'],
+    voter: ['Voter pour cette suggestion', 'Vote for this suggestion', 'Votar por esta sugerencia', 'Für diesen Vorschlag stimmen', 'Votar nesta sugestão', 'この提案に投票'],
     connexion: ['Vous êtes le créateur ? Connectez-vous avec GitHub', 'Are you the creator? Sign in with GitHub', '¿Eres el creador? Conéctate con GitHub', 'Bist du der Ersteller? Mit GitHub anmelden', 'Você é o criador? Entre com o GitHub', '作成者の方はGitHubでログイン'],
     attente: ['Terminez la connexion dans la fenêtre GitHub.', 'Finish signing in in the GitHub window.', 'Termina la conexión en la ventana de GitHub.', 'Schließe die Anmeldung im GitHub-Fenster ab.', 'Conclua o acesso na janela do GitHub.', 'GitHubのウィンドウでログインを完了してください。'],
     bloquee: ['Le navigateur a bloqué la fenêtre GitHub. Autorisez-la puis réessayez.', 'The browser blocked the GitHub window. Allow it and try again.', 'El navegador bloqueó la ventana de GitHub. Permítela e inténtalo de nuevo.', 'Der Browser hat das GitHub-Fenster blockiert. Erlaube es und versuche es erneut.', 'O navegador bloqueou a janela do GitHub. Permita-a e tente de novo.', 'ブラウザがGitHubのウィンドウをブロックしました。許可してからもう一度お試しください。'],
-    proposer: ['Demander plutôt au créateur du projet', 'Ask the project creator instead', 'Pedirlo al creador del proyecto', 'Stattdessen den Ersteller fragen', 'Pedir ao criador do projeto', '代わりにプロジェクト作成者に依頼'],
+    proposer: ['En faire une suggestion', 'Turn it into a suggestion', 'Convertirlo en sugerencia', 'Als Vorschlag senden', 'Transformar em sugestão', '提案として送る'],
   };
   const STATUTS = {
-    ouverte: ['Ouverte', 'Open', 'Abierta', 'Offen', 'Aberto', '受付中'],
-    appliquee: ['Appliquée', 'Applied', 'Aplicada', 'Umgesetzt', 'Aplicado', '対応済み'],
-    retiree: ['Retirée', 'Withdrawn', 'Retirada', 'Zurückgezogen', 'Retirado', '取り下げ'],
-    bannie: ['Bannie', 'Banned', 'Bloqueada', 'Gesperrt', 'Banido', '禁止'],
+    ouverte: ['Ouverte', 'Open', 'Abierta', 'Offen', 'Aberta', '受付中'],
+    appliquee: ['Appliquée', 'Applied', 'Aplicada', 'Umgesetzt', 'Aplicada', '対応済み'],
+    retiree: ['Retirée', 'Withdrawn', 'Retirada', 'Zurückgezogen', 'Retirada', '取り下げ'],
+    bannie: ['Bannie', 'Banned', 'Bloqueada', 'Gesperrt', 'Banida', '禁止'],
   };
   const ACTIONS = {
     ouverte: ['Rouvrir', 'Reopen', 'Reabrir', 'Wieder öffnen', 'Reabrir', '再開'],
@@ -44,15 +39,15 @@ window.TrueDemandes = (() => {
     bannie: ['Bannir', 'Ban', 'Bloquear', 'Sperren', 'Banir', '禁止する'],
   };
   const ERREURS = {
-    'request-rejected': ['Demande refusée.', 'Request refused.', 'Petición rechazada.', 'Anfrage abgelehnt.', 'Pedido recusado.', '依頼は受け付けられませんでした。'],
-    'invalid-request': ['Écrivez une demande de 5 à 800 caractères.', 'Write a request of 5 to 800 characters.', 'Escribe una petición de 5 a 800 caracteres.', 'Schreibe eine Anfrage mit 5 bis 800 Zeichen.', 'Escreva um pedido de 5 a 800 caracteres.', '5〜800文字で依頼を書いてください。'],
+    'request-rejected': ['Suggestion refusée.', 'Suggestion refused.', 'Sugerencia rechazada.', 'Vorschlag abgelehnt.', 'Sugestão recusada.', '提案は受け付けられませんでした。'],
+    'invalid-request': ['Écrivez une suggestion de 5 à 800 caractères.', 'Write a suggestion of 5 to 800 characters.', 'Escribe una sugerencia de 5 a 800 caracteres.', 'Schreibe einen Vorschlag mit 5 bis 800 Zeichen.', 'Escreva uma sugestão de 5 a 800 caracteres.', '5〜800文字で提案を書いてください。'],
     'openrouter-refused': ['OpenRouter a refusé la clé, ou elle n’a plus de crédit.', 'OpenRouter refused the key, or it has no credit left.', 'OpenRouter rechazó la clave o no le queda saldo.', 'OpenRouter hat den Schlüssel abgelehnt oder das Guthaben ist aufgebraucht.', 'O OpenRouter recusou a chave ou ela está sem crédito.', 'OpenRouterにキーが拒否されたか、残高がありません。'],
     'translation-failed': ['La vérification a échoué. Réessayez.', 'The check failed. Try again.', 'La verificación falló. Inténtalo de nuevo.', 'Die Prüfung ist fehlgeschlagen. Versuche es erneut.', 'A verificação falhou. Tente de novo.', '確認に失敗しました。もう一度お試しください。'],
     'request-expired': ['Cette relecture a expiré. Relancez la traduction.', 'This review has expired. Translate again.', 'Esta revisión ha caducado. Vuelve a traducir.', 'Diese Prüfung ist abgelaufen. Übersetze erneut.', 'Esta revisão expirou. Traduza de novo.', '確認の有効期限が切れました。もう一度翻訳してください。'],
     'not-owner': ['Ce compte GitHub n’a pas les droits sur ce projet.', 'This GitHub account has no rights on this project.', 'Esta cuenta de GitHub no tiene permisos en este proyecto.', 'Dieses GitHub-Konto hat keine Rechte an diesem Projekt.', 'Esta conta do GitHub não tem permissão neste projeto.', 'このGitHubアカウントにはこのプロジェクトの権限がありません。'],
     'app-missing': ['Ce projet n’a pas encore installé l’app GitHub de TRUE.', 'This project has not installed the TRUE GitHub app yet.', 'Este proyecto aún no ha instalado la app de TRUE en GitHub.', 'Dieses Projekt hat die TRUE-GitHub-App noch nicht installiert.', 'Este projeto ainda não instalou o app do TRUE no GitHub.', 'このプロジェクトにはTRUEのGitHubアプリがまだインストールされていません。'],
     'issues-permission': ['Le créateur doit autoriser les « Issues » pour l’app TRUE sur ce dépôt.', 'The creator must allow “Issues” for the TRUE app on this repository.', 'El creador debe autorizar las «Issues» para la app TRUE en este repositorio.', 'Der Ersteller muss „Issues“ für die TRUE-App in diesem Repository erlauben.', 'O criador precisa permitir “Issues” para o app TRUE neste repositório.', '作成者がこのリポジトリでTRUEアプリに「Issues」を許可する必要があります。'],
-    'unknown-request': ['Cette demande n’est plus ouverte.', 'This request is no longer open.', 'Esta petición ya no está abierta.', 'Diese Anfrage ist nicht mehr offen.', 'Este pedido não está mais aberto.', 'この依頼は受付を終了しています。'],
+    'unknown-request': ['Cette suggestion n’est plus ouverte.', 'This suggestion is no longer open.', 'Esta sugerencia ya no está abierta.', 'Dieser Vorschlag ist nicht mehr offen.', 'Esta sugestão não está mais aberta.', 'この提案は受付を終了しています。'],
     echec: ['GitHub n’a pas répondu. Réessayez.', 'GitHub did not respond. Try again.', 'GitHub no respondió. Inténtalo de nuevo.', 'GitHub hat nicht geantwortet. Versuche es erneut.', 'O GitHub não respondeu. Tente de novo.', 'GitHubから応答がありません。もう一度お試しください。'],
   };
 

@@ -4,7 +4,7 @@ import { MODELE_VISION } from './images.js';
 
 // Une demande au créateur est une issue ouverte par l'app TRUE : votes par 👍, statut par l'état de l'issue. Aucune base de données.
 const CHAT = 'https://openrouter.ai/api/v1/chat/completions';
-const TITRE = 'TRUE demande · ';
+const TITRE = 'TRUE suggestion · ';
 const MARQUE = /<!-- true-demande ([\w-]+) -->\s*$/;
 const TEMOIN = 'TRUE-WITNESS-OK';
 const BANNIE = 'true:bannie';
@@ -28,7 +28,7 @@ export function corpsDemande(demande) {
   return [
     enMarkdown(textes[createur]),
     langue !== createur && `**Message original (${langue})**\n\n${enMarkdown(original)}`,
-    `Demande envoyée avec TRUE Protocol par ${enMarkdown(auteur || 'Anonyme').slice(2)}. Votez avec 👍. Fermer en « completed » la marque appliquée, en « not planned » la retire.`,
+    `Suggestion envoyée avec TRUE Protocol par ${enMarkdown(auteur || 'Anonyme').slice(2)}. Votez avec 👍. Fermer en « completed » la marque appliquée, en « not planned » la retire.`,
     `<!-- true-demande ${Buffer.from(JSON.stringify(demande)).toString('base64url')} -->`,
   ].filter(Boolean).join('\n\n');
 }

@@ -54,7 +54,7 @@ function setup({ permission = 'read', avis, langue = 'français' } = {}) {
     liste: async (connecte = false) => (await run({ method: 'GET', url: `/api/votes?projet=${projet}`, headers: connecte ? { cookie } : {} })).body };
 }
 const demande = { id: 'x', textes, langue: 'en', createur: 'fr', original: textes.en, auteur: 'Zoé' };
-const ticket = (d = demande) => ({ title: `TRUE demande · ${d.textes.fr}`, body: corpsDemande(d) });
+const ticket = (d = demande) => ({ title: `TRUE suggestion · ${d.textes.fr}`, body: corpsDemande(d) });
 const cleIA = { 'x-openrouter-key': 'cle' };
 
 test('la langue du créateur se lit en toutes lettres ou en code, français par défaut', () => {
