@@ -55,7 +55,7 @@ createServer(async (req, res) => {
   }
   const pathname = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   const callback = pathname === '/github/callback';
-  const demoPage = /^\/demos(?:\/(?:sandbox-2d|dark-fantasy-rpg|psycho-mindmap|synth-lab|creature|immeuble|explique-autrement))?\/?$/.test(pathname);
+  const demoPage = /^\/demos(?:\/(?:sandbox-2d|dark-fantasy-rpg|synth-lab|creature|immeuble|explique-autrement))?\/?$/.test(pathname);
   const requested = normalize(join(root, pathname === '/' || callback ? 'index.html' : demoPage ? join(pathname, 'index.html') : pathname));
   if (!requested.startsWith(root) || !existsSync(requested) || !statSync(requested).isFile()) {
     res.writeHead(404); return res.end('Not found');

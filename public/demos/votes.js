@@ -85,7 +85,7 @@ export function initVotes(demo, content, { t = s => s, open, ranking = true } = 
     listeners.forEach(listener => listener());
   });
 
-  if (ranking) {
+  if (ranking && items.length) {
     const dialog = document.createElement('dialog');
     dialog.className = 'vote-ranking';
     dialog.setAttribute('aria-labelledby', 'vote-ranking-title');

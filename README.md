@@ -36,19 +36,18 @@ Puis ouvrir `http://localhost:4173/demo.html`.
 
 ## Démos publiques
 
-La page `/demos/` présente sept projets sans mot de passe. À chaque ouverture, elle charge les données et les contributions HTML/CSS/JS et images publiées sur la branche par défaut de chaque dépôt GitHub, sans cache. Les contributions sont isolées dans des iframes sans réseau ; seules celles qui contiennent du JavaScript peuvent exécuter des scripts, sans accès à la page. L’interface, les traductions et les données de repli restent hébergées sur le site ; les révisions ci-dessous indiquent la provenance de ces copies.
+La page `/demos/` présente six projets sans mot de passe. À chaque ouverture, elle charge les données et les contributions HTML/CSS/JS et images publiées sur la branche par défaut de chaque dépôt GitHub, sans cache. Les contributions sont isolées dans des iframes sans réseau ; seules celles qui contiennent du JavaScript peuvent exécuter des scripts, sans accès à la page. L’interface, les traductions et les données de repli restent hébergées sur le site ; les révisions ci-dessous indiquent la provenance de ces copies.
 
 | Démo | Dépôt et révision |
 | --- | --- |
 | Jardin 2D | [true-preview-sandbox-2d](https://github.com/trigorstudio/true-preview-sandbox-2d/tree/fceaed0e2c7a029c710db4ea02d8f9f5037526c9) |
 | Les gardiens | [true-preview-dark-fantasy-rpg](https://github.com/trigorstudio/true-preview-dark-fantasy-rpg/tree/14d98ddb688865a5da4cf7600936bc474af3aff6), adapté aux six langues du site |
-| Psyché | [true-preview-psycho-mindmap](https://github.com/trigorstudio/true-preview-psycho-mindmap/tree/7d1cfb580a393db57e4178cfbe8c8cc902a95a20) |
 | SYNTH / LAB | [true-preview-synth-lab, tête de la PR n°2](https://github.com/trigorstudio/true-preview-synth-lab/tree/278b9e60eb512679bec519379d9327e670f552c6) |
 | La Créature | [true-preview-creature](https://github.com/trigorstudio/true-preview-creature) |
 | L’immeuble | [true-preview-immeuble](https://github.com/trigorstudio/true-preview-immeuble) |
 | Explique-le autrement | [true-preview-explique-autrement](https://github.com/trigorstudio/true-preview-explique-autrement) |
 
-Les sept projets et leurs illustrations originales sont sous licence GNU AGPL-3.0-only ; chaque copie conserve son fichier `LICENSE`. Pour actualiser une copie, reporter ses fichiers statiques dans `public/demos/`, dont les sprites SVG déjà générés pour le RPG.
+Les six projets et leurs illustrations originales sont sous licence GNU AGPL-3.0-only ; chaque copie conserve son fichier `LICENSE`. Pour actualiser une copie, reporter ses fichiers statiques dans `public/demos/`, dont les sprites SVG déjà générés pour le RPG.
 
 ## Bouton « Connect with TRUE protocol »
 

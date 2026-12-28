@@ -93,9 +93,9 @@ test('votes : la connexion GitHub est liée au navigateur qui l’a demandée et
 });
 
 test('votes : chaque démo a des identifiants uniques et acceptés par le serveur', () => {
-  for (const demo of ['sandbox-2d', 'dark-fantasy-rpg', 'psycho-mindmap', 'synth-lab', 'creature', 'immeuble', 'explique-autrement']) {
+  for (const demo of ['sandbox-2d', 'dark-fantasy-rpg', 'synth-lab', 'creature', 'immeuble', 'explique-autrement']) {
     const ids = voteItems(demo, { data: lit(demo), contributions: [{ slug: 'essai-1', name: 'Essai' }] }).map(item => item.id);
-    assert.ok(ids.length > 1, demo);
+    assert.ok(ids.includes('ajout/essai-1'), demo);
     assert.equal(new Set(ids).size, ids.length, demo);
     for (const id of ids) assert.match(id, /^(?:depart|ajout)\/[\w,-]{1,120}$/);
   }

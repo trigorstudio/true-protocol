@@ -45,3 +45,5 @@
  .demo-viewport .step{font-size:8px;line-height:1}
  .demo-viewport .plain-button{font-size:8px;line-height:1.2}
 }
+
+.catalog-row{display:flex;align-items:center;gap:10px}.catalog-row .catalog-item{flex:1;min-width:0}.widget-header .vote{min-height:30px;margin-left:auto;color:var(--ink)}.widget-header .vote[aria-pressed=true]{color:var(--bg)}

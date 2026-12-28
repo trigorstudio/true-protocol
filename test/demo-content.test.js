@@ -6,7 +6,7 @@ import handler from '../api/demo-content.js';
 import contributionsHandler from '../api/contributions.js';
 import { loadDemoContent, renderContributions } from '../public/demos/live-content.js';
 
-const demos = ['sandbox-2d', 'dark-fantasy-rpg', 'psycho-mindmap', 'synth-lab'];
+const demos = ['sandbox-2d', 'dark-fantasy-rpg', 'synth-lab'];
 
 function archive(files) {
   return gzipSync(Buffer.concat(Object.entries(files).flatMap(([path, text]) => {
@@ -82,7 +82,7 @@ test('all demos use uncached default-branch archives and the sandbox renders pub
       assert.doesNotMatch(addedFrame.srcdoc, /http-equiv="refresh"|img-src data:/i);
     }
   }
-  assert.equal(urls.length, 4);
+  assert.equal(urls.length, demos.length);
 });
 
 test('live errors and invalid data fall back to the bundled demo data', async () => {

@@ -9,7 +9,7 @@ const t = translator(messages);
 translatePage(t);
 
 let data,rack,context,master,filter,drive,echo,feedback,wet,compressor,analyser,noiseBuffer;
-let playing=false,starting=false,timer,step=0,nextTime=0,scheduled=[],playGeneration=0,activeWidget;
+let playing=false,starting=false,timer,step=0,nextTime=0,scheduled=[],playGeneration=0,activeWidget,votes;
 const notes=[60,62,64,65,67,69,71,72],keyNames=['A','S','D','F','G','H','J','K'],noteNames=t('DO RÉ MI FA SOL LA SI DO').split(' ');
 const picker=$('#widget-picker');
 function clamp(n,min,max,fallback=min){n=Number(n);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):fallback;}
@@ -19,11 +19,11 @@ function persist(){store('synth.session',snapshot());}
 function savedPresets(){const saved=readStore('synth.saved',[]);return Array.isArray(saved)?saved.filter(p=>p&&typeof p.id==='string'&&typeof p.name==='string'):[];}
 function presets(){ $('#preset').innerHTML=[...data.presets,...savedPresets()].map(p=>`<option value="${esc(p.id)}">${esc(p.name)}${p.id.startsWith('local-')?' · '+esc(t('local')):''}</option>`).join(''); }
 function renderCatalog(){
-  $('#widget-catalog').innerHTML=data.instruments.map(i=>`<button class="catalog-item" style="--track:${safeColor(i.color)}" data-add="${esc(i.id)}" ${rack.selected.has(i.id)?'disabled':''}><span>${esc(i.name)}</span><small>${rack.selected.has(i.id)?t('Déjà ajouté'):i.kind==='tone'?t('Clavier ＋'):t('Percussion ＋')}</small></button>`).join('');
+  $('#widget-catalog').innerHTML=data.instruments.map(i=>`<div class="catalog-row"><button class="catalog-item" style="--track:${safeColor(i.color)}" data-add="${esc(i.id)}" ${rack.selected.has(i.id)?'disabled':''}><span>${esc(i.name)}</span><small>${rack.selected.has(i.id)?t('Déjà ajouté'):i.kind==='tone'?t('Clavier ＋'):t('Percussion ＋')}</small></button>${votes?.button(`depart/${i.id}`)??''}</div>`).join('');
 }
 function renderRack(){
   $('#rack').innerHTML=rack.widgets.map(i=>`<article class="music-widget ${rack.muted.has(i.id)?'is-muted':''}" data-widget="${esc(i.id)}" style="--track:${safeColor(i.color)}" aria-label="${esc(t('Widget {0}',i.name))}">
-    <header class="widget-header"><h2>${esc(i.name)}</h2><button class="icon-button" data-remove="${esc(i.id)}" aria-label="${esc(t('Retirer {0}',i.name))}">×</button></header>
+    <header class="widget-header"><h2>${esc(i.name)}</h2>${votes?.button(`depart/${i.id}`)??''}<button class="icon-button" data-remove="${esc(i.id)}" aria-label="${esc(t('Retirer {0}',i.name))}">×</button></header>
     ${i.kind==='tone'?`<div class="widget-keyboard" role="group" aria-label="${esc(t('Clavier {0}',i.name))}">${notes.map((n,index)=>`<button class="piano-key" data-note="${index}" aria-label="${esc(t('{0}, {1}, touche {2}',i.name,noteNames[index],keyNames[index]))}">${noteNames[index]}</button>`).join('')}</div>`:`<button class="widget-pad" data-hit="true" aria-label="${esc(t('Jouer {0}',i.name))}">${esc(t('Jouer'))}</button>`}
     <div class="widget-steps" role="group" aria-label="${esc(t('Séquenceur {0}, 16 pas',i.name))}">${Array.from({length:16},(_,s)=>`<button class="step ${s%4===0?'beat':''}" data-step="${s}" aria-label="${esc(t('{0}, pas {1}',i.name,s+1))}" aria-pressed="${rack.patterns[i.id]?.includes(s)||false}">${s+1}</button>`).join('')}</div>
     <div class="widget-actions"><button class="plain-button" data-mute="true" aria-pressed="${rack.muted.has(i.id)}" aria-label="${esc(t('Couper {0}',i.name))}">${rack.muted.has(i.id)?t('Son coupé'):t('Son activé')}</button><button class="plain-button" data-clear="true" aria-label="${esc(t('Effacer les pas de {0}',i.name))}">${esc(t('Effacer'))}</button></div>
@@ -81,9 +81,10 @@ try{
   rack=new Rack(data.instruments);presets();loadPreset(readStore('synth.session',null)||data.presets[0]);
   contributionContext('Créer un nouveau widget musical jouable pour SYNTH / LAB, pas seulement un preset. Ajouter son instrument à data.json et, si nécessaire, sa synthèse et ses contrôles dans app.js. Le widget doit apparaître uniquement dans le catalogue de sélection : le rack est vide à chaque ouverture, seuls les widgets choisis jouent. Garder chaque widget carré et responsive. Préserver le bouton officiel TRUE Protocol unique, Web Audio après interaction, le volume limité et le compresseur. Documenter supersedes/replacedBy pour tout remplacement.');
   $('#add-widget').disabled=false;
-  initVotes('synth-lab',{data,contributions:data.contributions},{t,open:({source},test)=>{
+  votes=initVotes('synth-lab',{data,contributions:data.contributions},{t,open:({source},test)=>{
     if(!source.kind)return false;
     if(!test){rack.add(source.id);activeWidget=source.id;renderRack();}
     return true;
   }});
+  renderRack();
 }catch{$('#audio-status').textContent=t('Le studio est indisponible. Recharge la page.');}

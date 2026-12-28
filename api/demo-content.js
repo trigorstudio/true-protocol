@@ -5,7 +5,7 @@ import { documentFragment } from '../src/frame.js';
 import { cleanContributionMarkup } from '../src/sandbox.js';
 import { parseDirectives } from '../src/directives.js';
 
-export const demos = new Set(['sandbox-2d', 'dark-fantasy-rpg', 'psycho-mindmap', 'synth-lab', 'creature', 'immeuble', 'explique-autrement']);
+export const demos = new Set(['sandbox-2d', 'dark-fantasy-rpg', 'synth-lab', 'creature', 'immeuble', 'explique-autrement']);
 const maxArchive = 48 * 1024 * 1024;
 const maxFile = 256 * 1024;
 const fragment = /^contributions\/([-a-z0-9][a-z0-9,_-]*)\.(html|css|js|json|webp)$/;
