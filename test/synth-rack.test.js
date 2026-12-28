@@ -35,3 +35,11 @@ test('« Random » ne change que son instrument et ne le laisse jamais muet', ()
   assert.deepEqual([r.patterns.keys, r.note('keys', 0)], [[0], 7]);
   assert.deepEqual([r.patterns.kick, r.patterns.bass], [[0], [2]]);
 });
+
+test('une session retrouve ses widgets et ses sons coupés, sans les widgets disparus', () => {
+  const r = new Rack(catalog);
+  r.restore(['bass', 'kick', 'disparu'], ['bass', 'keys', 'disparu']);
+  assert.deepEqual([[...r.selected], [...r.muted]], [['bass', 'kick'], ['bass']]);
+  r.restore(undefined, 'bass');
+  assert.equal(r.selected.size, 2, 'une session d’avant, sans widgets, se charge');
+});
