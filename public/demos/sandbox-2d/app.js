@@ -1,9 +1,10 @@
 import { $, esc, loadData } from './common.js';
-import { renderContributions } from '../live-content.js';
+import { apercu, renderContributions } from '../live-content.js';
 import { translatePage, translator } from '../i18n.js';
 import { initVotes } from '../votes.js';
 import messages from './translations.js';
 
+if (apercu) document.documentElement.classList.add('apercu');
 const t = translator(messages);
 translatePage(t);
 const shapes = {
@@ -21,7 +22,7 @@ try {
  const { data, contributions } = await loadData();
  const width = Math.min(16, Math.max(4, Number(data.width)||10)), height = Math.min(12, Math.max(4,Number(data.height)||8));
  const cells = Array.isArray(data.cells) ? data.cells : [];
- let x = 1, y = height - 2, votes;
+ let { x, y } = (apercu && contributions.at(-1)?.cell) || { x: 1, y: height - 2 }, votes;
  const cell = (a,b) => cells.find(c=>c.x===a&&c.y===b);
  function render() {
    $('#world').style.gridTemplateColumns=`repeat(${width},minmax(0,1fr))`; $('#world').style.aspectRatio=`${width}/${height}`;

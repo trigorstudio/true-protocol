@@ -916,14 +916,11 @@ test('le mode aperçu est décoché par défaut, mémorise le choix et isole l�
   // 3) Nouvel aperçu, bouton Modifier (reprompt avec previousContribution), puis confirmation :
   //    publie la contribution, désactive le bouton Voir l'aperçu et ferme la fenêtre
   await ids.get('work').trigger('click');
-  const modifyBtn = findById(ids.get('preview-zone'), 'modify-preview');
-  const editBox = findById(ids.get('preview-zone'), 'preview-edit-box');
   const editInput = findById(ids.get('preview-zone'), 'modify-prompt');
   const applyModifyBtn = findById(ids.get('preview-zone'), 'apply-modify');
-  assert.ok(modifyBtn, 'un bouton Modifier doit être à côté de Confirmer');
-  assert.equal(editBox.hidden, true);
-  await modifyBtn.trigger('click');
-  assert.equal(editBox.hidden, false);
+  assert.equal(findById(ids.get('preview-zone'), 'modify-preview'), null, 'un seul bouton Modifier');
+  assert.deepEqual(ids.get('preview-zone').children.find(c => c.className === 'preview-actions').children.map(c => c.textContent),
+    ['Modifier', 'ou', 'Confirmer l’ajout']);
   editInput.value = 'Rends le soleil plus brillant';
   await applyModifyBtn.trigger('click');
   assert.equal(appelsFetch.length, 3);

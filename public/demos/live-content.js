@@ -10,7 +10,31 @@ const validData = {
   'explique-autrement': data => data.concepts?.length > 0 && records(data.concepts, c => typeof c.id === 'string' && records(c.cards)),
 };
 
+// La fenêtre TRUE ouvre la démo avec ?apercu pour y montrer un ajout avant sa publication.
+export const apercu = typeof location !== 'undefined' && parent !== window && new URLSearchParams(location.search).has('apercu');
+const texte = (valeur, max) => typeof valeur === 'string' ? valeur.slice(0, max) : '';
+function brouillon() {
+  return new Promise(resolve => {
+    const fin = valeur => { clearTimeout(limite); removeEventListener('message', recu); resolve(valeur); };
+    const limite = setTimeout(() => fin([]), 5000);
+    function recu({ source, origin, data }) {
+      if (source !== parent || origin !== location.origin || data?.type !== 'true:draft') return;
+      const { slug, name, anchor, cell, html, css } = data.contribution ?? {};
+      fin([{ slug: texte(slug, 160), name: texte(name, 80), html: texte(html, 262144), css: texte(css, 262144), createdAt: new Date().toISOString(),
+        ...(typeof anchor === 'string' && { anchor }),
+        ...(Number.isSafeInteger(cell?.x) && Number.isSafeInteger(cell?.y) && { cell: { x: cell.x, y: cell.y } }) }]);
+    }
+    addEventListener('message', recu);
+    parent.postMessage({ type: 'true:draft-ready' }, location.origin);
+  });
+}
+
 export async function loadDemoContent(demo, fetchImpl = fetch) {
+  const contenu = await chargeContenu(demo, fetchImpl);
+  if (apercu) contenu.contributions = [...contenu.contributions, ...await brouillon()];
+  return contenu;
+}
+async function chargeContenu(demo, fetchImpl) {
   try {
     const response = await fetchImpl(`/api/demo-content?demo=${encodeURIComponent(demo)}`, {
       cache: 'no-store',

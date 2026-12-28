@@ -1,8 +1,12 @@
 :root{--bg:#f2c14e;--ink:#2b1433;--panel:#f7d47c;--line:#2b143355;--muted:#5b3a4c;--accent:#7a1f4b;color-scheme:light}
 .demo-viewport .project-body{display:grid;grid-template:auto minmax(0,1fr) auto auto / minmax(0,1fr);justify-items:center;gap:6px;text-align:center}
 h1{margin:0;font-size:clamp(20px,3vw,32px)}
-#stage{width:100%;height:100%;min-height:0;display:block;touch-action:manipulation}
-.pupil{transform:translate(var(--look,0,0))}
+#stage{width:100%;height:100%;min-height:0;display:block;touch-action:none;overflow:visible;pointer-events:none;user-select:none;-webkit-user-select:none;will-change:transform}
+#stage>g{pointer-events:auto;cursor:grab}#stage.prise>g{cursor:grabbing}
+.demo-viewport .project-body{position:relative;z-index:0}.demo-viewport .demo-back{position:relative;z-index:3}.contribution{position:relative;z-index:2}
+.penche{transition:transform .18s ease-out}.prise .penche{transition:none}
+.reaction{animation-duration:.7s;animation-timing-function:ease-in-out}
+.bord{fill:none;stroke:#7a1f4b;stroke-width:6;pointer-events:none}
 .breath{animation:breath 4s ease-in-out infinite}.asleep{animation:breath 8s ease-in-out infinite}
 .organ{cursor:pointer}
 .dot{fill:#fff7e3}
@@ -13,3 +17,16 @@ h1{margin:0;font-size:clamp(20px,3vw,32px)}
 #label{min-height:1.6em;margin:0;color:var(--ink)}
 @keyframes breath{50%{transform:scale(1.015,.99)}}
 @media(prefers-reduced-motion:reduce){.breath,.asleep{animation:none}}
+@keyframes croque{0%,40%,80%{transform:scale(1.25,1.3)}20%,60%{transform:scale(1.1,.12)}}
+@keyframes cligne{0%,100%{transform:scaleY(1)}30%,55%{transform:scaleY(.08)}}
+@keyframes vibre{0%,100%{transform:none}10%,30%,50%,70%,90%{transform:translateX(-3px) rotate(-6deg)}20%,40%,60%,80%{transform:translateX(3px) rotate(6deg) scaleY(1.08)}}
+@keyframes salue{0%,100%{transform:none}20%,60%{transform:rotate(24deg)}40%,80%{transform:rotate(-20deg)}}
+@keyframes frappe{0%,100%{transform:none}30%{transform:rotate(26deg)}55%{transform:rotate(-42deg) scaleY(1.1)}}
+@keyframes bat{0%,40%,80%,100%{transform:none}20%,60%{transform:scale(.45,1.15)}}
+@keyframes palpite{0%,30%,70%,100%{transform:none}15%,50%{transform:scale(1.28)}}
+@keyframes renifle{0%,100%{transform:none}25%,65%{transform:translateY(-4px) scale(1.12,.86)}45%,85%{transform:translateY(2px) scale(.92,1.1)}}
+@keyframes ecrase{0%,100%{transform:none}35%{transform:scale(1.25,.55)}65%{transform:scale(.88,1.2)}}
+@keyframes balance{0%,100%{transform:none}25%{transform:rotate(18deg)}60%{transform:rotate(-14deg)}80%{transform:rotate(6deg)}}
+@keyframes saute{0%,100%{transform:none}25%{transform:scale(1.15,.8)}55%{transform:translateY(-14px) scale(.92,1.12)}85%{transform:scale(1.08,.92)}}
+@keyframes secoue{0%,100%{transform:none}20%{transform:rotate(-14deg) scale(1.1)}45%{transform:rotate(11deg)}70%{transform:rotate(-6deg)}}
+.apercu :is(.demo-back,h1,.contribution,.dot,.plus,.zone){display:none}.apercu .project-body{grid-template-rows:minmax(0,1fr) auto}
