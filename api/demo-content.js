@@ -5,7 +5,8 @@ import { documentFragment } from '../src/frame.js';
 import { cleanContributionMarkup } from '../src/sandbox.js';
 import { parseDirectives } from '../src/directives.js';
 import { textesPublies } from '../src/langues.js';
-import { sallePubliee } from '../src/verificateur.js';
+import { ouvreSalle } from '../src/secret-salle.js';
+import { salleVisible } from '../public/demos/donjon/salle.js';
 import { fichePersonnage } from '../src/images.js';
 
 export const demos = new Set(['sandbox-2d', 'dark-fantasy-rpg', 'synth-lab', 'creature', 'immeuble', 'explique-autrement', 'donjon']);
@@ -34,7 +35,12 @@ export function contributionFiles(archive) {
   return files;
 }
 
-export function publishedFragments(files, { history = false, repo = '' } = {}) {
+function lisSalle(valeur, reponses) {
+  const salle = ouvreSalle(valeur);
+  return salle && !reponses ? salleVisible(salle) : salle;
+}
+
+export function publishedFragments(files, { history = false, repo = '', reponses = false } = {}) {
   const parse = (path, fallback) => {
     try { return JSON.parse(files.get(path)) ?? fallback; } catch { return fallback; }
   };
@@ -71,7 +77,7 @@ export function publishedFragments(files, { history = false, repo = '' } = {}) {
       ...(/^[a-f0-9]{24}$/.test(meta?.resident) && { resident: meta.resident }),
       ...(Number.isSafeInteger(meta?.cell?.x) && Number.isSafeInteger(meta?.cell?.y) && { cell: { x: meta.cell.x, y: meta.cell.y } }),
       ...(typeof meta?.concept?.id === 'string' && { concept: { id: meta.concept.id, name: texte(meta.concept.name, 120) } }),
-      ...(meta?.salle && { salle: sallePubliee(meta.salle) }),
+      ...(meta?.salle && { salle: lisSalle(meta.salle, reponses) }),
       ...(typeof meta?.anchor === 'string' && { anchor: meta.anchor.slice(0, 340) }),
       ...(image && meta?.personnage && { personnage: fichePersonnage(meta.personnage) }),
       html,
@@ -87,11 +93,13 @@ export function publishedFragments(files, { history = false, repo = '' } = {}) {
   return filtreContributionsActives(contributions, hidden);
 }
 
-export function demoContent(archive, repo) {
+// `reponses` reste côté serveur : le navigateur reçoit les salles sans leur solution.
+export function demoContent(archive, repo, { reponses = false } = {}) {
   const files = contributionFiles(archive);
   const data = JSON.parse(files.get('data.json'));
   if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error('Invalid demo data');
-  return { data, contributions: publishedFragments(files, { repo }) };
+  if (Array.isArray(data.salles) && !reponses) data.salles = data.salles.map(({ id, image, ...salle }) => ({ id, image, ...salleVisible(salle) }));
+  return { data, contributions: publishedFragments(files, { repo, reponses }) };
 }
 
 export function projectRules(archive) {

@@ -1,4 +1,4 @@
-import { valideSalle } from './donjon/salle.js';
+import { estVisible } from './donjon/salle.js';
 
 const records = (items, valid = () => true) =>
   Array.isArray(items) && items.every(item => item && typeof item === 'object' && valid(item));
@@ -9,7 +9,7 @@ const validData = {
   'synth-lab': data => data.instruments?.length > 0 && records(data.instruments, i => typeof i.id === 'string') && data.presets?.length > 0 && records(data.presets, p => typeof p.id === 'string'),
   creature: data => records(data.pieces, p => typeof p.id === 'string' && typeof p.anchor === 'string' && typeof p.svg === 'string'),
   immeuble: data => records(data.rooms, r => typeof r.image === 'string'),
-  donjon: data => data.salles?.length > 0 && records(data.salles, s => { try { return typeof s.id === 'string' && Boolean(valideSalle(s)); } catch { return false; } }),
+  donjon: data => data.salles?.length > 0 && records(data.salles, s => typeof s.id === 'string' && estVisible(s)),
   'explique-autrement': data => data.concepts?.length > 0 && records(data.concepts, c => typeof c.id === 'string' && records(c.cards)),
 };
 

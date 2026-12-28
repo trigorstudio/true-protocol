@@ -22,6 +22,7 @@ export default [
   ["Sortir du donjon", "Leave the dungeon", "Salir de la mazmorra", "Verlies verlassen", "Sair da masmorra", "ダンジョンを出る"],
   ["Inscrire mon score avec GitHub", "Save my score with GitHub", "Guardar mi puntuación con GitHub", "Punktzahl mit GitHub eintragen", "Salvar minha pontuação com GitHub", "GitHubでスコアを登録"],
   ["Rejouer", "Play again", "Volver a jugar", "Noch einmal", "Jogar de novo", "もう一度"],
+  ["Le donjon ne répond pas. Réessaie.", "The dungeon is not responding. Try again.", "La mazmorra no responde. Inténtalo de nuevo.", "Das Verlies antwortet nicht. Versuche es erneut.", "A masmorra não responde. Tente de novo.", "ダンジョンが応答しません。もう一度お試しください。"],
   ["Le score n’a pas pu être inscrit. Réessaie.", "The score could not be saved. Try again.", "No se pudo guardar la puntuación. Inténtalo de nuevo.", "Die Punktzahl konnte nicht gespeichert werden. Versuche es erneut.", "Não foi possível salvar a pontuação. Tente de novo.", "スコアを保存できませんでした。もう一度お試しください。"],
 
   ["La bombe des nains", "The Dwarves’ Bomb", "La bomba de los enanos", "Die Bombe der Zwerge", "A bomba dos anões", "ドワーフの爆弾"],

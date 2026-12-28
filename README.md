@@ -50,7 +50,9 @@ La page `/demos/` présente sept projets sans mot de passe. À chaque ouverture,
 
 Les sept projets et leurs illustrations originales sont sous licence GNU AGPL-3.0-only ; chaque copie conserve son fichier `LICENSE`. Pour actualiser une copie, reporter ses fichiers statiques dans `public/demos/`, dont les sprites SVG déjà générés pour le RPG.
 
-Le donjon garde ses meilleurs scores dans une issue de son dépôt : un commentaire par joueur, écrit par l’app TRUE. Le serveur tire l’ordre des salles et recompte les réponses.
+Le donjon garde ses meilleurs scores dans une issue de son dépôt : un commentaire par joueur, écrit par l’app TRUE. Le serveur tire l’ordre des salles et juge chaque choix.
+
+Dans le dépôt public, la bonne réponse et les suites de chaque salle ajoutée sont chiffrées (`salle.scelle`, AES-256-GCM) ; les trois salles de départ sont en clair. La clé vient de `TRUE_SALLES_SECRET`, ou à défaut de `TRUE_GITHUB_APP_PRIVATE_KEY`. Perdre ou remplacer cette clé rend les salles déjà ajoutées illisibles : définir `TRUE_SALLES_SECRET` avant de renouveler la clé de l’app ne protège que les salles ajoutées ensuite.
 
 ### Vérificateur
 

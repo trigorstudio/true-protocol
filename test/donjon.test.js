@@ -3,9 +3,11 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { gzipSync } from 'node:zlib';
 import { createVotesHandler, scelle } from '../api/votes.js';
-import { avance, compte, nouvellePartie, repond, valideSalle } from '../public/demos/donjon/salle.js';
+import { avance, nouvellePartie, repond, valideSalle } from '../public/demos/donjon/salle.js';
 import { parseDirectives } from '../src/directives.js';
 import { genereSalle, joueSalle } from '../src/verificateur.js';
+import { ouvreSalle, scelleSalle } from '../src/secret-salle.js';
+import { demoContent } from '../api/demo-content.js';
 
 const data = JSON.parse(readFileSync(new URL('../public/demos/donjon/data.json', import.meta.url)));
 const regles = readFileSync(new URL('../examples/true.md', import.meta.url), 'utf8');
@@ -21,11 +23,10 @@ test('donjon : les salles de départ sont jouables et une salle bancale est refu
 });
 
 test('donjon : la première erreur est mortelle', () => {
-  let partie = avance(repond(nouvellePartie(['a', 'b']), 1, true));
+  let partie = avance(repond(nouvellePartie(['a', 'b']), true));
   assert.deepEqual([partie.phase, partie.i, partie.franchies], ['enigme', 1, 1]);
-  assert.equal(repond(partie, 0, false).phase, 'mort');
-  assert.equal(avance(repond(partie, 0, true)).phase, 'sortie');
-  assert.equal(compte(['a', 'b', 'c'], [1, 0, 2], new Map([['a', 1], ['b', 2], ['c', 2]])), 1);
+  assert.equal(repond(partie, false).phase, 'mort');
+  assert.equal(avance(repond(partie, true)).phase, 'sortie');
 });
 
 const joueur = reponse => async (url, { body }) => {
@@ -101,12 +102,19 @@ test('classement : le serveur recompte les réponses et garde le meilleur score 
   const poste = (body, cookie = '') => run({ method: 'POST', url: '/api/votes', headers: { 'content-type': 'application/json', cookie }, body: { demo: 'donjon', ...body } });
   const session = `true_vote=${scelle('visiteur', 'secret', 60)}`;
   const joue = async (justes) => {
-    const { ordre, partie } = (await run({ method: 'GET', url: '/api/votes?partie=donjon' })).body;
-    const bonne = id => data.salles.find(s => `depart/${s.id}` === id).bonne;
-    return (await poste({ partie, reponses: ordre.map((id, i) => (i < justes ? bonne(id) : (bonne(id) + 1) % 3)) })).body;
+    let { ordre, partie } = (await run({ method: 'GET', url: '/api/votes?partie=donjon' })).body, reponse;
+    for (const [i, id] of ordre.entries()) {
+      const s = data.salles.find(({ id: court }) => `depart/${court}` === id);
+      reponse = (await poste({ partie, choix: i < justes ? s.bonne : (s.bonne + 1) % 3 })).body;
+      assert.equal(reponse.juste, i < justes);
+      assert.equal(s.choix.filter(c => c.suite === reponse.suite).length, 1);
+      if (!reponse.partie) break;
+      partie = reponse.partie;
+    }
+    return reponse;
   };
   const deux = await joue(2);
-  assert.equal(deux.score, 2);
+  assert.equal(deux.franchies, 2);
   assert.equal((await poste({ resultat: deux.resultat })).body.error, 'login-required');
   assert.equal((await poste({ resultat: deux.resultat }, session)).body.scores[0].score, 2);
   assert.equal((await poste({ resultat: (await joue(1)).resultat }, session)).body.scores[0].score, 2);
@@ -114,9 +122,9 @@ test('classement : le serveur recompte les réponses et garde le meilleur score 
   assert.equal(trois.joueur, 'trigor');
   assert.deepEqual(trois.scores.map(s => s.score), [3]);
   assert.equal(commentaires.length, 1);
-  assert.equal((await poste({ resultat: (await joue(0)).resultat }, session)).code, 400);
+  assert.equal((await joue(0)).resultat, undefined);
   assert.equal((await poste({ resultat: scelle('visiteur', 'secret', 60) }, session)).code, 400);
-  assert.equal((await poste({ partie: 'faux', reponses: [1] })).code, 400);
+  assert.equal((await poste({ partie: 'faux', choix: 1 })).code, 400);
   commentaires.push({ id: 99, user: { type: 'User' }, body: 'TRUE score · tricheur · 999 · 1' });
   assert.deepEqual((await run({ method: 'GET', url: '/api/votes?scores=donjon' })).body.scores.map(s => s.joueur), ['trigor']);
   const depart = await run({ method: 'GET', url: '/api/votes?login=donjon&item=score&lang=fr' });
@@ -134,11 +142,22 @@ test('api/work : la salle passe le vérificateur à l’aperçu, et une salle mo
     globalThis.fetch = ancien[0];
     if (ancien[1] === undefined) delete process.env.TRUE_GITHUB_WORK_TOKEN; else process.env.TRUE_GITHUB_WORK_TOKEN = ancien[1];
   });
+  const publies = [];
   let parties = 0, images = 0, seTrompe = false, ecritures = 0;
   const chat = contenu => Response.json({ choices: [{ message: { content: JSON.stringify(contenu) } }] });
   globalThis.fetch = async (url, { method = 'GET', body } = {}) => {
     const adresse = String(url);
     if (adresse.includes('/contents/true.md')) return Response.json({ type: 'file', content: Buffer.from(directives).toString('base64') });
+    if (adresse.endsWith('/true-preview-donjon')) return Response.json({ default_branch: 'main' });
+    if (adresse.endsWith('/git/ref/heads/main')) return Response.json({ object: { sha: 'a'.repeat(40) } });
+    if (method === 'PUT' && adresse.includes('/contents/')) {
+      ecritures += 1;
+      const { message, content } = JSON.parse(body);
+      publies.push(message, adresse, Buffer.from(content, 'base64').toString());
+      return Response.json({ commit: { sha: String(publies.length).padStart(40, '0'), parents: [{ sha: publies.length === 3 ? 'a'.repeat(40) : String(publies.length - 3).padStart(40, '0') }] } });
+    }
+    if (method === 'POST' && adresse.endsWith('/git/refs')) return Response.json({});
+    if (method === 'POST' && adresse.endsWith('/pulls')) { publies.push(body); return Response.json({ number: 1 }); }
     if (adresse.includes('api.github.com')) { if (method !== 'GET') ecritures += 1; return Response.json({}, { status: 404 }); }
     if (adresse.endsWith('/images')) { images += 1; return Response.json({ data: [{ b64_json: image }] }); }
     if (adresse.endsWith('/decisions')) return Response.json({ answers: { approve: { type: 'noul', noul: 0.99 } } });
@@ -172,11 +191,35 @@ test('api/work : la salle passe le vérificateur à l’aperçu, et une salle mo
   parties = 0;
   const publication = await envoie({ contribution });
   assert.equal(parties, 0, 'la salle signée ne repasse pas le vérificateur');
-  assert.match(publication.message, /GitHub/, 'elle arrive jusqu’à l’écriture');
+  assert.equal(publication.fusionnee, false, publication.message);
+  const enLigne = publies.join('\n');
+  assert.match(enLigne, /"scelle": "v1\./);
+  assert.match(enLigne, /Couper le fil bleu/);
+  assert.doesNotMatch(enLigne, /innocent|"bonne"|"suite"|bombe naine"/);
+  ecritures = 0;
   seTrompe = true;
   const modifiee = { ...contribution, files: contribution.files.map(f => (f === fiche ? { ...f, content: f.content.replace('"bonne": 1', '"bonne": 0') } : f)) };
   assert.match((await envoie({ contribution: modifiee })).message, /refusée par le vérificateur/);
   const sansSalle = { ...contribution, files: contribution.files.map(f => (f === fiche ? { ...f, content: '{}' } : f)) };
   assert.match((await envoie({ contribution: sansSalle })).message, /pas une salle jouable/);
   assert.equal(ecritures, 0);
+});
+
+test('réponses : illisibles dans le dépôt et absentes de l’API, liées à leur salle', () => {
+  const env = { TRUE_GITHUB_APP_PRIVATE_KEY: 'app' };
+  const publiee = scelleSalle(salle, env);
+  assert.doesNotMatch(JSON.stringify(publiee), /bonne|suite|innocent/);
+  assert.equal(ouvreSalle(publiee, env).bonne, salle.bonne);
+  assert.equal(ouvreSalle(publiee, env).choix[1].suite, salle.choix[1].suite);
+  assert.equal(ouvreSalle(publiee, { ...env, TRUE_SALLES_SECRET: 'nouvelle' }).bonne, salle.bonne);
+  assert.equal(ouvreSalle(publiee, { TRUE_GITHUB_APP_PRIVATE_KEY: 'autre' }), null);
+  assert.equal(ouvreSalle({ ...publiee, bulles: [...publiee.bulles].reverse() }, env), null);
+  assert.throws(() => scelleSalle(salle, {}), /Aucune clé/);
+  const contenu = archive({
+    'data.json': JSON.stringify(data), 'contributions/s-1.html': '<p>x</p>', 'contributions/s-1.json': JSON.stringify({ name: 'S', salle }),
+  });
+  const publique = demoContent(contenu, 'a/b');
+  assert.doesNotMatch(JSON.stringify(publique), /"bonne"|"suite"|innocent/);
+  assert.equal(publique.contributions[0].salle.choix.length, 3);
+  assert.equal(demoContent(contenu, 'a/b', { reponses: true }).contributions[0].salle.bonne, salle.bonne);
 });

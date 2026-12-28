@@ -27,19 +27,17 @@ export function melange(liste, random = Math.random) {
   return copie;
 }
 
+// Ce que le joueur voit avant de choisir : ni la réponse, ni les suites.
+export const salleVisible = ({ nom, bulles, choix }) => ({ nom, bulles, choix: choix.map(({ texte: action }) => ({ texte: action })) });
+export const estVisible = s => typeof s?.nom === 'string' && Array.isArray(s.bulles) && s.bulles.length > 0
+  && Array.isArray(s.choix) && s.choix.length > 1 && s.choix.every(c => typeof c?.texte === 'string');
+
 // Une seule erreur suffit : le score est le nombre de salles franchies avant elle.
-export const nouvellePartie = ordre => ({ ordre, i: 0, franchies: 0, reponses: [], phase: 'enigme' });
-export function repond(partie, choix, juste) {
-  return { ...partie, reponses: [...partie.reponses, choix], franchies: partie.franchies + (juste ? 1 : 0), phase: juste ? 'gagnee' : 'mort' };
-}
+export const nouvellePartie = ordre => ({ ordre, i: 0, franchies: 0, phase: 'enigme' });
+export const repond = (partie, juste) => ({ ...partie, franchies: partie.franchies + (juste ? 1 : 0), phase: juste ? 'gagnee' : 'mort' });
 export function avance(partie) {
   const i = partie.i + 1;
   return i < partie.ordre.length ? { ...partie, i, phase: 'enigme' } : { ...partie, phase: 'sortie' };
-}
-export function compte(ordre, reponses, bonnes) {
-  let score = 0;
-  while (score < ordre.length && bonnes.has(ordre[score]) && reponses[score] === bonnes.get(ordre[score])) score++;
-  return score;
 }
 // Une salle a le même identifiant dans le jeu, les votes et le classement.
 export const sallesDuDonjon = ({ data, contributions }) => [
