@@ -48,7 +48,8 @@ export function publishedFragments(files, { history = false, repo = '', reponses
   const slugs = new Set();
   for (const path of files.keys()) {
     const match = fragment.exec(path);
-    if (match && match[2] !== 'json' && !['index', 'masquees'].includes(match[1])) slugs.add(match[1]);
+    const relique = match?.[2] === 'webp' && match[1].endsWith('-relique') && files.has(path.replace('-relique.webp', '.webp'));
+    if (match && match[2] !== 'json' && !relique && !['index', 'masquees'].includes(match[1])) slugs.add(match[1]);
   }
   const contributions = [...slugs].map(slug => {
     const meta = parse(`contributions/${slug}.json`, {});
@@ -63,8 +64,10 @@ export function publishedFragments(files, { history = false, repo = '', reponses
       files.get(`contributions/${slug}.css`) ?? '',
     );
     const js = files.get(`contributions/${slug}.js`) ?? '';
-    const image = repo && files.has(`contributions/${slug}.webp`)
-      ? `https://raw.githubusercontent.com/${repo}/HEAD/contributions/${slug}.webp` : '';
+    const lienImage = nom => repo && files.has(`contributions/${nom}.webp`)
+      ? `https://raw.githubusercontent.com/${repo}/HEAD/contributions/${nom}.webp` : '';
+    const image = lienImage(slug);
+    const relique = image && meta?.personnage && lienImage(`${slug}-relique`);
     const texte = (valeur, max) => typeof valeur === 'string' ? valeur.slice(0, max) : '';
     return {
       slug,
@@ -83,6 +86,7 @@ export function publishedFragments(files, { history = false, repo = '', reponses
       html,
       css,
       ...(image && { image }),
+      ...(relique && { relique }),
       ...((js || image) && { document: documentFragment({ html, css, js, image }), scripts: Boolean(js) }),
     };
   });

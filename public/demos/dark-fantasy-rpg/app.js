@@ -12,9 +12,10 @@ translatePage(t);
 const auth = new OpenRouterSession();
 const asset = path => /^assets\/[a-z0-9-]+\.(?:svg|png|webp)$/.test(path || '') ? `./${path}` : './assets/lysandre.png';
 const figure = (c, bath = false) => c.image
-  ? `<svg class="figure" viewBox="${bath ? 480 : 0} 0 480 720" preserveAspectRatio="xMidYMax meet" role="img" aria-label="${esc(c.name)}"><image href="${esc(c.image)}" width="960" height="720"/></svg>`
+  ? `<svg class="figure" viewBox="0 0 480 720" preserveAspectRatio="xMidYMax meet" role="img" aria-label="${esc(c.name)}"><svg width="480" height="720" overflow="hidden"><image href="${esc(c.image)}" x="${bath ? -480 : 0}" width="960" height="720"/></svg></svg>`
   : `<img class="figure" src="${asset(bath ? c.bath : c.sprite)}" alt="${esc(c.name)}">`;
-const image = (c, treasure = false) => !treasure ? figure(c) : `<img src="${asset(treasure ? c.treasure.sprite : c.sprite)}" alt="${esc(treasure ? c.treasure.name : c.name)}" loading="lazy">`;
+const relique = c => (c.treasure.image ? esc(c.treasure.image) : asset(c.treasure.sprite));
+const image = (c, treasure = false) => !treasure ? figure(c) : `<img src="${relique(c)}" alt="${esc(c.treasure.name)}" loading="lazy">`;
 let data = { characters: [] }, choices = [], hour, current, typing, bathing = false, busy = false, votes;
 const savedProgress = readStore('rpg.encounters.v2', {});
 const encounters = savedProgress && typeof savedProgress === 'object' && !Array.isArray(savedProgress) ? savedProgress : {};
@@ -77,7 +78,7 @@ const voteId = c => c.vote ?? `depart/${c.id}`;
 function renderRelic() {
   const won = inventory.has(current.treasure.id);
   $('.treasure-preview').toggleAttribute('data-unknown', !won);
-  $('#treasure-sprite').innerHTML = won ? image(current, true) : `<img src="${asset(current.treasure.sprite)}" alt="${esc(t('Relique inconnue'))}">`;
+  $('#treasure-sprite').innerHTML = won ? image(current, true) : `<img src="${relique(current)}" alt="${esc(t('Relique inconnue'))}">`;
   $('#treasure-name').textContent = won ? current.treasure.name : '?';
   $('#treasure-state').textContent = won ? t("Dans ton inventaire") : t("À obtenir en discutant");
   $('#relic-vote').hidden = !won;

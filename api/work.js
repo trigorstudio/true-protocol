@@ -12,8 +12,8 @@ import { textesTraduits } from '../src/langues.js';
 import { fetchPublicArchive, demoContent } from './demo-content.js';
 import { installe, porteLibre, voisinsDeLEtage } from '../public/demos/immeuble/etages.js';
 import { cleanContributionMarkup, cssViolation, SON } from '../src/sandbox.js';
-import { adaptePersonnage, decodePhoto, examineImage, genereImage, MODELE_IMAGE, reencodeImage, signatureValide, signeImage } from '../src/images.js';
-import { documentFragment } from '../src/frame.js';
+import { adaptePersonnage, decodePhoto, dessineRelique, examineImage, genereImage, MODELE_IMAGE, MODELE_PERSONNAGE, reencodeImage, signatureValide, signeImage } from '../src/images.js';
+import { documentFragment, IMAGE_LOCALE } from '../src/frame.js';
 import { genereSalle, joueSalle, textesSalle } from '../src/verificateur.js';
 import { ouvreSalle, scelleSalle } from '../src/secret-salle.js';
 
@@ -98,6 +98,16 @@ function documentApercu(fichiers) {
   const lire = extension => fichiers.find(file => file.path.endsWith(extension))?.content || '';
   const js = lire('.js');
   const image = lire('.webp');
+  const relique = lire('-relique.webp');
+  if (relique) {
+    const { html, css } = cadreImage(fiche(fichiers).personnage?.treasure || '');
+    const cadre = html.replace('<figure>', '<figure class="relique">').replace(IMAGE_LOCALE, `data:image/webp;base64,${relique}`);
+    return { document: documentFragment({
+      html: lire('.html') + cadre,
+      css: `${lire('.css')}.relique{position:absolute;inset:auto 8px 8px auto;width:22%;height:auto;padding:6px;border-radius:12px;background:#141311d9}.relique img{display:block;height:auto}`,
+      image: `data:image/webp;base64,${image}`,
+    }) };
+  }
   return js || image
     ? { document: documentFragment({ html: lire('.html'), css: lire('.css'), js, image: image && `data:image/webp;base64,${image}` }) }
     : {};
@@ -537,6 +547,13 @@ export default async function handler(req, res) {
             css: item.cssComplet ?? item.css ?? '',
           }));
       }
+      let relique = null;
+      if (image && fragment.personnage) {
+        const precedente = fichiersPrecedents.find(f => typeof f?.path === 'string' && f.path.endsWith('-relique.webp') && typeof f.content === 'string');
+        const inchangee = precedente && fiche(fichiersPrecedents).personnage?.treasure === fragment.personnage.treasure
+          && signatureValide(projet.repo, precedente.path, precedente.content, precedente.signature);
+        relique = inchangee ? precedente.content : await dessineRelique({ personnage: fragment.personnage, cle, directives, onCall: enregistreAppel('relique') });
+      }
       const suffixe = Math.random().toString(16).slice(2, 6);
       const baseFinale = `contributions/${!directives.personnages ? '' : amical ? 'ami-' : dePhoto ? 'photo-' : ''}${(!directives.nomPseudo && slugifie(fragment.name)) || 'contribution'}-${suffixe}`;
       const meta = {
@@ -560,6 +577,7 @@ export default async function handler(req, res) {
         { path: `${baseFinale}.css`, content: `${fragment.css}\n` },
         ...(fragment.js ? [{ path: `${baseFinale}.js`, content: `${fragment.js}\n` }] : []),
         ...(image ? [{ path: `${baseFinale}.webp`, content: image, signature: signeImage(projet.repo, `${baseFinale}.webp`, image) }] : []),
+        ...(relique ? [{ path: `${baseFinale}-relique.webp`, content: relique, signature: signeImage(projet.repo, `${baseFinale}-relique.webp`, relique) }] : []),
         { path: `${baseFinale}.json`, content: `${JSON.stringify(meta, null, 2)}\n` },
       ];
       if (fragment.salle) {
@@ -576,7 +594,7 @@ export default async function handler(req, res) {
           permissions: ['draw'],
           files: fichiers.map((f) => f.path),
           texts: [fragment.name, meta.note, ...(fragment.caption ? [fragment.caption] : []), ...Object.values(fragment.texts ?? {}), ...Object.values(fragment.personnage ?? {}).filter(Boolean), ...(fragment.salle ? textesSalle(fragment.salle) : [])],
-          model: image ? MODELE_IMAGE : 'deepseek/deepseek-v4.1-flash-1214',
+          model: fragment.personnage ? MODELE_PERSONNAGE : image ? MODELE_IMAGE : 'deepseek/deepseek-v4.1-flash-1214',
           intention: String(demande.intention).slice(0, 240),
           ...(fragment.buildsOn?.length ? { buildsOn: fragment.buildsOn } : {}),
           supersedes: fragment.supersedes,
@@ -660,7 +678,8 @@ export default async function handler(req, res) {
       contribution = { ...contribution, manifest: { ...contribution.manifest, texts: [contribution.manifest?.intention ?? '', ...textesSalle(salle)] } };
     }
     const images = contribution.files.filter(file => file.path.endsWith('.webp'));
-    if (images.length > 1) throw Error('Une seule image par contribution.');
+    const relique = directives.personnages && images.length === 2 && images[1].path === images[0].path.replace(/\.webp$/, '-relique.webp');
+    if (images.length > 1 && !relique) throw Error('Une seule image par contribution.');
     if (images.length && directives.images === 'non') throw Error('Ce projet n’accepte pas les images.');
     for (const file of images) {
       if (signatureValide(projet.repo, file.path, file.content, file.signature)) continue;

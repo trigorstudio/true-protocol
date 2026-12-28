@@ -54,7 +54,7 @@ export function contributedCharacters(contributions = []) {
       greeting: p.greeting || '…', personality: p.personality || c.caption || c.name, photo, friend,
       story: p.story, strangers: p.strangers, power: p.power, curse: p.curse,
       resistance: { easy: 48, hard: 80 }[p.difficulty] ?? 60, seduction: p.seduction,
-      treasure: { id: `relique-${c.slug}`, name: p.treasure || 'Relique mystérieuse', sprite: 'assets/relique.svg', description: p.treasureDescription },
+      treasure: { id: `relique-${c.slug}`, name: p.treasure || 'Relique mystérieuse', sprite: 'assets/relique.svg', image: c.relique, description: p.treasureDescription },
     };
   });
 }
