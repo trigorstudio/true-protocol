@@ -1466,7 +1466,7 @@
         setStatus(result.message || 'Aperçu prêt : confirmez pour publier ou annulez.', 'ok');
       } else {
         traiterPublication(response, result);
-        if (result.decision === 'rejected') demandes?.propose(true);
+        if (result.decision === 'rejected') demandes?.propose(true, typeof result.promptAcceptable === 'string' ? result.promptAcceptable : '');
       }
     } catch (error) {
       setStatus(error.message, 'error');

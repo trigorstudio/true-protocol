@@ -1304,7 +1304,10 @@ button.image-pick { color: inherit; background: none; font: inherit; }
 .connect-tabs button:focus-visible, .demande-vote:focus-visible { outline: 2px solid #79ffe1; outline-offset: 1px; }
 [data-onglet="demander"] :is(#directives-zone, #image-zone, #camera, #ctx-zone, #ctx-state, #preview-zone, #history-zone, .connect-actions:not(#demande-actions)) { display: none; }
 #demande-actions { justify-content: flex-end; }
-#demande-proposer { margin-top: .5rem; }
+.refus-actions { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .5rem; }
+.refus-actions:not(:has(button:not([hidden]))), #variante[hidden] { display: none; }
+#variante { margin: .5rem 0 0; }
+#variante p { overflow-wrap: anywhere; white-space: pre-line; }
 .demande-aide { margin: 0 0 .6rem; font-size: .8rem; line-height: 1.45; color: #b7c7dc; }
 .demandes-zone { margin-top: .7rem; max-height: 360px; overflow-y: auto; }
 .demandes-zone h2 { margin: 0 0 .4rem; font-size: .88rem; color: #e2ecf8; }

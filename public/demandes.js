@@ -26,6 +26,9 @@ window.TrueDemandes = (() => {
     attente: ['Terminez la connexion dans la fenêtre GitHub.', 'Finish signing in in the GitHub window.', 'Termina la conexión en la ventana de GitHub.', 'Schließe die Anmeldung im GitHub-Fenster ab.', 'Conclua o acesso na janela do GitHub.', 'GitHubのウィンドウでログインを完了してください。'],
     bloquee: ['Le navigateur a bloqué la fenêtre GitHub. Autorisez-la puis réessayez.', 'The browser blocked the GitHub window. Allow it and try again.', 'El navegador bloqueó la ventana de GitHub. Permítela e inténtalo de nuevo.', 'Der Browser hat das GitHub-Fenster blockiert. Erlaube es und versuche es erneut.', 'O navegador bloqueou a janela do GitHub. Permita-a e tente de novo.', 'ブラウザがGitHubのウィンドウをブロックしました。許可してからもう一度お試しください。'],
     proposer: ['En faire une suggestion', 'Turn it into a suggestion', 'Convertirlo en sugerencia', 'Als Vorschlag senden', 'Transformar em sugestão', '提案として送る'],
+    variante: ['Obtenir un prompt acceptable', 'Get an acceptable prompt', 'Obtener un prompt aceptable', 'Zulässigen Prompt anzeigen', 'Obter um prompt aceitável', '受け入れられるプロンプトを見る'],
+    varianteTitre: ['Prompt proposé selon les règles du projet', 'Suggested prompt that follows the project rules', 'Prompt propuesto según las reglas del proyecto', 'Vorgeschlagener Prompt nach den Projektregeln', 'Prompt sugerido segundo as regras do projeto', 'プロジェクトのルールに沿った提案'],
+    utiliser: ['Utiliser ce prompt', 'Use this prompt', 'Usar este prompt', 'Diesen Prompt verwenden', 'Usar este prompt', 'このプロンプトを使う'],
   };
   const STATUTS = {
     ouverte: ['Ouverte', 'Open', 'Abierta', 'Offen', 'Aberta', '受付中'],
@@ -261,7 +264,7 @@ window.TrueDemandes = (() => {
       }
       invite();
       zone.hidden = $('demande-aide').hidden = !demander;
-      proposer.hidden = true;
+      refuse(false);
       setStatus('');
       rendu();
       if (demander) charge();
@@ -277,6 +280,28 @@ window.TrueDemandes = (() => {
         boutons[autre].focus();
       });
     }
+    const voir = $('variante-voir'), variante = $('variante'), utiliser = variante.querySelector('button');
+    const refuse = (visible, prompt = '') => {
+      proposer.hidden = !visible;
+      voir.hidden = !visible || !prompt;
+      variante.hidden = true;
+      voir.setAttribute('aria-expanded', 'false');
+      variante.querySelector('p').textContent = prompt;
+    };
+    voir.textContent = dit('variante');
+    voir.addEventListener('click', () => {
+      variante.hidden = !variante.hidden;
+      voir.setAttribute('aria-expanded', String(!variante.hidden));
+    });
+    variante.querySelector('strong').textContent = dit('varianteTitre');
+    utiliser.textContent = dit('utiliser');
+    utiliser.addEventListener('click', () => {
+      champ.value = variante.querySelector('p').textContent;
+      champ.dispatchEvent(new Event('input', { bubbles: true }));
+      refuse(false);
+      setStatus('');
+      champ.focus();
+    });
     // Le texte relu est celui qui sera publié : le modifier relance la traduction.
     champ.addEventListener('input', () => { if (brouillon) { brouillon = null; rendu(); } });
     $('demande-aide').textContent = dit('aide');
@@ -289,7 +314,7 @@ window.TrueDemandes = (() => {
       ouvre,
       // Appelé quand true.md est lu, donc après que la fenêtre a pu changer le texte gris de l'onglet « Contribuer ».
       exemple: (texte) => { exemple = texte || ''; if (champ.placeholder !== dit('champ')) placeholder = champ.placeholder; invite(); },
-      propose: (visible) => { proposer.hidden = !visible; },
+      propose: refuse,
     };
   }
   return { demarre };
