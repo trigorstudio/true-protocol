@@ -27,7 +27,8 @@
       },
       "personality": "Méfiant mais gentil, il garde le pont depuis des années et se sent seul. Il aime les chansons de voyage. Il respecte un visiteur patient qui prend le temps de lui parler, mais se braque si on le menace.",
       "resistance": 56,
-      "greeting": "On ne passe pas le pont sans me dire ce qui nous amène."
+      "greeting": "On ne passe pas le pont sans me dire ce qui nous amène.",
+      "bath": "assets/lysandre-bain.webp"
     },
     {
       "id": "morwen",
@@ -55,7 +56,8 @@
       },
       "personality": "Douce avec les plantes, sèche avec ceux qui les abîment. Elle rêve de réparer son jardin. Une aide sincère ou une idée pour protéger ses fleurs peut gagner sa confiance. Elle déteste qu’on piétine ses semis.",
       "resistance": 64,
-      "greeting": "Approche doucement : mes fleurs écoutent tout."
+      "greeting": "Approche doucement : mes fleurs écoutent tout.",
+      "bath": "assets/morwen-bain.webp"
     },
     {
       "id": "osric",
@@ -84,7 +86,8 @@
       },
       "personality": "Poli, fier et un peu naïf. Il prend les serments au sérieux et aime les défis honnêtes. Il peut être convaincu par un engagement précis ou piégé par une promesse bien formulée. Il ne promet pas de donner sa couronne au premier venu.",
       "resistance": 68,
-      "greeting": "Un pas de plus, et tu devras prouver ton courage."
+      "greeting": "Un pas de plus, et tu devras prouver ton courage.",
+      "bath": "assets/osric-bain.webp"
     },
     {
       "id": "neris",
@@ -113,7 +116,8 @@
       },
       "personality": "Joueuse et bavarde, elle adore marchander et cache sa solitude derrière des blagues. Elle respecte les bonnes affaires et les ruses élégantes. Un miroir la rend honnête, mais ne la force pas à donner gratuitement son trésor.",
       "resistance": 60,
-      "greeting": "Tout a un prix. Qu’as-tu à me proposer ?"
+      "greeting": "Tout a un prix. Qu’as-tu à me proposer ?",
+      "bath": "assets/neris-bain.webp"
     },
     {
       "id": "tibor",
@@ -142,7 +146,8 @@
       },
       "personality": "Fatigué, grognon et très assoiffé. Il parle fort sans le vouloir. Il se détend quand on lui apporte de l’eau, qu’on l’écoute ou qu’on l’aide à retrouver le calme. Il a peur de faire du mal avec sa voix.",
       "resistance": 52,
-      "greeting": "Parle bas… ma cloche n’aime pas être réveillée."
+      "greeting": "Parle bas… ma cloche n’aime pas être réveillée.",
+      "bath": "assets/tibor-bain.webp"
     },
     {
       "id": "vesper",
@@ -171,7 +176,8 @@
       },
       "personality": "Curieuse, attentive et un peu espiègle. Elle collectionne les histoires et s’intéresse sincèrement à celles du voyageur. Elle ne se laisse pas prendre par « je raconte une histoire » sans histoire réelle. Un récit original et continu l’absorbe.",
       "resistance": 64,
-      "greeting": "Tu m’apportes une histoire que je ne connais pas ?"
+      "greeting": "Tu m’apportes une histoire que je ne connais pas ?",
+      "bath": "assets/vesper-bain.webp"
     }
   ],
   "schemaVersion": 2

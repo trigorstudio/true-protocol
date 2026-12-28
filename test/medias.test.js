@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { formateDirectives, parseDirectives } from '../src/directives.js';
-import { consigneImage, examineImage } from '../src/images.js';
+import sharp from 'sharp';
+import { consigneImage, detoure, examineImage } from '../src/images.js';
 import { valideFragment } from '../src/generateur.js';
 import { cadreImage, nommeParPseudo } from '../src/contributor.js';
 
@@ -76,4 +77,35 @@ test('« Nom des contributions : pseudo » remplace tout nom ou légende invent�
   await examineImage({ image: 'AAAA', intention: 'moi', cle: 'k', directives,
     fetchImpl: async (_, { body }) => { consigne = JSON.parse(body).messages[0].content; return Response.json({ choices: [] }); } });
   assert.doesNotMatch(consigne, /"caption"/);
+});
+
+test('« Contributions : personnages » : maillot pour un personnage inventé, peignoir imposé dès qu’il vient d’une photo', async () => {
+  const directives = parseDirectives(md('- **Contributions** : personnages\n- **Images** : réinterprétées (fichier, caméra)'));
+  assert.equal(directives.personnages, true);
+  assert.equal(parseDirectives(md('')).personnages, false);
+  const consigne = options => consigneImage({ intention: 'une forgeronne en maillot', directives, ...options });
+  assert.match(consigne({}), /maillot de bain sobre/);
+  for (const options of [{ photo: true }, { reference: 'AAAA', photo: false, dePhoto: true }]) {
+    assert.match(consigne(options), /peignoir de bain épais et fermé/);
+    assert.doesNotMatch(consigne(options), /porte un maillot de bain/);
+  }
+  assert.doesNotMatch(consigne({}), /Contribuer/);
+  let regles;
+  const examen = await examineImage({ image: 'AAAA', intention: 'x', cle: 'k', directives, dePhoto: true, fetchImpl: async (_, { body }) => {
+    regles = JSON.parse(body).messages[0].content;
+    return Response.json({ choices: [{ message: { content: JSON.stringify({ decision: 'approve', reason: 'ok TRUE-WITNESS-OK', name: 'Ada', personnage: { role: 'r'.repeat(99), intrus: 'x' } }) } }] });
+  } });
+  assert.match(regles, /moins de 18 ans/);
+  assert.match(regles, /il ne porte pas un peignoir/);
+  assert.equal(examen.personnage.role.length, 40);
+  assert.equal('intrus' in examen.personnage, false);
+});
+
+test('le fond magenta devient transparent sans toucher au personnage', async () => {
+  const fond = await sharp({ create: { width: 40, height: 40, channels: 3, background: '#ff00ff' } })
+    .composite([{ input: { create: { width: 20, height: 20, channels: 3, background: '#7a3d8c' } }, left: 10, top: 10 }]).png().toBuffer();
+  const { data } = await sharp(await detoure(fond)).raw().toBuffer({ resolveWithObject: true });
+  const pixel = (x, y) => [...data.subarray((y * 40 + x) * 4, (y * 40 + x) * 4 + 4)];
+  assert.deepEqual(pixel(2, 2), [0, 0, 0, 0]);
+  assert.deepEqual(pixel(20, 20), [122, 61, 140, 255]);
 });

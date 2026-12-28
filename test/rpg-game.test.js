@@ -54,14 +54,14 @@ test('Le vrai client OpenRouter envoie clé et conversation seulement à OpenRou
     calls++; assert.equal(url, 'https://openrouter.ai/api/v1/chat/completions');
     // Native construction catches non-ByteString headers, which a plain fetch mock misses.
     const request = new Request(url, options);
-    assert.equal(request.headers.get('x-openrouter-title'), 'TRUE Space - Relic Guardians');
+    assert.equal(request.headers.get('x-openrouter-title'), 'TRUE Space - Relic Tavern');
     assert.equal(options.headers.Authorization, 'Bearer sk-or-fake-for-unit-test');
     const body = JSON.parse(options.body);
     assert.equal(body.model, 'test/model'); assert.deepEqual(body.messages.slice(1, -1), state.history);
     assert.equal(body.messages.at(-1).content, 'Je peux t’aider ?');
     assert.ok(!options.body.includes('sk-or-fake')); return Response.json({ choices: [{ message: { content: JSON.stringify(strong) } }] });
   } });
-  assert.deepEqual(result, strong); assert.equal(calls, 1);
+  assert.deepEqual(result, { ...strong, charm: 'none' }); assert.equal(calls, 1);
 });
 test('Sans clé, en cas de panne ou de réponse invalide, aucun dialogue local ni progrès ne remplace l’IA', async () => {
   const base = { key: 'sk-or-fake-for-unit-test', model: 'test/model', character: characters[0], state: restoreEncounter(characters[0]), text: 'Bonjour' };
@@ -69,4 +69,18 @@ test('Sans clé, en cas de panne ou de réponse invalide, aucun dialogue local n
   for (const status of [401, 402, 429, 500]) await assert.rejects(requestTurn({ ...base, fetchImpl: async () => new Response('', { status }) }));
   await assert.rejects(requestTurn({ ...base, fetchImpl: async () => Response.json({ choices: [{ message: { content: 'Réponse non JSON' } }] }) }), /illisible/);
   assert.equal(base.state.history.length, 0); assert.equal(base.state.resistance, characters[0].resistance);
+});
+test('La séduction progresse à part de la relique, sans récompenser la répétition', () => {
+  const flirt = { ...strong, effect: 'none', charm: 'strong' };
+  let state = restoreEncounter(characters[0]), seduced = 0;
+  for (let n = 0; n < 6; n++) {
+    const next = resolveTurn(state, `Un compliment différent ${n}`, flirt, false, seduced > 0);
+    if (next.seduced) { seduced++; assert.ok(n >= 3); assert.equal(next.won, false); }
+    state = next.state;
+  }
+  assert.equal(seduced, 1);
+  const first = resolveTurn(restoreEncounter(characters[0]), 'Tu chantes si bien', flirt).state;
+  assert.equal(resolveTurn(first, 'Tu chantes si bien !', flirt).state.affection, first.affection);
+  assert.equal(parseReply(JSON.stringify({ ...strong, charm: 'seduced' })).charm, 'none');
+  assert.equal(restoreEncounter(characters[0], { affection: 9999 }).affection, 48);
 });

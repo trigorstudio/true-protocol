@@ -396,7 +396,7 @@ test('le pied de page propose GitHub, le configurateur puis les démos', () => {
   const installation = /<a\b[^>]*href="\/api\/create-project\?install"[^>]*>/;
   const pied = home.match(/<nav class="footer-links"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
   assert.match(home, installation);
-  assert.match(pied, /^\s*<a href="https:\/\/github\.com\/trigorstudio\/true">GitHub<\/a>\s*<button id="footer-install" type="button" aria-haspopup="dialog" data-i18n="install">Installer<\/button>\s*<a href="\/demos\/" data-i18n="demos" data-language-link>Démos<\/a>\s*$/);
+  assert.match(pied, /^\s*<a href="https:\/\/github\.com\/trigorstudio\/true-protocol">GitHub<\/a>\s*<button id="footer-install" type="button" aria-haspopup="dialog" data-i18n="install">Installer<\/button>\s*<a href="\/demos\/" data-i18n="demos" data-language-link>Démos<\/a>\s*$/);
   assert.equal(translations.install[0], 'Install');
 });
 

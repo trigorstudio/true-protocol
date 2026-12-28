@@ -289,6 +289,7 @@
   const imageMode = document.getElementById('image-mode');
   let photo = null;
   let modeImages = 'non';
+  let photoFacultative = false;
   let promptDefaut = '';
   let sources = {};
   let photoSource = 'fichier';
@@ -758,10 +759,11 @@
     }
   }
 
-  function appliqueFormats({ images, sources: permises, apercu, promptDefaut: prompt }) {
+  function appliqueFormats({ images, personnages, sources: permises, apercu, promptDefaut: prompt }) {
     promptDefaut = prompt || '';
     promptElement.placeholder = promptDefaut || locale?.prompt || 'Prompt du contributeur';
     modeImages = images;
+    photoFacultative = Boolean(personnages);
     sources = permises ?? {};
     majImage();
     if (!previewModeInput) return;
@@ -1351,7 +1353,7 @@
     }
     if (!projectId) return setStatus('Indiquez l’identifiant d’un projet enregistré dans le code à intégrer.', 'error');
     if (intention.length < 3) return setStatus('Décrivez ce que vous voulez construire.', 'error');
-    if (modeImages === 'reinterpretees' && !photo) return setStatus(texteContribution('photoNeeded', 'Ajoutez une photo : seule sa version illustrée sera publiée.'), 'error');
+    if (modeImages === 'reinterpretees' && !photoFacultative && !photo) return setStatus(texteContribution('photoNeeded', 'Ajoutez une photo : seule sa version illustrée sera publiée.'), 'error');
 
     effaceApercu();
     workButton.disabled = true;

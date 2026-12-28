@@ -5,7 +5,7 @@ export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','
 export const safeColor = s => /^#[a-f0-9]{3,8}$/i.test(s || '') ? s : '#ae9acb';
 export async function loadData() {
   const { data, contributions } = await loadDemoContent('dark-fantasy-rpg');
-  renderContributions('dark-fantasy-rpg', contributions);
+  renderContributions('dark-fantasy-rpg', contributions.filter(c => !c.personnage));
   return { ...data, contributions };
 }
 export function readStore(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } }

@@ -127,4 +127,23 @@ const legacy = [
   ["Ses pages retrouvent le nom des choses que tout le monde a oubliées.","Its pages recover the names of things that everyone has forgotten.","Sus páginas recuperan el nombre de las cosas que todos han olvidado.","Seine Seiten finden die Namen von Dingen wieder, die alle vergessen haben.","As suas páginas recuperam o nome das coisas que todos esqueceram.","誰もが忘れたものの名前を、そのページが見つけ出す。"],
 ];
 
-export default [...new Map([...legacy, ...chat].map(row => [row[0], row])).values()];
+const tavern = [
+  ["La taverne des reliques","The Relic Tavern","La taberna de las reliquias","Die Taverne der Relikte","A taverna das relíquias","秘宝の酒場"],
+  ["Taverne","Tavern","Taberna","Taverne","Taverna","酒場"],
+  ["La taverne","The tavern","La taberna","Die Taverne","A taverna","酒場"],
+  ["Toutes les heures, vous croisez des personnages différents.","Every hour, you meet different characters.","Cada hora te cruzas con personajes distintos.","Jede Stunde triffst du andere Figuren.","A cada hora, encontras personagens diferentes.","1時間ごとに違う人物に出会えます。"],
+  ["Prochains personnages dans :","Next characters in:","Próximos personajes en:","Nächste Figuren in:","Próximas personagens em:","次の人物まで："],
+  ["Ajoutez un personnage à la taverne","Add a character to the tavern","Añade un personaje a la taberna","Füge der Taverne eine Figur hinzu","Adiciona uma personagem à taverna","酒場に人物を追加"],
+  ["Harem","Harem","Harén","Harem","Harém","ハーレム"],
+  ["Harem · 0","Harem · 0","Harén · 0","Harem · 0","Harém · 0","ハーレム・0"],
+  ["Harem · {0}","Harem · {0}","Harén · {0}","Harem · {0}","Harém · {0}","ハーレム・{0}"],
+  ["Les bains thermaux sont encore vides. Séduis un personnage pour l’y inviter.","The thermal baths are still empty. Charm a character to invite them.","Las termas siguen vacías. Seduce a un personaje para invitarlo.","Das Thermalbad ist noch leer. Verführe eine Figur, um sie einzuladen.","As termas ainda estão vazias. Seduz uma personagem para a convidar.","温泉にはまだ誰もいません。人物を口説いて招きましょう。"],
+  ["Tenue de bain","Bath outfit","Traje de baño","Badekleidung","Roupa de banho","湯浴み姿"],
+  ["Rhabiller","Get dressed","Vestir","Anziehen","Vestir","着替える"],
+  ["♥ Sous ton charme","♥ Charmed","♥ Bajo tu encanto","♥ Verzaubert","♥ Sob o teu encanto","♥ あなたに夢中"],
+  ["♡ À séduire","♡ To charm","♡ Por seducir","♡ Zu verführen","♡ Por seduzir","♡ 口説ける"],
+  ["{0} est sous ton charme et te rejoint aux bains thermaux.","{0} is charmed and joins you at the thermal baths.","{0} cae bajo tu encanto y te acompaña a las termas.","{0} ist verzaubert und begleitet dich ins Thermalbad.","{0} rendeu-se ao teu encanto e junta-se a ti nas termas.","{0}はあなたに夢中になり、温泉に来てくれました。"],
+  ["Relique mystérieuse","Mysterious relic","Reliquia misteriosa","Geheimnisvolles Relikt","Relíquia misteriosa","謎の秘宝"],
+];
+
+export default [...new Map([...legacy, ...chat, ...tavern].map(row => [row[0], row])).values()];

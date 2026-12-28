@@ -381,9 +381,11 @@ export default async function handler(req, res) {
       if (precedenteSure && !reinterpretee && !directives.sources.ia) {
         return send(res, 422, { error: 'ai-image-refused', message: 'Ce projet n’accepte pas les images modifiées par IA : choisissez une autre photo.' });
       }
-      if (reinterpretee && !photo && !precedenteSure) {
+      if (reinterpretee && !photo && !precedenteSure && !directives.personnages) {
         return send(res, 422, { error: 'photo-required', message: 'Ce projet part d’une photo : ajoutez-en une, seule sa version illustrée sera publiée.' });
       }
+      // Le chemin est signé avec l'image : l'origine photo survit aux retouches.
+      const dePhoto = Boolean(photo) || Boolean(precedenteSure && imagePrecedente.path.startsWith('contributions/photo-'));
       if (Array.isArray(demande.previousContribution?.files)) {
         const htmlPrev = demande.previousContribution.files.find((f) => typeof f?.path === 'string' && f.path.endsWith('.html'));
         const cssPrev = demande.previousContribution.files.find((f) => typeof f?.path === 'string' && f.path.endsWith('.css'));
@@ -404,11 +406,13 @@ export default async function handler(req, res) {
             intention: demande.intention, cle, directives, contexte,
             reference: precedenteSure ? imagePrecedente.content : photo,
             photo: Boolean(photo) && !precedenteSure,
+            dePhoto,
             onCall: enregistreAppel('generation'),
           });
           const examen = await examineImage({
             image, intention: demande.intention, cle, directives,
             reinterpretee: reinterpretee || (Boolean(photo) && !directe),
+            dePhoto,
             onCall: enregistreAppel('audit-image'),
           });
           if (!examen.approuve) {
@@ -420,6 +424,7 @@ export default async function handler(req, res) {
             name,
             ...cadreImage(name, caption),
             caption,
+            ...(examen.personnage && { personnage: examen.personnage }),
             supersedes: [],
           };
         } else fragment = await genereFragment({
@@ -450,7 +455,7 @@ export default async function handler(req, res) {
           }));
       }
       const suffixe = Math.random().toString(16).slice(2, 6);
-      const baseFinale = `contributions/${(!directives.nomPseudo && slugifie(fragment.name)) || 'contribution'}-${suffixe}`;
+      const baseFinale = `contributions/${directives.personnages && dePhoto ? 'photo-' : ''}${(!directives.nomPseudo && slugifie(fragment.name)) || 'contribution'}-${suffixe}`;
       const meta = {
         name: fragment.name,
         createdAt: new Date().toISOString(),
@@ -458,6 +463,7 @@ export default async function handler(req, res) {
         ...(hostContext?.concept ? { concept: hostContext.concept } : {}),
         ...(anchor ? { anchor } : {}),
         ...(fragment.caption ? { caption: fragment.caption } : {}),
+        ...(fragment.personnage ? { personnage: fragment.personnage } : {}),
         scope: contexte.scope === 'world' ? 'world' : 'cell',
         author: 'contributeur-web',
         note: String(demande.intention).slice(0, 240),
@@ -480,7 +486,7 @@ export default async function handler(req, res) {
           adds: fragment.name,
           permissions: ['draw'],
           files: fichiers.map((f) => f.path),
-          texts: [fragment.name, meta.note, ...(fragment.caption ? [fragment.caption] : [])],
+          texts: [fragment.name, meta.note, ...(fragment.caption ? [fragment.caption] : []), ...Object.values(fragment.personnage ?? {}).filter(Boolean)],
           model: image ? MODELE_IMAGE : 'deepseek/deepseek-v4.1-flash-1214',
           intention: String(demande.intention).slice(0, 240),
           ...(fragment.buildsOn?.length ? { buildsOn: fragment.buildsOn } : {}),
