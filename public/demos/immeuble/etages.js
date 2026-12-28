@@ -1,3 +1,9 @@
+// Taille de l'image derrière la vitre, en % de la fenêtre : elle la dépasse de chaque côté sans que la photo soit rognée.
+export function plan(ratioImage, ratioFenetre, zoom = 175) {
+  const r = ratioImage / ratioFenetre;
+  return r > 1 ? { iw: zoom * r, ih: zoom } : { iw: zoom, ih: zoom / r };
+}
+
 // Répartition des habitants, partagée par la page et par le contrôle « une photo par étage » de TRUE.
 export const PORTES = 3;
 

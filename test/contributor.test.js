@@ -4,7 +4,7 @@ import { gzipSync } from 'node:zlib';
 import workHandler from '../api/work.js';
 import { contributorLabel, contributorNickname, floorToken, livesHere, stampFragmentAuthor } from '../src/contributor.js';
 
-import { fenetre, installe, porteLibre, voisinsDeLEtage } from '../public/demos/immeuble/etages.js';
+import { fenetre, installe, plan, porteLibre, voisinsDeLEtage } from '../public/demos/immeuble/etages.js';
 
 test('the public suffix is stable across keys for the same OpenRouter user and does not expose either ID or key', async () => {
   const lookup = async (key, id) => contributorLabel('trigor', key, async (url, options) => {
@@ -84,4 +84,12 @@ test('TRUE refuse une seconde photo au même étage avant toute génération, et
   compte = {}; res = await demande();
   assert.equal(res.statusCode, 503); assert.equal(res.corps.error, 'floor-check-failed');
   assert.equal(appels.filter(h => h === 'openrouter.ai').length, 2);
+});
+
+test('l’image dépasse toujours de la fenêtre et garde ses proportions', () => {
+  for (const [image, vitre] of [[1.5, 1.2], [.7, 1.2], [1.2, 1.2]]) {
+    const { iw, ih } = plan(image, vitre);
+    assert.ok(Math.min(iw, ih) >= 174.9);
+    assert.ok(Math.abs(iw / ih * vitre - image) < 1e-9);
+  }
 });
