@@ -122,17 +122,19 @@ const cleDirective = ligne => {
 
 // Facultatif, tout est permis par défaut :
 // « Images : non | fichier, caméra, IA | réinterprétées (fichier, caméra) », « JavaScript », « Sons » et « Aperçu avant ajout » : oui | non.
+// « Réactions au survol » : non par défaut. Oui : la scène active les règles :hover d'un ajout quand la souris est sur sa case.
 // « Texte dans les images » : non par défaut. « Prompt par défaut » : affiché dans le champ, et envoyé si le contributeur n'écrit rien.
 // « Vérificateur : salle à énigme » : TRUE publie seulement une salle jouable qu'une autre IA sait résoudre.
 // « Nom des contributions : pseudo » : chaque ajout porte le pseudo du contributeur ou « Anonyme », jamais un nom inventé par l'IA.
 function parseMedias(lignes) {
-  const medias = { images: 'oui', sources: { fichier: true, camera: true, ia: true }, javascript: true, sons: true, apercu: true, votes: true, texteImages: false, nomPseudo: false, personnages: false, parEtage: false, langues: [], verificateur: null, promptDefaut: '' };
+  const medias = { images: 'oui', sources: { fichier: true, camera: true, ia: true }, javascript: true, sons: true, apercu: true, votes: true, texteImages: false, survol: false, nomPseudo: false, personnages: false, parEtage: false, langues: [], verificateur: null, promptDefaut: '' };
   for (const ligne of lignes) {
     const [cle, valeur] = cleDirective(ligne);
     if (cle === 'javascript') medias.javascript = parseBooleen(valeur) !== false;
     if (cle === 'votes' || cle === 'vote') medias.votes = parseBooleen(valeur) !== false;
     if (cle === 'sons' || cle === 'son') medias.sons = parseBooleen(valeur) !== false;
     if (cle === 'apercu avant ajout' || cle === 'apercu') medias.apercu = parseBooleen(valeur) !== false;
+    if (cle === 'reactions au survol') medias.survol = parseBooleen(valeur) === true;
     if (cle === 'nom des contributions') medias.nomPseudo = /\bpseudo\b/.test(normaliseTexte(valeur));
     if (cle === 'une contribution par personne et par etage') medias.parEtage = /^oui\b/.test(normaliseTexte(valeur));
     if (cle === 'langues des textes') medias.langues = [...new Set(valeur.toLowerCase().match(/\b[a-z]{2}\b/g) ?? [])].slice(0, 6);
@@ -337,7 +339,7 @@ function formateClassification(pegi, drapeaux) {
   return lignes.join('\n');
 }
 
-function formateMedias({ images, sources, javascript, sons, apercu, personnages, verificateur }) {
+function formateMedias({ images, sources, javascript, sons, apercu, survol, personnages, verificateur }) {
   const noms = { fichier: 'fichier envoyé', camera: 'photo prise à la caméra', ia: 'générées par IA' };
   const permises = Object.keys(noms).filter(source => sources?.[source]).map(source => noms[source]).join(', ');
   const ouiNon = valeur => (valeur === false ? 'refusé' : 'accepté');
@@ -349,6 +351,7 @@ function formateMedias({ images, sources, javascript, sons, apercu, personnages,
     `- JavaScript : ${ouiNon(javascript)}`,
     `- Sons : ${ouiNon(sons)}`,
     `- Aperçu avant ajout : ${ouiNon(apercu)}`,
+    survol ? '- Réactions au survol : acceptées, en CSS. Un élément visible au départ peut donc se cacher ou bouger quand la souris passe dessus' : '',
   ].filter(Boolean).join('\n');
 }
 

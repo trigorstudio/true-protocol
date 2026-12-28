@@ -59,6 +59,10 @@ async function chargeContenu(demo, fetchImpl) {
   }
 }
 
+// « (hover:hover) » dans une media query n'est pas un sélecteur.
+const SURVOLS = /(?<!hover):hover\b/g;
+const SURVOL = new RegExp(SURVOLS.source);
+
 export function renderContributions(demo, contributions, doc = document) {
   if (!contributions.length) return;
   const garden = demo === 'sandbox-2d';
@@ -77,9 +81,12 @@ export function renderContributions(demo, contributions, doc = document) {
   } else {
     target.after(layer);
   }
-  for (const { html, css } of contributions) {
+  const survolables = [];
+  for (const { html, css, cell } of contributions) {
+    const survol = garden && cell && SURVOL.test(css);
     const frame = doc.createElement('iframe');
-    frame.setAttribute('sandbox', '');
+    // allow-same-origin sans allow-scripts : la page peut signaler le survol, mais aucun script ne tourne dans le cadre.
+    frame.setAttribute('sandbox', survol ? 'allow-same-origin' : '');
     frame.setAttribute('referrerpolicy', 'no-referrer');
     frame.tabIndex = -1;
     frame.style.cssText = garden
@@ -88,7 +95,21 @@ export function renderContributions(demo, contributions, doc = document) {
     frame.srcdoc = '<!doctype html><meta charset="utf-8">'
       + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">'
       + '<style>html,body{margin:0;width:100%;height:100%;overflow:hidden}</style>'
-      + `<style>${css.replace(/<\/style/gi, '<\\/style')}</style>${html}`;
+      + `<style>${(survol ? css.replace(SURVOLS, ':is([data-survol] *)') : css).replace(/<\/style/gi, '<\\/style')}</style>${html}`;
     layer.append(frame);
+    if (survol) survolables.push({ frame, cell });
   }
+  if (!survolables.length) return;
+  const signale = tile => {
+    for (const { frame, cell } of survolables) {
+      frame.contentDocument?.documentElement?.toggleAttribute('data-survol', Boolean(tile) && +tile.dataset.x === cell.x && +tile.dataset.y === cell.y);
+    }
+  };
+  target.addEventListener('pointerover', event => {
+    // Un clic redessine les cases : l'événement intermédiaire sans case ferait clignoter le dessin.
+    const tile = event.target.closest('[data-x]');
+    if (tile) signale(tile);
+  });
+  // Au doigt, la réaction reste jusqu'au toucher suivant.
+  target.addEventListener('pointerleave', event => { if (event.pointerType !== 'touch') signale(null); });
 }
