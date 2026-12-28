@@ -47,8 +47,6 @@ function visite(room) {
   const dialog = $('#flat');
   dialog.querySelector('img').src = room.image;
   dialog.querySelector('h2').textContent = t(room.name);
-  dialog.querySelector('p').textContent = t(room.caption ?? '');
-  dialog.querySelector('small').textContent = String(room.author ?? '').replace('contributeur-web', '');
   dialog.querySelector('.votes').innerHTML = votes.button(room.slug ? `ajout/${room.slug}` : `depart/appart-${room.cell.x}-${room.cell.y}`);
   dialog.showModal();
 }

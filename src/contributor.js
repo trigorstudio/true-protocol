@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { IMAGE_LOCALE } from './frame.js';
 
 export function contributorNickname(value) {
   if (value === undefined || value === '') return '';
@@ -24,6 +25,32 @@ export async function contributorLabel(nickname, key, fetchImpl = fetch) {
   } catch {
     return nickname;
   }
+}
+
+export const ANONYME = 'Anonyme';
+
+const echappe = texte => texte.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+
+export const cadreImage = (nom, legende = '') => ({
+  html: `<figure><img src="${IMAGE_LOCALE}" alt="${echappe(nom)}">${legende ? `<figcaption>${echappe(legende)}</figcaption>` : ''}</figure>`,
+  css: `figure{margin:0;height:100%;position:relative}img{width:100%;height:100%;object-fit:cover}${legende ? 'figcaption{position:absolute;inset:auto 0 0;padding:.5em;background:#000a;color:#fff;font:14px system-ui}' : ''}`,
+});
+
+// Rejoué à la confirmation : le pseudo peut changer après l'aperçu, et l'aperçu reçu du navigateur n'est pas fiable.
+export function nommeParPseudo(contribution, nickname) {
+  const nom = nickname || ANONYME;
+  const image = contribution.files.some(file => file.path.endsWith('.webp'));
+  const cadre = image && cadreImage(nom);
+  let note = '';
+  const files = contribution.files.map(file => {
+    if (cadre && file.path.endsWith('.html')) return { ...file, content: `${cadre.html}\n` };
+    if (cadre && file.path.endsWith('.css')) return { ...file, content: `${cadre.css}\n` };
+    if (!file.path.endsWith('.json')) return file;
+    const { caption, ...meta } = JSON.parse(file.content);
+    note = typeof meta.note === 'string' ? meta.note : '';
+    return { ...file, content: `${JSON.stringify({ ...meta, name: nom }, null, 2)}\n` };
+  });
+  return { ...contribution, files, manifest: { ...contribution.manifest, adds: nom, texts: [nom, note] } };
 }
 
 export function stampFragmentAuthor(contribution, author) {

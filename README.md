@@ -118,6 +118,8 @@ fichier depuis le dépôt cible — jamais depuis le client ni ailleurs — pour
   Les images générées par IA sont demandées sans texte, sauf avec `Texte dans les images : oui` ;
 - le **prompt par défaut** (facultatif, 200 caractères), par exemple `Prompt par défaut : Moi chez moi` :
   il s’affiche en gris dans le champ et il est envoyé si le contributeur n’écrit rien ;
+- le **nom des contributions** (facultatif) : avec `Nom des contributions : pseudo`, chaque ajout porte le pseudo
+  du contributeur, ou « Anonyme », sans nom ni légende inventés par l’IA ;
 - les **votes** des visiteurs sur les démos : `Votes : oui` (par défaut) ou `non`. Un vote est un 👍 du compte GitHub
   du visiteur sur une issue que l’app TRUE ouvre pour chaque élément. L’app doit avoir le droit **Issues** en écriture ;
 - les **priorités primordiales** (ce que le projet doit accomplir, sans y mélanger les interdictions) ;

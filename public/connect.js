@@ -119,7 +119,9 @@
         }
         function renderItem({ name, author }) {
           const row = document.createElement('li');
-          row.textContent = `${name} — ${author || anonymous}`;
+          const known = author === 'contributeur-web' ? '' : author;
+          const signed = name === 'Anonyme' ? !known : known.split('#')[0] === name;
+          row.textContent = signed ? known || anonymous : `${name} — ${author || anonymous}`;
           return row;
         }
         this.historyHeading.textContent = heading;

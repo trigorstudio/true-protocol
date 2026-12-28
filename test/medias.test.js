@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { formateDirectives, parseDirectives } from '../src/directives.js';
-import { consigneImage } from '../src/images.js';
+import { consigneImage, examineImage } from '../src/images.js';
 import { valideFragment } from '../src/generateur.js';
+import { cadreImage, nommeParPseudo } from '../src/contributor.js';
 
 const md = lignes => `# Projet
 
@@ -49,4 +50,30 @@ test('le générateur d’images reçoit l’interdiction de texte en dernier, s
   const consigne = ligne => consigneImage({ intention: 'moi', directives: parseDirectives(md(ligne)) });
   assert.match(consigne('').split('\n\n').at(-1), /aucun texte.*ne les dessine jamais/);
   assert.doesNotMatch(consigne('- **Texte dans les images** : oui'), /aucun texte/);
+});
+
+test('« Nom des contributions : pseudo » remplace tout nom ou légende inventés, même à la confirmation', async () => {
+  const directives = parseDirectives(md('- **Nom des contributions** : pseudo'));
+  assert.equal(directives.nomPseudo, true);
+  assert.equal(parseDirectives(md('')).nomPseudo, false);
+  const invente = {
+    manifest: { adds: 'Thomas, amateur de plantes', intention: 'Moi chez moi', texts: ['Thomas, amateur de plantes', 'Il arrose ses livres.'] },
+    files: [
+      { path: 'contributions/a.html', content: cadreImage('Thomas', 'Il arrose ses livres.').html },
+      { path: 'contributions/a.css', content: cadreImage('Thomas', 'Il arrose ses livres.').css },
+      { path: 'contributions/a.webp', content: 'AAAA', signature: 's' },
+      { path: 'contributions/a.json', content: '{"name":"Thomas, amateur de plantes","caption":"Il arrose ses livres.","note":"Moi chez moi","cell":{"x":1,"y":0}}' },
+    ],
+  };
+  const anonyme = nommeParPseudo(invente, '');
+  assert.doesNotMatch(JSON.stringify(anonyme), /Thomas|arrose|figcaption/);
+  assert.equal(anonyme.manifest.adds, 'Anonyme');
+  assert.deepEqual(anonyme.files[2], invente.files[2]);
+  assert.deepEqual(JSON.parse(anonyme.files[3].content), { name: 'Anonyme', note: 'Moi chez moi', cell: { x: 1, y: 0 } });
+  assert.equal(nommeParPseudo(anonyme, 'Trigor').manifest.adds, 'Trigor');
+
+  let consigne;
+  await examineImage({ image: 'AAAA', intention: 'moi', cle: 'k', directives,
+    fetchImpl: async (_, { body }) => { consigne = JSON.parse(body).messages[0].content; return Response.json({ choices: [] }); } });
+  assert.doesNotMatch(consigne, /"caption"/);
 });
