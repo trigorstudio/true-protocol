@@ -1,5 +1,5 @@
 // Taille de l'image derrière la vitre, en % de la fenêtre : elle la dépasse de chaque côté sans que la photo soit rognée.
-export function plan(ratioImage, ratioFenetre, zoom = 175) {
+export function plan(ratioImage, ratioFenetre, zoom = 130) {
   const r = ratioImage / ratioFenetre;
   return r > 1 ? { iw: zoom * r, ih: zoom } : { iw: zoom, ih: zoom / r };
 }
