@@ -65,6 +65,7 @@ export function publishedFragments(files, { history = false, repo = '' } = {}) {
       name: texte(meta?.name, 80) || slug,
       author: texte(meta?.author, 80),
       caption: texte(meta?.caption, 160),
+      ...(/^[a-f0-9]{24}$/.test(meta?.resident) && { resident: meta.resident }),
       ...(Number.isSafeInteger(meta?.cell?.x) && Number.isSafeInteger(meta?.cell?.y) && { cell: { x: meta.cell.x, y: meta.cell.y } }),
       ...(typeof meta?.concept?.id === 'string' && { concept: { id: meta.concept.id, name: texte(meta.concept.name, 120) } }),
       ...(typeof meta?.anchor === 'string' && { anchor: meta.anchor.slice(0, 340) }),

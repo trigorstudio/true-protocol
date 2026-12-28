@@ -7,7 +7,9 @@ import { litRemplacement } from '../src/lineage.js';
 import { cheminAutorise, projetPour } from '../src/projects.js';
 import { chargeDirectives } from '../src/directives.js';
 import { cheminProtege, CODE_FICHIER_PROTEGE, MESSAGE_FICHIER_PROTEGE } from '../src/protection.js';
-import { ANONYME, cadreImage, contributorNickname, contributorLabel, nommeParPseudo, stampFragmentAuthor } from '../src/contributor.js';
+import { contributorId, floorToken, livesHere, ANONYME, cadreImage, contributorNickname, contributorLabel, nommeParPseudo, stampFragmentAuthor } from '../src/contributor.js';
+import { fetchPublicArchive, demoContent } from './demo-content.js';
+import { installe, porteLibre, voisinsDeLEtage } from '../public/demos/immeuble/etages.js';
 import { cleanContributionMarkup, cssViolation, SON } from '../src/sandbox.js';
 import { decodePhoto, examineImage, genereImage, MODELE_IMAGE, reencodeImage, signatureValide, signeImage } from '../src/images.js';
 import { documentFragment } from '../src/frame.js';
@@ -260,6 +262,30 @@ export default async function handler(req, res) {
 
   if (estApercu && directives.apercu === false) {
     return send(res, 422, { error: 'preview-refused', message: 'Ce projet n’accepte pas l’aperçu avant ajout.' });
+  }
+
+  // Une photo par personne et par étage : contrôlé avant la génération, puis de nouveau à la publication.
+  let resident = '';
+  if (directives.parEtage) {
+    try {
+      const { data, contributions } = demoContent(await fetchPublicArchive(projet.repo), projet.repo);
+      const appartements = installe([...(data.rooms ?? []), ...contributions.filter(c => c.image)]);
+      const { y } = porteLibre(appartements, contribution?.cell ?? demande.hostContext?.cell);
+      const id = await contributorId(cle);
+      if (!id) throw Error('identifiant OpenRouter absent');
+      resident = floorToken(projet.repo, y, id);
+      if (livesHere(voisinsDeLEtage(appartements, y), { token: resident, id })) {
+        return send(res, 422, {
+          error: 'one-per-floor', decision: 'rejected',
+          message: 'Vous habitez déjà à cet étage : une seule photo par personne et par étage. Revenez quand l’étage sera complet, le suivant s’ouvrira.',
+        });
+      }
+    } catch (error) {
+      return send(res, 503, {
+        error: 'floor-check-failed', decision: 'rejected', failClosed: true,
+        message: `Impossible de vérifier qui habite à cet étage (${error.message}). Réessayez dans un instant.`,
+      });
+    }
   }
 
   const imageDemandee = demande.image === true || demande.photo !== undefined;
@@ -593,7 +619,7 @@ export default async function handler(req, res) {
     };
     if (projet.mode === 'fragment' && directives.nomPseudo) contribution = nommeParPseudo(contribution, nickname);
     if (projet.mode === 'fragment' && !estApercu && contribution.files.some(file => /\.(?:html|css)$/.test(file.path))) {
-      contribution = stampFragmentAuthor(contribution, await contributorLabel(nickname, cle));
+      contribution = stampFragmentAuthor(contribution, await contributorLabel(nickname, cle), resident);
     }
     litRemplacement(contribution);
     const verdict = await reviewContribution(contribution, {
