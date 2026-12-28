@@ -280,8 +280,14 @@ a { color: #9ecbff; }
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
+  align-items: center;
   gap: .75rem;
   margin-top: var(--block-gap);
+}
+.project-or { color: #b7c7dc; }
+[data-theme="light"] .project-or { color: var(--light-ink); }
+@media (max-width: 600px) {
+  .project-actions { flex-direction: column; align-items: stretch; text-align: center; }
 }
 .configure-true-button {
   border: 1px solid #3c537a;
