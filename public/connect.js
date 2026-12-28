@@ -3,6 +3,7 @@
   const svgNS = 'http://www.w3.org/2000/svg';
   // Une fenêtre suit la sélection de la page jusqu'à son premier envoi, puis garde son contexte et n'est plus réutilisée.
   let fenetres = [];
+  let numero = 0;
 
   const contexteDe = widget => ({ cell: widget.getAttribute('cell'),
     concept: widget.getAttribute('concept'), anchor: widget.getAttribute('anchor') });
@@ -230,7 +231,7 @@
         if (!demo) params.set('hostOrigin', window.location.origin);
         if (camera && !demo) params.set('camera', '1');
         fenetres = fenetres.filter(({ popup }) => !popup.closed);
-        const nom = fenetres.find(({ engagee }) => !engagee)?.nom ?? `true-connect-${Date.now()}`;
+        const nom = fenetres.find(({ engagee }) => !engagee)?.nom ?? `true-connect-${Date.now()}-${++numero}`;
         const decalage = fenetres.length ? `,left=${window.screenX + 40 * fenetres.length},top=${window.screenY + 40 * fenetres.length}` : '';
         const popup = window.open(`${scriptOrigin}/connect.html?${params}`, nom, (camera ? 'width=500,height=720' : 'width=500,height=360') + decalage);
         fenetres = fenetres.filter(fenetre => fenetre.nom !== nom);
