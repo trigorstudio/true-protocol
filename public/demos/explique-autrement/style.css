@@ -11,3 +11,6 @@ h1{margin:0;font-size:clamp(32px,7vw,72px);font-weight:700;letter-spacing:-.04em
 .card.text p{margin:0;padding:20px 18px;font-size:19px;line-height:1.4;color:var(--ink);text-wrap:pretty}
 .card.text:nth-child(3n+1){background:#ffd23f}.card.text:nth-child(3n+2){background:#b8e0d2}
 .made iframe{display:block;width:100%;aspect-ratio:4/3;border:0}
+.card footer{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:0 12px 12px}.card footer small{flex:1;padding:0 4px;min-width:0}.card footer .vote{color:var(--ink)}.card footer .vote[aria-pressed=true]{color:var(--bg)}
+html:not([data-votes=open]) .card footer:not(:has(small)){display:none}
+.concept-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.vote-sort select{background:none;border-radius:99px;padding:7px 10px}

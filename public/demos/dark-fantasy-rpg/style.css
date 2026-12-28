@@ -100,3 +100,5 @@
  .demo-viewport .encounter-name h2{font-size:22px}
  .demo-viewport .tabs .tab{min-height:30px;padding:4px 10px}
 }
+
+.encounter-slot{position:relative;display:grid;min-width:0;min-height:0}.encounter-slot .vote{position:absolute;top:8px;right:8px;background:var(--panel)}.encounter-slot .vote[aria-pressed=true]{background:var(--ink)}

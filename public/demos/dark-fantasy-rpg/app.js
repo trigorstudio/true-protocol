@@ -5,13 +5,14 @@ import { drawEncounters } from './encounters.js';
 
 import { language } from '../navigation.js';
 import { translatePage, translator } from '../i18n.js';
+import { initVotes } from '../votes.js';
 import messages from './translations.js';
 const t = translator(messages);
 translatePage(t);
 const auth = new OpenRouterSession();
 const asset = path => /^assets\/[a-z0-9-]+\.(?:svg|png)$/.test(path || '') ? `./${path}` : './assets/lysandre.png';
 const image = (c, treasure = false) => `<img src="${asset(treasure ? c.treasure.sprite : c.sprite)}" alt="${esc(treasure ? c.treasure.name : c.name)}" loading="lazy">`;
-let data = { characters: [] }, choices = [], current, busy = false;
+let data = { characters: [] }, choices = [], current, busy = false, votes;
 const savedProgress = readStore('rpg.encounters.v2', {});
 const encounters = savedProgress && typeof savedProgress === 'object' && !Array.isArray(savedProgress) ? savedProgress : {};
 const savedInventory = readStore('rpg.inventory', []);
@@ -36,7 +37,7 @@ function renderInventory() {
   $('#inventory-grid').innerHTML = found.length ? found.map(c => `<article class="inventory-item">${image(c, true)}<h3>${esc(c.treasure.name)}</h3><p>${esc(c.treasure.description)}</p><span class="badge">${esc(c.name)}</span></article>`).join('') : `<p class="empty">${esc(t("Convaincs un gardien pour obtenir son trésor."))}</p>`;
 }
 function renderChoices() {
-  $('#encounter-choices').innerHTML = choices.map(c => `<button class="encounter-choice" data-character="${esc(c.id)}" aria-pressed="${c.id === current?.id}">${image(c)}<span class="choice-copy"><strong>${esc(c.name)}</strong><span class="small">${esc(c.role)}</span><q>${esc(c.greeting)}</q></span></button>`).join('');
+  $('#encounter-choices').innerHTML = choices.map(c => `<div class="encounter-slot"><button class="encounter-choice" data-character="${esc(c.id)}" aria-pressed="${c.id === current?.id}">${image(c)}<span class="choice-copy"><strong>${esc(c.name)}</strong><span class="small">${esc(c.role)}</span><q>${esc(c.greeting)}</q></span></button>${votes.button(`depart/${c.id}`)}</div>`).join('');
 }
 function story(text, player = false, event = false) {
   const p = document.createElement('p');
@@ -165,6 +166,11 @@ try {
   }
   if (data.schemaVersion !== 2 || !Array.isArray(data.characters) || !data.characters.length) throw Error();
   inventory = new Set([...inventory].filter(id => data.characters.some(c => c.treasure.id === id)));
+  votes = initVotes('dark-fantasy-rpg', { data, contributions: data.contributions }, { t, open: ({ source }, test) => {
+    if (!source.greeting) return false;
+    if (!test) encounter(source);
+    return true;
+  } });
   renderInventory(); wander(); aiStatus();
   if (callbackError) $('#game-error').textContent = callbackError;
 } catch { $('#game-error').textContent = t("Le codex est indisponible. Recharge la page."); }

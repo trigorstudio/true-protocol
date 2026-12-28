@@ -26,6 +26,7 @@ parodique ou d’arcade, sans réalisme, sang, gore ni peur, sauf interdiction e
 - **JavaScript** : oui
 - **Sons** : oui
 - **Aperçu avant ajout** : oui
+- **Votes** : oui
 - **Texte dans les images** : non
 - **Prompt par défaut** : Une petite amélioration utile au projet
 - **Permissivité** : Strict

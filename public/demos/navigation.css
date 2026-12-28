@@ -34,3 +34,25 @@
 .language-options [aria-selected="true"] { font-weight: 700; }
 .language-options [role="option"]:is(:focus, :hover) { outline: 1px solid currentColor; }
 .demo-back .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.vote { flex: none; display: inline-flex; align-items: center; gap: .35rem; min-height: 36px; padding: 0 .7rem; border: 1px solid currentColor; border-radius: 99px; background: none; color: inherit; font: 600 13px/1 system-ui, sans-serif; cursor: pointer; }
+.vote[aria-pressed="true"] { background: var(--ink, #111); border-color: var(--ink, #111); color: var(--bg, #fff); }
+.vote:hover { border-color: var(--accent, currentColor); }
+.vote:disabled { opacity: .5; cursor: wait; }
+:root:not([data-votes="open"]) :is(.vote, .vote-sort, .vote-open) { display: none !important; }
+.sr-vote { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.vote-open { margin-inline-end: auto; }
+.vote-notice { position: fixed; z-index: 20; inset: auto 1rem 1rem; width: fit-content; max-width: calc(100% - 2rem); margin: 0 auto; padding: .7rem 1rem; border-radius: 10px; background: var(--ink, #111); color: var(--bg, #fff); }
+.vote-notice[hidden] { display: none; }
+dialog.vote-ranking { width: min(520px, calc(100% - 24px)); max-width: none; padding: 0; }
+.vote-ranking header { position: sticky; top: 0; display: flex; align-items: center; gap: .6rem; padding: .9rem 1rem; background: var(--panel, var(--bg, #fff)); border-bottom: 1px solid var(--line, currentColor); }
+.vote-ranking h2 { flex: 1; margin: 0; font-size: 18px; }
+.vote-ranking form { display: block; margin: 0; }
+.vote-ranking form .button { width: 40px; min-height: 40px; padding: 0; font-size: 20px; }
+.vote-ranking ol { margin: 0; padding: .3rem 1rem 1rem; list-style: none; }
+.vote-ranking li { display: flex; align-items: center; gap: .7rem; min-height: 52px; }
+.vote-ranking li + li { border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent); }
+.vote-item { flex: 1; min-width: 0; padding: .5rem 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; }
+.vote-item strong { display: block; font-weight: 600; }
+.vote-item small { color: var(--muted, inherit); }
+button.vote-item { cursor: pointer; }
+button.vote-item:hover strong { text-decoration: underline; }

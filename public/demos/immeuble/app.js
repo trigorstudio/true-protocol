@@ -1,5 +1,6 @@
 import { $, esc, loadData } from './common.js';
 import { translatePage, translator } from '../i18n.js';
+import { initVotes } from '../votes.js';
 import messages from './translations.js';
 
 const t = translator(messages);
@@ -38,12 +39,20 @@ building.onclick = event => {
     $('true-connect').open?.({ camera: true });
     return;
   }
+  visite(room);
+};
+function visite(room) {
   const dialog = $('#flat');
   dialog.querySelector('img').src = room.image;
   dialog.querySelector('h2').textContent = t(room.name);
   dialog.querySelector('p').textContent = t(room.caption ?? '');
   dialog.querySelector('small').textContent = String(room.author ?? '').replace('contributeur-web', '');
+  dialog.querySelector('.votes').innerHTML = votes.button(room.slug ? `ajout/${room.slug}` : `depart/appart-${room.cell.x}-${room.cell.y}`);
   dialog.showModal();
-};
+}
+const votes = initVotes('immeuble', { data, contributions: contributions.filter(c => c.image) }, { t, open: ({ source }, test) => {
+  if (!test) visite(source);
+  return true;
+} });
 $('#flat').onclick = event => { if (event.target === event.currentTarget) event.currentTarget.close(); };
 $('.street').scrollTop = 1e6;

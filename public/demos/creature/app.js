@@ -1,6 +1,7 @@
 import { $, esc, loadData } from './common.js';
 import { translatePage, translator } from '../i18n.js';
 import { ajoute, borne, cadre, copie, lerp, naissance, pas, PAS, pavage, stable } from './form.js';
+import { initVotes } from '../votes.js';
 import messages from './translations.js';
 
 const t = translator(messages);
@@ -42,6 +43,13 @@ const pieces = [
   return { ...p, type: type === 'case' ? 'case' : 'maillon', entre: voisins.split(',') };
 });
 const parId = new Map(pieces.map(p => [p.id, p]));
+const votes = initVotes('creature', { data, contributions }, { t, open: ({ source: piece }, test) => {
+  if (!test) montre(parId.get(piece.id ?? piece.slug));
+  return true;
+} });
+function montre(piece) {
+  $('#label').innerHTML = `<b>${esc(piece.name)}</b> ${esc(String(piece.author ?? '').replace('contributeur-web', ''))} ${votes.button(`${piece.slug ? 'ajout' : 'depart'}/${piece.id}`)}`;
+}
 
 const corps = naissance();
 pieces.forEach((p, i) => { ajoute(corps, p); if (i < pieces.length - 1) stable(corps, 5); });
@@ -130,7 +138,7 @@ function choisit(target) {
     return;
   }
   const organ = parId.get(target.closest('[data-organ]')?.dataset.organ);
-  if (organ) $('#label').innerHTML = `<b>${esc(organ.name)}</b> ${esc(String(organ.author ?? '').replace('contributeur-web', ''))}`;
+  if (organ) montre(organ);
 }
 $('#stage').addEventListener('click', event => choisit(event.target));
 $('#stage').addEventListener('keydown', event => {

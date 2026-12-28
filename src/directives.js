@@ -123,10 +123,11 @@ const cleDirective = ligne => {
 // « Images : non | fichier, caméra, IA | réinterprétées (fichier, caméra) », « JavaScript », « Sons » et « Aperçu avant ajout » : oui | non.
 // « Texte dans les images » : non par défaut. « Prompt par défaut » : affiché dans le champ, et envoyé si le contributeur n'écrit rien.
 function parseMedias(lignes) {
-  const medias = { images: 'oui', sources: { fichier: true, camera: true, ia: true }, javascript: true, sons: true, apercu: true, texteImages: false, promptDefaut: '' };
+  const medias = { images: 'oui', sources: { fichier: true, camera: true, ia: true }, javascript: true, sons: true, apercu: true, votes: true, texteImages: false, promptDefaut: '' };
   for (const ligne of lignes) {
     const [cle, valeur] = cleDirective(ligne);
     if (cle === 'javascript') medias.javascript = parseBooleen(valeur) !== false;
+    if (cle === 'votes' || cle === 'vote') medias.votes = parseBooleen(valeur) !== false;
     if (cle === 'sons' || cle === 'son') medias.sons = parseBooleen(valeur) !== false;
     if (cle === 'apercu avant ajout' || cle === 'apercu') medias.apercu = parseBooleen(valeur) !== false;
     if (cle === 'texte dans les images') medias.texteImages = parseBooleen(valeur) === true;

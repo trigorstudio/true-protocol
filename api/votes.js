@@ -1,0 +1,175 @@
+import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
+import { demoContent, demos, fetchPublicArchive, projectRules } from './demo-content.js';
+import { echangeCode, github, json, send } from './install-true-md.js';
+import { voteItems } from '../public/demos/vote-items.js';
+import { jetonPour } from '../src/githubapp.js';
+
+// Un vote est un 👍 GitHub sur une issue ouverte par l'app TRUE pour chaque élément : aucune base de données.
+const TITRE = /^TRUE vote · ((?:depart|ajout)\/[\w,-]{1,120})$/;
+const SESSION = 'true_vote';
+const ATTENTE = 'true_vote_state';
+const HUIT_HEURES = 8 * 60 * 60;
+
+const cle = secret => createHash('sha256').update('true-votes-v1.').update(secret).digest();
+
+export function scelle(valeur, secret, duree) {
+  const iv = randomBytes(12);
+  const chiffre = createCipheriv('aes-256-gcm', cle(secret), iv);
+  const texte = Buffer.concat([chiffre.update(JSON.stringify({ valeur, exp: Date.now() + duree * 1000 })), chiffre.final()]);
+  return Buffer.concat([iv, chiffre.getAuthTag(), texte]).toString('base64url');
+}
+
+export function descelle(jeton, secret) {
+  try {
+    const brut = Buffer.from(jeton, 'base64url');
+    const dechiffre = createDecipheriv('aes-256-gcm', cle(secret), brut.subarray(0, 12), { authTagLength: 16 });
+    dechiffre.setAuthTag(brut.subarray(12, 28));
+    const { valeur, exp } = JSON.parse(Buffer.concat([dechiffre.update(brut.subarray(28)), dechiffre.final()]));
+    return exp > Date.now() ? valeur : null;
+  } catch { return null; }
+}
+
+const cookies = req => Object.fromEntries(String(req.headers?.cookie ?? '').split(/;\s*/).map(c => {
+  const i = c.indexOf('=');
+  return [c.slice(0, i), c.slice(i + 1)];
+}));
+const cookie = (nom, valeur, chemin, duree) =>
+  `${nom}=${valeur}; Path=${chemin}; Max-Age=${duree}; HttpOnly; Secure; SameSite=Lax`;
+
+async function urnes(appel, repo) {
+  const trouvees = new Map();
+  for (let page = 1; page <= 10; page++) {
+    const issues = await json(await appel(`/repos/${repo}/issues?state=all&sort=created&direction=asc&per_page=100&page=${page}`));
+    for (const issue of issues) {
+      const id = TITRE.exec(issue.title)?.[1];
+      // Seule l'app ouvre les urnes : une issue au même titre créée par un visiteur est ignorée.
+      if (id && issue.user?.type === 'Bot' && !issue.pull_request && !trouvees.has(id)) {
+        trouvees.set(id, { numero: issue.number, votes: issue.reactions?.['+1'] ?? 0 });
+      }
+    }
+    if (issues.length < 100) break;
+  }
+  return trouvees;
+}
+
+class Refus extends Error {
+  constructor(status, code) { super(code); this.status = status; this.code = code; }
+}
+
+export function createVotesHandler({ fetchImpl = fetch, env = process.env, archive = fetchPublicArchive } = {}) {
+  const lit = async (demo) => {
+    const repo = `trigorstudio/true-preview-${demo}`;
+    const contenu = await archive(repo);
+    return { repo, ouvert: projectRules(contenu)?.votes !== false,
+      ids: new Set(voteItems(demo, demoContent(contenu, repo)).map(item => item.id)) };
+  };
+  const appelApp = async (repo) => {
+    const { jeton } = await jetonPour(repo, { fetchImpl, env });
+    if (!jeton) throw new Refus(503, 'votes-unavailable');
+    return (...args) => github(fetchImpl, jeton, ...args);
+  };
+
+  async function vote({ demo, item, value, token }) {
+    const { repo, ouvert, ids } = await lit(demo);
+    if (!ouvert) throw new Refus(403, 'votes-closed');
+    if (!ids.has(item)) throw new Refus(404, 'unknown-item');
+    const app = await appelApp(repo);
+    let urne = (await urnes(app, repo)).get(item);
+    if (!urne) {
+      if (!value) return { item, value: false, votes: 0 };
+      const creation = await app(`/repos/${repo}/issues`, 'POST', {
+        title: `TRUE vote · ${item}`,
+        body: 'Votes TRUE Protocol : chaque 👍 sur ce message compte pour un vote.',
+      });
+      if ([403, 404, 410].includes(creation.status)) throw new Refus(503, 'issues-permission');
+      const { number } = await json(creation);
+      // Deux premiers votes simultanés peuvent ouvrir deux urnes : la plus ancienne compte.
+      urne = (await urnes(app, repo)).get(item) ?? { numero: number, votes: 0 };
+    }
+    const chemin = `/repos/${repo}/issues/${urne.numero}/reactions`;
+    const reaction = await github(fetchImpl, token, chemin, 'POST', { content: '+1' });
+    if (reaction.status === 401) throw new Refus(401, 'login-required');
+    if ([403, 404].includes(reaction.status)) throw new Refus(503, 'issues-permission');
+    const { id } = await json(reaction);
+    const nouveau = reaction.status === 201;
+    if (value) return { item, value, votes: urne.votes + (nouveau ? 1 : 0) };
+    const retrait = await github(fetchImpl, token, `${chemin}/${id}`, 'DELETE');
+    if (!retrait.ok) throw new Error('GitHub API error');
+    return { item, value, votes: urne.votes - (nouveau ? 0 : 1) };
+  }
+
+  const refuse = (res, erreur) => erreur instanceof Refus
+    ? send(res, erreur.status, { error: erreur.code })
+    : send(res, 502, { error: 'github-vote-failed' });
+
+  return async function handler(req, res) {
+    const url = new URL(req.url, 'https://true.local');
+    const p = url.searchParams;
+    const clientId = env.TRUE_GITHUB_APP_CLIENT_ID;
+    const secret = env.TRUE_GITHUB_APP_CLIENT_SECRET;
+    const va = (location, ...jetons) => {
+      res.setHeader('set-cookie', jetons);
+      res.writeHead(302, { location, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' });
+      return res.end();
+    };
+
+    if (req.method === 'GET' && p.has('state')) {
+      if (!clientId || !secret) return send(res, 503, { error: 'votes-unavailable' });
+      const nonce = descelle(p.get('state').replace(/^vote\./, ''), secret);
+      const attendu = descelle(cookies(req)[ATTENTE], secret);
+      if (!nonce || !attendu || nonce !== attendu.nonce) return va('/demos/', cookie(ATTENTE, '', '/', 0));
+      const { demo, item, lang } = attendu;
+      const retour = suite => `/demos/${demo}?${new URLSearchParams({ lang, ...suite })}`;
+      const fini = cookie(ATTENTE, '', '/', 0);
+      if (!p.get('code')) return va(retour({}), fini);
+      try {
+        const token = await echangeCode({ fetchImpl, clientId, secret, code: p.get('code') });
+        if (!token) return va(retour({ 'vote-error': 'login-required' }), fini);
+        const session = cookie(SESSION, scelle(token, secret, HUIT_HEURES), '/api/votes', HUIT_HEURES);
+        try {
+          await vote({ demo, item, value: true, token });
+          return va(retour({ voted: item }), fini, session);
+        } catch (erreur) {
+          return va(retour({ 'vote-error': erreur.code ?? 'github-vote-failed' }), fini, session);
+        }
+      } catch { return va(retour({ 'vote-error': 'github-vote-failed' }), fini); }
+    }
+
+    if (req.method === 'GET' && p.has('login')) {
+      const [demo, item, lang] = [p.get('login'), p.get('item'), p.get('lang')];
+      if (!demos.has(demo) || !TITRE.test(`TRUE vote · ${item}`)) return send(res, 400, { error: 'invalid-request' });
+      if (!clientId || !secret) return send(res, 503, { error: 'votes-unavailable' });
+      const nonce = randomBytes(16).toString('base64url');
+      const attente = { nonce, demo, item, lang: /^[a-z]{2}$/.test(lang) ? lang : 'fr' };
+      const depart = new URL('https://github.com/login/oauth/authorize');
+      depart.search = new URLSearchParams({ client_id: clientId, state: `vote.${scelle(nonce, secret, 600)}` });
+      return va(depart.href, cookie(ATTENTE, scelle(attente, secret, 600), '/', 600));
+    }
+
+    if (req.method === 'GET') {
+      const demo = p.get('demo');
+      if (!demos.has(demo)) return send(res, 404, { error: 'unknown-demo' });
+      try {
+        const { repo, ouvert, ids } = await lit(demo);
+        if (!ouvert) return send(res, 200, { open: false, votes: {} });
+        const compte = await urnes(await appelApp(repo), repo);
+        return send(res, 200, { open: true,
+          votes: Object.fromEntries([...compte].filter(([id]) => ids.has(id)).map(([id, urne]) => [id, urne.votes])) });
+      } catch (erreur) { return refuse(res, erreur); }
+    }
+
+    if (req.method !== 'POST') return send(res, 405, { error: 'method-not-allowed' });
+    // Un formulaire d'un autre site ne peut envoyer ni ce type de contenu ni cette origine.
+    if (!/^application\/json\b/.test(req.headers?.['content-type'] ?? '')
+      || !['same-origin', undefined].includes(req.headers?.['sec-fetch-site'])) return send(res, 403, { error: 'cross-site' });
+    let body;
+    try { body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body; } catch {}
+    const { demo, item, value } = body || {};
+    if (!demos.has(demo) || typeof item !== 'string' || typeof value !== 'boolean') return send(res, 400, { error: 'invalid-request' });
+    const token = secret && descelle(cookies(req)[SESSION], secret);
+    if (!token) return send(res, 401, { error: 'login-required' });
+    try { return send(res, 200, await vote({ demo, item, value, token })); } catch (erreur) { return refuse(res, erreur); }
+  };
+}
+
+export default createVotesHandler();

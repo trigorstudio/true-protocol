@@ -1,22 +1,27 @@
 import { $, esc, loadData } from './common.js';
+import { idCarte } from '../vote-items.js';
 import { translatePage, translator } from '../i18n.js';
+import { initVotes } from '../votes.js';
 import messages from './translations.js';
 
 const t = translator(messages);
 translatePage(t);
 const { data, contributions } = await loadData();
-const concepts = data.concepts.map(c => ({ id: c.id, name: t(c.name), cards: [...c.cards] }));
+const concepts = data.concepts.map(c => ({ id: c.id, name: t(c.name), cards: c.cards.map(card => ({ ...card, voteId: idCarte(c, card) })) }));
 for (const card of contributions) {
   if (!card.concept) continue;
   let concept = concepts.find(c => c.id === card.concept.id);
   if (!concept) concepts.push(concept = { id: card.concept.id, name: card.concept.name, cards: [] });
-  concept.cards.push(card);
+  concept.cards.push({ ...card, voteId: `ajout/${card.slug}` });
 }
 let selected = concepts[0];
+const votes = initVotes('explique-autrement', { data, contributions }, { t, ranking: false });
+votes.onSort(() => show(selected));
+$('#concept').insertAdjacentHTML('afterend', votes.sorter());
 
 function cardHtml(card) {
   const author = String(card.author ?? '').replace('contributeur-web', '');
-  const foot = author ? `<small>${esc(author)}</small>` : '';
+  const foot = `<footer>${author ? `<small>${esc(author)}</small>` : ''}${votes.button(card.voteId)}</footer>`;
   if (card.image) return `<figure class="card"><img loading="lazy" src="${esc(card.image)}" alt="${esc(t(card.caption || card.name))}"><figcaption>${esc(t(card.caption ?? ''))}</figcaption>${foot}</figure>`;
   if (card.text) return `<article class="card text"><p>${esc(t(card.text))}</p>${foot}</article>`;
   return `<article class="card made"><iframe tabindex="-1" referrerpolicy="no-referrer" title="${esc(card.name)}"></iframe>${foot}</article>`;
@@ -25,8 +30,9 @@ function cardHtml(card) {
 function show(concept) {
   selected = concept;
   $('#concept').textContent = concept.name;
-  $('#cards').innerHTML = concept.cards.map(cardHtml).join('');
-  const made = concept.cards.filter(card => !card.image && !card.text);
+  const cards = votes.sorted(concept.cards.map(card => ({ id: card.voteId, createdAt: card.createdAt, card }))).map(({ card }) => card);
+  $('#cards').innerHTML = cards.map(cardHtml).join('');
+  const made = cards.filter(card => !card.image && !card.text);
   $('#cards').querySelectorAll('iframe').forEach((frame, i) => {
     const card = made[i];
     frame.setAttribute('sandbox', card.scripts ? 'allow-scripts' : '');

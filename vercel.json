@@ -1,6 +1,7 @@
 {
   "outputDirectory": "public",
   "rewrites": [
+    { "source": "/github/callback", "has": [{ "type": "query", "key": "state", "value": "vote\\..*" }], "destination": "/api/votes" },
     { "source": "/github/callback", "destination": "/index.html" },
     { "source": "/demos", "destination": "/demos/index.html" },
     { "source": "/demos/:demo(sandbox-2d|dark-fantasy-rpg|psycho-mindmap|synth-lab|creature|immeuble|explique-autrement)", "destination": "/demos/:demo/index.html" }

@@ -1,6 +1,7 @@
 import { $, esc, loadData, readStore, store } from './common.js';
 import { renderContributions } from '../live-content.js';
 import { translatePage, translator } from '../i18n.js';
+import { initVotes } from '../votes.js';
 import messages from './translations.js';
 
 const t = translator(messages);
@@ -36,4 +37,9 @@ try {
  $('#water').onclick=()=>{if(cell(x,y)?.kind!=='flower'){$('#status').textContent=t('Promène-toi sur une fleur pour l’arroser.');$('#tile-story').textContent=t('Va sur une case avec une fleur, puis arrose-la.');return;}watered.add(`${x},${y}`);store('sandbox.watered',[...watered]);render();$('#tile-story').textContent=t('Merci ! Cette petite fleur se sent beaucoup mieux.');};
  render();
  renderContributions('sandbox-2d', contributions);
+ initVotes('sandbox-2d', { data, contributions }, { t, open: ({ source }, test) => {
+   if (!Number.isInteger(source.x)) return false;
+   if (!test) { x = source.x; y = source.y; render(); }
+   return true;
+ } });
 } catch { $('#world').innerHTML=`<p class="empty">${esc(t('Le jardin se repose. Recharge la page.'))}</p>`; }
