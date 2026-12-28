@@ -62,7 +62,6 @@
 .selection-toolbar h2{font:18px Georgia,serif;margin:0}
 #encounter-choices{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .encounter-choice{min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--ink);background:radial-gradient(ellipse at 50% 40%,#40362a,var(--panel) 80%);cursor:pointer;font:inherit;text-align:center;overflow:hidden}
-.encounter-choice:hover,.encounter-choice:focus-visible{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:-3px}
 .encounter-choice img{display:block;width:100%;min-height:0;flex:1;object-fit:contain;filter:drop-shadow(0 8px 12px #0008)}
 .choice-copy{display:flex;flex:none;flex-direction:column;gap:5px;width:100%;overflow-wrap:anywhere}
 .choice-copy strong{font:24px Georgia,serif}
@@ -184,3 +183,25 @@
  .encounter-slot:nth-child(3) .figure,.companion:nth-child(3n) .figure{animation-delay:-2.7s;animation-duration:3.8s}
 }
 @keyframes breathe{50%{transform:scale(1.006,1.016)}}
+
+/* The guests stand on the bottom edge, their name and line above their head; the hovered one is outlined, not its slot. */
+.encounter-slot{container-type:size}
+.encounter-choice{justify-content:flex-end;gap:4px;padding:0;border:0;overflow:visible}
+.encounter-choice:focus-visible{outline:none}
+.choice-copy{order:-1;flex-direction:column-reverse;gap:2px;padding:0 44px}
+.choice-copy q{align-self:center;min-height:0;padding:3px 12px;border-radius:12px;background:#120d08b8}
+.encounter-choice .figure{--ratio:1;flex:none;aspect-ratio:var(--ratio);width:min(100cqw,(100cqh - 96px)*var(--ratio));transition:filter .15s}
+.encounter-choice svg.figure{--ratio:2/3}
+.encounter-choice:is(:hover,:focus-visible) .figure{filter:brightness(1.1) drop-shadow(2px 0 var(--accent)) drop-shadow(-2px 0 var(--accent)) drop-shadow(0 -2px var(--accent)) drop-shadow(0 0 10px var(--accent))}
+.encounter-choice:is(:hover,:focus-visible) strong{color:var(--accent)}
+@media(max-height:480px){
+ .encounter-choice .figure{width:min(100cqw,(100cqh - 30px)*var(--ratio))}
+ .choice-copy q{display:none}
+}
+@media(max-width:600px) and (orientation:portrait){
+ #encounter-choices{gap:0}
+ .encounter-choice{justify-content:flex-start;align-items:flex-end;gap:10px;padding:0 8px}
+ .encounter-choice .figure{width:min(45cqw,(100cqh - 6px)*var(--ratio))}
+ .choice-copy{order:0;flex-direction:column;align-self:center;padding:0 40px 0 0}
+ .choice-copy q{align-self:flex-start;min-height:calc(2.5em + 6px);padding:3px 8px}
+}
