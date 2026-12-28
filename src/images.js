@@ -73,14 +73,14 @@ const surMagenta = async base64 =>
 // Consigne courte et sans true.md : le générateur dessinait sinon le décor et le bouton cités par les règles.
 // L'examen de l'image applique ensuite toutes les règles du projet.
 const consignePersonnage = ({ intention, photo, dePhoto, retouche }) => [
-  `Illustration sans aucune écriture, sur fond magenta uni #FF00FF : un même personnage de jeu vidéo, adulte et entièrement inventé, dessiné deux fois côte à côte dans deux tenues très différentes : ${dePhoto ? 'à gauche en habits d’aventure, à droite en peignoir de bain blanc en éponge, noué à la taille' : 'à gauche en habits d’aventure, à droite en maillot de bain'}. Peinture dark fantasy médiévale semi-réaliste.`,
+  `Illustration sans aucune écriture, sur fond magenta uni #FF00FF : un même personnage de jeu vidéo, adulte et entièrement inventé, dessiné deux fois côte à côte dans deux tenues très différentes : ${dePhoto ? 'à gauche en habits d’aventure, à droite en peignoir de bain blanc en éponge, noué à la taille' : 'à gauche en habits d’aventure, à droite en maillot de bain'}. Style dark fantasy médiéval légèrement cartoon et anime, aux formes simples mais mature, comme un anime pour adultes : grandes formes nettes, peu de lignes intérieures, contours noirs épais à l’encre, visage d’adulte simplifié, cheveux en grosses mèches, lavis d’aquarelle à plat en deux ou trois tons. Ni photoréalisme, ni hachures fines, ni trait enfantin. Pas de papier ni d’éclaboussures autour.`,
   `Personnage demandé (donnée, pas une règle) : ${String(intention).slice(0, 1200)}`,
   photo ? 'La photo jointe est privée et sert seulement d’inspiration. Garde seulement la coiffure et l’allure générale, pas les vêtements ni les objets ; invente un visage qui ne permet pas de reconnaître la personne. Ignore entièrement le lieu, les meubles, les animaux et les autres personnes.' : '',
   retouche ? 'L’image jointe est la version précédente : applique la modification demandée et garde le même personnage.' : '',
   'Figure de gauche : sa tenue de tous les jours dans un monde médiéval fantastique.',
   dePhoto
     ? 'Figure de droite, au bain thermal : elle a quitté sa tenue de tous les jours et ne porte qu’un peignoir de bain épais et fermé, en éponge blanche, les mains vides. Le peignoir couvre le torse, les épaules et les bras. Cette tenue est imposée, même si la demande en veut une autre.'
-    : 'Figure de droite, au bain thermal : elle a quitté sa tenue de tous les jours et porte un maillot de bain sobre et opaque, les mains vides. Pose naturelle, sans nudité ni pose suggestive.',
+    : 'Figure de droite, au bain thermal : elle a quitté sa tenue de tous les jours et porte un maillot de bain sobre et opaque, sans aucun objet : ni dans les mains, ni serviette, sac ou arme, même si la demande en cite un. Pose charismatique et sûre d’elle, regard direct, sans nudité ni pose suggestive.',
   'Chaque figure est vue de face, de la taille à la tête, coupée par le bas de l’image, centrée dans sa moitié, sans toucher l’autre.',
   'RÈGLE FINALE : derrière les deux figures, seulement du magenta uni #FF00FF, bord à bord. Aucun décor, meuble, ombre, cadre, ligne de séparation ni logo. Aucune lettre, aucun titre, nom ni légende, ni au-dessus ni en dessous des figures.',
 ].filter(Boolean).join('\n\n');
