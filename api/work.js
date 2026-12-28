@@ -14,7 +14,8 @@ import { installe, porteLibre, voisinsDeLEtage } from '../public/demos/immeuble/
 import { cleanContributionMarkup, cssViolation, SON } from '../src/sandbox.js';
 import { decodePhoto, examineImage, genereImage, MODELE_IMAGE, reencodeImage, signatureValide, signeImage } from '../src/images.js';
 import { documentFragment } from '../src/frame.js';
-import { genereSalle, joueSalle, sallePubliee, textesSalle } from '../src/verificateur.js';
+import { genereSalle, joueSalle, textesSalle } from '../src/verificateur.js';
+import { ouvreSalle, scelleSalle } from '../src/secret-salle.js';
 
 function readBody(req) {
   if (req.body) return Promise.resolve(typeof req.body === 'string' ? JSON.parse(req.body) : req.body);
@@ -100,6 +101,19 @@ function documentApercu(fichiers) {
   return js || image
     ? { document: documentFragment({ html: lire('.html'), css: lire('.css'), js, image: image && `data:image/webp;base64,${image}` }) }
     : {};
+}
+
+// La demande du contributeur raconte souvent la solution : elle n'est pas publiée non plus.
+function scelleContribution(contribution) {
+  return {
+    ...contribution,
+    files: contribution.files.map((file) => {
+      if (!file.path.endsWith('.json')) return file;
+      const { signature, ...reste } = file;
+      const meta = JSON.parse(file.content);
+      return { ...reste, content: `${JSON.stringify({ ...meta, note: 'Salle à énigme', salle: scelleSalle(meta.salle) }, null, 2)}\n` };
+    }),
+  };
 }
 
 // Nom de fichier lisible : minuscules, accents retirés, tirets.
@@ -434,7 +448,7 @@ export default async function handler(req, res) {
       let fragment;
       try {
         if (directives.verificateur) {
-          const actuelle = sallePubliee(fiche(fichiersPrecedents).salle);
+          const actuelle = ouvreSalle(fiche(fichiersPrecedents).salle);
           const salle = await genereSalle({ intention: demande.intention, cle, directives, actuelle, onCall: enregistreAppel('verificateur') });
           if (precedenteSure && actuelle?.decor === salle.decor) image = imagePrecedente.content;
           else {
@@ -613,7 +627,7 @@ export default async function handler(req, res) {
       throw Error('Ce projet n’accepte pas les sons.');
     }
     if (directives.verificateur) {
-      const salle = sallePubliee(fiche(contribution.files).salle);
+      const salle = ouvreSalle(fiche(contribution.files).salle);
       if (!salle || !contribution.files.some(file => file.path.endsWith('.webp'))) throw Error('Cette contribution n’est pas une salle jouable.');
       // La signature prouve que cette salle exacte a passé le vérificateur pendant l'aperçu.
       const source = contribution.files.find(file => file.path.endsWith('.json'));
@@ -700,6 +714,7 @@ export default async function handler(req, res) {
       });
     }
 
+    if (directives.verificateur) contribution = scelleContribution(contribution);
     const resultat = await ouvreEtFusionne({
       repo: projet.repo,
       contribution,

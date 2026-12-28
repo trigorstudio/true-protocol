@@ -85,6 +85,3 @@ export async function genereSalle({ intention, cle, directives, actuelle = null,
 }
 
 export const textesSalle = salle => [salle.nom, ...salle.bulles, ...salle.choix.flatMap(c => [c.texte, c.suite])];
-export function sallePubliee(valeur) {
-  try { return valideSalle(valeur); } catch { return null; }
-}

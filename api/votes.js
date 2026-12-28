@@ -4,7 +4,7 @@ import { echangeCode, github, json, send } from './install-true-md.js';
 import { voteItems } from '../public/demos/vote-items.js';
 import { ficheApp, jetonPour } from '../src/githubapp.js';
 import { inscrisScore, litScores } from '../src/scores.js';
-import { compte, melange, sallesDuDonjon } from '../public/demos/donjon/salle.js';
+import { avance, melange, nouvellePartie, repond, sallesDuDonjon } from '../public/demos/donjon/salle.js';
 
 // Un vote est un 👍 GitHub sur une issue ouverte par l'app TRUE pour chaque élément : aucune base de données.
 const TITRE = /^TRUE vote · ((?:depart|ajout)\/[\w,-]{1,120})$/;
@@ -110,17 +110,28 @@ export function createVotesHandler({ fetchImpl = fetch, env = process.env, archi
     const repo = `trigorstudio/true-preview-${DONJON}`;
     const contenu = await archive(repo);
     if (projectRules(contenu)?.votes === false) throw new Refus(403, 'votes-closed');
-    return { repo, salles: sallesDuDonjon(demoContent(contenu, repo)) };
+    return { repo, salles: sallesDuDonjon(demoContent(contenu, repo, { reponses: true })) };
   }
 
-  // Le serveur tire l'ordre, garde l'heure de départ et recompte les réponses : le navigateur n'envoie jamais un score.
-  async function termine({ partie, reponses }, secret) {
-    const depart = descelle(String(partie), secret);
-    if (depart?.type !== 'partie' || !Array.isArray(reponses)) throw new Refus(400, 'invalid-request');
-    const { salles } = await donjon();
-    const score = compte(depart.ordre, reponses, new Map(salles.map(s => [s.id, s.bonne])));
-    const temps = Math.max(0, Date.now() - depart.debut);
-    return { score, temps, resultat: scelle({ type: 'resultat', score, temps }, secret, HUIT_HEURES) };
+  // Le serveur tire l'ordre, garde l'heure de départ et juge chaque choix : le navigateur n'envoie jamais un score.
+  const ticket = (partie, secret) => scelle({ type: 'partie', ...partie }, secret, HUIT_HEURES);
+  async function choisit({ partie: jeton, choix }, secret) {
+    const partie = descelle(String(jeton), secret);
+    if (partie?.type !== 'partie') throw new Refus(400, 'invalid-request');
+    const salle = (await donjon()).salles.find(s => s.id === partie.ordre[partie.i]);
+    if (!salle) throw new Refus(404, 'unknown-item');
+    if (!Number.isInteger(choix) || !salle.choix[choix]) throw new Refus(400, 'invalid-request');
+    const juste = choix === salle.bonne;
+    const jugee = repond(partie, juste);
+    const suite = juste ? avance(jugee) : jugee;
+    const fini = suite.phase !== 'enigme';
+    const temps = Math.max(0, Date.now() - partie.debut);
+    return {
+      juste, suite: salle.choix[choix].suite, franchies: suite.franchies,
+      ...(!fini && { partie: ticket(suite, secret) }),
+      ...(fini && { temps }),
+      ...(fini && suite.franchies > 0 && { resultat: scelle({ type: 'resultat', score: suite.franchies, temps }, secret, HUIT_HEURES) }),
+    };
   }
 
   async function inscrit(resultat, secret, token) {
@@ -187,7 +198,7 @@ export function createVotesHandler({ fetchImpl = fetch, env = process.env, archi
       try {
         if (!secret) throw new Refus(503, 'votes-unavailable');
         const ordre = melange((await donjon()).salles.map(s => s.id));
-        return send(res, 200, { ordre, partie: scelle({ type: 'partie', ordre, debut: Date.now() }, secret, HUIT_HEURES) });
+        return send(res, 200, { ordre, partie: ticket({ ...nouvellePartie(ordre), debut: Date.now() }, secret) });
       } catch (erreur) { return refuse(res, erreur); }
     }
     if (req.method === 'GET' && p.has('scores')) {
@@ -218,7 +229,7 @@ export function createVotesHandler({ fetchImpl = fetch, env = process.env, archi
     const { demo, item, value } = body || {};
     if (demo === DONJON && secret && (body.partie || body.resultat)) {
       try {
-        return send(res, 200, body.partie ? await termine(body, secret) : await inscrit(body.resultat, secret, descelle(cookies(req)[SESSION], secret)));
+        return send(res, 200, body.partie ? await choisit(body, secret) : await inscrit(body.resultat, secret, descelle(cookies(req)[SESSION], secret)));
       } catch (erreur) { return refuse(res, erreur); }
     }
     if (!demos.has(demo) || typeof item !== 'string' || typeof value !== 'boolean') return send(res, 400, { error: 'invalid-request' });

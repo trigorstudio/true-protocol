@@ -56,14 +56,29 @@ function accueil() {
   if (scores) tableau();
 }
 
+const jouable = salle => Number.isInteger(salle.bonne);
 async function entre(bouton) {
   if (bouton) bouton.disabled = true;
   let tirage;
-  try { tirage = await api('?partie=donjon'); } catch { /* sans serveur, on joue quand même, hors classement */ }
-  const ordre = tirage?.ordre.filter(id => salles.has(id)) ?? melange([...salles.keys()]);
-  // Une salle ajoutée ou retirée pendant le chargement décalerait les réponses du ticket.
-  partie = { ...nouvellePartie(ordre), ticket: tirage?.ordre.length === ordre.length ? tirage.partie : null };
+  try { tirage = await api('?partie=donjon'); } catch { /* hors ligne : seules les salles en clair se jouent, hors classement */ }
+  if (tirage?.ordre.every(id => salles.has(id))) partie = { ...nouvellePartie(tirage.ordre), ticket: tirage.partie };
+  else {
+    const ordre = melange([...salles.values()].filter(jouable).map(s => s.id));
+    if (!ordre.length) {
+      if (bouton) bouton.disabled = false;
+      return signale(t('Le donjon ne répond pas. Réessaie.'));
+    }
+    partie = nouvellePartie(ordre);
+  }
   joue();
+}
+function signale(texte) {
+  let message = $('.erreur');
+  if (!message) ecran.querySelector('.actions, .choix').insertAdjacentElement('afterend', message = Object.assign(document.createElement('p'), { className: 'erreur' }));
+  message.setAttribute('role', 'status');
+  message.textContent = texte;
+  message.hidden = false;
+  ecran.scrollTop = ecran.scrollHeight;
 }
 
 function pose(texte, genre = '') {
@@ -102,12 +117,25 @@ async function joue() {
 
 async function choisis(bouton) {
   const salle = salles.get(partie.ordre[partie.i]), choix = Number(bouton.dataset.choix);
+  const boutons = $('.choix').querySelectorAll('button');
+  boutons.forEach(b => { b.disabled = true; });
+  let juste = choix === salle.bonne, suite = salle.choix[choix].suite;
+  if (partie.ticket) {
+    try {
+      const reponse = await api('', { partie: partie.ticket, choix });
+      ({ juste, suite } = reponse);
+      partie = { ...partie, ticket: reponse.partie ?? partie.ticket, temps: reponse.temps, resultat: reponse.resultat };
+    } catch {
+      boutons.forEach(b => { b.disabled = false; });
+      return signale(t('Le donjon ne répond pas. Réessaie.'));
+    }
+  }
+  $('.erreur')?.remove();
   $('.choix').remove();
   $('.bulles').insertAdjacentHTML('beforeend', `<p class="bulle joueur">${esc(t(salle.choix[choix].texte))}</p>`);
-  partie = repond(partie, choix, choix === salle.bonne);
+  partie = { ...repond(partie, juste), suite };
   garde();
-  const fini = partie.phase === 'mort' ? termine() : null;
-  await pose(t(salle.choix[choix].suite), partie.phase);
+  await pose(t(suite), partie.phase);
   if (apercu) {
     ecran.insertAdjacentHTML('beforeend', `<div class="actions"><button type="button" class="button primary" data-action="rejoue">${esc(t('Rejouer cette salle'))}</button></div>`);
     ecran.scrollTop = ecran.scrollHeight;
@@ -116,7 +144,6 @@ async function choisis(bouton) {
   if (partie.phase === 'gagnee') return victoire();
   ecran.insertAdjacentHTML('beforeend', `<div class="actions"><button type="button" class="button primary" data-action="fin">${esc(t('Tu es mort'))} →</button></div>`);
   ecran.scrollTop = ecran.scrollHeight;
-  await fini;
 }
 
 function victoire() {
@@ -126,18 +153,7 @@ function victoire() {
   $('[data-action=avance]').focus({ preventScroll: true });
 }
 
-async function termine() {
-  if (!partie.ticket || partie.resultat || !partie.franchies) return;
-  const { ticket, reponses } = partie;
-  try {
-    const { score, temps, resultat } = await api('', { partie: ticket, reponses });
-    Object.assign(partie, { franchies: score, temps, resultat });
-    garde();
-  } catch { /* l'écran de fin propose de rejouer, sans inscription */ }
-}
-
-async function fin() {
-  await termine();
+function fin() {
   garde();
   const gagne = partie.phase === 'sortie';
   decor.src = ENTREE;
@@ -167,9 +183,7 @@ async function inscrit() {
       return;
     }
     if (bouton) bouton.disabled = false;
-    const message = $('.erreur');
-    message.textContent = t('Le score n’a pas pu être inscrit. Réessaie.');
-    message.hidden = false;
+    signale(t('Le score n’a pas pu être inscrit. Réessaie.'));
   }
 }
 
@@ -204,11 +218,11 @@ if (nouvelle?.salle) {
       decor.src = salle.image || ENTREE;
       ecran.className = 'ecran salle';
       ecran.innerHTML = `<header class="salle-nom"><h2>${esc(t(salle.nom))}</h2></header><div class="bulles"></div>`;
-      ecrit($('.bulles').appendChild(Object.assign(document.createElement('p'), { className: 'bulle gagnee' })), t(salle.choix[salle.bonne].suite));
+      ecrit($('.bulles').appendChild(Object.assign(document.createElement('p'), { className: 'bulle gagnee' })), t(partie.suite));
       frappe.finish();
       victoire();
     } else if (['mort', 'sortie'].includes(partie.phase)) {
-      await fin();
+      fin();
       await charge;
       if (retour.get('score') === 'connecte' && partie.resultat && !partie.inscrit) await inscrit();
     }
