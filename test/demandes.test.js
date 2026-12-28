@@ -163,3 +163,9 @@ test('le code, les liens et les caractères cachés sont refusés ou retirés av
 test('la ponctuation courante reste lisible dans le ticket', () => {
   assert.match(corpsDemande({ ...demande, textes: { ...textes, fr: 'Agrandis (un peu) la grille ! #1 GH-12' } }), /^> Agrandis &#40;un peu&#41; la grille &#33; #\u200b1 GH-\u200b12\n/);
 });
+
+test('l’exemple de suggestion est propre à chaque projet et facultatif', () => {
+  assert.equal(parseDirectives(exemple).exempleSuggestion, '');
+  const lu = parseDirectives(exemple.replace('- **Votes**', '- **Exemple de suggestion** : « offrir un verre »\n- **Votes**'));
+  assert.equal(lu.exempleSuggestion, 'offrir un verre');
+});

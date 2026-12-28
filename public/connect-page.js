@@ -759,6 +759,7 @@
       const d = await r.json().catch(() => null);
       titreProjet = d?.titre || '';
       if (d?.images) appliqueFormats(d);
+      demandes?.exemple(d?.langueCreateur === langueConseils ? d.exempleSuggestion : '');
       if (d && (d.directivePrincipale || Number.isInteger(d.pegi))) afficheDirectives(d);
     } catch (error) { /* silencieux : le serveur vérifiera true.md à l'envoi */ }
   }
