@@ -4,6 +4,7 @@ import { apercu, loadDemoContent } from '../live-content.js';
 import { language } from '../navigation.js';
 import { initVotes } from '../votes.js';
 import { avance, melange, nouvellePartie, repond, sallesDuDonjon } from './salle.js';
+import { initSon } from './son.js';
 import messages from './translations.js';
 
 const $ = s => document.querySelector(s);
@@ -15,9 +16,12 @@ const retour = new URL(location.href).searchParams;
 const contenu = await loadDemoContent('donjon');
 const salles = new Map(sallesDuDonjon(contenu).map(s => [s.id, s]));
 const votes = initVotes('donjon', contenu, { t: traduit });
-const ecran = $('#ecran'), decor = $('#decor');
+const ecran = $('#ecran');
+let decor = $('#decor');
 const ENTREE = './assets/entree.webp';
 const GARDE = 'donjon.partie';
+const son = initSon({ actif: !apercu });
+let descente = false;
 let retourConnexion = retour.has('score');
 let partie = null, scores = null, moi = '', frappe = null;
 
@@ -81,6 +85,46 @@ function signale(texte) {
   ecran.scrollTop = ecran.scrollHeight;
 }
 
+const charge = async (source) => {
+  const image = Object.assign(new Image(), { src: source, alt: '' });
+  await Promise.race([image.decode(), new Promise(resolve => { setTimeout(resolve, 2500); })]).catch(() => {});
+  return image;
+};
+// La salle quittée monte, une dalle passe, et la suivante arrive d'en bas.
+async function descend(source, affiche) {
+  descente = true;
+  const image = await charge(source);
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) {
+    decor.src = source;
+    affiche();
+    son.joue('pierre');
+  } else {
+    const cadre = ecran.getBoundingClientRect(), defile = ecran.scrollTop;
+    const ancien = decor, texte = ecran.cloneNode(true), dalle = document.createElement('div');
+    for (const quitte of [ancien, texte]) quitte.removeAttribute('id');
+    image.id = 'decor';
+    ancien.className = 'etage';
+    texte.inert = true;
+    texte.setAttribute('aria-hidden', 'true');
+    Object.assign(texte.style, { position: 'fixed', left: `${cadre.left}px`, top: `${cadre.top}px`, width: `${cadre.width}px`, height: `${cadre.height}px`, margin: 0 });
+    dalle.className = 'dalle';
+    ancien.after(dalle, image);
+    decor = image;
+    document.body.append(texte);
+    texte.scrollTop = defile;
+    affiche();
+    const options = { duration: 1200, easing: 'cubic-bezier(.6,.05,.3,1)', fill: 'both' };
+    const monte = [{ transform: 'none' }, { transform: 'translateY(-108vh)' }];
+    const arrive = [{ transform: 'translateY(108vh)' }, { transform: 'none' }];
+    son.joue('pierre');
+    const animations = [ancien.animate(monte, options), dalle.animate(monte, options), texte.animate(monte, options), decor.animate(arrive, options), ecran.animate(arrive, options)];
+    await Promise.all(animations.map(a => a.finished));
+    animations.forEach(a => a.cancel());
+    [ancien, dalle, texte].forEach(e => e.remove());
+  }
+  descente = false;
+}
+
 function pose(texte, genre = '') {
   const bulle = document.createElement('p');
   bulle.className = `bulle ${genre}`;
@@ -95,10 +139,13 @@ function ecrit(bulle, texte) {
 async function joue() {
   garde();
   const salle = salles.get(partie.ordre[partie.i]);
-  decor.src = salle.image || ENTREE;
-  ecran.className = 'ecran salle';
-  ecran.innerHTML = `<header class="salle-nom"><h2>${esc(t(salle.nom))}</h2><span>${apercu ? '' : esc(t('Salle {0} sur {1}', partie.i + 1, partie.ordre.length))}</span></header>
-    <div class="bulles" aria-live="polite"></div><button type="button" class="button suite" data-action="suite">${esc(t('Suite'))}</button>`;
+  await descend(salle.image || ENTREE, () => {
+    ecran.className = 'ecran salle';
+    ecran.innerHTML = `<header class="salle-nom"><h2>${esc(t(salle.nom))}</h2><span>${apercu ? '' : esc(t('Salle {0} sur {1}', partie.i + 1, partie.ordre.length))}</span></header>
+      <div class="bulles" aria-live="polite"></div><button type="button" class="button suite" data-action="suite">${esc(t('Suite'))}</button>`;
+  });
+  const prochaine = salles.get(partie.ordre[partie.i + 1]);
+  if (prochaine?.image) new Image().src = prochaine.image;
   const suite = $('.suite');
   suite.focus({ preventScroll: true });
   for (const [i, bulle] of salle.bulles.entries()) {
@@ -119,6 +166,7 @@ async function choisis(bouton) {
   const salle = salles.get(partie.ordre[partie.i]), choix = Number(bouton.dataset.choix);
   const boutons = $('.choix').querySelectorAll('button');
   boutons.forEach(b => { b.disabled = true; });
+  son.joue('choix');
   let juste = choix === salle.bonne, suite = salle.choix[choix].suite;
   if (partie.ticket) {
     try {
@@ -135,6 +183,7 @@ async function choisis(bouton) {
   $('.bulles').insertAdjacentHTML('beforeend', `<p class="bulle joueur">${esc(t(salle.choix[choix].texte))}</p>`);
   partie = { ...repond(partie, juste), suite };
   garde();
+  setTimeout(() => son.joue(juste ? 'victoire' : 'mort'), 250);
   await pose(t(suite), partie.phase);
   if (apercu) {
     ecran.insertAdjacentHTML('beforeend', `<div class="actions"><button type="button" class="button primary" data-action="rejoue">${esc(t('Rejouer cette salle'))}</button></div>`);
@@ -194,12 +243,27 @@ const actions = {
   rejoue: () => { partie = nouvellePartie(partie.ordre); joue(); },
 };
 ecran.onclick = event => {
+  if (descente) return;
+  son.demarre();
   const action = event.target.closest('[data-action]');
   if (action) return actions[action.dataset.action](action);
   const choix = event.target.closest('[data-choix]');
   if (choix) return choisis(choix);
   if (event.target.closest('.bulles')) frappe?.finish();
 };
+
+const boutonSon = document.createElement('button');
+function montreSon() {
+  const nom = t(son.actif ? 'Couper le son' : 'Activer le son');
+  boutonSon.title = nom;
+  boutonSon.setAttribute('aria-label', nom);
+  boutonSon.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="${son.actif ? 'M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12' : 'm16 9 6 6m0-6-6 6'}"/></svg>`;
+}
+boutonSon.type = 'button';
+boutonSon.className = 'button son';
+boutonSon.onclick = () => { son.bascule(); montreSon(); };
+montreSon();
+$('#language-picker').before(boutonSon);
 
 const nouvelle = apercu && contenu.contributions.at(-1);
 if (nouvelle?.salle) {
@@ -210,7 +274,7 @@ if (nouvelle?.salle) {
   const ancienne = reprend();
   const revient = ['voted', 'vote-error', 'score'].some(cle => retour.has(cle));
   accueil();
-  const charge = chargeScores();
+  const classement = chargeScores();
   if (revient && ancienne?.ordre?.every(id => salles.has(id))) {
     partie = ancienne;
     if (partie.phase === 'gagnee') {
@@ -223,7 +287,7 @@ if (nouvelle?.salle) {
       victoire();
     } else if (['mort', 'sortie'].includes(partie.phase)) {
       fin();
-      await charge;
+      await classement;
       if (retour.get('score') === 'connecte' && partie.resultat && !partie.inscrit) await inscrit();
     }
     const url = new URL(location.href);

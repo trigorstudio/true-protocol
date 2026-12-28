@@ -11,6 +11,8 @@ export default [
   ["{0} salle franchie", "{0} room cleared", "{0} sala superada", "{0} Raum geschafft", "{0} sala superada", "{0}部屋クリア"],
   ["{0} salles franchies", "{0} rooms cleared", "{0} salas superadas", "{0} Räume geschafft", "{0} salas superadas", "{0}部屋クリア"],
   ["Salle {0} sur {1}", "Room {0} of {1}", "Sala {0} de {1}", "Raum {0} von {1}", "Sala {0} de {1}", "部屋 {0} / {1}"],
+  ["Couper le son", "Mute sound", "Silenciar", "Ton ausschalten", "Desativar som", "音を消す"],
+  ["Activer le son", "Turn sound on", "Activar sonido", "Ton einschalten", "Ativar som", "音を出す"],
   ["Suite", "Next", "Seguir", "Weiter", "Continuar", "次へ"],
   ["Que fais-tu ?", "What do you do?", "¿Qué haces?", "Was tust du?", "O que você faz?", "どうする？"],
   ["Rejouer cette salle", "Play this room again", "Volver a jugar esta sala", "Raum noch einmal spielen", "Jogar esta sala de novo", "この部屋をもう一度"],

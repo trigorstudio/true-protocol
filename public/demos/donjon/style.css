@@ -10,9 +10,12 @@ h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:600;line-height:1.
 .button:hover{border-color:var(--accent)}
 .button.primary{background:var(--accent);border-color:var(--accent);color:#221503;font-weight:700}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#decor{position:fixed;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+#decor,.etage{position:fixed;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;object-position:center 30%}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#0d0a1099,#0d0a1000 22%,#0d0a1066 50%,#0d0a10f2)}
+.dalle{position:fixed;inset:100vh 0 auto;z-index:-1;height:8vh;background:linear-gradient(#0009,#0000 30% 70%,#000c),repeating-linear-gradient(90deg,#0000 0 11vw,#0008 11vw 11.3vw),#3b3430}
 .demo-back{width:100%}
+.son{display:inline-flex;align-items:center;justify-content:center}
+@media(max-width:480px){#language-value{display:none}}
 .demo-viewport .project-body{display:flex;flex-direction:column;gap:10px}
 .ecran{flex:1;min-height:0;width:min(720px,100%);margin:0 auto;display:flex;flex-direction:column;gap:14px;overflow-y:auto;overscroll-behavior:contain;padding:6px;scrollbar-width:none}
 .ecran>:first-child{margin-top:auto}
