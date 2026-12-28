@@ -677,9 +677,9 @@ test('une fenêtre qui a lancé un envoi garde sa case, le clic suivant en ouvre
     addEventListener() {},
   });
   const ouvertes = new Map();
-  let widgetClass, receive, reloads = 0;
+  let widgetClass, receive;
   const window = {
-    location: { origin: 'https://host.example', reload: () => { reloads += 1; } }, screenX: 0, screenY: 0,
+    location: { origin: 'https://host.example', reload: () => assert.fail('pas de rechargement automatique') }, screenX: 0, screenY: 0,
     open(url, nom) {
       if (!ouvertes.has(nom)) ouvertes.set(nom, { cases: [], postMessage(data) { this.cases.push(data.cell); } });
       return ouvertes.get(nom);
@@ -715,10 +715,77 @@ test('une fenêtre qui a lancé un envoi garde sa case, le clic suivant en ouvre
   recoit(deuxieme, 'true:host-ready');
   assert.deepEqual(premiere.cases, ['1,1']);
   assert.deepEqual(deuxieme.cases, ['2,2']);
-  recoit({ opener: {} }, 'true:merged');
+});
+
+test('les nouveautés s’annoncent sans recharger la page, se réduisent en pastille et ne sont pas comptées deux fois', async () => {
+  const make = (tag = '') => ({
+    tag, attrs: {}, children: [], hidden: false,
+    append(...nodes) { this.children.push(...nodes); },
+    before(node) { this.rangee = node; },
+    replaceChildren(...nodes) { this.children = nodes; },
+    getAttribute(name) { return this.attrs[name] ?? null; },
+    hasAttribute(name) { return Object.hasOwn(this.attrs, name); },
+    setAttribute(name, value) { this.attrs[name] = value; },
+    addEventListener(name, fn) { this[name] = fn; },
+    focus() {},
+  });
+  let widgetClass, receive, widget, visible, reloads = 0;
+  let slugs = ['b', 'a'], next = null;
+  const body = make();
+  const window = {
+    location: { origin: 'https://host.example', reload: () => { reloads += 1; } },
+    addEventListener: (_, listener) => { receive = listener; },
+  };
+  runInNewContext(connectEmbed, {
+    document: {
+      currentScript: { src: 'https://true.example/connect.js' }, head: make(), body, getElementById: () => null,
+      createElement: make, createElementNS: (_, tag) => make(tag), querySelectorAll: () => [widget],
+      addEventListener: (_, fn) => { visible = fn; },
+    },
+    window, HTMLElement: class { constructor() { Object.assign(this, make()); } },
+    customElements: { get: () => null, define: (_, klass) => { widgetClass = klass; } },
+    URL, URLSearchParams, AbortController, setTimeout, clearTimeout,
+    fetch: async () => Response.json({ items: slugs.map(slug => ({ slug, name: slug, author: 'x' })), next }),
+  });
+  widget = new widgetClass();
+  widget.setAttribute('render', 'host');
+  widget.setAttribute('repo', 'owner/repo');
+  widget.connectedCallback();
+  const attend = () => new Promise(setImmediate);
+  await attend();
+  assert.equal(body.children.length, 0, 'rien à annoncer au chargement');
+  const publie = async (source, numero) => {
+    receive({ origin: 'https://true.example', source, data: { type: 'true:merged', numero } });
+    await attend();
+  };
+  await publie({ opener: {} }, 1);
+  assert.equal(body.children.length, 0, 'une fenêtre étrangère est ignorée');
+  slugs = ['c', 'b', 'a'];
+  await publie({ opener: window }, 1);
+  const [annonce] = body.children;
+  const [, texte, recharger, reduire] = annonce.children;
+  assert.equal(texte.textContent, '1 nouveauté en attente');
   assert.equal(reloads, 0);
-  recoit({ opener: window }, 'true:merged');
-  assert.equal(reloads, 1, 'une fenêtre ouverte avant un rechargement actualise encore la page');
+  slugs = ['d', 'c', 'b', 'a'];
+  visible();
+  await attend();
+  assert.equal(texte.textContent, '2 nouveautés en attente', 'les ajouts des autres comptent aussi');
+  reduire.click();
+  const pastille = widget.button.rangee.children[1];
+  assert.equal(annonce.hidden, true);
+  assert.equal(pastille.hidden, false);
+  assert.equal(pastille.textContent, '2');
+  slugs = Array.from({ length: 10 }, (_, i) => `n${i}`);
+  next = 'n9';
+  visible();
+  await attend();
+  assert.equal(pastille.textContent, '10+');
+  assert.equal(annonce.hidden, true, 'l’annonce réduite le reste');
+  pastille.click();
+  assert.equal(annonce.hidden, false);
+  assert.equal(pastille.hidden, true);
+  recharger.click();
+  assert.equal(reloads, 1);
 });
 
 test('la fenêtre reste concise et sans doublon', () => {
