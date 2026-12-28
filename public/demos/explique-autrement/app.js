@@ -79,4 +79,9 @@ $('#card-language').onchange = event => {
 };
 $('#add-concept').onclick = () => { const champ = $('#concepts input'); champ.scrollIntoView({ inline: 'nearest', block: 'nearest' }); champ.focus(); };
 $('#add-explanation').onclick = () => $('true-connect').open?.();
-if (apercu) { document.documentElement.classList.add('apercu'); const nouvelle = contributions.at(-1); show(concepts.find(c => c.id === nouvelle?.concept?.id) ?? selected); $('#cards').replaceChildren($('#cards').lastElementChild); }
+if (apercu) {
+  document.documentElement.classList.add('apercu');
+  const nouvelle = contributions.at(-1);
+  const concept = concepts.find(c => c.id === nouvelle?.concept?.id);
+  if (concept) show(Object.assign(concept, { cards: concept.cards.filter(card => card.slug === nouvelle.slug) }));
+}
