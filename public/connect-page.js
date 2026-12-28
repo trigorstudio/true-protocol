@@ -1148,7 +1148,7 @@
       const suite = result.fusionnee ? 'fusionnée' : 'en attente de relecture';
       setStatus(`Verdict ${result.decision} (voie ${result.lane}) — pull request #${result.pullRequest.numero} ${suite}. `
         + (result.fusionnee
-          ? 'La page s’est mise à jour, fermeture de la fenêtre…'
+          ? 'Fermeture de la fenêtre…'
           : result.pullRequest.url),
       response.ok ? 'ok' : 'error');
       if (result.fusionnee) {

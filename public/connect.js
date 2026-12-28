@@ -12,6 +12,89 @@
     if (!popup.closed) popup.postMessage({ type: 'true:host-cell', ...contexte }, scriptOrigin);
   }
 
+  const hotes = new Set();
+  let annonce;
+  let annonceReduite = false;
+
+  function textesAnnonce(langue) {
+    const textes = {
+      en: ['1 update waiting', '{n} updates waiting', 'Reload', 'Minimize'],
+      es: ['1 novedad pendiente', '{n} novedades pendientes', 'Recargar', 'Minimizar'],
+      de: ['1 Neuigkeit verfügbar', '{n} Neuigkeiten verfügbar', 'Neu laden', 'Minimieren'],
+      pt: ['1 novidade pendente', '{n} novidades pendentes', 'Recarregar', 'Minimizar'],
+      ja: ['新着が1件あります', '新着が{n}件あります', '再読み込み', '最小化'],
+    };
+    return Object.hasOwn(textes, langue) ? textes[langue]
+      : ['1 nouveauté en attente', '{n} nouveautés en attente', 'Recharger', 'Réduire'];
+  }
+
+  function creeAnnonce() {
+    const element = document.createElement('div');
+    element.className = 'true-connect-news';
+    const texte = document.createElement('span');
+    texte.setAttribute('role', 'status');
+    const recharger = document.createElement('button');
+    recharger.type = 'button';
+    recharger.className = 'true-connect-news-reload';
+    recharger.addEventListener('click', () => window.location.reload());
+    const reduire = document.createElement('button');
+    reduire.type = 'button';
+    reduire.addEventListener('click', () => {
+      annonceReduite = true;
+      afficheNouveautes();
+      [...hotes].find(widget => widget.pastille && !widget.pastille.hidden)?.pastille.focus();
+    });
+    element.append(createLogo(), texte, recharger, reduire);
+    document.body.append(element);
+    return { element, texte, recharger, reduire };
+  }
+
+  function creePastille(widget) {
+    const pastille = document.createElement('button');
+    pastille.type = 'button';
+    pastille.className = 'true-connect-news-count';
+    pastille.addEventListener('click', () => {
+      annonceReduite = false;
+      afficheNouveautes();
+      annonce.recharger.focus();
+    });
+    const rangee = document.createElement('div');
+    rangee.className = 'true-connect-row';
+    widget.button.before(rangee);
+    rangee.append(widget.button, pastille);
+    return pastille;
+  }
+
+  function afficheNouveautes() {
+    let total = 0;
+    let suite = '';
+    let langue = '';
+    for (const widget of hotes) {
+      const nombre = widget.nombreNouveautes();
+      if (nombre) {
+        widget.pastille ??= creePastille(widget);
+        const plus = widget.ajoutsSuite ? '+' : '';
+        const [un, plusieurs] = textesAnnonce(widget.langue());
+        widget.pastille.textContent = `${nombre}${plus}`;
+        const titre = nombre === 1 ? un : plusieurs.replace('{n}', `${nombre}${plus}`);
+        widget.pastille.setAttribute('aria-label', titre);
+        widget.pastille.title = titre;
+        total += nombre;
+        suite ||= plus;
+        langue ||= widget.langue();
+      }
+      if (widget.pastille) widget.pastille.hidden = !nombre || !annonceReduite;
+    }
+    if (total) {
+      annonce ??= creeAnnonce();
+      const [un, plusieurs, recharger, reduire] = textesAnnonce(langue);
+      annonce.texte.textContent = total === 1 ? un : plusieurs.replace('{n}', `${total}${suite}`);
+      annonce.recharger.textContent = recharger;
+      annonce.reduire.textContent = reduire;
+    }
+    if (annonce) annonce.element.hidden = !total || annonceReduite;
+  }
+
   function createLogo() {
     const logo = document.createElementNS(svgNS, 'svg');
     logo.setAttribute('class', 'true-connect-logo');
@@ -35,6 +118,12 @@
       .true-connect-button{display:inline-flex;align-items:center;gap:.5rem;border:1px solid #69f0c8;background:linear-gradient(135deg,#11271f,#173f34);color:#effff9;border-radius:12px;padding:.85rem 1.05rem;font-weight:750;font-size:1rem;cursor:pointer;box-shadow:0 0 0 1px rgba(121,255,225,.12),0 12px 30px rgba(0,0,0,.25)}
       .true-connect-button:hover{filter:brightness(1.12)}
       .true-connect-logo{flex:none}
+      .true-connect-news{position:fixed;z-index:2147483000;top:12px;left:50%;transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:calc(100vw - 24px);display:flex;align-items:center;gap:.6rem;padding:.55rem .65rem .55rem .85rem;border:1px solid #69f0c8;border-radius:14px;background:#11271f;color:#effff9;font:650 .9rem/1.3 Inter,system-ui,sans-serif;box-shadow:0 12px 34px rgba(0,0,0,.4)}
+      .true-connect-news button{flex:none;font:inherit;color:inherit;background:transparent;border:1px solid rgba(121,255,225,.45);border-radius:9px;padding:.4rem .65rem;cursor:pointer}
+      .true-connect-news .true-connect-news-reload{background:#79ffe1;border-color:#79ffe1;color:#0c2019}
+      .true-connect-row{display:inline-flex;align-items:center;gap:8px;max-width:100%}
+      .true-connect-news-count{flex:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:36px;height:36px;padding:0 6px;border:1px solid #79ffe1;border-radius:18px;background:#79ffe1;color:#0c2019;font:750 .9rem/1 Inter,system-ui,sans-serif;cursor:pointer}
+      .true-connect-news[hidden],.true-connect-news-count[hidden]{display:none}
       .true-connect-history{margin-top:.55rem;max-width:24rem;font-size:.85rem;line-height:1.35;overflow-wrap:anywhere}
       .true-connect-history h3{margin:0;font:inherit;font-weight:700}
       .true-connect-history-list{max-height:10rem;overflow:auto;list-style:none;margin:.35rem 0;padding:0}
@@ -68,6 +157,27 @@
       return this.getAttribute('label') || 'Contribuer avec TRUE Protocol';
     }
 
+    langue() {
+      return (this.lang || document.documentElement?.lang || '').split('-')[0];
+    }
+
+    // L'historique peut contenir les contributions publiées depuis cette page : on ne les compte pas deux fois.
+    nombreNouveautes() {
+      if (this.getAttribute('render') !== 'host') return 0;
+      return Math.max(this.publiees?.size ?? 0, this.ajouts ?? 0);
+    }
+
+    compteAjouts(items, suite) {
+      if (!this.connues) {
+        this.connues = new Set(items.map(item => item.slug));
+        return;
+      }
+      const premiereConnue = items.findIndex(item => this.connues.has(item.slug));
+      this.ajouts = premiereConnue < 0 ? items.length : premiereConnue;
+      this.ajoutsSuite = premiereConnue < 0 && suite;
+      afficheNouveautes();
+    }
+
     refreshWhenVisible = () => {
       if (!document.hidden) {
         this.refreshScene();
@@ -83,7 +193,7 @@
         pt: ['Contribuições recentes', 'Carregar mais', 'Colaborador anónimo'],
         ja: ['最近の投稿', 'もっと読み込む', '匿名の投稿者'],
       };
-      const language = (this.lang || document.documentElement?.lang || '').split('-')[0];
+      const language = this.langue();
       return Object.hasOwn(labels, language) ? labels[language] : ['Dernières contributions', 'Charger plus', 'Contributeur anonyme'];
     }
 
@@ -93,6 +203,10 @@
         this.history.hidden = true;
         this.historyItems = [];
         this.historyCursor = null;
+        this.connues = this.publiees = undefined;
+        this.ajouts = 0;
+        this.ajoutsSuite = false;
+        afficheNouveautes();
       }
       const project = this.getAttribute('project') || this.getAttribute('repo');
       if (!project || this.hasAttribute('demo') || (more && !this.historyCursor)) return;
@@ -121,6 +235,7 @@
           this.historyItems.push(...added);
           this.historyList.append(...added.map(renderItem));
         } else {
+          this.compteAjouts(items, typeof next === 'string');
           this.historyItems = items;
           this.historyList.replaceChildren(...items.map(renderItem));
         }
@@ -201,6 +316,7 @@
 
     connectedCallback() {
       injectStyles();
+      hotes.add(this);
       document.addEventListener('visibilitychange', this.refreshWhenVisible);
       if (this.rendered) {
         this.refreshScene();
@@ -209,6 +325,7 @@
       }
       this.rendered = true;
       const button = document.createElement('button');
+      this.button = button;
       button.type = 'button';
       button.className = 'true-connect-button';
       this.labelElement = document.createElement('span');
@@ -261,6 +378,8 @@
     }
 
     disconnectedCallback() {
+      hotes.delete(this);
+      afficheNouveautes();
       document.removeEventListener('visibilitychange', this.refreshWhenVisible);
       this.sceneRequest?.abort();
       this.historyRequest?.abort();
@@ -277,13 +396,12 @@
     if (data.type === 'true:engagee' && fenetre) fenetre.engagee = true;
     if (data.type === 'true:merged') {
       const widgets = fenetre ? [fenetre.widget] : [...document.querySelectorAll('true-connect')];
-      if (widgets.some(widget => widget.getAttribute('render') === 'host')) window.location.reload();
-      else {
-        for (const widget of widgets) {
-          widget.refreshScene();
-          widget.refreshHistory();
-        }
+      for (const widget of widgets) {
+        (widget.publiees ??= new Set()).add(data.numero);
+        widget.refreshScene();
+        widget.refreshHistory();
       }
+      afficheNouveautes();
     }
   });
 
