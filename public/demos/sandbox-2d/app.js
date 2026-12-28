@@ -20,12 +20,12 @@ const svg = kind => `<svg viewBox="0 0 64 64" aria-hidden="true">${shapes[kind] 
 const playerSvg = '<svg class="player" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="55" rx="13" ry="3" fill="#74936855"/><path d="M24 36L18 49H46L40 36Z" fill="#e6b673"/><path d="M25 48V57M38 48V57" stroke="#665d54" stroke-width="5"/><circle cx="32" cy="25" r="11" fill="#efd1aa"/><path d="M19 24Q18 9 32 10Q47 10 45 25L39 19 25 19Z" fill="#7e6355"/><path d="M17 20H48L43 12H23Z" fill="#eacb88"/><circle cx="28" cy="25" r="1.2" fill="#4c5144"/><circle cx="36" cy="25" r="1.2" fill="#4c5144"/><path d="M29 30Q32 33 35 30" stroke="#bf8c78" fill="none"/></svg>';
 try {
  const { data, contributions } = await loadData();
- const width = Math.min(16, Math.max(4, Number(data.width)||10)), height = Math.min(12, Math.max(4,Number(data.height)||8));
+ const width = Math.min(16, Math.max(4, Number(data.width)||6)), height = Math.min(12, Math.max(4,Number(data.height)||5));
  const cells = Array.isArray(data.cells) ? data.cells : [];
  let { x, y } = (apercu && contributions.at(-1)?.cell) || { x: 1, y: height - 2 }, votes;
  const cell = (a,b) => cells.find(c=>c.x===a&&c.y===b);
  function render() {
-   $('#world').style.gridTemplateColumns=`repeat(${width},minmax(0,1fr))`; $('#world').style.aspectRatio=`${width}/${height}`;
+   $('#world').style.setProperty('--cols',width); $('#world').style.setProperty('--rows',height);
    $('#world').innerHTML = Array.from({length:width*height},(_,i)=>{const a=i%width,b=Math.floor(i/width),c=cell(a,b);return `<button class="tile ${a===x&&b===y?'selected':''}" data-x="${a}" data-y="${b}" data-kind="${esc(c?.kind||'grass')}" aria-label="${esc(t('{0}, case {1}, {2}',t(c?.name||'Herbe douce'),a+1,b+1))}" aria-pressed="${a===x&&b===y}">${svg(c?.kind)}${a===x&&b===y?playerSvg:''}</button>`;}).join('');
    const c=cell(x,y); $('#tile-title').textContent=t(c?.name||'Une place pour ton imagination'); $('#tile-story').textContent=t(c?.story||'Une cabane, une fleur, un nouvel ami… Que pourrait-on ajouter ici ?'); $('#tile-art').innerHTML=svg(c?.kind);
    const ajouts = contributions.filter(a=>a.cell?.x===x&&a.cell?.y===y);
