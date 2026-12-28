@@ -11,7 +11,7 @@ h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:600;line-height:1.
 .button.primary{background:var(--accent);border-color:var(--accent);color:#221503;font-weight:700}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #decor,.etage{position:fixed;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;object-position:center 30%}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#0d0a1099,#0d0a1000 22%,#0d0a1066 50%,#0d0a10f2)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(#0d0a1099,#0d0a1000 22%,#0d0a1040 50%,#0d0a10d9)}
 .dalle{position:fixed;inset:100vh 0 auto;z-index:-1;height:8vh;background:linear-gradient(#0009,#0000 30% 70%,#000c),repeating-linear-gradient(90deg,#0000 0 11vw,#0008 11vw 11.3vw),#3b3430}
 .demo-back{width:100%}
 .son{display:inline-flex;align-items:center;justify-content:center}
@@ -21,8 +21,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-grad
 .ecran>:first-child{margin-top:auto}
 .accueil,.fin{align-items:center;text-align:center}
 .accueil>:last-child,.fin>:last-child{margin-bottom:auto}
-.accueil h1,.fin h2{font-size:clamp(34px,7vw,64px);text-shadow:0 3px 18px #000}
-.accueil>p,.fin>p{max-width:52ch;text-shadow:0 1px 8px #000}
+.accueil h1,.fin h2{font-size:clamp(34px,7vw,64px);text-shadow:0 0 3px #000,0 2px 6px #000,0 3px 24px #000,0 0 48px #000}
+.accueil>p,.fin>p{max-width:52ch;padding:6px 14px;background:#0d0a10cc;border-radius:10px}
 .fin .score{font-size:clamp(18px,3vw,22px)}
 .actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px}
 .scores{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;text-align:start}
@@ -33,7 +33,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-grad
 .scores b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .scores .moi{color:var(--accent)}
 .scores p{color:var(--muted)}
-.salle-nom{display:flex;justify-content:space-between;align-items:baseline;gap:12px;text-shadow:0 1px 8px #000}
+.salle-nom{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 14px;background:#0d0a10cc;border-radius:10px}
 .salle-nom h2{font-size:clamp(22px,4vw,32px)}
 .salle-nom span{white-space:nowrap}
 .bulles{display:flex;flex-direction:column;align-items:flex-start;gap:8px;cursor:pointer}
