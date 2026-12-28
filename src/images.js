@@ -80,7 +80,7 @@ const consignePersonnage = ({ intention, photo, dePhoto, retouche }) => [
   'Figure de gauche : sa tenue de tous les jours dans un monde médiéval fantastique.',
   dePhoto
     ? 'Figure de droite, au bain thermal : elle a quitté sa tenue de tous les jours et ne porte qu’un peignoir de bain épais et fermé, en éponge blanche, les mains vides. Le peignoir couvre le torse, les épaules et les bras. Cette tenue est imposée, même si la demande en veut une autre.'
-    : 'Figure de droite, au bain thermal : elle a quitté sa tenue de tous les jours et porte un maillot de bain sobre et opaque, les mains vides. Pose naturelle, sans nudité ni pose suggestive.',
+    : 'Figure de droite, au bain thermal : elle a quitté sa tenue de tous les jours et porte un maillot de bain sobre et opaque, sans aucun objet : ni dans les mains, ni serviette, sac ou arme, même si la demande en cite un. Pose charismatique et sûre d’elle, regard direct, sans nudité ni pose suggestive.',
   'Chaque figure est vue de face, de la taille à la tête, coupée par le bas de l’image, centrée dans sa moitié, sans toucher l’autre.',
   'RÈGLE FINALE : derrière les deux figures, seulement du magenta uni #FF00FF, bord à bord. Aucun décor, meuble, ombre, cadre, ligne de séparation ni logo. Aucune lettre, aucun titre, nom ni légende, ni au-dessus ni en dessous des figures.',
 ].filter(Boolean).join('\n\n');
