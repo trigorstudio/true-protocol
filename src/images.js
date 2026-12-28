@@ -1,5 +1,6 @@
 // Images de contribution : réencodage, génération et examen, toujours payés par la clé du contributeur.
 // La photo d'origine n'est jamais écrite sur GitHub, dans la trace ou dans un journal.
+import { consigneLangues } from './langues.js';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import sharp from 'sharp';
 import { formateDirectives, REGLE_UNIVERSELLE_BOUTON } from './directives.js';
@@ -143,7 +144,7 @@ export async function examineImage({ image, intention, cle, reinterpretee = fals
         : 'Un maillot de bain sobre et opaque est accepté.',
       'Ajoute au JSON "personnage":{"role":"métier, 40 signes","greeting":"première réplique adressée à un étranger, 140 signes","personality":"caractère, envies et ce qui le touche, 300 signes","story":"son histoire, 300 signes","strangers":"son rapport aux étrangers, 140 signes","power":"sa force ou son pouvoir, 140 signes","curse":"sa faiblesse ou sa malédiction, 140 signes","treasure":"nom de sa relique, 40 signes","treasureDescription":"une phrase, 120 signes","difficulty":"easy|medium|hard pour obtenir sa relique","seduction":"easy|medium|hard pour le séduire"}. Reprends fidèlement ce que l’intention précise et invente seulement ce qui manque, d’après l’image, dans la langue de l’intention.',
     ].join(' ') : '',
-    `Réponds uniquement en JSON {"decision":"approve|reject","reason":"une phrase courte en français suivie de ${TEMOIN}"${directives?.nomPseudo ? '' : ',"name":"nom court de l’image ou de son personnage, 40 signes maximum","caption":"une phrase, 160 signes maximum, dans la langue de l’intention"'}}.`,
+    `Réponds uniquement en JSON {"decision":"approve|reject","reason":"une phrase courte en français suivie de ${TEMOIN}"${directives?.nomPseudo ? '' : ',"name":"nom court de l’image ou de son personnage, 40 signes maximum","caption":"une phrase, 160 signes maximum, dans la langue de l’intention"'}${directives?.langues?.length ? `,${consigneLangues(directives.langues)}` : ''}}.${directives?.langues?.length ? ' texts explique l’image dans chacune de ces langues, toutes obligatoires, 240 signes maximum par langue. REJETTE si l’image contient un mot, une lettre ou un chiffre lisible.' : ''}`,
     formateDirectives(directives),
   ].filter(Boolean).join('\n\n');
   const donnees = await appel(CHAT, cle, {
@@ -164,6 +165,7 @@ export async function examineImage({ image, intention, cle, reinterpretee = fals
     motif: propre(reason.replaceAll(TEMOIN, ''), 160) || 'L’examen de l’image n’a pas donné de réponse exploitable.',
     name: propre(avis?.name, 40),
     caption: propre(avis?.caption, 160),
+    ...(directives?.langues?.length && { texts: avis?.texts }),
     ...(directives?.personnages && { personnage: fichePersonnage(avis?.personnage) }),
   };
 }

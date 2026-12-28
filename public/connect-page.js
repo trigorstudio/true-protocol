@@ -758,7 +758,7 @@
 
   // Ces démos savent dessiner un ajout dans leur propre page : on le montre à sa vraie place.
   const pageApercu = projet => {
-    const demo = /(?:^|\/)true-preview-(creature|sandbox-2d)$/.exec(projet)?.[1];
+    const demo = /(?:^|\/)true-preview-(creature|sandbox-2d|explique-autrement)$/.exec(projet)?.[1];
     return demo && /(?:^|\/)trigorstudio\//.test(projet) ? `/demos/${demo}` : '';
   };
   let ecouteHote = null;
@@ -1180,10 +1180,14 @@
       iframe.title = 'Aperçu dans le projet';
       ecouteHote = event => {
         if (event.source !== iframe.contentWindow || event.origin !== window.location.origin || event.data?.type !== 'true:draft-ready') return;
-        const { cell, anchor } = contexteHote() ?? {};
+        const { cell, anchor, concept } = contexteHote() ?? {};
+        const lit = extension => fichiers.find(f => typeof f?.path === 'string' && f.path.endsWith(extension))?.content;
+        let meta = {};
+        try { meta = JSON.parse(lit('.json')) ?? {}; } catch { /* aperçu sans fiche */ }
         iframe.contentWindow.postMessage({ type: 'true:draft', contribution: {
           slug: fichierHtml.path.replace(/^contributions\/|\.html$/g, ''), name: contribution.manifest?.adds || '',
-          html: fichierHtml.content, css: fichierCss?.content || '', cell, anchor,
+          html: fichierHtml.content, css: fichierCss?.content || '', cell, anchor, concept, texts: meta.texts, textOnly: meta.textOnly,
+          image: lit('.webp') && `data:image/webp;base64,${lit('.webp')}`, document: result.document,
         } }, window.location.origin);
       };
       window.addEventListener('message', ecouteHote);

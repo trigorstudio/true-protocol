@@ -8,6 +8,7 @@ import { cheminAutorise, projetPour } from '../src/projects.js';
 import { chargeDirectives } from '../src/directives.js';
 import { cheminProtege, CODE_FICHIER_PROTEGE, MESSAGE_FICHIER_PROTEGE } from '../src/protection.js';
 import { contributorId, floorToken, livesHere, ANONYME, cadreImage, contributorNickname, contributorLabel, nommeParPseudo, stampFragmentAuthor } from '../src/contributor.js';
+import { textesTraduits } from '../src/langues.js';
 import { fetchPublicArchive, demoContent } from './demo-content.js';
 import { installe, porteLibre, voisinsDeLEtage } from '../public/demos/immeuble/etages.js';
 import { cleanContributionMarkup, cssViolation, SON } from '../src/sandbox.js';
@@ -87,6 +88,10 @@ function motifRefus({ blockers, errors, issues, reviews }) {
 }
 
 // Le JavaScript et les images s'affichent dans le même document isolé avant et après publication.
+function textesPrecedents(fichiers) {
+  try { return JSON.parse(fichiers.find(f => typeof f?.path === 'string' && f.path.endsWith('.json')).content).texts; } catch { return undefined; }
+}
+
 function documentApercu(fichiers) {
   const lire = extension => fichiers.find(file => file.path.endsWith(extension))?.content || '';
   const js = lire('.js');
@@ -420,6 +425,7 @@ export default async function handler(req, res) {
             name: demande.previousContribution.manifest?.adds || '',
             html: htmlPrev?.content || '',
             css: cssPrev?.content || '',
+            texts: textesPrecedents(fichiersPrecedents),
             js: fichiersPrecedents.find((f) => typeof f?.path === 'string' && f.path.endsWith('.js'))?.content || '',
           };
         }
@@ -445,11 +451,13 @@ export default async function handler(req, res) {
             return send(res, 200, { step: 'image-audit', decision: 'rejected', directivesSource: directives.source, trace, message: examen.motif });
           }
           const name = directives.nomPseudo ? nickname || ANONYME : examen.name || String(demande.intention).slice(0, 40);
-          const caption = directives.nomPseudo ? '' : examen.caption;
+          const texts = directives.langues.length ? textesTraduits(examen.texts, directives.langues) : null;
+          const caption = texts ? '' : directives.nomPseudo ? '' : examen.caption;
           fragment = {
             name,
             ...cadreImage(name, caption),
             caption,
+            ...(texts && { texts }),
             ...(examen.personnage && { personnage: examen.personnage }),
             supersedes: [],
           };
@@ -489,6 +497,7 @@ export default async function handler(req, res) {
         ...(hostContext?.concept ? { concept: hostContext.concept } : {}),
         ...(anchor ? { anchor } : {}),
         ...(fragment.caption ? { caption: fragment.caption } : {}),
+        ...(fragment.texts ? { texts: fragment.texts, ...(fragment.textOnly && { textOnly: true }) } : {}),
         ...(fragment.personnage ? { personnage: fragment.personnage } : {}),
         scope: contexte.scope === 'world' ? 'world' : 'cell',
         author: 'contributeur-web',
@@ -512,7 +521,7 @@ export default async function handler(req, res) {
           adds: fragment.name,
           permissions: ['draw'],
           files: fichiers.map((f) => f.path),
-          texts: [fragment.name, meta.note, ...(fragment.caption ? [fragment.caption] : []), ...Object.values(fragment.personnage ?? {}).filter(Boolean)],
+          texts: [fragment.name, meta.note, ...(fragment.caption ? [fragment.caption] : []), ...Object.values(fragment.texts ?? {}), ...Object.values(fragment.personnage ?? {}).filter(Boolean)],
           model: image ? MODELE_IMAGE : 'deepseek/deepseek-v4.1-flash-1214',
           intention: String(demande.intention).slice(0, 240),
           ...(fragment.buildsOn?.length ? { buildsOn: fragment.buildsOn } : {}),

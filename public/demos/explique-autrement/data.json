@@ -5,16 +5,44 @@
       "name": "Inflation",
       "cards": [
         {
-          "text": "Ton billet est un glaçon. Il n’a pas changé de poche, mais il a rétréci."
+          "text": "Ton billet est un glaçon. Il n’a pas changé de poche, mais il a rétréci.",
+          "texts": {
+            "fr": "Ton billet est un glaçon. Il n’a pas changé de poche, mais il a rétréci.",
+            "en": "Your banknote is an ice cube. It never left your pocket, but it shrank.",
+            "zh": "你的钞票是一块冰。它没离开你的口袋，却变小了。",
+            "es": "Tu billete es un cubito de hielo. No salió del bolsillo, pero encogió.",
+            "hi": "तुम्हारा नोट बर्फ़ का टुकड़ा है। वह जेब से निकला नहीं, फिर भी छोटा हो गया।"
+          }
         },
         {
           "image": "./assets/e1.webp",
-          "caption": "Le pain n’a pas grossi. Les pièces pèsent moins."
+          "caption": "Le pain n’a pas grossi. Les pièces pèsent moins.",
+          "texts": {
+            "fr": "Le pain n’a pas grossi. Les pièces pèsent moins.",
+            "en": "The bread did not grow. The coins weigh less.",
+            "zh": "面包没有变大，是硬币变轻了。",
+            "es": "El pan no creció. Las monedas pesan menos.",
+            "hi": "रोटी बड़ी नहीं हुई। सिक्के हल्के हो गए।"
+          }
         },
         {
-          "text": "Tout le stade se lève pour mieux voir. Personne ne voit mieux, et tout le monde est debout."
+          "text": "Tout le stade se lève pour mieux voir. Personne ne voit mieux, et tout le monde est debout.",
+          "texts": {
+            "fr": "Tout le stade se lève pour mieux voir. Personne ne voit mieux, et tout le monde est debout.",
+            "en": "The whole stadium stands up to see better. Nobody sees better, and everyone is standing.",
+            "zh": "全场观众都站起来想看得更清楚。没有人看得更清楚，而所有人都站着。",
+            "es": "Todo el estadio se levanta para ver mejor. Nadie ve mejor y todos están de pie.",
+            "hi": "पूरा स्टेडियम बेहतर देखने के लिए खड़ा हो जाता है। किसी को बेहतर नहीं दिखता, और सब खड़े हैं।"
+          }
         }
-      ]
+      ],
+      "names": {
+        "fr": "Inflation",
+        "en": "Inflation",
+        "zh": "通货膨胀",
+        "es": "Inflación",
+        "hi": "मुद्रास्फीति"
+      }
     },
     {
       "id": "trou-noir",
@@ -22,25 +50,67 @@
       "cards": [
         {
           "image": "./assets/e2.webp",
-          "caption": "L’évier de l’univers : passé le bord, plus rien ne remonte."
+          "caption": "L’évier de l’univers : passé le bord, plus rien ne remonte.",
+          "texts": {
+            "fr": "L’évier de l’univers : passé le bord, plus rien ne remonte.",
+            "en": "The universe’s sink: past the edge, nothing comes back up.",
+            "zh": "宇宙的水槽：越过边缘，什么都回不来。",
+            "es": "El fregadero del universo: pasado el borde, nada vuelve a subir.",
+            "hi": "ब्रह्मांड का सिंक: किनारा पार हुआ, तो कुछ भी वापस नहीं आता।"
+          }
         },
         {
-          "text": "Nage contre une rivière qui accélère. Il existe un endroit où elle coule plus vite que le meilleur nageur. Ici, le meilleur nageur, c’est la lumière."
+          "text": "Nage contre une rivière qui accélère. Il existe un endroit où elle coule plus vite que le meilleur nageur. Ici, le meilleur nageur, c’est la lumière.",
+          "texts": {
+            "fr": "Nage contre une rivière qui accélère. Il existe un endroit où elle coule plus vite que le meilleur nageur. Ici, le meilleur nageur, c’est la lumière.",
+            "en": "Swim against a river that speeds up. At some point it flows faster than the best swimmer. Here, the best swimmer is light.",
+            "zh": "逆着一条越流越快的河游泳。到了某处，水流比最好的泳者还快。在这里，最好的泳者就是光。",
+            "es": "Nada contra un río que acelera. En algún punto va más rápido que el mejor nadador. Aquí, el mejor nadador es la luz.",
+            "hi": "ऐसी नदी के विरुद्ध तैरो जो तेज़ होती जाती है। एक जगह वह सबसे अच्छे तैराक से भी तेज़ बहती है। यहाँ सबसे अच्छा तैराक प्रकाश है।"
+          }
         }
-      ]
+      ],
+      "names": {
+        "fr": "Trou noir",
+        "en": "Black hole",
+        "zh": "黑洞",
+        "es": "Agujero negro",
+        "hi": "ब्लैक होल"
+      }
     },
     {
       "id": "recursivite",
       "name": "Récursivité",
       "cards": [
         {
-          "text": "Pour ranger la pile : range l’assiette du dessus, puis range la pile. Arrête quand il n’y a plus d’assiette."
+          "text": "Pour ranger la pile : range l’assiette du dessus, puis range la pile. Arrête quand il n’y a plus d’assiette.",
+          "texts": {
+            "fr": "Pour ranger la pile : range l’assiette du dessus, puis range la pile. Arrête quand il n’y a plus d’assiette.",
+            "en": "To clear the stack: put away the top plate, then clear the stack. Stop when no plates are left.",
+            "zh": "收拾这摞盘子：先收最上面的一个，再收拾这摞盘子。没有盘子了就停下。",
+            "es": "Para recoger la pila: guarda el plato de arriba y luego recoge la pila. Para cuando no queden platos.",
+            "hi": "थालियों का ढेर समेटने के लिए: ऊपर की थाली रखो, फिर ढेर समेटो। जब कोई थाली न बचे, तब रुको।"
+          }
         },
         {
           "image": "./assets/e3.webp",
-          "caption": "Le dessin contient le dessin qui contient le dessin."
+          "caption": "Le dessin contient le dessin qui contient le dessin.",
+          "texts": {
+            "fr": "Le dessin contient le dessin qui contient le dessin.",
+            "en": "The drawing contains the drawing that contains the drawing.",
+            "zh": "画里有一幅画，那幅画里还有一幅画。",
+            "es": "El dibujo contiene el dibujo que contiene el dibujo.",
+            "hi": "चित्र के भीतर चित्र है, और उसके भीतर भी चित्र है।"
+          }
         }
-      ]
+      ],
+      "names": {
+        "fr": "Récursivité",
+        "en": "Recursion",
+        "zh": "递归",
+        "es": "Recursividad",
+        "hi": "पुनरावर्तन"
+      }
     },
     {
       "id": "photosynthese",
@@ -48,12 +118,33 @@
       "cards": [
         {
           "image": "./assets/e4.webp",
-          "caption": "Une cuisine qui marche au soleil et laisse la fenêtre ouverte."
+          "caption": "Une cuisine qui marche au soleil et laisse la fenêtre ouverte.",
+          "texts": {
+            "fr": "Une cuisine qui marche au soleil et laisse la fenêtre ouverte.",
+            "en": "A kitchen that runs on sunlight and leaves the window open.",
+            "zh": "一间靠阳光运转、开着窗户的厨房。",
+            "es": "Una cocina que funciona con sol y deja la ventana abierta.",
+            "hi": "धूप से चलने वाली रसोई, जिसकी खिड़की खुली रहती है।"
+          }
         },
         {
-          "text": "Imagine un panneau solaire qui fabriquerait son propre goûter, et dont les miettes seraient l’air que tu respires."
+          "text": "Imagine un panneau solaire qui fabriquerait son propre goûter, et dont les miettes seraient l’air que tu respires.",
+          "texts": {
+            "fr": "Imagine un panneau solaire qui fabriquerait son propre goûter, et dont les miettes seraient l’air que tu respires.",
+            "en": "Imagine a solar panel that makes its own snack, and whose crumbs are the air you breathe.",
+            "zh": "想象一块会给自己做点心的太阳能板，它掉下的碎屑就是你呼吸的空气。",
+            "es": "Imagina un panel solar que prepara su propia merienda y cuyas migas son el aire que respiras.",
+            "hi": "ऐसे सौर पैनल की कल्पना करो जो अपना नाश्ता ख़ुद बनाता है, और जिसके टुकड़े वह हवा हैं जिसमें तुम साँस लेते हो।"
+          }
         }
-      ]
+      ],
+      "names": {
+        "fr": "Photosynthèse",
+        "en": "Photosynthesis",
+        "zh": "光合作用",
+        "es": "Fotosíntesis",
+        "hi": "प्रकाश संश्लेषण"
+      }
     }
   ]
 }

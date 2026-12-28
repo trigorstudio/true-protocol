@@ -14,3 +14,13 @@ h1{margin:0;font-size:clamp(32px,7vw,72px);font-weight:700;letter-spacing:-.04em
 .card footer{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:0 12px 12px}.card footer small{flex:1;padding:0 4px;min-width:0}.card footer .vote{color:var(--ink)}.card footer .vote[aria-pressed=true]{color:var(--bg)}
 html:not([data-votes=open]) .card footer:not(:has(small)){display:none}
 .concept-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.vote-sort select{background:none;border-radius:99px;padding:7px 10px}
+
+.demo-viewport .project-body{grid-template-rows:auto auto auto minmax(0,1fr) auto}
+h1{font-size:clamp(20px,3vw,30px);letter-spacing:-.02em}h2{margin:0;font-size:clamp(32px,6vw,64px);letter-spacing:-.04em;line-height:1.05}
+.concept-head h2{margin-right:auto}.tabs{display:flex;gap:6px}.card-language select{background:none;border-radius:99px;padding:7px 10px}
+.made p{margin:0;padding:12px 16px}
+.demo-viewport .project-contribution{display:flex;align-items:center;justify-content:flex-end;gap:12px}
+.join{text-align:right;font-size:14px;color:var(--muted)}.join button{padding:2px 0;border:0;background:none;color:var(--ink);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media(max-width:600px){.concept-head{flex-wrap:wrap}.concept-head h2{flex-basis:100%}.demo-viewport .project-contribution{flex-wrap:wrap;row-gap:6px}.join{flex-basis:100%;font-size:13px}}
+.apercu :is(.demo-back,h1,#concepts,.contribution,.vote-sort,.card footer){display:none!important}.apercu .cards{columns:1}
+.tabs{flex:none}

@@ -19,9 +19,11 @@ function brouillon() {
     const limite = setTimeout(() => fin([]), 5000);
     function recu({ source, origin, data }) {
       if (source !== parent || origin !== location.origin || data?.type !== 'true:draft') return;
-      const { slug, name, anchor, cell, html, css } = data.contribution ?? {};
+      const { slug, name, anchor, cell, html, css, texts, textOnly, concept, image, document } = data.contribution ?? {};
       fin([{ slug: texte(slug, 160), name: texte(name, 80), html: texte(html, 262144), css: texte(css, 262144), createdAt: new Date().toISOString(),
-        ...(typeof anchor === 'string' && { anchor }),
+        ...(typeof anchor === 'string' && { anchor }), ...(texts && typeof texts === 'object' && { texts, textOnly: textOnly === true }),
+        ...(typeof concept?.id === 'string' && { concept: { id: texte(concept.id, 80), name: texte(concept.name, 120) } }),
+        ...(/^data:image\/webp;base64,[a-z0-9+/=]+$/i.test(image) && { image }), ...(typeof document === 'string' && { document, scripts: true }),
         ...(Number.isSafeInteger(cell?.x) && Number.isSafeInteger(cell?.y) && { cell: { x: cell.x, y: cell.y } }) }]);
     }
     addEventListener('message', recu);
