@@ -29,6 +29,7 @@ export const translations = {
   usefulLinks: ['Useful links', 'Enlaces útiles', 'Nützliche Links', 'Links úteis', '関連リンク'],
   install: ['Install', 'Instalar', 'Installieren', 'Instalar', 'インストール'],
   demos: ['Demos', 'Demos', 'Demos', 'Demonstrações', 'デモ'],
+  home: ['Home', 'Inicio', 'Startseite', 'Início', 'ホーム'],
   backHome: ['← Back to home', '← Volver al inicio', '← Zurück zur Startseite', '← Voltar ao início', '← ホームに戻る'],
   backDemos: ['← Back to demos', '← Volver a las demos', '← Zurück zu den Demos', '← Voltar às demonstrações', '← デモ一覧に戻る'],
   demosPageTitle: ['Demos — TRUE Protocol', 'Demos — TRUE Protocol', 'Demos — TRUE Protocol', 'Demonstrações — TRUE Protocol', 'デモ — TRUE Protocol'],
