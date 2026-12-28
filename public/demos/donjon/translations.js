@@ -2,7 +2,6 @@
 export default [
   ["Le donjon de tous les dangers", "The Dungeon of All Dangers", "La mazmorra de todos los peligros", "Das Verlies aller Gefahren", "A masmorra de todos os perigos", "危険だらけのダンジョン"],
   ["Créez votre salle", "Create your room", "Crea tu sala", "Erstelle deinen Raum", "Crie sua sala", "自分の部屋を作る"],
-  ["Des salles tirées au hasard, inventées par les joueurs. Lis les indices, puis choisis. Une seule erreur et tu meurs.", "Randomly drawn rooms, invented by players. Read the clues, then choose. One mistake and you die.", "Salas al azar, inventadas por los jugadores. Lee las pistas y elige. Un solo error y mueres.", "Zufällig gezogene Räume, von Spielern erfunden. Lies die Hinweise und wähle. Ein einziger Fehler und du stirbst.", "Salas sorteadas, inventadas pelos jogadores. Leia as pistas e escolha. Um único erro e você morre.", "プレイヤーが考えた部屋がランダムに登場。手がかりを読んで選ぼう。一度でも間違えたら死ぬ。"],
   ["Entrer dans le donjon", "Enter the dungeon", "Entrar en la mazmorra", "Verlies betreten", "Entrar na masmorra", "ダンジョンに入る"],
   ["Meilleurs joueurs", "Best players", "Mejores jugadores", "Beste Spieler", "Melhores jogadores", "トッププレイヤー"],
   ["Le classement est indisponible pour le moment.", "The leaderboard is unavailable right now.", "La clasificación no está disponible por ahora.", "Die Rangliste ist gerade nicht verfügbar.", "A classificação está indisponível no momento.", "ランキングは現在利用できません。"],
