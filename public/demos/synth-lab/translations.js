@@ -37,6 +37,7 @@ export default [
   ["Séquenceur {0}, 16 pas","{0} sequencer, 16 steps","Secuenciador de {0}, 16 pasos","{0}-Sequenzer, 16 Schritte","Sequenciador de {0}, 16 passos","{0}シーケンサー、16ステップ"],
   ["{0}, pas {1}","{0}, step {1}","{0}, paso {1}","{0}, Schritt {1}","{0}, passo {1}","{0}、ステップ{1}"],
   ["Écouter","Listen","Escuchar","Anhören","Ouvir","試聴"],
+  ["Coche des cases pour les écouter","Tick some steps to hear them","Marca pasos para escucharlos","Aktiviere Schritte, um sie zu hören","Marque passos para ouvi-los","ステップを選ぶと試聴できます"],
   ["Écouter {0}","Listen to {0}","Escuchar {0}","{0} anhören","Ouvir {0}","{0}を試聴"],
   ["Créez votre widget musical","Create your music widget","Crea tu widget musical","Erstelle dein Musik-Widget","Crie o seu widget musical","音楽ウィジェットを作ろう"],
   ["Couper {0}","Mute {0}","Silenciar {0}","{0} stummschalten","Silenciar {0}","{0}をミュート"],

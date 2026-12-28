@@ -23,26 +23,30 @@ function stopPreview(){
   clearInterval(previewed?.timer);previewed=undefined;
   document.querySelectorAll('[data-preview][aria-pressed="true"]').forEach(b=>{b.setAttribute('aria-pressed','false');b.textContent=`▶ ${t('Écouter')}`;});
 }
-// Sixteen steps of the widget alone, with the pattern it has in the first preset.
-async function preview(id){
+const stepFrequency=(i,at)=>i.id==='bass'?clamp(i.frequency,30,4000,65.4)*Math.pow(2,[0,0,3,0,7,0,3,0][Math.floor(at/2)]/12):undefined;
+// Sixteen steps of the widget alone: its own steps in the rack, the first preset's in the catalog.
+async function preview(id,inRack=false){
   const again=previewed?.id===id;stopPreview();if(again)return;
   const i=data.instruments.find(i=>i.id===id);if(!i)return;
+  if(inRack&&!rack.patterns[id]?.length){$('#audio-status').textContent=t('Coche des cases pour les écouter');return;}
   if(playing||starting)stop();
   const run=previewed={id};
   document.querySelectorAll(`[data-preview="${CSS.escape(id)}"]`).forEach(b=>{b.setAttribute('aria-pressed','true');b.textContent=`■ ${t('Écouter')}`;});
   try{await audio();}catch(e){$('#audio-status').textContent=e.message;stopPreview();return;}
   if(previewed!==run)return;
-  const known=data.presets[0]?.patterns?.[id],pattern=known?.length?known:i.kind==='tone'?[0,2,4,6,8,10,12,14]:[0,4,8,12],melody=[0,3,7,12,7,3];
-  let at=0,count=0;
+  const known=data.presets[0]?.patterns?.[id],demo=known?.length?known:i.kind==='tone'?[0,2,4,6,8,10,12,14]:[0,4,8,12],melody=[0,3,7,12,7,3];
+  let at=0,count=0,time=context.currentTime+.06;
   const next=()=>{
-    if(at>=16){stopPreview();return;}
-    if(pattern.includes(at))trigger(i,context.currentTime+.01,i.kind==='tone'?clamp(i.frequency,30,4000,220)*Math.pow(2,melody[count++%melody.length]/12):undefined);
-    at++;
+    while(at<16&&time<context.currentTime+.1){
+      if((inRack?rack.patterns[id]:demo).includes(at))trigger(i,Math.max(time,context.currentTime),inRack?stepFrequency(i,at):i.kind==='tone'?clamp(i.frequency,30,4000,220)*Math.pow(2,melody[count++%melody.length]/12):undefined);
+      at++;time+=60/tempo()/4;
+    }
+    if(at>=16&&context.currentTime>=time)stopPreview();
   };
-  next();run.timer=setInterval(next,60000/tempo()/4);
+  next();run.timer=setInterval(next,25);
 }
 function renderCatalog(){
-  $('#widget-catalog').innerHTML=data.instruments.map(i=>`<div class="catalog-row"><button class="catalog-item" style="--track:${safeColor(i.color)}" data-add="${esc(i.id)}" ${rack.selected.has(i.id)?'disabled':''}><span>${esc(i.name)}</span><small>${rack.selected.has(i.id)?t('Déjà ajouté'):i.kind==='tone'?t('Clavier ＋'):t('Percussion ＋')}</small></button>${previewButton(i)}${votes?.button(`depart/${i.id}`)??''}</div>`).join('');
+  $('#widget-catalog').innerHTML=data.instruments.map(i=>`<div class="catalog-row"><button class="catalog-item" style="--track:${safeColor(i.color)}" data-add="${esc(i.id)}" ${rack.selected.has(i.id)?'disabled':''}><span>${esc(i.name)}</span><small>${rack.selected.has(i.id)?t('Déjà ajouté'):i.kind==='tone'?t('Clavier ＋'):t('Percussion ＋')}</small></button>${previewButton(i)}</div>`).join('');
 }
 function renderRack(){
   $('#rack').innerHTML=rack.widgets.map(i=>`<article class="music-widget ${rack.muted.has(i.id)?'is-muted':''}" data-widget="${esc(i.id)}" style="--track:${safeColor(i.color)}" aria-label="${esc(t('Widget {0}',i.name))}">
@@ -69,7 +73,7 @@ function curve(amount){if(!amount)return null;const n=2048,out=new Float32Array(
 function effects(){const cutoff=+$('#cutoff').value,d=+$('#delay').value,dist=+$('#drive').value;$('#cutoff-value').textContent=`${Math.round(cutoff).toLocaleString(language)} Hz`;$('#delay-value').textContent=`${d} %`;$('#drive-value').textContent=`${dist} %`;if(context){filter.frequency.setTargetAtTime(cutoff,context.currentTime,.02);wet.gain.setTargetAtTime(d/100*.6,context.currentTime,.02);feedback.gain.setTargetAtTime(d/100*.55,context.currentTime,.02);echo.delayTime.setTargetAtTime(60/tempo()*.75,context.currentTime,.05);drive.curve=curve(dist);master.gain.setTargetAtTime(+$('#volume').value/100*.65,context.currentTime,.02);}}
 async function audio(){if(!context){const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)throw Error(t('Ce navigateur ne prend pas en charge Web Audio.'));context=new Ctx();master=context.createGain();filter=context.createBiquadFilter();filter.type='lowpass';drive=context.createWaveShaper();drive.oversample='2x';compressor=context.createDynamicsCompressor();compressor.threshold.value=-14;compressor.ratio.value=8;echo=context.createDelay(2);feedback=context.createGain();wet=context.createGain();analyser=context.createAnalyser();analyser.fftSize=256;filter.connect(drive);drive.connect(compressor);drive.connect(echo);echo.connect(feedback);feedback.connect(echo);echo.connect(wet);wet.connect(compressor);compressor.connect(master);master.connect(analyser);analyser.connect(context.destination);noiseBuffer=context.createBuffer(1,context.sampleRate,context.sampleRate);const a=noiseBuffer.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;effects();meter();}if(context.state!=='running')await context.resume();$('#audio-status').textContent=t('Son activé');return context;}
 function trigger(instrument,time,frequency){if(!context||!instrument)return;const kind=instrument.kind,decay=clamp(instrument.decay,.02,1.5,.2),amp=context.createGain();amp.gain.setValueAtTime(.0001,time);amp.gain.exponentialRampToValueAtTime(kind==='kick'?.8:kind==='hat'?.15:.23,time+.005);amp.gain.exponentialRampToValueAtTime(.0001,time+decay);amp.connect(filter);const nodes=[amp];if(kind==='snare'||kind==='hat'){const src=context.createBufferSource();src.buffer=noiseBuffer;const highpass=context.createBiquadFilter();highpass.type='highpass';highpass.frequency.value=kind==='hat'?7000:1100;src.connect(highpass);highpass.connect(amp);src.start(time);src.stop(time+decay);nodes.push(src,highpass);}else{const osc=context.createOscillator();osc.type=kind==='kick'?'sine':['sine','square','sawtooth','triangle'].includes(instrument.wave)?instrument.wave:'triangle';const f=clamp(frequency||instrument.frequency,30,4000,220);osc.frequency.setValueAtTime(f,time);if(kind==='kick')osc.frequency.exponentialRampToValueAtTime(38,time+decay*.8);osc.connect(amp);osc.start(time);osc.stop(time+decay+.02);nodes.push(osc);}setTimeout(()=>nodes.forEach(n=>n.disconnect()),Math.max(0,(time-context.currentTime+decay+.08)*1000));}
-function schedule(){while(playing&&nextTime<context.currentTime+.1){const at=step;for(const i of rack.audible){if(rack.patterns[i.id]?.includes(at)){const interval=[0,0,3,0,7,0,3,0][Math.floor(at/2)];const freq=i.id==='bass'?clamp(i.frequency,30,4000,65.4)*Math.pow(2,interval/12):undefined;trigger(i,nextTime,freq);}}const wait=Math.max(0,(nextTime-context.currentTime)*1000);scheduled.push(setTimeout(()=>{if(!playing)return;document.querySelectorAll('.step.current').forEach(b=>b.classList.remove('current'));document.querySelectorAll(`[data-step="${at}"]`).forEach(b=>b.classList.add('current'));},wait));if(scheduled.length>24)scheduled=scheduled.slice(-16);nextTime+=60/tempo()/4;step=(step+1)%16;}}
+function schedule(){while(playing&&nextTime<context.currentTime+.1){const at=step;for(const i of rack.audible){if(rack.patterns[i.id]?.includes(at))trigger(i,nextTime,stepFrequency(i,at));}const wait=Math.max(0,(nextTime-context.currentTime)*1000);scheduled.push(setTimeout(()=>{if(!playing)return;document.querySelectorAll('.step.current').forEach(b=>b.classList.remove('current'));document.querySelectorAll(`[data-step="${at}"]`).forEach(b=>b.classList.add('current'));},wait));if(scheduled.length>24)scheduled=scheduled.slice(-16);nextTime+=60/tempo()/4;step=(step+1)%16;}}
 function stop(){playGeneration++;playing=false;starting=false;clearInterval(timer);scheduled.forEach(clearTimeout);scheduled=[];$('#play').textContent=t('▶ Jouer');$('#play').setAttribute('aria-pressed','false');document.querySelectorAll('.step.current').forEach(b=>b.classList.remove('current'));}
 function meter(){if(!context||context.state==='closed')return;const a=new Uint8Array(analyser.frequencyBinCount);analyser.getByteFrequencyData(a);const mean=a.reduce((sum,n)=>sum+n,0)/a.length;$('#level').style.height=Math.min(100,mean*1.4)+'%';requestAnimationFrame(meter);}
 async function play(){try{if(playing||starting){stop();return;}if(!rack.widgets.length)return;stopPreview();starting=true;const generation=++playGeneration;await audio();if(generation!==playGeneration||!rack.widgets.length)return;starting=false;playing=true;step=0;nextTime=context.currentTime+.06;schedule();timer=setInterval(schedule,25);$('#play').textContent=t('■ Arrêter');$('#play').setAttribute('aria-pressed','true');}catch(e){$('#audio-status').textContent=e.message;stop();}}
@@ -82,7 +86,7 @@ $('#widget-catalog').onclick=e=>{const heard=e.target.closest('[data-preview]');
 $('#rack').onclick=e=>{
   const button=e.target.closest('button'),card=button?.closest('[data-widget]');if(!card)return;
   const id=card.dataset.widget;activeWidget=id;
-  if(button.hasAttribute('data-preview')){preview(id);return;}
+  if(button.hasAttribute('data-preview')){preview(id,true);return;}
   if(button.hasAttribute('data-remove')){if(previewed?.id===id)stopPreview();rack.remove(id);renderRack();$('#add-widget').focus();return;}
   if(button.hasAttribute('data-step')){const s=+button.dataset.step;rack.toggle(id,s);button.setAttribute('aria-pressed',String(rack.patterns[id].includes(s)));persist();return;}
   if(button.hasAttribute('data-mute')){if(rack.muted.has(id))rack.muted.delete(id);else rack.muted.add(id);card.classList.toggle('is-muted',rack.muted.has(id));button.setAttribute('aria-pressed',String(rack.muted.has(id)));button.textContent=rack.muted.has(id)?t('Son coupé'):t('Son activé');return;}
