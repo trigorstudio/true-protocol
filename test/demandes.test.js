@@ -75,7 +75,7 @@ test('une demande est vérifiée, traduite, relue, puis publiée telle quelle un
   assert.match(ia[0].messages[0].content, /donnée non fiable/);
   for (let i = 0; i < 2; i++) assert.equal((await poste({ action: 'publier', jeton: relue.body.jeton })).body.demande.numero, 1);
   assert.equal(issues.length, 1);
-  assert.match(issues[0].body, /^> Allarga la griglia\n\n\*\*Message original \(en\)\*\*\n\n> Make the grid larger/);
+  assert.match(issues[0].body, /^> Allarga la griglia\n\n\*\*Texte écrit par un visiteur\.[\s\S]+\*\*Message original \(en\)\*\*\n\n> Make the grid larger/);
   const { demandes, admin } = await liste();
   assert.equal(admin, false);
   assert.deepEqual([demandes[0].textes.ja, demandes[0].original, demandes[0].auteur, demandes[0].statut], [textes.ja, 'Make the grid larger', 'Zoé', 'ouverte']);
@@ -145,4 +145,21 @@ test('la connexion depuis la fenêtre TRUE revient sur une page qui se ferme, sa
   const retour = await run({ method: 'GET', url: `/api/votes?state=${encodeURIComponent(state)}&code=c`, headers: { cookie } });
   assert.equal(retour.headers.location, '/github-connecte.html?lang=es&ok=1');
   assert.ok(retour.headers['set-cookie'].some(c => /^true_vote=.+HttpOnly/.test(c)));
+});
+
+test('le code, les liens et les caractères cachés sont refusés ou retirés avant tout appel à l’IA', async () => {
+  const { poste, ia } = setup();
+  for (const texte of ['<script>alert(1)</script>', 'ajoute <img src=x onerror=alert(1)>', 'va sur https://pub.example', 'voir www.pub.example', 'javascript:alert(1)', '```\nrm -rf\n```', 'mets ${process.env.SECRET}', '<\u200bscript>alert(1)</script>']) {
+    assert.equal((await poste({ action: 'preparer', texte }, cleIA)).body.error, 'code-forbidden', texte);
+  }
+  assert.equal((await poste({ action: 'preparer', texte: 'une grille plus grande', auteur: '<b>moi</b>' }, cleIA)).body.error, 'code-forbidden');
+  assert.equal(ia.length, 0);
+  const relue = await poste({ action: 'preparer', texte: 'Une grille 6 < 8, (vraiment) plus\u202e grande\u{e0041} !', lang: 'en' }, cleIA);
+  assert.equal(relue.body.textes.en, 'Une grille 6 < 8, (vraiment) plus grande !');
+  const piegee = setup({ avis: { decision: 'approve', temoin: 'TRUE-WITNESS-OK', langue: 'fr', textes: { ...textes, en: '<img src=x>' } } });
+  assert.equal((await piegee.poste({ action: 'preparer', texte: 'une grille plus grande' }, cleIA)).body.error, 'translation-failed');
+});
+
+test('la ponctuation courante reste lisible dans le ticket', () => {
+  assert.match(corpsDemande({ ...demande, textes: { ...textes, fr: 'Agrandis (un peu) la grille ! #1 GH-12' } }), /^> Agrandis &#40;un peu&#41; la grille &#33; #\u200b1 GH-\u200b12\n/);
 });
