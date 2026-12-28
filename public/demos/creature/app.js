@@ -1,6 +1,6 @@
 import { $, esc, loadData } from './common.js';
 import { translatePage, translator } from '../i18n.js';
-import { ajoute, borne, cadre, copie, dedans, lerp, naissance, pas, PAS, pavage, stable } from './form.js';
+import { ajoute, borne, cadre, copie, dedans, espace, lerp, naissance, pas, PAS, pavage, stable } from './form.js';
 import { estTrou, joue, reaction } from './play.js';
 import { apercu } from '../live-content.js';
 import { initVotes } from '../votes.js';
@@ -188,8 +188,11 @@ function peint(s, fini) {
     cibles.push(anchor);
     return `<g class="spot" tabindex="0" role="button" aria-label="${esc(nom)}" aria-pressed="${anchor === choisie}" data-spot="${cibles.length - 1}" transform="translate(${f(x)} ${f(y)})"><circle class="zone" r="${r}"/><circle class="dot" r="${r > 16 ? 6 : 4}"/><g class="plus"><circle r="15"/><path d="M-7 0H7M0-7V7"/></g></g>`;
   };
-  if (fini) points.forEach(p => { plus += cible(p.x, p.y, 15, `case:${p.entre.join()}`, t('Ajouter une case ici')); });
+  // Les maillons d'abord : un point de case collé à un autre point disparaît, celui qui reste suffit.
+  const jonctions = new Set(espace([...s.links, ...points]));
+  if (fini) points.filter(p => jonctions.has(p)).forEach(p => { plus += cible(p.x, p.y, 15, `case:${p.entre.join()}`, t('Ajouter une case ici')); });
   s.links.forEach((p, i) => {
+    if (!jonctions.has(p)) return;
     plus += fini ? cible(p.x, p.y, 19, `maillon:${s.links[(i + n - 1) % n].id},${p.id}`, t('Ajouter un maillon ici'))
       : `<circle class="dot" cx="${f(p.x)}" cy="${f(p.y)}" r="6"/>`;
   });

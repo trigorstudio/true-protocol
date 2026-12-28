@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ajoute, copie, naissance, pavage, stable } from '../public/demos/creature/form.js';
+import { ajoute, copie, ECART, espace, naissance, pavage, stable } from '../public/demos/creature/form.js';
 import { estTrou, immobile, reaction, vole } from '../public/demos/creature/play.js';
 
 const coupe = (a, b, c, d) => {
@@ -72,4 +72,13 @@ test('chaque pièce a une réaction, et un trou est reconnu à son nom', () => {
   assert.equal(reaction({ id: 'x1', name: 'machin' }), reaction({ id: 'x1', name: 'machin' }));
   assert.ok(estTrou({ id: 'trou-qui-souffle-5fb8', name: 'trou-qui-souffle' }));
   assert.ok(!estTrou({ id: 'trousse-1a', name: 'trousse' }));
+});
+
+test('deux points presque collés n’en font qu’un, et il en reste toujours pour ajouter une case', () => {
+  assert.deepEqual(espace([{ x: 0, y: 0 }, { x: 9, y: 0 }, { x: 50, y: 0 }]), [{ x: 0, y: 0 }, { x: 50, y: 0 }]);
+  for (const total of [0, 5, 20, 40]) {
+    const { s } = grandit(total), { points } = pavage(s), gardes = espace([...s.links, ...points]);
+    gardes.forEach((a, i) => gardes.slice(i + 1).forEach(b => assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= ECART)));
+    assert.ok(points.some(p => gardes.includes(p)), `plus de case possible après ${total} ajouts`);
+  }
 });
