@@ -25,3 +25,4 @@
 
 #tile-votes{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}#tile-votes:empty,html:not([data-votes=open]) #tile-votes{display:none}
 .apercu :is(.demo-back,.project-header,.split>:not(.garden-panel)){display:none}.apercu .demo-viewport .project-body.split{grid-template:minmax(0,1fr)/minmax(0,1fr);padding:8px}
+.demo-viewport .contribution{text-align:center}
