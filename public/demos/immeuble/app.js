@@ -1,22 +1,13 @@
 import { $, esc, loadData } from './common.js';
 import { translatePage, translator } from '../i18n.js';
+import { PORTES as doors, fenetre, installe } from './etages.js';
 import { initVotes } from '../votes.js';
 import messages from './translations.js';
 
 const t = translator(messages);
 translatePage(t);
 const { data, contributions } = await loadData();
-const doors = 3;
-const flats = new Map();
-const place = room => {
-  let { x, y } = room.cell ?? {};
-  // Deux personnes peuvent viser la même porte : la seconde prend la suivante.
-  if (!(x < doors) || !(y < 400)) x = y = 0;
-  while (flats.has(`${x},${y}`)) if (++x === doors) { x = 0; y++; }
-  flats.set(`${x},${y}`, room);
-};
-data.rooms.forEach(place);
-contributions.filter(c => c.image).forEach(place);
+const flats = installe([...data.rooms, ...contributions.filter(c => c.image)]);
 const highest = Math.max(0, ...[...flats.keys()].map(key => Number(key.split(',')[1])));
 // Un nouvel étage n'apparaît que lorsque tous les appartements en dessous sont habités.
 const top = flats.size === (highest + 1) * doors ? highest + 1 : highest;
@@ -24,9 +15,11 @@ const top = flats.size === (highest + 1) * doors ? highest + 1 : highest;
 let html = '';
 for (let y = top; y >= 0; y--) for (let x = 0; x < doors; x++) {
   const room = flats.get(`${x},${y}`);
+  const vue = fenetre(room?.slug ?? `${x},${y}`);
+  const style = `--x:${vue.x}%;--y:${vue.y}%;--w:${vue.w}%;--h:${vue.h}%;--px:${vue.px};--py:${vue.py}`;
   html += room
-    ? `<button class="flat" data-door="${x},${y}" aria-label="${esc(t(room.name))}"><img loading="lazy" src="${esc(room.image)}" alt=""></button>`
-    : `<button class="flat empty" data-door="${x},${y}" aria-pressed="false" aria-label="${esc(t('Appartement libre : prendre une photo'))}">+</button>`;
+    ? `<button class="flat" data-door="${x},${y}" style="${style}" aria-label="${esc(t('Regarder chez {0}', t(room.name)))}"><span class="window" data-panes="${vue.volets}"><img loading="lazy" src="${esc(room.image)}" alt=""></span></button>`
+    : `<button class="flat empty" data-door="${x},${y}" style="${style}" aria-pressed="false" aria-label="${esc(t('Appartement libre : prendre une photo'))}"><span class="window" data-panes="${vue.volets}">+</span></button>`;
 }
 const building = $('#building');
 building.innerHTML = html;

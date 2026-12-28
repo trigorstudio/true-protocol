@@ -9,23 +9,35 @@ export function contributorNickname(value) {
   return /^[\p{L}\p{N}][\p{L}\p{M}\p{N} _.\-]{0,31}$/u.test(name) ? name : null;
 }
 
+// Identifiant OpenRouter de la personne, le même pour toutes ses clés. Il ne sort jamais du serveur en clair.
+export async function contributorId(key, fetchImpl = fetch) {
+  const response = await fetchImpl('https://openrouter.ai/api/v1/key', {
+    headers: { authorization: `Bearer ${key}` },
+    cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(3000),
+  });
+  if (!response.ok) return '';
+  const id = (await response.json())?.data?.creator_user_id;
+  return typeof id === 'string' && id.length <= 200 ? id : '';
+}
+
+const publicNumber = id => {
+  const digest = createHash('sha256').update(`true-protocol:openrouter-user:v1:${id}`).digest();
+  return (digest.readBigUInt64BE() % 1000000000000n).toString().padStart(12, '0');
+};
+
 export async function contributorLabel(nickname, key, fetchImpl = fetch) {
   if (!nickname) return 'contributeur-web';
   try {
-    const response = await fetchImpl('https://openrouter.ai/api/v1/key', {
-      headers: { authorization: `Bearer ${key}` },
-      cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(3000),
-    });
-    if (!response.ok) return nickname;
-    const id = (await response.json())?.data?.creator_user_id;
-    if (typeof id !== 'string' || !id || id.length > 200) return nickname;
-    const digest = createHash('sha256').update(`true-protocol:openrouter-user:v1:${id}`).digest();
-    const number = (digest.readBigUInt64BE() % 1000000000000n).toString().padStart(12, '0');
-    return `${nickname}#${number}`;
+    const id = await contributorId(key, fetchImpl);
+    return id ? `${nickname}#${publicNumber(id)}` : nickname;
   } catch {
     return nickname;
   }
 }
+
+// Empreinte valable pour un seul étage : elle ne relie pas entre eux les appartements d'une personne anonyme.
+export const floorToken = (repo, floor, id) => createHash('sha256').update(`true-protocol:floor:v1:${repo}:${floor}:${id}`).digest('hex').slice(0, 24);
+export const livesHere = (rooms, { token, id }) => rooms.some(room => room.resident === token || String(room.author ?? '').endsWith(`#${publicNumber(id)}`));
 
 export const ANONYME = 'Anonyme';
 
@@ -53,7 +65,7 @@ export function nommeParPseudo(contribution, nickname) {
   return { ...contribution, files, manifest: { ...contribution.manifest, adds: nom, texts: [nom, note] } };
 }
 
-export function stampFragmentAuthor(contribution, author) {
+export function stampFragmentAuthor(contribution, author, resident = '') {
   const visuals = new Set(contribution.files
     .filter(file => /\.(?:html|css)$/.test(file.path))
     .map(file => file.path.replace(/\.(?:html|css)$/, '')));
@@ -65,8 +77,8 @@ export function stampFragmentAuthor(contribution, author) {
       if (!file.path.endsWith('.json') || !visuals.has(file.path.slice(0, -5))) return file;
       try {
         const meta = JSON.parse(file.content);
-        if (!meta || typeof meta !== 'object' || Array.isArray(meta) || meta.author === author) return file;
-        return { ...file, content: `${JSON.stringify({ ...meta, author }, null, 2)}\n` };
+        if (!meta || typeof meta !== 'object' || Array.isArray(meta) || (meta.author === author && !resident)) return file;
+        return { ...file, content: `${JSON.stringify({ ...meta, author, ...(resident && { resident }) }, null, 2)}\n` };
       } catch {
         return file;
       }
