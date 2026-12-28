@@ -10,6 +10,9 @@ const svgAttrs = new Set('viewBox width height x y x1 x2 y1 y2 cx cy r rx ry fx 
 const localReference = /^#[a-z_][\w.-]*$/i;
 const localPaint = /^url\(\s*#[a-z_][\w.-]*\s*\)$/i;
 
+// Sans fichier audio possible, un son vient forcément de ces API ou d'une balise.
+export const SON = /\b(?:webkit|Offline)?AudioContext\b|\bnew\s+Audio\b|\bHTMLAudioElement\b|\bspeechSynthesis\b|<audio\b|createElement\s*\(\s*['"`]audio/i;
+
 export function cssViolation(css) {
   const source = css.replace(/\/\*[\s\S]*?\*\//g, '');
   if (/[\\<]/.test(css)) return 'Échappement ou balisage interdit dans le CSS';

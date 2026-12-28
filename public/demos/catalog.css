@@ -5,6 +5,8 @@
 .demo-catalog h1{font-size:clamp(24px,4vw,36px);line-height:1.1;margin:0}
 .demo-catalog .demos-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
 .demo-catalog .demos-grid article{padding:clamp(10px,1.5vw,16px);gap:10px}
+.demo-catalog .demos-grid article{position:relative;transition:border-color .15s,transform .15s}.demo-catalog .demo-actions .button::after{content:'';position:absolute;inset:0;border-radius:inherit}.demo-catalog .demos-grid article:hover{border-color:#79ffe1;transform:translateY(-2px)}.demo-catalog .demos-grid article:has(.button:focus-visible){outline:3px solid #79ffe1;outline-offset:2px}.demo-catalog .demo-source{position:relative;z-index:1;padding:6px 10px}
+@media(prefers-reduced-motion:reduce){.demo-catalog .demos-grid article{transition:none}.demo-catalog .demos-grid article:hover{transform:none}}
 .demo-catalog .demo-cover{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:8px}
 .demo-catalog .demos-grid h2{font-size:clamp(16px,2.2vw,26px);line-height:1.2;margin:0}
 .demo-catalog .demo-actions{margin:auto 0 0;gap:12px;align-items:center}

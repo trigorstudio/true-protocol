@@ -21,7 +21,7 @@ const demos = [
     ...data.domains.map(d => d.name), ...data.concepts.flatMap(c => [c.name, c.description]),
   ]],
   ['synth-lab', synth, data => [...data.instruments, ...data.presets].map(p => p.name)],
-  ['creature', creature, data => data.organs.map(o => o.name)],
+  ['creature', creature, data => data.pieces.map(p => p.name)],
   ['immeuble', building, data => data.rooms.flatMap(r => [r.name, r.caption])],
   ['explique-autrement', explain, data => data.concepts.flatMap(c => [c.name, ...c.cards.map(card => card.text ?? card.caption)])],
 ];

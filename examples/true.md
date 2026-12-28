@@ -22,6 +22,12 @@ Avec un PEGI de 7 ou plus, `Violence : cartoon` permet aussi de n’autoriser qu
 parodique ou d’arcade, sans réalisme, sang, gore ni peur, sauf interdiction explicite.
 
 - **PEGI** : 7 (7+)
+- **Images** : fichier, caméra, IA
+- **JavaScript** : oui
+- **Sons** : oui
+- **Aperçu avant ajout** : oui
+- **Texte dans les images** : non
+- **Prompt par défaut** : Une petite amélioration utile au projet
 - **Permissivité** : Strict
 - **Grossièretés** : non
 - **Violence** : non

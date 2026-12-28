@@ -1,17 +1,15 @@
 :root{--bg:#f2c14e;--ink:#2b1433;--panel:#f7d47c;--line:#2b143355;--muted:#5b3a4c;--accent:#7a1f4b;color-scheme:light}
 .demo-viewport .project-body{display:grid;grid-template:auto minmax(0,1fr) auto auto / minmax(0,1fr);justify-items:center;gap:6px;text-align:center}
 h1{margin:0;font-size:clamp(20px,3vw,32px)}
-.stage{position:relative;width:min(100%,100dvh - 200px);align-self:center;aspect-ratio:1;cursor:crosshair;touch-action:manipulation;container-type:size}
-#body,#organs{position:absolute;inset:0}#organs{pointer-events:none}
-#body svg{width:100%;height:100%;display:block;overflow:visible}
-.skin,.tail,.foot,.hand{fill:#d1495b}.tail,.foot,.hand{fill:#b23a50}.belly{fill:#f4a88c}
-.fold,.mouth{fill:none;stroke:#7a1f4b;stroke-width:6;stroke-linecap:round}.fold{opacity:.35}
-.eyes circle{fill:#fff7e3}.eyes .pupils circle{fill:#2b1433}.lids{fill:#b23a50;transform-box:fill-box;transform-origin:top;transform:scaleY(0);animation:blink 5s infinite}
-.breath{transform-origin:300px 540px;animation:breath 4s ease-in-out infinite}
-.asleep .lids{animation:none;transform:scaleY(1.7)}.asleep .breath{animation-duration:8s}
-.organ{position:absolute;width:20%;aspect-ratio:1;padding:0;border:0;background:none;translate:-50% -50%;pointer-events:auto;transform-origin:50% 90%;animation:sway 5s ease-in-out infinite}
-.organ:nth-child(2n){animation-delay:-2s}.organ:nth-child(3n){animation-delay:-3.4s}
-.organ:has(iframe){width:26%}.organ iframe{width:100%;height:100%;border:0;pointer-events:none}.organ svg{width:100%;height:100%;overflow:visible}
-#mark{position:absolute;width:18px;height:18px;border-radius:50%;border:3px solid #fff7e3;translate:-50% -50%;pointer-events:none;animation:pulse 1s ease-in-out infinite alternate}
+#stage{width:100%;height:100%;min-height:0;display:block;touch-action:manipulation}
+.pupil{transform:translate(var(--look,0,0))}
+.breath{animation:breath 4s ease-in-out infinite}.asleep{animation:breath 8s ease-in-out infinite}
+.organ{cursor:pointer}
+.dot{fill:#fff7e3}
+.spot{cursor:pointer;outline:none}.zone{fill:transparent}
+.plus{opacity:0;pointer-events:none}.plus circle{fill:#fff7e3}.plus path{stroke:#7a1f4b;stroke-width:4;stroke-linecap:round}
+.spot:hover .plus,.spot:focus-visible .plus,.spot[aria-pressed=true] .plus{opacity:1}
+.spot:focus-visible .plus circle,.spot[aria-pressed=true] .plus circle{stroke:#7a1f4b;stroke-width:4}
 #label{min-height:1.6em;margin:0;color:var(--ink)}
-@keyframes breath{50%{transform:scale(1.025,.98)}}@keyframes blink{0%,94%,100%{transform:scaleY(0)}97%{transform:scaleY(1.7)}}@keyframes sway{50%{rotate:5deg}}@keyframes pulse{to{scale:1.7}}
+@keyframes breath{50%{transform:scale(1.015,.99)}}
+@media(prefers-reduced-motion:reduce){.breath,.asleep{animation:none}}

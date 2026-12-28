@@ -433,6 +433,55 @@ test('api/work arrête avant génération si le prompt est refusé face à true.
   assert.ok(appels.every((url) => !url.includes('/pulls') && !url.includes('/git/refs')));
 });
 
+test('api/work applique les formats de true.md avant tout appel payant', async (t) => {
+  configureJeton(t);
+  let reglages;
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    if (!url.endsWith('/contents/true.md')) return assert.fail(`appel inattendu : ${url}`);
+    const md = `${Buffer.from(TRUE_MD_TEST, 'base64').toString('utf8')}\n${reglages}\n`;
+    return { ok: true, status: 200, text: async () => JSON.stringify({ type: 'file', sha: 'd'.repeat(40), content: Buffer.from(md).toString('base64') }) };
+  });
+  const refuse = async (ligne, demande) => {
+    reglages = ligne;
+    const res = mockResponse();
+    await workHandler({
+      method: 'POST', headers: { 'x-openrouter-key': 'test' },
+      body: { projectId: 'publictest_true', intention: 'une pièce de plus', ...demande },
+    }, res);
+    assert.equal(res.statusCode, 422, JSON.stringify(res.value));
+    return res.value.error;
+  };
+  const photo = 'data:image/jpeg;base64,AAAA';
+  assert.equal(await refuse('- **Images** : non', { photo }), 'images-refused');
+  assert.equal(await refuse('- **Images** : IA', { photo, image: true }), 'photo-refused');
+  assert.equal(await refuse('- **Images** : caméra', { photo, photoSource: 'fichier' }), 'photo-refused');
+  assert.equal(await refuse('- **Images** : fichier', { image: true }), 'ai-image-refused');
+  assert.equal(await refuse('- **Aperçu avant ajout** : non', { preview: true }), 'preview-refused');
+});
+
+test('l’audit d’une retouche reçoit la demande d’origine', async (t) => {
+  configureJeton(t);
+  const audits = [];
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    if (url.endsWith('/contents/true.md')) {
+      return { ok: true, status: 200, text: async () => JSON.stringify({ type: 'file', sha: 'd'.repeat(40), content: TRUE_MD_TEST }) };
+    }
+    audits.push(options.body);
+    return { ok: false, status: 500, text: async () => '', json: async () => ({}) };
+  });
+  await workHandler({
+    method: 'POST', headers: { 'x-openrouter-key': 'test' },
+    body: {
+      projectId: 'publictest_true', intention: 'pas de texte', preview: true,
+      previousContribution: { manifest: { adds: 'Léo, penseur du soir', intention: 'Moi chez moi' }, files: [] },
+    },
+  }, mockResponse());
+  assert.ok(audits.length);
+  assert.match(audits[0], /retouche/);
+  assert.match(audits[0], /Moi chez moi/);
+  assert.match(audits[0], /pas de texte/);
+});
+
 test('api/work laisse passer « une balançoire » en voie verte si les remarques ne signalent aucun risque', async (t) => {
   configureJeton(t);
   const projectId = 'trigorstudio/true-preview-sandbox-2d';
