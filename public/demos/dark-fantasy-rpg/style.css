@@ -159,7 +159,6 @@
 .demo-viewport #treasure-sprite img{width:58px;height:58px}
 [data-unknown] #treasure-sprite{background:radial-gradient(#e6c98d,#7d6135 75%)}
 [data-unknown] #treasure-sprite img{filter:brightness(0)}
-[data-unknown] #treasure-sprite::after{content:"?";position:absolute;color:#fff;font:700 28px Georgia,serif;text-shadow:0 0 6px #000}
 #love-state:empty{display:none}
 .relic-vote{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:13px}
 .relic-vote[hidden],:root:not([data-votes="open"]) .relic-vote{display:none}
