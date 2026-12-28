@@ -4,6 +4,7 @@ import { compareContributions } from '../src/lineage.js';
 import { documentFragment } from '../src/frame.js';
 import { cleanContributionMarkup } from '../src/sandbox.js';
 import { parseDirectives } from '../src/directives.js';
+import { fichePersonnage } from '../src/images.js';
 
 export const demos = new Set(['sandbox-2d', 'dark-fantasy-rpg', 'synth-lab', 'creature', 'immeuble', 'explique-autrement']);
 const maxArchive = 48 * 1024 * 1024;
@@ -67,6 +68,7 @@ export function publishedFragments(files, { history = false, repo = '' } = {}) {
       ...(Number.isSafeInteger(meta?.cell?.x) && Number.isSafeInteger(meta?.cell?.y) && { cell: { x: meta.cell.x, y: meta.cell.y } }),
       ...(typeof meta?.concept?.id === 'string' && { concept: { id: meta.concept.id, name: texte(meta.concept.name, 120) } }),
       ...(typeof meta?.anchor === 'string' && { anchor: meta.anchor.slice(0, 340) }),
+      ...(image && meta?.personnage && { personnage: fichePersonnage(meta.personnage) }),
       html,
       css,
       ...(image && { image }),

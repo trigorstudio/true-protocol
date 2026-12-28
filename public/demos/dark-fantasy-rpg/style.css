@@ -102,3 +102,42 @@
 }
 
 .encounter-slot{position:relative;display:grid;min-width:0;min-height:0}.encounter-slot .vote{position:absolute;top:8px;right:8px;background:var(--panel)}.encounter-slot .vote[aria-pressed=true]{background:var(--ink)}
+
+/* The tavern and its baths */
+.encounter-scene{background:url(assets/taverne.webp) 50% 100%/cover}
+.encounter-scene[data-bath]{background-image:url(assets/bains.webp)}
+.encounter-scene::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(#0000,#000c);z-index:1;pointer-events:none}
+.demo-viewport #character-sprite{inset:20px 0 0;align-items:flex-end}
+#character-sprite .figure{width:100%;height:100%;max-width:92%;object-fit:contain;object-position:50% 100%;filter:none}
+[data-bath] #character-sprite .figure,.companion .figure{mask:linear-gradient(#000 82%,#0000 98%)}
+#outfit{position:absolute;right:12px;bottom:12px;z-index:3;min-height:34px;padding:6px 12px;font-size:12px}
+#outfit[hidden]{display:none}
+#love-state{display:block}
+.project-header .badge{font:11px system-ui,sans-serif;vertical-align:middle}
+.selection-toolbar{justify-content:flex-start;flex-wrap:wrap;gap:4px 14px}
+.selection-toolbar p{margin:0;font-size:12px;color:var(--muted)}
+.selection-toolbar .next-guests{margin-left:auto}
+#countdown{color:var(--accent);font-variant-numeric:tabular-nums}
+#encounter-choices{border-radius:14px;overflow:hidden;gap:0;background:linear-gradient(#0000 60%,#000b),url(assets/taverne.webp) 50% 100%/cover}
+.encounter-choice{border-color:#0000;background:none;padding-bottom:18px;text-shadow:0 1px 6px #000,0 0 2px #000}
+.encounter-choice .figure{display:block;width:100%;min-height:0;flex:1;object-fit:contain;object-position:50% 100%}
+.choice-copy .small{color:var(--ink)}
+#harem{min-height:0}
+.baths{height:100%;border-radius:14px;overflow:auto hidden;background:url(assets/bains.webp) 50% 100%/cover}
+#pool{position:relative;height:100%;min-width:max(100%,calc(var(--companions,0)*120px))}
+.companion{position:absolute;left:calc(var(--place)*100%);bottom:27%;height:44%;width:240px;max-width:max(120px,calc(150%/max(1,var(--companions))));transform:translateX(-50%);padding:0;border:0;background:none;color:#fff;font:15px Georgia,serif;text-shadow:0 1px 5px #000;cursor:pointer}
+.companion[data-front]{bottom:3%;height:56%;z-index:1}
+.companion .figure{display:block;width:100%;height:calc(100% - 22px);object-fit:contain;object-position:50% 100%}
+.companion:hover .figure,.companion:focus-visible .figure{filter:brightness(1.12)}
+.companion:focus-visible{outline:2px solid var(--accent)}
+#pool .empty{position:absolute;inset:auto 12px 30%;margin:0;text-align:center;color:#fff;text-shadow:0 1px 6px #000}
+.demo-viewport .project-contribution{display:flex;align-items:center;justify-content:flex-end;gap:12px}
+.join{font:italic 15px Georgia,serif;color:var(--accent)}
+@media(max-width:600px) and (orientation:portrait){
+ .encounter-choice{padding-bottom:8px}
+ .encounter-choice .figure{width:32%;height:100%;flex:none}
+ .selection-toolbar .next-guests{margin-left:0}
+ #encounter-choices{background:linear-gradient(#0006,#0008),url(assets/taverne.webp) 50% 100%/cover}
+ .join{font-size:13px;text-align:right}
+ #outfit{right:6px;bottom:6px;padding:4px 8px;font-size:11px}
+}

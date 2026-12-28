@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { drawEncounters } from '../public/demos/dark-fantasy-rpg/encounters.js';
+import { HOUR, contributedCharacters, countdown, drawEncounters, hourlyEncounters } from '../public/demos/dark-fantasy-rpg/encounters.js';
 
 const root = new URL('../public/demos/dark-fantasy-rpg/', import.meta.url);
 const { characters } = JSON.parse(readFileSync(new URL('data.json', root)));
@@ -36,4 +36,27 @@ test('chaque gardien possède une accroche et deux véritables sprites PNG trans
   }
   const html = readFileSync(new URL('index.html', root), 'utf8');
   assert.doesNotMatch(html, /data-tab="characters"|id="character-grid"|id="character-search"/);
+});
+test('chaque heure impose trois personnages, communs à tous et différents de l’heure précédente', () => {
+  const start = Date.UTC(2027, 0, 5, 14);
+  let previous = [];
+  for (let n = 0; n < 48; n++) {
+    const now = start + n * HOUR;
+    const ids = hourlyEncounters(characters, now).map(c => c.id);
+    assert.equal(new Set(ids).size, 3);
+    assert.deepEqual(hourlyEncounters([...characters].reverse(), now + HOUR - 1).map(c => c.id), ids);
+    assert.ok(ids.every(id => !previous.includes(id)));
+    previous = ids;
+  }
+  assert.equal(countdown(start), '60:00');
+  assert.equal(countdown(start + HOUR - 826000), '13:46');
+  assert.equal(countdown(start + HOUR - 1), '00:01');
+});
+test('un personnage publié avec TRUE rejoint la taverne ; une contribution sans fiche reste à part', () => {
+  const [c, ...rest] = contributedCharacters([
+    { slug: 'ada-1f', name: 'Ada', image: 'https://example.test/a.webp', personnage: { role: 'Forgeronne', greeting: 'Bonsoir.', personality: 'Franche', treasure: 'Le marteau', treasureDescription: 'Il chante.' } },
+    { slug: 'vieux', name: 'Vieux', html: '' },
+  ]);
+  assert.equal(rest.length, 0);
+  assert.deepEqual([c.id, c.vote, c.greeting, c.treasure.name], ['ada-1f', 'ajout/ada-1f', 'Bonsoir.', 'Le marteau']);
 });

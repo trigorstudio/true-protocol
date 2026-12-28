@@ -124,7 +124,7 @@ const cleDirective = ligne => {
 // « Texte dans les images » : non par défaut. « Prompt par défaut » : affiché dans le champ, et envoyé si le contributeur n'écrit rien.
 // « Nom des contributions : pseudo » : chaque ajout porte le pseudo du contributeur ou « Anonyme », jamais un nom inventé par l'IA.
 function parseMedias(lignes) {
-  const medias = { images: 'oui', sources: { fichier: true, camera: true, ia: true }, javascript: true, sons: true, apercu: true, votes: true, texteImages: false, nomPseudo: false, promptDefaut: '' };
+  const medias = { images: 'oui', sources: { fichier: true, camera: true, ia: true }, javascript: true, sons: true, apercu: true, votes: true, texteImages: false, nomPseudo: false, personnages: false, promptDefaut: '' };
   for (const ligne of lignes) {
     const [cle, valeur] = cleDirective(ligne);
     if (cle === 'javascript') medias.javascript = parseBooleen(valeur) !== false;
@@ -132,6 +132,7 @@ function parseMedias(lignes) {
     if (cle === 'sons' || cle === 'son') medias.sons = parseBooleen(valeur) !== false;
     if (cle === 'apercu avant ajout' || cle === 'apercu') medias.apercu = parseBooleen(valeur) !== false;
     if (cle === 'nom des contributions') medias.nomPseudo = /\bpseudo\b/.test(normaliseTexte(valeur));
+    if (cle === 'contributions') medias.personnages = /\bpersonnages?\b/.test(normaliseTexte(valeur));
     if (cle === 'texte dans les images') medias.texteImages = parseBooleen(valeur) === true;
     if (cle === 'prompt par defaut') {
       const prompt = valeur.replace(/^[\s«"“]+|[\s»"”]+$/g, '').replace(/\s+/g, ' ').slice(0, 200);
@@ -316,17 +317,18 @@ function formateClassification(pegi, drapeaux) {
   return lignes.join('\n');
 }
 
-function formateMedias({ images, sources, javascript, sons, apercu }) {
+function formateMedias({ images, sources, javascript, sons, apercu, personnages }) {
   const noms = { fichier: 'fichier envoyé', camera: 'photo prise à la caméra', ia: 'générées par IA' };
   const permises = Object.keys(noms).filter(source => sources?.[source]).map(source => noms[source]).join(', ');
   const ouiNon = valeur => (valeur === false ? 'refusé' : 'accepté');
   return [
     '## Formats acceptés par le projet',
+    personnages ? '- Contributions : des personnages, décrits par un texte ou par une photo facultative ; TRUE dessine toujours leur portrait par IA' : '',
     `- Images : ${images === 'non' ? 'refusées, tout est dessiné en vectoriel (SVG) ou en CSS' : images === 'reinterpretees' ? `seulement réinterprétées par IA (${permises})` : permises}`,
     `- JavaScript : ${ouiNon(javascript)}`,
     `- Sons : ${ouiNon(sons)}`,
     `- Aperçu avant ajout : ${ouiNon(apercu)}`,
-  ].join('\n');
+  ].filter(Boolean).join('\n');
 }
 
 export function formateDirectives(directives) {

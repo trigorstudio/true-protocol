@@ -41,7 +41,7 @@ La page `/demos/` présente six projets sans mot de passe. À chaque ouverture, 
 | Démo | Dépôt et révision |
 | --- | --- |
 | Jardin 2D | [true-preview-sandbox-2d](https://github.com/trigorstudio/true-preview-sandbox-2d/tree/fceaed0e2c7a029c710db4ea02d8f9f5037526c9) |
-| Les gardiens | [true-preview-dark-fantasy-rpg](https://github.com/trigorstudio/true-preview-dark-fantasy-rpg/tree/14d98ddb688865a5da4cf7600936bc474af3aff6), adapté aux six langues du site |
+| La taverne des reliques | [true-preview-dark-fantasy-rpg](https://github.com/trigorstudio/true-preview-dark-fantasy-rpg/tree/14d98ddb688865a5da4cf7600936bc474af3aff6), adapté aux six langues du site |
 | SYNTH / LAB | [true-preview-synth-lab, tête de la PR n°2](https://github.com/trigorstudio/true-preview-synth-lab/tree/278b9e60eb512679bec519379d9327e670f552c6) |
 | La Créature | [true-preview-creature](https://github.com/trigorstudio/true-preview-creature) |
 | L’immeuble | [true-preview-immeuble](https://github.com/trigorstudio/true-preview-immeuble) |
