@@ -9,6 +9,7 @@ import openRouterAuthHandler from '../api/openrouter-auth.js';
 import installTrueMdHandler from '../api/install-true-md.js';
 import createProjectHandler from '../api/create-project.js';
 import simulateProjectHandler from '../api/simulate-project.js';
+import transcribeHandler from '../api/transcribe.js';
 import demoContentHandler from '../api/demo-content.js';
 import votesHandler from '../api/votes.js';
 import contributionsHandler from '../api/contributions.js';
@@ -39,6 +40,10 @@ createServer(async (req, res) => {
   if (req.url === '/api/simulate-project') {
     req.body = await bodyAdapter(req);
     return simulateProjectHandler(req, res);
+  }
+  if (req.url === '/api/transcribe') {
+    req.body = await bodyAdapter(req);
+    return transcribeHandler(req, res);
   }
   if (req.url === '/api/install-true-md') {
     if (req.method === 'POST') req.body = await bodyAdapter(req);

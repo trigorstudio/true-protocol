@@ -64,6 +64,7 @@
   const locale = estDemo && languesApercu && Object.hasOwn(languesApercu, lang) ? languesApercu[lang] : null;
   const langueConseils = languesApercu && Object.hasOwn(languesApercu, lang) ? lang : 'fr';
   const traduire = (cle, francais) => locale?.[cle] ?? francais;
+  let titreProjet = '';
   const texteContribution = (cle, francais) => languesApercu?.[langueConseils]?.[cle] ?? francais;
   const brutParam = estDemo ? '' : (params.get('project') || params.get('repo') || '');
   const repoNormalise = normaliseRepoClient(brutParam);
@@ -751,6 +752,7 @@
       const r = await fetch(`/api/directives?project=${encodeURIComponent(projectId)}`);
       if (!r.ok) return;
       const d = await r.json().catch(() => null);
+      titreProjet = d?.titre || '';
       if (d?.images) appliqueFormats(d);
       if (d && (d.directivePrincipale || Number.isInteger(d.pegi))) afficheDirectives(d);
     } catch (error) { /* silencieux : le serveur vérifiera true.md à l'envoi */ }
@@ -1485,6 +1487,53 @@
     }
     chargeDirectivesProjet().finally(afficherInterface);
     return;
+  }
+
+  const micro = document.getElementById('micro');
+  if (micro && window.TrueDictee?.possible) {
+    let arrete = null, occupe = false;
+    const etat = (nom) => {
+      micro.dataset.etat = nom;
+      micro.disabled = nom === 'transcrit';
+      const libelle = nom === 'ecoute' ? texteContribution('microStop', 'Arrêter et transcrire') : texteContribution('micro', 'Dicter au micro');
+      micro.title = libelle;
+      micro.setAttribute('aria-label', libelle);
+    };
+    const transcrit = async (blob) => {
+      arrete = null;
+      etat('transcrit');
+      setStatus(texteContribution('microWait', 'Transcription…'));
+      try {
+        const reponse = await fetch('/api/transcribe', {
+          method: 'POST', headers: { 'content-type': 'application/json', 'x-openrouter-key': openRouterKey },
+          body: JSON.stringify({ audio: await window.TrueDictee.enWav(blob), projet: titreProjet }),
+        });
+        const { texte } = await reponse.json();
+        if (!reponse.ok) throw Error();
+        if (!texte) return setStatus(texteContribution('microEmpty', 'Aucune parole entendue. Réessayez plus près du micro.'), 'error');
+        promptElement.value = [promptElement.value.trim(), texte].filter(Boolean).join(' ');
+        promptElement.dispatchEvent(new Event('input', { bubbles: true }));
+        promptElement.focus();
+        setStatus('');
+      } catch {
+        setStatus(texteContribution('microFailed', 'La transcription a échoué. Réessayez, ou écrivez votre demande.'), 'error');
+      } finally { etat('pret'); }
+    };
+    etat('pret');
+    micro.hidden = false;
+    micro.addEventListener('click', async () => {
+      if (arrete) return arrete();
+      if (occupe) return;
+      if (!openRouterKey) return setStatus(traduire('keyNeeded', 'Ajoutez d’abord votre clé OpenRouter ou cliquez sur « Connexion avec OpenRouter ».'), 'error');
+      occupe = true;
+      try {
+        arrete = await window.TrueDictee.demarre({ surFin: transcrit });
+        etat('ecoute');
+        setStatus(texteContribution('microListen', 'Je vous écoute. Appuyez de nouveau pour arrêter (90 secondes maximum).'));
+      } catch {
+        setStatus(texteContribution('microDenied', 'Micro indisponible ou refusé. Autorisez-le dans le navigateur.'), 'error');
+      } finally { occupe = false; }
+    });
   }
 
   workButton.addEventListener('click', work);

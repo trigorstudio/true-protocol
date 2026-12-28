@@ -1,5 +1,6 @@
 window.TruePreviewTranslations = {
   en: {
+    micro: 'Dictate with the microphone', microStop: 'Stop and transcribe', microWait: 'Transcribing…', microEmpty: 'No speech heard. Try again closer to the microphone.', microFailed: 'Transcription failed. Try again, or type your request.', microListen: 'Listening. Press again to stop (90 seconds maximum).', microDenied: 'Microphone unavailable or blocked. Allow it in your browser.',
     aiImage: 'AI image', photo: '+ Photo', photoPrivate: 'Sent to the AI, never published', photoPublic: 'Published as is', photoInvalid: 'This photo cannot be read.', photoNeeded: 'Add a photo: only its illustrated version will be published.', camera: 'Camera', cameraShoot: 'Take photo', cameraClose: 'Cancel', cameraDenied: 'Camera unavailable or blocked. Allow it in your browser, or use “+ Photo”.',
     nickname: 'Public nickname (optional)', nicknamePlaceholder: 'Your nickname',
     hostConcept: 'Selected concept:', hostAnchor: 'Location:',
@@ -18,6 +19,7 @@ window.TruePreviewTranslations = {
     ideas: ['an open-world RPG map', 'a collaborative OSINT web app', 'a meta-analysis of breast cancer research', 'an open-source biodiversity atlas', 'a collaborative guide to digital law', 'a catalog of local public data'],
   },
   es: {
+    micro: 'Dictar con el micrófono', microStop: 'Detener y transcribir', microWait: 'Transcribiendo…', microEmpty: 'No se oyó ninguna voz. Inténtalo más cerca del micrófono.', microFailed: 'La transcripción falló. Inténtalo de nuevo o escribe tu petición.', microListen: 'Te escucho. Pulsa de nuevo para detener (90 segundos como máximo).', microDenied: 'Micrófono no disponible o bloqueado. Permítelo en el navegador.',
     aiImage: 'Imagen IA', photo: '+ Foto', photoPrivate: 'Se envía a la IA, nunca se publica', photoPublic: 'Se publica tal cual', photoInvalid: 'No se puede leer esta foto.', photoNeeded: 'Añade una foto: solo se publicará su versión ilustrada.', camera: 'Cámara', cameraShoot: 'Hacer la foto', cameraClose: 'Cancelar', cameraDenied: 'Cámara no disponible o bloqueada. Permítela en el navegador o usa «+ Foto».',
     nickname: 'Alias público (opcional)', nicknamePlaceholder: 'Tu alias',
     hostConcept: 'Concepto seleccionado:', hostAnchor: 'Ubicación:',
@@ -36,6 +38,7 @@ window.TruePreviewTranslations = {
     ideas: ['un mapa para un juego de rol de mundo abierto', 'una aplicación web colaborativa de OSINT', 'un metaanálisis sobre el cáncer de mama', 'un atlas de biodiversidad de código abierto', 'una guía colaborativa de derecho digital', 'un catálogo de datos públicos locales'],
   },
   de: {
+    micro: 'Mit dem Mikrofon diktieren', microStop: 'Stoppen und transkribieren', microWait: 'Wird transkribiert …', microEmpty: 'Keine Sprache gehört. Versuche es näher am Mikrofon.', microFailed: 'Die Transkription ist fehlgeschlagen. Versuche es erneut oder tippe deine Anfrage.', microListen: 'Ich höre zu. Zum Stoppen erneut drücken (höchstens 90 Sekunden).', microDenied: 'Mikrofon nicht verfügbar oder blockiert. Erlaube es im Browser.',
     aiImage: 'KI-Bild', photo: '+ Foto', photoPrivate: 'Wird an die KI gesendet, nie veröffentlicht', photoPublic: 'Wird unverändert veröffentlicht', photoInvalid: 'Dieses Foto kann nicht gelesen werden.', photoNeeded: 'Füge ein Foto hinzu: Nur die illustrierte Version wird veröffentlicht.', camera: 'Kamera', cameraShoot: 'Foto aufnehmen', cameraClose: 'Abbrechen', cameraDenied: 'Kamera nicht verfügbar oder blockiert. Erlaube sie im Browser oder nutze „+ Foto“.',
     nickname: 'Öffentlicher Benutzername (optional)', nicknamePlaceholder: 'Dein Benutzername',
     hostConcept: 'Ausgewählter Begriff:', hostAnchor: 'Position:',
@@ -54,6 +57,7 @@ window.TruePreviewTranslations = {
     ideas: ['eine Karte für ein Open-World-Rollenspiel', 'eine gemeinsame OSINT-Webanwendung', 'eine Metaanalyse zur Brustkrebsforschung', 'ein quelloffener Atlas der Artenvielfalt', 'ein gemeinsamer Leitfaden zum Digitalrecht', 'ein Katalog lokaler öffentlicher Daten'],
   },
   pt: {
+    micro: 'Ditar com o microfone', microStop: 'Parar e transcrever', microWait: 'Transcrevendo…', microEmpty: 'Nenhuma fala ouvida. Tente mais perto do microfone.', microFailed: 'A transcrição falhou. Tente de novo ou digite seu pedido.', microListen: 'Estou ouvindo. Pressione de novo para parar (máximo de 90 segundos).', microDenied: 'Microfone indisponível ou bloqueado. Permita-o no navegador.',
     aiImage: 'Imagem IA', photo: '+ Foto', photoPrivate: 'Enviada à IA, nunca publicada', photoPublic: 'Publicada tal como está', photoInvalid: 'Não é possível ler esta foto.', photoNeeded: 'Adicione uma foto: só a versão ilustrada será publicada.', camera: 'Câmera', cameraShoot: 'Tirar a foto', cameraClose: 'Cancelar', cameraDenied: 'Câmera indisponível ou bloqueada. Permita no navegador ou use “+ Foto”.',
     nickname: 'Apelido público (opcional)', nicknamePlaceholder: 'Seu apelido',
     hostConcept: 'Conceito selecionado:', hostAnchor: 'Local:',
@@ -72,6 +76,7 @@ window.TruePreviewTranslations = {
     ideas: ['um mapa para um RPG de mundo aberto', 'um aplicativo web colaborativo de OSINT', 'uma metanálise de pesquisas sobre câncer de mama', 'um atlas de biodiversidade de código aberto', 'um guia colaborativo de direito digital', 'um catálogo de dados públicos locais'],
   },
   ja: {
+    micro: 'マイクで入力', microStop: '停止して文字起こし', microWait: '文字起こし中…', microEmpty: '音声が聞こえませんでした。マイクに近づいてもう一度お試しください。', microFailed: '文字起こしに失敗しました。もう一度試すか、入力してください。', microListen: '聞いています。もう一度押すと停止します（最長90秒）。', microDenied: 'マイクが使えないか拒否されています。ブラウザで許可してください。',
     aiImage: 'AI画像', photo: '+ 写真', photoPrivate: 'AIに送信、公開はされません', photoPublic: 'そのまま公開されます', photoInvalid: 'この写真を読み込めません。', photoNeeded: '写真を追加してください。公開されるのはイラスト版だけです。', camera: 'カメラ', cameraShoot: '撮影する', cameraClose: 'キャンセル', cameraDenied: 'カメラを使用できません。ブラウザで許可するか「+ 写真」を使ってください。',
     nickname: '公開ニックネーム（任意）', nicknamePlaceholder: 'あなたのニックネーム',
     hostConcept: '選択中の概念：', hostAnchor: '場所：',
