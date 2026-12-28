@@ -68,7 +68,7 @@ Qui veux-tu rencontrer ?|Who would you like to meet?|¿A quién quieres conocer?
 Rechercher…|Search…|Buscar…|Suchen…|Pesquisar…|検索…
 Tes trésors|Your treasures|Tus tesoros|Deine Schätze|Os teus tesouros|君の宝
 Le projet sur GitHub ↗|Project on GitHub ↗|Proyecto en GitHub ↗|Projekt auf GitHub ↗|Projeto no GitHub ↗|GitHub のプロジェクト ↗
-Fiction 16+ · Partie locale · AGPL-3.0|Fiction 16+ · Local game · AGPL-3.0|Ficción 16+ · Partida local · AGPL-3.0|Fiktion 16+ · Lokales Spiel · AGPL-3.0|Ficção 16+ · Jogo local · AGPL-3.0|フィクション16歳以上 · ローカルゲーム · AGPL-3.0
+Fiction 18+ · Partie locale · AGPL-3.0|Fiction 18+ · Local game · AGPL-3.0|Ficción 18+ · Partida local · AGPL-3.0|Fiktion 18+ · Lokales Spiel · AGPL-3.0|Ficção 18+ · Jogo local · AGPL-3.0|フィクション18歳以上 · ローカルゲーム · AGPL-3.0
 Jouer avec OpenRouter|Play with OpenRouter|Jugar con OpenRouter|Mit OpenRouter spielen|Jogar com OpenRouter|OpenRouter で遊ぶ
 Les personnages répondent avec l’IA et ton crédit OpenRouter.|Characters reply using AI and your OpenRouter credits.|Los personajes responden con IA y tu crédito OpenRouter.|Figuren antworten mit KI und deinem OpenRouter-Guthaben.|As personagens respondem com IA e o teu crédito OpenRouter.|キャラクターのAI応答には君のOpenRouterクレジットを使う。
 Se connecter avec OpenRouter ↗|Sign in with OpenRouter ↗|Conectarse con OpenRouter ↗|Mit OpenRouter anmelden ↗|Entrar com OpenRouter ↗|OpenRouter でログイン ↗

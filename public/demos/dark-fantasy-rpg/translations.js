@@ -19,7 +19,7 @@ const legacy = [
   ["SON POUVOIR","POWER","SU PODER","MACHT","O SEU PODER","能力"],
   ["SA MALÉDICTION","CURSE","SU MALDICIÓN","FLUCH","A SUA MALDIÇÃO","呪い"],
   ["SON TRÉSOR","TREASURE","SU TESORO","SCHATZ","O SEU TESOURO","宝"],
-  ["Fiction · 16+ · Sans violence graphique","Fiction · 16+ · No graphic violence","Ficción · 16+ · Sin violencia gráfica","Fiktion · 16+ · Keine drastische Gewalt","Ficção · 16+ · Sem violência gráfica","フィクション・16歳以上・過激な暴力描写なし"],
+  ["Fiction · 18+ · Sans violence graphique","Fiction · 18+ · No graphic violence","Ficción · 18+ · Sin violencia gráfica","Fiktion · 18+ · Keine drastische Gewalt","Ficção · 18+ · Sem violência gráfica","フィクション・18歳以上・過激な暴力描写なし"],
   ["Le registre des porteurs","The register of cursebearers","El registro de los portadores","Das Verzeichnis der Fluchträger","O registo dos portadores","呪いを背負う者たちの名簿"],
   ["Rechercher les personnages","Search characters","Buscar personajes","Figuren suchen","Procurar personagens","登場人物を検索"],
   ["Nom, pouvoir, malédiction…","Name, power, curse…","Nombre, poder, maldición…","Name, Macht, Fluch …","Nome, poder, maldição…","名前、能力、呪い…"],

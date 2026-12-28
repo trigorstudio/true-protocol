@@ -27,6 +27,7 @@ const DEFAULT_MODEL = 'deepseek/deepseek-v4.1-flash-1214';
 let model = readStore('rpg.chat-model', readStore('rpg.model', DEFAULT_MODEL));
 if (typeof model !== 'string' || (model === 'openai/gpt-4o-mini' && !readStore('rpg.chat-model', null))) model = DEFAULT_MODEL;
 
+document.querySelectorAll('[data-model]').forEach(b => b.onclick = () => { $('#openrouter-model').value = b.dataset.model; });
 function tab(id) {
   document.querySelectorAll('.rpg-view').forEach(el => el.hidden = el.id !== id);
   document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === id)));
