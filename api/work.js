@@ -314,6 +314,13 @@ export default async function handler(req, res) {
       // Le prompt seul : un fichier « texte » d'une ligne sert de porteur à la modération.
       // (Sans fichier, la voie est dite « review » faute de matière à revoir et le verdict
       //  sort « no-review » : le prompt serait refusé pour une raison technique.)
+      const precedente = demande.previousContribution?.manifest;
+      const court = valeur => (typeof valeur === 'string' ? valeur.slice(0, 240) : '');
+      const contexteAudit = {
+        ...hostContext,
+        ...(precedente && { retouche: { nom: court(precedente.adds), demandeOrigine: court(precedente.intention) } }),
+        ...(photo && { photoJointe: true }),
+      };
       const textePrompt = JSON.stringify({ intention: String(demande.intention).slice(0, 600) });
       const auditPrompt = await reviewContribution(
         {
@@ -327,7 +334,7 @@ export default async function handler(req, res) {
           },
           files: [{ path: 'prompt.json', content: textePrompt }],
         },
-        { policy: politique, openRouterKey: cle, directives, auditMode: 'prompt', hostContext, onCall: enregistreAppel('audit-prompt') },
+        { policy: politique, openRouterKey: cle, directives, auditMode: 'prompt', hostContext: contexteAudit, onCall: enregistreAppel('audit-prompt') },
       );
       enregistreAudit('audit-prompt', auditPrompt);
       if (auditPrompt.decision !== 'approved') {
@@ -372,6 +379,9 @@ export default async function handler(req, res) {
         && signatureValide(projet.repo, imagePrecedente.path, imagePrecedente.content, imagePrecedente.signature);
       const enImage = imageDemandee || directives.images === 'reinterpretees' || Boolean(precedenteSure);
       const reinterpretee = directives.images === 'reinterpretees';
+      if (precedenteSure && !reinterpretee && !directives.sources.ia) {
+        return send(res, 422, { error: 'ai-image-refused', message: 'Ce projet n’accepte pas les images modifiées par IA : choisissez une autre photo.' });
+      }
       if (reinterpretee && !photo && !precedenteSure) {
         return send(res, 422, { error: 'photo-required', message: 'Ce projet part d’une photo : ajoutez-en une, seule sa version illustrée sera publiée.' });
       }
@@ -399,7 +409,7 @@ export default async function handler(req, res) {
           });
           const examen = await examineImage({
             image, intention: demande.intention, cle, directives,
-            reinterpretee: Boolean(photo) && !directe,
+            reinterpretee: reinterpretee || (Boolean(photo) && !directe),
             onCall: enregistreAppel('audit-image'),
           });
           if (!examen.approuve) {
