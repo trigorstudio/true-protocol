@@ -157,3 +157,11 @@ export function pavage(s) {
   });
   return { polys, points: [...points.values()] };
 }
+
+// Garde les points dans l'ordre donné, sauf ceux trop proches d'un point déjà gardé.
+export const ECART = 24;
+export function espace(points, ecart = ECART) {
+  const gardes = [];
+  for (const p of points) if (gardes.every(g => Math.hypot(g.x - p.x, g.y - p.y) >= ecart)) gardes.push(p);
+  return gardes;
+}
