@@ -1,8 +1,8 @@
 (() => {
-  function genereTrueMd(nature = '') {
+  function genereTrueMd(nature = '', nom = 'Mon projet') {
     const description = nature.trim().replace(/\s+/g, ' ');
     return [
-      '# true.md — Mon projet',
+      `# true.md — ${nom}`,
       '',
       '## Nature du projet',
       '',
@@ -34,6 +34,11 @@
       '- Aucun lien externe malveillant, publicité ou contenu dépassant la classification PEGI.',
       '',
     ].join('\n');
+  }
+
+  function nomDepot(nom) {
+    return nom.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w.-]+/g, '-')
+      .replace(/^[-.]+|[-.]+$/g, '').slice(0, 100).toLowerCase();
   }
 
   if (typeof window !== 'undefined') {
@@ -71,7 +76,109 @@
       if (event.target === modal && typeof modal.close === 'function') modal.close();
     });
 
+    initCreation();
     initInstallation(natureInput, ouvreModal);
+  }
+
+  function initCreation() {
+    const openBtn = document.getElementById('open-new-project');
+    const modal = document.getElementById('new-project-modal');
+    if (!openBtn || !modal) return;
+    const key = 'true_pending_project';
+    const nameInput = document.getElementById('new-project-name');
+    const natureInput = document.getElementById('new-project-nature');
+    const submit = document.getElementById('new-project-submit');
+    const result = document.getElementById('new-project-result');
+    const installLink = document.getElementById('new-project-install');
+    const messages = document.querySelectorAll('#new-project-status [data-state]');
+    let project;
+
+    function show(state, url) {
+      for (const message of messages) message.hidden = message.dataset.state !== state;
+      installLink.hidden = state !== 'install';
+      submit.hidden = state === 'install';
+      submit.disabled = state === 'pending';
+      result.hidden = !url || new URL(url).origin !== 'https://github.com';
+      if (!result.hidden) result.href = url;
+    }
+
+    function depart(href, pending) {
+      const state = window.crypto.randomUUID();
+      const destination = new URL(href, window.location.href);
+      destination.searchParams.set('state', state);
+      window.localStorage.setItem(key, JSON.stringify({ ...pending, state }));
+      window.location.assign(destination.href);
+    }
+
+    openBtn.addEventListener('click', () => modal.showModal());
+    document.getElementById('close-new-project').addEventListener('click', () => modal.close());
+    modal.addEventListener('click', event => { if (event.target === modal) modal.close(); });
+
+    document.getElementById('new-project-form').addEventListener('submit', event => {
+      event.preventDefault();
+      const name = nameInput.value.trim().replace(/\s+/g, ' ');
+      const nature = natureInput.value.trim();
+      if (!nomDepot(name)) return show('name');
+      try {
+        depart('/api/create-project', { name, nature });
+      } catch {
+        show('error');
+      }
+    });
+
+    installLink.addEventListener('click', event => {
+      event.preventDefault();
+      try {
+        depart(installLink.href, { ...project, installed: true });
+      } catch {
+        show('error');
+      }
+    });
+
+    const url = new URL(window.location.href);
+    if (url.pathname !== '/github/callback') return;
+    const state = url.searchParams.get('state');
+    const code = url.searchParams.get('code');
+    try {
+      project = JSON.parse(window.localStorage.getItem(key));
+    } catch {}
+    if (!state || project?.state !== state) return;
+    window.localStorage.removeItem(key);
+    for (const name of ['code', 'installation_id', 'state', 'setup_action', 'error', 'error_description', 'error_uri']) {
+      url.searchParams.delete(name);
+    }
+    window.history.replaceState(null, '', url);
+    nameInput.value = project.name;
+    natureInput.value = project.nature;
+    modal.showModal();
+    if (!code) return show('authorization');
+    return create(code);
+
+    async function create(code) {
+      show('pending');
+      try {
+        const response = await window.fetch('/api/create-project', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            code, name: nomDepot(project.name), description: project.nature,
+            content: genereTrueMd(project.nature, project.name),
+          }),
+        });
+        const data = await response.json();
+        if (response.ok) {
+          if (data.action === 'install' && project.installed) return show('authorization');
+          if (!['install', 'created', 'incomplete'].includes(data.action)) throw new Error('Invalid creation result');
+          return show(data.action, data.url);
+        }
+        show({
+          'creation-forbidden': 'permission', 'name-unavailable': 'name', 'missing-configuration': 'unavailable',
+          'authorization-required': 'authorization', 'invalid-oauth-code': 'authorization',
+        }[data.error] || 'error', data.url);
+      } catch {
+        show('error');
+      }
+    }
   }
 
   function initInstallation(natureInput, ouvreModal) {

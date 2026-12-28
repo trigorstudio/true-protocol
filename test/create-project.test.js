@@ -1,0 +1,117 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { runInNewContext } from 'node:vm';
+import { createProjectHandler } from '../api/create-project.js';
+
+const env = { TRUE_GITHUB_APP_CLIENT_ID: 'client', TRUE_GITHUB_APP_CLIENT_SECRET: 'secret' };
+const demande = { code: 'code', name: 'mon-jeu', description: 'Un jeu\nà plusieurs', content: '# true.md' };
+const github = 'https://api.github.com';
+
+function setup({ installations = [{ account: { id: 7 }, html_url: 'https://github.com/settings/installations/1' }], creation = 201, ecritures = [201], oauth = true } = {}) {
+  const calls = [];
+  const fetchImpl = async (url, { method, headers, body }) => {
+    calls.push({ url, method, body: body && JSON.parse(body) });
+    if (url.startsWith('https://github.com/')) return Response.json(oauth ? { access_token: 'visiteur' } : { error: 'bad' });
+    assert.equal(headers.authorization, 'Bearer visiteur');
+    if (url === github + '/user') return Response.json({ id: 7 });
+    if (url.startsWith(github + '/user/installations')) return Response.json({ installations });
+    if (url === github + '/user/repos') {
+      return Response.json({ full_name: 'lea/mon-jeu', html_url: 'https://github.com/lea/mon-jeu' }, { status: creation });
+    }
+    if (url === github + '/repos/lea/mon-jeu/contents/true.md') return Response.json({}, { status: ecritures.shift() ?? 404 });
+    assert.fail(url);
+  };
+  const handler = createProjectHandler({ env, fetchImpl, attente: 0 });
+  const res = () => ({
+    setHeader() {}, status(code) { this.code = code; return this; }, json(body) { return { status: this.code, body }; },
+    writeHead(code, headers) { this.code = code; this.headers = headers; }, end() { return { status: this.code, headers: this.headers }; },
+  });
+  return {
+    calls,
+    post: body => handler({ method: 'POST', body: JSON.stringify(body) }, res()),
+    get: url => handler({ method: 'GET', url }, res()),
+  };
+}
+
+test('création : envoie le visiteur s’autoriser sur GitHub avec son état', async () => {
+  const { get } = setup();
+  const depart = await get('/api/create-project?state=0123456789abcdef');
+  assert.equal(depart.status, 302);
+  assert.equal(depart.headers.location, 'https://github.com/login/oauth/authorize?client_id=client&state=0123456789abcdef');
+  assert.equal((await get('/api/create-project?state=x')).status, 400);
+});
+
+test('création : crée le dépôt public du visiteur puis y écrit true.md, malgré un accès retardé', async () => {
+  const { calls, post } = setup({ ecritures: [404, 201] });
+  assert.deepEqual(await post(demande), {
+    status: 200, body: { ok: true, action: 'created', repo: 'lea/mon-jeu', url: 'https://github.com/lea/mon-jeu' },
+  });
+  assert.deepEqual(calls.find(call => call.url.endsWith('/user/repos')).body,
+    { name: 'mon-jeu', private: false, description: 'Un jeu à plusieurs' });
+  assert.equal(Buffer.from(calls.at(-1).body.content, 'base64').toString(), '# true.md');
+});
+
+test('création : distingue installation, droit, nom, autorisation et true.md manquants', async () => {
+  const absente = setup({ installations: [{ account: { id: 8 } }] });
+  assert.equal((await absente.post(demande)).body.action, 'install');
+  assert.ok(!absente.calls.some(call => call.url.endsWith('/user/repos')));
+  assert.deepEqual((await setup({ creation: 403 }).post(demande)).body,
+    { error: 'creation-forbidden', url: 'https://github.com/settings/installations/1' });
+  assert.equal((await setup({ creation: 422 }).post(demande)).body.error, 'name-unavailable');
+  assert.equal((await setup({ oauth: false }).post(demande)).status, 401);
+  assert.equal((await setup({ ecritures: [] }).post(demande)).body.action, 'incomplete');
+  const invalide = setup();
+  for (const name of ['../x', 'a/b', '..', 'x.git', '']) assert.equal((await invalide.post({ ...demande, name })).status, 400);
+  assert.equal(invalide.calls.length, 0);
+});
+
+test('création : la page garde le projet pendant l’autorisation puis l’installation', async () => {
+  const script = readFileSync(new URL('../public/true-configurator.js', import.meta.url), 'utf8');
+  const storage = new Map();
+  const calls = [];
+  function render(href, reponse) {
+    const element = (state) => ({
+      hidden: true, value: '', dataset: { state }, listeners: {},
+      addEventListener(name, handler) { this.listeners[name] = handler; }, showModal() { this.open = true; }, close() {},
+    });
+    const ids = new Map();
+    const get = id => ids.get(id) ?? ids.set(id, element()).get(id);
+    get('cfg-install-app').href = get('new-project-install').href = 'https://github.com/apps/true-vibe-coding/installations/new';
+    const listes = {};
+    const window = {
+      crypto: { randomUUID: () => 'etat-' + calls.length },
+      localStorage: { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, v), removeItem: k => storage.delete(k) },
+      location: { href, assign(url) { this.href = url; } },
+      history: { replaceState(_a, _b, url) { window.location.href = url.href; } },
+      async fetch(url, { body }) { calls.push([url, JSON.parse(body)]); return Response.json(reponse); },
+    };
+    const document = { getElementById: get, querySelectorAll: s => listes[s] ??= ['pending', 'install', 'created'].map(element) };
+    runInNewContext(script, { window, document, URL, TextEncoder });
+    const visible = () => listes['#new-project-status [data-state]'].filter(m => !m.hidden).map(m => m.dataset.state);
+    return { window, get, visible };
+  }
+  const click = { preventDefault() {} };
+  const accueil = render('https://true.example/');
+  accueil.get('new-project-name').value = 'Mon  Été à deux !';
+  accueil.get('new-project-nature').value = 'Un journal';
+  accueil.get('new-project-form').listeners.submit(click);
+  assert.equal(accueil.window.location.href, 'https://true.example/api/create-project?state=etat-0');
+
+  const retour = render('https://true.example/github/callback?code=un&state=etat-0', { action: 'install' });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(retour.visible(), ['install']);
+  assert.equal(retour.window.location.href, 'https://true.example/github/callback');
+  assert.equal(retour.get('true-config-modal').open, undefined);
+  assert.equal(calls[0][1].name, 'mon-ete-a-deux');
+  assert.match(calls[0][1].content, /^# true\.md — Mon Été à deux !/);
+  retour.get('new-project-install').listeners.click(click);
+  assert.equal(retour.window.location.href, 'https://github.com/apps/true-vibe-coding/installations/new?state=etat-1');
+
+  const fini = render('https://true.example/github/callback?code=deux&installation_id=1&state=etat-1',
+    { action: 'created', url: 'https://github.com/lea/mon-ete-a-deux' });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(fini.visible(), ['created']);
+  assert.equal(fini.get('new-project-result').href, 'https://github.com/lea/mon-ete-a-deux');
+  assert.equal(calls.length, 2);
+});

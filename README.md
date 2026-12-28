@@ -151,6 +151,10 @@ Pour ajouter le `true.md` préparé dans le configurateur lors de l’installati
 2. Vérifiez que l’application dispose des permissions dépôt **Contents: Read and write** et **Pull requests: Read and write**.
 3. Sur Vercel, ajoutez `TRUE_GITHUB_APP_CLIENT_ID` et `TRUE_GITHUB_APP_CLIENT_SECRET` en plus des deux variables précédentes, puis redéployez. Le Client ID OAuth n’est pas l’App ID. Utilisez un secret client et une clé privée de cette même application.
 
+Pour que le bouton « Créez votre projet TRUE Protocole » crée le dépôt sur le compte du visiteur, accordez
+aussi à l'app la permission de dépôt **Repository creation** en écriture. `/api/create-project` utilise le
+jeton du visiteur, jamais conservé, pour créer un dépôt public puis y écrire `true.md`.
+
 TRUE signe alors un JWT RS256 (9 minutes), demande `GET /repos/{owner}/{repo}/installation`, échange
 contre un **jeton d'installation valable une heure**, et le met en cache par dépôt (renouvelé
 5 minutes avant expiration). Aucun jeton longue durée n'est stocké : la seule clé est celle de

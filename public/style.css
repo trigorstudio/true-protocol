@@ -276,9 +276,14 @@ a { color: #9ecbff; }
   border-radius: 12px;
   background: #090b10;
 }
+.project-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .75rem;
+  margin-top: var(--block-gap);
+}
 .configure-true-button {
-  display: block;
-  margin: var(--block-gap) auto 0;
   border: 1px solid #3c537a;
   background: #10192b;
   color: #e6eefb;
@@ -352,6 +357,7 @@ a { color: #9ecbff; }
   padding: 1.15rem 1.25rem 1.25rem;
   overflow-y: auto;
 }
+#new-project-modal .button[hidden] { display: none; }
 .true-config-modal .button.primary {
   text-align: center;
   background: #08745e;
@@ -360,7 +366,8 @@ a { color: #9ecbff; }
   font-weight: 700;
 }
 .true-config-modal .button.primary:hover { background: #086653; }
-#cfg-install-status p { margin: 0; }
+:is(#cfg-install-status, #new-project-status, #new-project-form) p { margin: 0; }
+#new-project-status:not(:has(:not([hidden]))),
 #cfg-install-status:not(:has(:not([hidden]))) { display: none; }
 #cfg-install-repo:not([hidden]) {
   display: flex;
@@ -368,7 +375,7 @@ a { color: #9ecbff; }
   align-items: end;
   gap: .65rem;
 }
-#cfg-install-result:not([hidden]) { display: inline-block; margin-top: .35rem; }
+:is(#cfg-install-result, #new-project-result, #new-project-install):not([hidden]) { display: inline-block; margin-top: .35rem; }
 .cfg-field {
   display: flex;
   flex-direction: column;

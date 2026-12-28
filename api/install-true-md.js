@@ -26,14 +26,14 @@ function readSession(token, content, secret) {
   return session.exp > Date.now() && session.contentDigest === digest(content) ? session : null;
 }
 
-function send(res, status, value) {
+export function send(res, status, value) {
   res.setHeader('cache-control', 'no-store');
   if (typeof res.status === 'function') return res.status(status).json(value);
   res.writeHead(status, { 'content-type': 'application/json' });
   return res.end(JSON.stringify(value));
 }
 
-function github(fetchImpl, token, path, method = 'GET', body) {
+export function github(fetchImpl, token, path, method = 'GET', body) {
   return fetchImpl(api + path, {
     method,
     headers: {
@@ -47,9 +47,19 @@ function github(fetchImpl, token, path, method = 'GET', body) {
   });
 }
 
-async function json(response) {
+export async function json(response) {
   if (!response.ok) throw new Error('GitHub API error');
   return response.json();
+}
+
+export async function echangeCode({ fetchImpl, clientId, secret, code }) {
+  const exchange = await fetchImpl('https://github.com/login/oauth/access_token', {
+    method: 'POST',
+    headers: { accept: 'application/json', 'content-type': 'application/json' },
+    body: JSON.stringify({ client_id: clientId, client_secret: secret, code }),
+  });
+  const { access_token: token } = exchange.ok ? await exchange.json() : {};
+  return typeof token === 'string' && token ? token : null;
 }
 
 async function writeFile({ fetchImpl, appId, clePrivee, installationId, target, content }) {
@@ -112,13 +122,8 @@ export function createInstallHandler({ fetchImpl = fetch, env = process.env } = 
         if (!integerId(installationId) || !/^\d+$/.test(String(installation_id)) || typeof code !== 'string') {
           return send(res, 400, { error: 'invalid-request' });
         }
-        const exchange = await fetchImpl('https://github.com/login/oauth/access_token', {
-          method: 'POST',
-          headers: { accept: 'application/json', 'content-type': 'application/json' },
-          body: JSON.stringify({ client_id: clientId, client_secret: secret, code }),
-        });
-        const { access_token: userToken } = exchange.ok ? await exchange.json() : {};
-        if (typeof userToken !== 'string' || !userToken) return send(res, 401, { error: 'invalid-oauth-code' });
+        const userToken = await echangeCode({ fetchImpl, clientId, secret, code });
+        if (!userToken) return send(res, 401, { error: 'invalid-oauth-code' });
 
         repos = [];
         for (let page = 1; ; page++) {
