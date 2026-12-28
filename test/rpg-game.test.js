@@ -107,5 +107,19 @@ test('les personnages répondent à la provocation, sans allusion sexuelle s’i
   assert.doesNotMatch(systemPrompt(added, state, false), /undefined|Exemples de ta répartie/);
   const fromPhoto = systemPrompt({ ...added, photo: true }, state, false);
   assert.match(fromPhoto, /sans allusion sexuelle/);
-  assert.doesNotMatch(fromPhoto, /humour grivois/);
+  assert.doesNotMatch(fromPhoto, /humour grivois|salope/);
+});
+
+test('DeepSeek répond sans raisonnement caché, les autres modèles gardent leur réglage', async () => {
+  const state = { resistance: 50, turns: 0, history: [] };
+  const sent = async model => {
+    let body;
+    await requestTurn({ key: 'k', model, character: characters[0], state, text: 'Salut', fetchImpl: async (_, options) => {
+      body = JSON.parse(options.body);
+      return { ok: true, json: async () => ({ choices: [{ message: { content: '{"reply":"a","yieldingReply":"b","effect":"none","charm":"none"}' } }] }) };
+    } });
+    return body.reasoning;
+  };
+  assert.deepEqual(await sent('deepseek/deepseek-v4.1-flash-1214'), { effort: 'none' });
+  assert.equal(await sent('openai/gpt-4o-mini'), undefined);
 });
