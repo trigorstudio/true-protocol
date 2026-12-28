@@ -284,7 +284,7 @@ test('le configurateur présente un seul champ facultatif, le lien GitHub et tro
   assert.deepEqual([...modal.matchAll(/<(input|textarea)\b([^>]*)>/g)].map(match => match[1]), ['input']);
   assert.match(modal, /Nature du projet<\/span>\s*<input id="cfg-nature" type="text"[^>]*placeholder="Ex\. [^"]+"/);
   assert.doesNotMatch(modal.match(/<input id="cfg-nature"[^>]*>/)[0], /\brequired\b/);
-  assert.match(modal, /id="cfg-install-app" href="https:\/\/github\.com\/apps\/true-vibe-coding\/installations\/new" data-i18n="installApp">Installer sur GitHub<\/a>\s*<ol class="setup-steps">/);
+  assert.match(modal, /id="cfg-install-app" href="\/api\/create-project\?install" data-i18n="installApp">Installer sur GitHub<\/a>\s*<ol class="setup-steps">/);
   assert.doesNotMatch(modal, /cfg-output|cfg-download|data-copy-target|<pre\b|<fieldset\b/);
   assert.doesNotMatch(configuratorScript, /createObjectURL/);
   const etapes = modal.match(/<ol class="setup-steps">([\s\S]*?)<\/ol>/)?.[1];
@@ -393,7 +393,7 @@ test('la home présente la vérification et l’audit payé par le contributeur 
 });
 
 test('le pied de page propose GitHub, le configurateur puis les démos', () => {
-  const installation = /<a\b[^>]*href="https:\/\/github\.com\/apps\/true-vibe-coding\/installations\/new"[^>]*>/;
+  const installation = /<a\b[^>]*href="\/api\/create-project\?install"[^>]*>/;
   const pied = home.match(/<nav class="footer-links"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
   assert.match(home, installation);
   assert.match(pied, /^\s*<a href="https:\/\/github\.com\/trigorstudio\/true">GitHub<\/a>\s*<button id="footer-install" type="button" aria-haspopup="dialog" data-i18n="install">Installer<\/button>\s*<a href="\/demos\/" data-i18n="demos" data-language-link>Démos<\/a>\s*$/);

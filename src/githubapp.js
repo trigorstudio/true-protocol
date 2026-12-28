@@ -79,11 +79,13 @@ export async function jetonPourInstallation({ appId, clePrivee, installationId, 
 }
 
 export async function jetonInstallation({
-  appId, clePrivee, repo, fetchImpl = fetch, maintenant = Date.now(),
+  appId, clePrivee, repo, fetchImpl = fetch, maintenant = Date.now(), exige,
 } = {}) {
   if (!/^[\w.-]+\/[\w.-]+$/.test(repo || '')) throw new Error('Dépôt cible invalide');
   const enCache = cache.get(repo);
-  if (enCache && enCache.expire > maintenant + MARGE_MS) return enCache.jeton;
+  // Un jeton garde les droits de sa création : s'il en manque un, il est redemandé, une fois par minute au plus.
+  const suffisant = !exige || enCache?.permissions?.[exige] === 'write' || maintenant - enCache?.cree < 60_000;
+  if (enCache && suffisant && enCache.expire > maintenant + MARGE_MS) return enCache.jeton;
 
   const jwt = creeJwt({ appId, clePrivee, maintenant: Math.floor(maintenant / 1000) });
   const installation = await appelJwt(jwt, `/repos/${repo}/installation`, fetchImpl);
@@ -92,16 +94,24 @@ export async function jetonInstallation({
   const jeton = await demandeJeton(jwt, installation.id, fetchImpl);
 
   const expiration = jeton.expires_at ? Date.parse(jeton.expires_at) : maintenant + 60 * 60 * 1000;
-  cache.set(repo, { jeton: jeton.token, expire: expiration });
+  cache.set(repo, { jeton: jeton.token, expire: expiration, permissions: jeton.permissions, cree: maintenant });
   return jeton.token;
 }
 
+// L'adresse de l'app change avec son nom : elle est lue sur GitHub plutôt qu'écrite dans le site.
+export async function ficheApp({ fetchImpl = fetch, env = process.env } = {}) {
+  const { html_url: url, permissions } = await appelJwt(
+    creeJwt({ appId: env.TRUE_GITHUB_APP_ID, clePrivee: env.TRUE_GITHUB_APP_PRIVATE_KEY }), '/app', fetchImpl);
+  return { url, permissions };
+}
+
 // Choisit la voie d'authentification disponible : app installable d'abord, jeton fixe ensuite.
-export async function jetonPour(repo, { fetchImpl = fetch, env = process.env } = {}) {
+export async function jetonPour(repo, { fetchImpl = fetch, env = process.env, exige } = {}) {
   const appId = env.TRUE_GITHUB_APP_ID;
   const clePrivee = env.TRUE_GITHUB_APP_PRIVATE_KEY;
   if (appId && clePrivee) {
-    return { jeton: await jetonInstallation({ appId, clePrivee, repo, fetchImpl }), voie: 'app' };
+    const jeton = await jetonInstallation({ appId, clePrivee, repo, fetchImpl, exige });
+    return { jeton, voie: 'app', permissions: cache.get(repo)?.permissions };
   }
   if (env.TRUE_GITHUB_WORK_TOKEN) {
     return { jeton: env.TRUE_GITHUB_WORK_TOKEN, voie: 'jeton-fixe' };

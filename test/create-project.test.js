@@ -167,3 +167,16 @@ test('création : les cases cochées deviennent des réglages lisibles par true.
   assert.equal(parseDirectives(module.exports.genereTrueMd()).texteImages, false);
   assert.deepEqual(lit(['ia', 'javascript', 'apercu']), ['oui', 'ia', true, false, true]);
 });
+
+test('installation : l’adresse de l’app suit son nom sur GitHub', async () => {
+  const { generateKeyPairSync } = await import('node:crypto');
+  const cle = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs8', format: 'pem' });
+  const adresse = async (env, fetchImpl) => {
+    const res = { writeHead(code, headers) { this.headers = headers; }, end() {} };
+    await createProjectHandler({ env, fetchImpl })({ method: 'GET', url: '/api/create-project?install&state=abc' }, res);
+    return res.headers.location;
+  };
+  assert.equal(await adresse({ TRUE_GITHUB_APP_ID: '7', TRUE_GITHUB_APP_PRIVATE_KEY: cle },
+    async () => Response.json({ html_url: 'https://github.com/apps/true-protocol-app' })), 'https://github.com/apps/true-protocol-app/installations/new?state=abc');
+  assert.equal(await adresse({}, fetch), 'https://github.com/apps/true-vibe-coding/installations/new?state=abc');
+});

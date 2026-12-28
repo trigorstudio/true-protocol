@@ -1,4 +1,5 @@
 import { echangeCode, github, json, send } from './install-true-md.js';
+import { ficheApp } from '../src/githubapp.js';
 import { pageDepart } from '../src/starter-page.js';
 
 const envKeys = ['TRUE_GITHUB_APP_CLIENT_ID', 'TRUE_GITHUB_APP_CLIENT_SECRET'];
@@ -46,6 +47,15 @@ async function publiePage(acces, page) {
 export function createProjectHandler({ fetchImpl = fetch, env = process.env, attente = 700 } = {}) {
   return async function handler(req, res) {
     if (!['GET', 'POST'].includes(req.method)) return send(res, 405, { error: 'method-not-allowed' });
+    if (req.method === 'GET' && new URL(req.url, 'https://true.local').searchParams.has('install')) {
+      const { searchParams } = new URL(req.url, 'https://true.local');
+      const fiche = await ficheApp({ fetchImpl, env }).catch(() => null);
+      const location = new URL((fiche?.url ?? 'https://github.com/apps/true-vibe-coding') + '/installations/new');
+      const state = searchParams.get('state');
+      if (state) location.searchParams.set('state', state);
+      res.writeHead(302, { location: location.href, 'cache-control': 'no-store' });
+      return res.end();
+    }
     const missing = envKeys.filter(key => !env[key]);
     if (missing.length) return send(res, 503, { error: 'missing-configuration', missing });
     const [clientId, secret] = envKeys.map(key => env[key]);

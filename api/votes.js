@@ -2,7 +2,7 @@ import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:
 import { demoContent, demos, fetchPublicArchive, projectRules } from './demo-content.js';
 import { echangeCode, github, json, send } from './install-true-md.js';
 import { voteItems } from '../public/demos/vote-items.js';
-import { jetonPour } from '../src/githubapp.js';
+import { ficheApp, jetonPour } from '../src/githubapp.js';
 
 // Un vote est un 👍 GitHub sur une issue ouverte par l'app TRUE pour chaque élément : aucune base de données.
 const TITRE = /^TRUE vote · ((?:depart|ajout)\/[\w,-]{1,120})$/;
@@ -53,7 +53,7 @@ async function urnes(appel, repo) {
 }
 
 class Refus extends Error {
-  constructor(status, code) { super(code); this.status = status; this.code = code; }
+  constructor(status, code, missing) { super(code); this.status = status; this.code = code; this.missing = missing; }
 }
 
 export function createVotesHandler({ fetchImpl = fetch, env = process.env, archive = fetchPublicArchive } = {}) {
@@ -64,8 +64,12 @@ export function createVotesHandler({ fetchImpl = fetch, env = process.env, archi
       ids: new Set(voteItems(demo, demoContent(contenu, repo)).map(item => item.id)) };
   };
   const appelApp = async (repo) => {
-    const { jeton } = await jetonPour(repo, { fetchImpl, env });
+    const { jeton, permissions } = await jetonPour(repo, { fetchImpl, env, exige: 'issues' });
     if (!jeton) throw new Refus(503, 'votes-unavailable');
+    if (permissions && permissions.issues !== 'write') {
+      const app = await ficheApp({ fetchImpl, env }).catch(() => null);
+      throw new Refus(503, 'issues-permission', app?.permissions?.issues === 'write' ? 'installation' : 'app');
+    }
     return (...args) => github(fetchImpl, jeton, ...args);
   };
 
@@ -99,7 +103,7 @@ export function createVotesHandler({ fetchImpl = fetch, env = process.env, archi
   }
 
   const refuse = (res, erreur) => erreur instanceof Refus
-    ? send(res, erreur.status, { error: erreur.code })
+    ? send(res, erreur.status, { error: erreur.code, missing: erreur.missing })
     : send(res, 502, { error: 'github-vote-failed' });
 
   return async function handler(req, res) {

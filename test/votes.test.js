@@ -113,3 +113,27 @@ test('votes : tri par votes, par date et au hasard', () => {
 test('votes : tous les textes existent dans les six langues', () => {
   for (const row of Object.values({ ...labels, ...errors })) assert.equal(row.filter(Boolean).length, languages.length);
 });
+
+test('votes : sans le droit « Issues », rien n’est écrit et le blocage est localisé', async () => {
+  const { generateKeyPairSync } = await import('node:crypto');
+  const { videCache } = await import('../src/githubapp.js');
+  const cle = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs8', format: 'pem' });
+  const contenu = archive({ 'data.json': JSON.stringify(lit('dark-fantasy-rpg')), 'true.md': regles });
+  for (const [droitsApp, missing] of [[{ issues: 'write' }, 'installation'], [{}, 'app']]) {
+    videCache();
+    const chemins = [];
+    const handler = createVotesHandler({
+      env: { ...env, TRUE_GITHUB_APP_ID: '7', TRUE_GITHUB_APP_PRIVATE_KEY: cle }, archive: async () => contenu,
+      fetchImpl: async (url) => {
+        const chemin = new URL(url).pathname;
+        chemins.push(chemin);
+        return Response.json(chemin === '/app' ? { permissions: droitsApp } : { id: 1, token: 't', permissions: { contents: 'write' } });
+      },
+    });
+    const res = { setHeader() {}, status(code) { this.code = code; return this; }, json(corps) { this.body = corps; } };
+    await handler({ method: 'POST', url: '/api/votes', body: { demo: 'dark-fantasy-rpg', item: 'depart/lysandre', value: true },
+      headers: { 'content-type': 'application/json', cookie: `true_vote=${scelle('visiteur', 'secret', 60)}` } }, res);
+    assert.deepEqual([res.code, res.body.error, res.body.missing], [503, 'issues-permission', missing]);
+    assert.ok(!chemins.some(chemin => chemin.endsWith('/issues')));
+  }
+});
