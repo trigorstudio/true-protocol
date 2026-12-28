@@ -94,3 +94,53 @@ test('Un personnage tiré d’une photo reste dans la romance légère ; tous ac
   for (const c of characters) { assert.match(c.greeting, /étranger|inconnu/i); assert.ok(c.strangers.length > 30); }
   assert.match(invented, /ÉTRANGER/); assert.match(invented, /JAMAIS la morale/);
 });
+
+test('les personnages répondent à la provocation, sans allusion sexuelle s’ils viennent d’une photo', () => {
+  const state = { resistance: 50, turns: 0 };
+  for (const c of characters) {
+    assert.ok(c.banter && c.insults.length >= 2, c.name);
+    const prompt = systemPrompt(c, state, false);
+    assert.ok(prompt.includes(c.banter) && prompt.includes(JSON.stringify(c.insults)));
+    assert.match(prompt, /ne te laisses JAMAIS faire/);
+  }
+  const { banter, insults, ...added } = characters[0];
+  assert.doesNotMatch(systemPrompt(added, state, false), /undefined|Exemples de ta répartie/);
+  const fromPhoto = systemPrompt({ ...added, photo: true }, state, false);
+  assert.match(fromPhoto, /sans allusion sexuelle/);
+  assert.doesNotMatch(fromPhoto, /humour grivois|salope/);
+});
+
+test('DeepSeek répond sans raisonnement caché, les autres modèles gardent leur réglage', async () => {
+  const state = { resistance: 50, turns: 0, history: [] };
+  const sent = async model => {
+    let body;
+    await requestTurn({ key: 'k', model, character: characters[0], state, text: 'Salut', fetchImpl: async (_, options) => {
+      body = JSON.parse(options.body);
+      return { ok: true, json: async () => ({ choices: [{ message: { content: '{"reply":"a","yieldingReply":"b","effect":"none","charm":"none"}' } }] }) };
+    } });
+    return body.reasoning;
+  };
+  assert.deepEqual(await sent('deepseek/deepseek-v4.1-flash-1214'), { effort: 'none' });
+  assert.equal(await sent('openai/gpt-4o-mini'), undefined);
+});
+
+test('la parodie d’un personnage enfant ne peut jamais être séduite', async () => {
+  const friend = { ...characters[0], friend: true }, state = { resistance: 50, turns: 0, history: [] };
+  const prompt = systemPrompt(friend, state, false);
+  assert.match(prompt, /Aucune romance/);
+  assert.doesNotMatch(prompt, /le joueur peut te séduire|humour grivois|salope/);
+  assert.match(systemPrompt(characters[0], state, false), /le joueur peut te séduire/);
+  const result = await requestTurn({ key: 'k', model: 'm', character: friend, state, text: 'Salut', fetchImpl: async () =>
+    ({ ok: true, json: async () => ({ choices: [{ message: { content: '{"reply":"a","yieldingReply":"b","effect":"none","charm":"strong"}' } }] }) }) });
+  assert.equal(result.charm, 'none');
+});
+
+test('seule une phrase nouvelle qui rapporte beaucoup déclenche l’impact', () => {
+  const state = restoreEncounter(characters[0]);
+  const hit = (effect, charm, ...done) => resolveTurn(state, 'une belle idée', { effect, charm, reply: 'a', yieldingReply: 'b' }, ...done).hit;
+  assert.equal(hit('strong', 'none'), true);
+  assert.equal(hit('none', 'strong'), true);
+  assert.equal(hit('small', 'small'), false);
+  assert.equal(hit('strong', 'none', true), false);
+  assert.equal(resolveTurn({ ...state, attempts: ['une belle idée'] }, 'une belle idée', { effect: 'strong', charm: 'strong', reply: 'a', yieldingReply: 'b' }).hit, false);
+});

@@ -299,7 +299,7 @@ export function parseDirectives(markdown) {
   // Affichés au contributeur sous la classification, jamais envoyés à l'IA.
   const conseils = sections.conseils
     .map(ligne => /^\s*(?:\d+[.)]|[-*•])\s+(.+)/.exec(ligne)?.[1].replace(/[*_`]/g, '').trim().slice(0, 160))
-    .filter(Boolean).slice(0, 8);
+    .filter(Boolean).slice(0, 10);
   const structuree = Boolean(nature || primordiales || secondaires || interdictions);
 
   return {

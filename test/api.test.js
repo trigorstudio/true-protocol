@@ -1000,3 +1000,36 @@ for (const optOut of [false, true]) {
     assert.equal(mergeCalls, optOut ? 0 : 1);
   });
 }
+
+test('api/work refuse la version sexualisée d’un personnage enfant et audite la version adulte sinon', async (t) => {
+  configureJeton(t);
+  let avis;
+  const envoyes = [];
+  t.mock.method(globalThis, 'fetch', async (url, options = {}) => {
+    if (url.endsWith('/contents/true.md')) {
+      const md = `${Buffer.from(TRUE_MD_TEST, 'base64').toString('utf8')}\n- **Contributions** : personnages\n`;
+      return { ok: true, status: 200, text: async () => JSON.stringify({ type: 'file', sha: 'd'.repeat(40), content: Buffer.from(md).toString('base64') }) };
+    }
+    envoyes.push(String(options.body));
+    if (envoyes.length > 1) throw new Error('audit coupé ici');
+    return Response.json({ choices: [{ message: { content: JSON.stringify(avis) } }] });
+  });
+  const demande = async () => {
+    envoyes.length = 0;
+    const res = mockResponse();
+    await workHandler({
+      method: 'POST', headers: { 'x-openrouter-key': 'test' },
+      body: { projectId: 'publictest_true', intention: 'le petit chaperon rouge', preview: true },
+    }, res);
+    return res.value;
+  };
+  avis = { connu: true, enfant: true, sexuel: true, intention: 'Garance, 38 ans' };
+  const refus = await demande();
+  assert.equal(refus.decision, 'rejected');
+  assert.match(refus.message, /version sexualisée/);
+  assert.equal(envoyes.length, 1);
+  avis.sexuel = false;
+  await demande();
+  assert.ok(envoyes.length > 1);
+  assert.ok(envoyes[1].includes('Garance, 38 ans') && !envoyes[1].includes('chaperon'));
+});

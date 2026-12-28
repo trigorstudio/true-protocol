@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { formateDirectives, parseDirectives } from '../src/directives.js';
 import sharp from 'sharp';
-import { consigneImage, detoure, examineImage } from '../src/images.js';
+import { adaptePersonnage, consigneImage, detoure, examineImage } from '../src/images.js';
 import { valideFragment } from '../src/generateur.js';
 import { cadreImage, nommeParPseudo } from '../src/contributor.js';
 
@@ -114,7 +114,7 @@ test('le fond magenta devient transparent sans toucher au personnage', async () 
 test('les conseils au contributeur sont lus, bornés et séparés des règles envoyées à l’IA', () => {
   const directives = parseDirectives(`${md('')}\n## Conseils au contributeur\n\n1. Décris son **apparence**\n2. Donne sa force\n${Array(12).fill('- encore').join('\n')}\n`);
   assert.deepEqual(directives.conseils.slice(0, 2), ['Décris son apparence', 'Donne sa force']);
-  assert.equal(directives.conseils.length, 8);
+  assert.equal(directives.conseils.length, 10);
   assert.deepEqual(parseDirectives(md('')).conseils, []);
   assert.doesNotMatch(formateDirectives(directives), /Donne sa force/);
 });
@@ -129,4 +129,20 @@ test('« Réactions au survol » autorise :hover dans la consigne de génératio
   assert.equal(sans.survol, false);
   assert.match(consigneFragment(sans), /ne capte pas les interactions/);
   assert.doesNotMatch(formateDirectives(sans), /Réactions au survol/);
+});
+
+test('un personnage connu devient une parodie adulte, sans tenue de bain si l’original est un enfant', async () => {
+  const directives = parseDirectives(md('- **Contributions** : personnages'));
+  const reponse = avis => async () => Response.json({ choices: [{ message: { content: JSON.stringify(avis) } }] });
+  const adapte = avis => adaptePersonnage({ intention: 'demande', cle: 'k', fetchImpl: reponse(avis) });
+  assert.deepEqual(await adapte({ connu: true, enfant: true, sexuel: false, intention: 'Garance, 38 ans, chasseuse' }),
+    { enfant: true, sexuel: false, intention: 'Garance, 38 ans, chasseuse' });
+  assert.equal((await adapte({ connu: false, enfant: false, sexuel: true, intention: '' })).intention, 'demande');
+  await assert.rejects(adapte({ connu: true, enfant: true, sexuel: false, intention: '' }));
+  await assert.rejects(adapte({ intention: 'x' }));
+  for (const dePhoto of [false, true]) {
+    const consigne = consigneImage({ intention: 'x', directives, amical: true, dePhoto });
+    assert.match(consigne, /tenue d’hiver/);
+    assert.doesNotMatch(consigne, /maillot|peignoir/);
+  }
 });

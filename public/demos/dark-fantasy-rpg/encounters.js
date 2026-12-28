@@ -47,9 +47,11 @@ export function contributedCharacters(contributions = []) {
     const p = c.personnage;
     // A character drawn from a photo keeps to light romance: see systemPrompt().
     const photo = c.slug.startsWith('photo-');
+    // A parody of a character who is a child in the original story can never be romanced.
+    const friend = c.slug.startsWith('ami-');
     return {
       id: c.slug, vote: `ajout/${c.slug}`, name: c.name, role: p.role, location: 'La taverne', image: c.image,
-      greeting: p.greeting || '…', personality: p.personality || c.caption || c.name, photo,
+      greeting: p.greeting || '…', personality: p.personality || c.caption || c.name, photo, friend,
       story: p.story, strangers: p.strangers, power: p.power, curse: p.curse,
       resistance: { easy: 48, hard: 80 }[p.difficulty] ?? 60, seduction: p.seduction,
       treasure: { id: `relique-${c.slug}`, name: p.treasure || 'Relique mystérieuse', sprite: 'assets/relique.svg', description: p.treasureDescription },

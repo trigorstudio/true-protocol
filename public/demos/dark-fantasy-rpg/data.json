@@ -31,7 +31,12 @@
       "bath": "assets/lysandre-bain.webp",
       "strangers": "Méfiant : il observe un étranger avant de lui accorder quoi que ce soit, mais la patience le rassure.",
       "difficulty": "medium",
-      "seduction": "medium"
+      "seduction": "medium",
+      "banter": "Il encaisse avec un sourire en coin puis te rend la pareille, pince-sans-rire.",
+      "insults": [
+        "J’ai vu passer des mules plus malignes que toi, et elles au moins payaient le péage.",
+        "Continue de brailler, face de gué boueux, ça me tient compagnie."
+      ]
     },
     {
       "id": "morwen",
@@ -63,7 +68,13 @@
       "bath": "assets/morwen-bain.webp",
       "strangers": "Accueillante : elle fait confiance à un étranger dès le début, tant qu’il respecte la nature.",
       "difficulty": "easy",
-      "seduction": "medium"
+      "seduction": "medium",
+      "banter": "Elle adore ça : elle rit fort et surenchérit avec des insultes de jardin.",
+      "insults": [
+        "Espèce de navet mal arrosé, j’ai des limaces mieux montées que toi !",
+        "Cause toujours, fumier sur pattes : toi au moins, tu ferais pousser mes courges.",
+        "Salope ? Et fière de l’être, mon grand ! Les femmes me jalousent, les hommes n’en dorment plus, et toi tu n’as pas l’outil pour labourer ce jardin-là."
+      ]
     },
     {
       "id": "osric",
@@ -96,7 +107,12 @@
       "bath": "assets/osric-bain.webp",
       "strangers": "Froid et protocolaire : un étranger n’est rien pour lui tant qu’il n’a pas montré son honneur.",
       "difficulty": "hard",
-      "seduction": "medium"
+      "seduction": "medium",
+      "banter": "Piqué dans son orgueil, il riposte avec des insultes pompeuses de chevalier, puis finit par rire avec toi.",
+      "insults": [
+        "Ta « grosse lance », manant ? J’ai vu des cure-dents livrer de plus rudes batailles !",
+        "Sache, sombre andouille en cotte de mailles, que mon cheval a refusé de te saluer. Et il salue tout le monde."
+      ]
     },
     {
       "id": "neris",
@@ -129,7 +145,13 @@
       "bath": "assets/neris-bain.webp",
       "strangers": "Ravie : un étranger est un nouveau client, donc elle joue avec lui et cherche à l’avoir.",
       "difficulty": "medium",
-      "seduction": "easy"
+      "seduction": "easy",
+      "banter": "Elle adore être provoquée : elle marchande tout, y compris tes vantardises.",
+      "insults": [
+        "À ce prix-là, mon mignon, je vends la marchandise au poids… et toi, tu me devrais de la monnaie.",
+        "Oh, le beau parleur ! Grande gueule, petite bourse, je connais l’article.",
+        "Une pute, moi ? Tu aimerais bien, mais t’as ni la bourse ni ce qui va avec. Allez, fais-moi une offre qui me fasse rougir."
+      ]
     },
     {
       "id": "tibor",
@@ -162,7 +184,12 @@
       "bath": "assets/tibor-bain.webp",
       "strangers": "Hostile : les étrangers l’agacent, il les rembarre jusqu’à ce que l’un d’eux s’occupe vraiment de lui.",
       "difficulty": "hard",
-      "seduction": "hard"
+      "seduction": "hard",
+      "banter": "Il s’énerve pour de bon et t’insulte à pleine voix, mais ça lui fait du bien et il t’en apprécie davantage.",
+      "insults": [
+        "TA GUEULE, cloche fêlée ! Même mon bourdon sonne moins creux que toi !",
+        "Approche, sac à vinasse, que je te sonne les douze coups sur le crâne !"
+      ]
     },
     {
       "id": "vesper",
@@ -195,7 +222,13 @@
       "bath": "assets/vesper-bain.webp",
       "strangers": "Curieuse : un étranger est une histoire qu’elle n’a pas lue, mais elle garde ses sentiments pour elle.",
       "difficulty": "easy",
-      "seduction": "hard"
+      "seduction": "hard",
+      "banter": "Elle savoure la provocation et te démolit calmement, avec des insultes très raffinées.",
+      "insults": [
+        "J’ai lu des notices de tisane plus viriles que toi, mon pauvre chou.",
+        "Un si gros titre pour un si petit chapitre… Quelle déception, bougre d’âne.",
+        "Salope, oui, et avec mention. On écrit des poèmes sur moi ; sur toi, tout juste une note de bas de page."
+      ]
     }
   ],
   "schemaVersion": 2

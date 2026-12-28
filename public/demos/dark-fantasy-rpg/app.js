@@ -22,9 +22,12 @@ const savedInventory = readStore('rpg.inventory', []);
 let inventory = new Set(Array.isArray(savedInventory) ? savedInventory : []);
 const savedHarem = readStore('rpg.harem', []);
 let harem = new Set(Array.isArray(savedHarem) ? savedHarem : []);
-let model = readStore('rpg.model', 'openai/gpt-4o-mini');
-if (typeof model !== 'string') model = 'openai/gpt-4o-mini';
+const DEFAULT_MODEL = 'deepseek/deepseek-v4.1-flash-1214';
+// The former default was saved on connection without being chosen by the player.
+let model = readStore('rpg.chat-model', readStore('rpg.model', DEFAULT_MODEL));
+if (typeof model !== 'string' || (model === 'openai/gpt-4o-mini' && !readStore('rpg.chat-model', null))) model = DEFAULT_MODEL;
 
+document.querySelectorAll('[data-model]').forEach(b => b.onclick = () => { $('#openrouter-model').value = b.dataset.model; });
 function tab(id) {
   document.querySelectorAll('.rpg-view').forEach(el => el.hidden = el.id !== id);
   document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === id)));
@@ -58,6 +61,17 @@ function dress() {
   $('.encounter-scene').toggleAttribute('data-bath', bathing);
   $('#character-sprite').innerHTML = figure(current, bathing);
   $('#love-state').textContent = seduced ? t('♥ Sous ton charme') : '';
+}
+function impact() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  $('#character-sprite').animate([
+    { transform: 'none' },
+    { transform: 'scale(1.16,.8)', offset: .16 },
+    { transform: 'scale(.9,1.13)', offset: .38 },
+    { transform: 'scale(1.06,.94)', offset: .6 },
+    { transform: 'scale(.98,1.03)', offset: .8 },
+    { transform: 'none' },
+  ], { duration: 750, easing: 'ease-out' });
 }
 const voteId = c => c.vote ?? `depart/${c.id}`;
 function renderRelic() {
@@ -145,6 +159,7 @@ async function turn(text) {
     const next = resolveTurn(encounters[current.id], text, result, inventory.has(current.treasure.id), harem.has(current.id));
     encounters[current.id] = next.state; store('rpg.encounters.v2', encounters);
     $('#player-message').value = '';
+    if (next.hit) impact();
     story(text, true); story(next.reply, false, false, true);
     await typing.done;
     if (next.won) {
@@ -190,7 +205,7 @@ $('#close-key').onclick = () => $('#key-dialog').close();
 $('#connect-openrouter').onclick = async () => {
   $('#connect-openrouter').disabled = true;
   try {
-    model = $('#openrouter-model').value.trim() || 'openai/gpt-4o-mini'; store('rpg.model', model);
+    model = $('#openrouter-model').value.trim() || DEFAULT_MODEL; store('rpg.chat-model', model);
     const url = await auth.authorize({ callback: new URL('./index.html', location.href).href,
       returnTo: window.top.location.href, remember: $('#remember-key').checked });
     window.top.location.assign(url);
@@ -202,7 +217,7 @@ $('#key-form').onsubmit = e => {
   if (input && !input.startsWith('sk-or-')) { $('#key-error').textContent = t("Utilise une clé API OpenRouter (sk-or-…)."); return; }
   if (!input && !auth.key) { $('#key-error').textContent = t("Connecte OpenRouter ou saisis ta clé."); return; }
   auth.save(input || auth.key, $('#remember-key').checked);
-  model = $('#openrouter-model').value.trim() || 'openai/gpt-4o-mini'; store('rpg.model', model);
+  model = $('#openrouter-model').value.trim() || DEFAULT_MODEL; store('rpg.chat-model', model);
   $('#openrouter-key').value = ''; $('#key-dialog').close(); aiStatus();
 };
 $('#forget-key').onclick = () => { auth.forget(); $('#openrouter-key').value = ''; $('#key-dialog').close(); aiStatus(); };
