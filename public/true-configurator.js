@@ -9,12 +9,13 @@
     const sources = { fichier: a('fichier'), camera: a('camera'), ia: a('ia') && !reinterpretees };
     return {
       images: reinterpretees ? 'reinterpretees' : photo || sources.ia ? 'oui' : 'non',
-      sources, javascript: a('javascript'), sons: a('javascript') && a('sons'), apercu: a('apercu'),
+      sources, javascript: a('javascript'), sons: a('javascript') && a('sons'), apercu: a('apercu'), texteImages: a('texte'),
     };
   }
 
-  function genereTrueMd(nature = '', nom = 'Mon projet', coches = undefined) {
-    const { images, sources, javascript, sons, apercu } = lisFormats(coches);
+  function genereTrueMd(nature = '', nom = 'Mon projet', coches = undefined, promptDefaut = '') {
+    const { images, sources, javascript, sons, apercu, texteImages } = lisFormats(coches);
+    const prompt = promptDefaut.trim().replace(/\s+/g, ' ');
     const noms = { fichier: 'fichier', camera: 'caméra', ia: 'IA' };
     const permises = Object.keys(noms).filter(source => sources[source]).map(source => noms[source]).join(', ');
     const ouiNon = valeur => (valeur ? 'oui' : 'non');
@@ -34,6 +35,8 @@
       `- **JavaScript** : ${ouiNon(javascript)}`,
       `- **Sons** : ${ouiNon(sons)}`,
       `- **Aperçu avant ajout** : ${ouiNon(apercu)}`,
+      `- **Texte dans les images** : ${ouiNon(texteImages)}`,
+      ...(prompt ? [`- **Prompt par défaut** : ${prompt}`] : []),
       '- **Grossièretés** : non',
       '- **Violence** : non',
       '- **Peur / horreur** : non',
@@ -109,6 +112,7 @@
     const key = 'true_pending_project';
     const nameInput = document.getElementById('new-project-name');
     const natureInput = document.getElementById('new-project-nature');
+    const promptInput = document.getElementById('new-project-prompt');
     const visibility = document.getElementById('new-project-visibility');
     const submit = document.getElementById('new-project-submit');
     const pageLinks = { online: document.getElementById('new-project-page'), manual: document.getElementById('new-project-pages') };
@@ -116,8 +120,8 @@
     const installLink = document.getElementById('new-project-install');
     const messages = document.querySelectorAll('#new-project-status [data-state]');
     let project;
-    const formats = initFormats();
-    const simulation = initSimulation({ nameInput, natureInput, visibility, modal, show, submit, formats });
+    const formats = initFormats(promptInput);
+    const simulation = initSimulation({ nameInput, natureInput, promptInput, visibility, modal, show, submit, formats });
 
     function show(state, url, pageUrl) {
       for (const message of messages) message.hidden = message.dataset.state !== state;
@@ -151,7 +155,7 @@
       const nature = natureInput.value.trim();
       if (!nomDepot(name)) return show('name');
       try {
-        depart('/api/create-project', { name, nature, private: visibility.value === 'private', formats: formats.get() });
+        depart('/api/create-project', { name, nature, private: visibility.value === 'private', prompt: promptInput.value, formats: formats.get() });
       } catch {
         show('error');
       }
@@ -182,6 +186,7 @@
     nameInput.value = project.name;
     natureInput.value = project.nature;
     visibility.value = project.private ? 'private' : 'public';
+    promptInput.value = project.prompt ?? '';
     formats.set(project.formats);
     simulation.allow();
     modal.showModal();
@@ -197,7 +202,7 @@
           body: JSON.stringify({
             code, name: nomDepot(project.name), title: project.name, private: project.private === true,
             lang: document.documentElement.lang, description: project.nature,
-            content: genereTrueMd(project.nature, project.name, project.formats),
+            content: genereTrueMd(project.nature, project.name, project.formats, project.prompt),
           }),
         });
         const data = await response.json();
@@ -217,7 +222,7 @@
   }
 
   // Les cases cochées règlent la fausse fenêtre TRUE affichée à côté.
-  function initFormats() {
+  function initFormats(promptInput) {
     const inputs = [...document.querySelectorAll('#new-project-formats [data-format]')];
     const frame = document.getElementById('new-project-window');
     const listeners = [];
@@ -225,11 +230,12 @@
     const get = () => inputs.filter(input => input.checked && !input.disabled).map(input => input.dataset.format);
     function refresh() {
       if (!inputs.length) return;
+      box('texte').disabled = !box('ia').checked && !box('reinterpretees').checked;
       const photo = box('fichier').checked || box('camera').checked;
       box('reinterpretees').disabled = !photo;
       box('ia').disabled = photo && box('reinterpretees').checked;
       box('sons').disabled = !box('javascript').checked;
-      frame.contentWindow?.postMessage({ type: 'true:demo-formats', formats: lisFormats(get()) }, '*');
+      frame.contentWindow?.postMessage({ type: 'true:demo-formats', formats: { ...lisFormats(get()), promptDefaut: promptInput.value.trim() } }, '*');
     }
     for (const input of inputs) input.addEventListener('change', () => { refresh(); listeners.forEach(listen => listen()); });
     window.addEventListener?.('message', event => {
@@ -238,6 +244,7 @@
       if (event.data?.type === 'true:demo-height' && Number.isSafeInteger(height) && height > 0) frame.style.height = `${height + 2}px`;
     });
     frame?.addEventListener('load', refresh);
+    promptInput?.addEventListener('input', refresh);
     refresh();
     return {
       get, onChange: listen => listeners.push(listen),
@@ -250,7 +257,7 @@
   }
 
   // Avant toute création : le projet vide, puis avec 1, 2 et 3 ajouts générés comme de vraies contributions.
-  function initSimulation({ nameInput, natureInput, visibility, modal, show, submit, formats }) {
+  function initSimulation({ nameInput, natureInput, promptInput, visibility, modal, show, submit, formats }) {
     const KEY = 'true.openrouter.persist', SESSION = 'true.openrouter.session', PENDING = 'true.simulation';
     const button = document.getElementById('new-project-simulate');
     const zone = document.getElementById('new-project-simulation');
@@ -282,7 +289,7 @@
       const verifier = encode(window.crypto.getRandomValues(new Uint8Array(32)));
       const challenge = encode(new Uint8Array(await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
       window.sessionStorage.setItem(PENDING, JSON.stringify({
-        verifier, name: nameInput.value, nature: natureInput.value, visibility: visibility.value, formats: formats.get(),
+        verifier, name: nameInput.value, nature: natureInput.value, visibility: visibility.value, prompt: promptInput.value, formats: formats.get(),
       }));
       const url = new URL('https://openrouter.ai/auth');
       url.search = new URLSearchParams({
@@ -348,6 +355,7 @@
       window.history.replaceState(null, '', url.pathname);
       if (!pending) return;
       nameInput.value = pending.name; natureInput.value = pending.nature; visibility.value = pending.visibility;
+      promptInput.value = pending.prompt ?? '';
       formats.set(pending.formats);
       modal.showModal();
       try {

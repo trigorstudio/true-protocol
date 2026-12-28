@@ -289,6 +289,7 @@
   const imageMode = document.getElementById('image-mode');
   let photo = null;
   let modeImages = 'non';
+  let promptDefaut = '';
   let sources = {};
   let photoSource = 'fichier';
 
@@ -757,7 +758,9 @@
     }
   }
 
-  function appliqueFormats({ images, sources: permises, apercu }) {
+  function appliqueFormats({ images, sources: permises, apercu, promptDefaut: prompt }) {
+    promptDefaut = prompt || '';
+    promptElement.placeholder = promptDefaut || locale?.prompt || 'Prompt du contributeur';
     modeImages = images;
     sources = permises ?? {};
     majImage();
@@ -1305,7 +1308,7 @@
         }),
       });
       const result = await response.json().catch(() => ({}));
-      const intentionConfirmee = apercuEnAttente?.contribution?.manifest?.intention || promptElement.value.trim();
+      const intentionConfirmee = apercuEnAttente?.contribution?.manifest?.intention || promptElement.value.trim() || promptDefaut;
       ajouteHistorique({
         date: new Date().toISOString(),
         mode: 'Confirmation',
@@ -1330,7 +1333,7 @@
   }
 
   async function work() {
-    const intention = promptElement.value.trim();
+    const intention = promptElement.value.trim() || promptDefaut;
     setStatus('');
     if (!openRouterKey) {
       const champCle = document.getElementById('openrouter-key');

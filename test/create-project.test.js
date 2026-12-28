@@ -161,5 +161,9 @@ test('création : les cases cochées deviennent des réglages lisibles par true.
   assert.deepEqual(lit(undefined), ['oui', 'fichier,camera,ia', true, true, true]);
   assert.deepEqual(lit([]), ['non', '', false, false, false]);
   assert.deepEqual(lit(['camera', 'reinterpretees', 'ia', 'sons']), ['reinterpretees', 'camera', false, false, false]);
+  const md = module.exports.genereTrueMd('Un essai', 'Essai', ['ia', 'texte'], ' Moi  chez moi ');
+  assert.equal(parseDirectives(md).promptDefaut, 'Moi chez moi');
+  assert.equal(parseDirectives(md).texteImages, true);
+  assert.equal(parseDirectives(module.exports.genereTrueMd()).texteImages, false);
   assert.deepEqual(lit(['ia', 'javascript', 'apercu']), ['oui', 'ia', true, false, true]);
 });

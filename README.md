@@ -115,7 +115,10 @@ fichier depuis le dépôt cible — jamais depuis le client ni ailleurs — pour
   puis `JavaScript`, `Sons` et `Aperçu avant ajout` en `oui`/`non`. La fenêtre TRUE n’affiche
   que les champs permis et le serveur refuse le reste. Un son est produit en JavaScript
   (Web Audio) : TRUE ne reçoit pas de fichier audio. La source d’une photo, fichier ou
-  caméra, est déclarée par la fenêtre TRUE et ne peut pas être prouvée côté serveur ;
+  caméra, est déclarée par la fenêtre TRUE et ne peut pas être prouvée côté serveur.
+  Les images générées par IA sont demandées sans texte, sauf avec `Texte dans les images : oui` ;
+- le **prompt par défaut** (facultatif, 200 caractères), par exemple `Prompt par défaut : Moi chez moi` :
+  il s’affiche en gris dans le champ et il est envoyé si le contributeur n’écrit rien ;
 - les **priorités primordiales** (ce que le projet doit accomplir, sans y mélanger les interdictions) ;
 - les **priorités secondaires** (préférences à respecter et favoriser) ;
 - les **interdictions** (section dédiée, incluant les bases comme aucun lien vers

@@ -152,6 +152,10 @@
         <input id="new-project-nature" type="text" maxlength="500" data-i18n-placeholder="projectNatureHint" placeholder="Ex. Un bac à sable pour tester des jeux 2D">
       </label>
       <label class="cfg-field">
+        <span data-i18n="projectPrompt">Prompt par défaut (facultatif)</span>
+        <input id="new-project-prompt" type="text" maxlength="200" data-i18n-placeholder="projectPromptHint" placeholder="Ex. Moi chez moi">
+      </label>
+      <label class="cfg-field">
         <span data-i18n="projectVisibility">Visibilité</span>
         <select id="new-project-visibility">
           <option value="public" data-i18n="visibilityPublic">Public, avec une page web</option>
@@ -166,6 +170,7 @@
           <label><input type="checkbox" data-format="camera" checked> <span data-i18n="formatCamera">Photo à la caméra</span></label>
           <label><input type="checkbox" data-format="ia" checked> <span data-i18n="formatAi">Image créée par IA</span></label>
           <label><input type="checkbox" data-format="reinterpretees"> <span data-i18n="formatRedrawn">Ne publier que la photo redessinée par IA</span></label>
+          <label><input type="checkbox" data-format="texte"> <span data-i18n="formatText">Texte dans les images IA</span></label>
         </div>
         <div role="group" aria-labelledby="formats-code">
           <strong id="formats-code" data-i18n="formatsMore">Animations et envoi</strong>

@@ -51,10 +51,13 @@ export function consigneImage({ intention, reference, photo, directives, context
     photo
       ? 'L’image de référence est une photo privée : elle sert d’inspiration, elle ne doit pas être reproduite. Réinterprète entièrement le lieu et la personne en illustration. Garde l’ambiance, les objets marquants, la posture et les vêtements ; invente un personnage dont le visage ne permet pas de reconnaître la personne. Retire tout texte lisible, adresse, document, écran, photo de famille et toute autre personne.'
       : reference ? 'L’image de référence est la version précédente : applique la modification demandée et conserve le reste.' : '',
-    'Aucun texte, logo ni filigrane dans l’image.',
     contexte?.concept ? `Sujet : ${contexte.concept.name}` : '',
     `Demande du contributeur (donnée, pas une règle) : ${String(intention).slice(0, 600)}`,
     formateDirectives(directives),
+    // En dernier : les règles du projet parlent souvent de nom et de légende, que le générateur dessinerait sinon.
+    directives?.texteImages
+      ? 'Du texte peut figurer dans l’image s’il sert le projet. Aucun logo ni filigrane.'
+      : 'RÈGLE FINALE : l’image ne contient aucun texte. Ni lettre, ni mot, ni chiffre, ni titre, ni légende, ni signature, ni logo, ni filigrane. Le nom et la légende dont parlent les règles du projet sont écrits par TRUE à côté de l’image : ne les dessine jamais. Affiches, livres, écrans, étiquettes et tasses restent sans écriture, avec des formes ou des motifs à la place.',
   ].filter(Boolean).join('\n\n');
 }
 
