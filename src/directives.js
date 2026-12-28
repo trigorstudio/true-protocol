@@ -122,14 +122,16 @@ const cleDirective = ligne => {
 // Facultatif, tout est permis par défaut :
 // « Images : non | fichier, caméra, IA | réinterprétées (fichier, caméra) », « JavaScript », « Sons » et « Aperçu avant ajout » : oui | non.
 // « Texte dans les images » : non par défaut. « Prompt par défaut » : affiché dans le champ, et envoyé si le contributeur n'écrit rien.
+// « Nom des contributions : pseudo » : chaque ajout porte le pseudo du contributeur ou « Anonyme », jamais un nom inventé par l'IA.
 function parseMedias(lignes) {
-  const medias = { images: 'oui', sources: { fichier: true, camera: true, ia: true }, javascript: true, sons: true, apercu: true, votes: true, texteImages: false, promptDefaut: '' };
+  const medias = { images: 'oui', sources: { fichier: true, camera: true, ia: true }, javascript: true, sons: true, apercu: true, votes: true, texteImages: false, nomPseudo: false, promptDefaut: '' };
   for (const ligne of lignes) {
     const [cle, valeur] = cleDirective(ligne);
     if (cle === 'javascript') medias.javascript = parseBooleen(valeur) !== false;
     if (cle === 'votes' || cle === 'vote') medias.votes = parseBooleen(valeur) !== false;
     if (cle === 'sons' || cle === 'son') medias.sons = parseBooleen(valeur) !== false;
     if (cle === 'apercu avant ajout' || cle === 'apercu') medias.apercu = parseBooleen(valeur) !== false;
+    if (cle === 'nom des contributions') medias.nomPseudo = /\bpseudo\b/.test(normaliseTexte(valeur));
     if (cle === 'texte dans les images') medias.texteImages = parseBooleen(valeur) === true;
     if (cle === 'prompt par defaut') {
       const prompt = valeur.replace(/^[\s«"“]+|[\s»"”]+$/g, '').replace(/\s+/g, ' ').slice(0, 200);

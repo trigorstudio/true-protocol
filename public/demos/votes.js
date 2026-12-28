@@ -96,7 +96,8 @@ export function initVotes(demo, content, { t = s => s, open, ranking = true } = 
       order = sorted();
       list.innerHTML = order.map((item, i) => {
         const name = esc(t(item.name));
-        const author = String(item.author ?? '').replace('contributeur-web', '');
+        const signature = String(item.author ?? '').replace('contributeur-web', '');
+        const author = signature.split('#')[0] === item.name ? '' : signature;
         const label = `<strong>${name}</strong>${author ? `<small>${esc(author)}</small>` : ''}`;
         return `<li>${open?.(item, true) ? `<button type="button" class="vote-item" data-open="${i}">${label}</button>` : `<span class="vote-item">${label}</span>`}${button(item.id)}</li>`;
       }).join('');

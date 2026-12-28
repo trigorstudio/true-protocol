@@ -7,10 +7,10 @@ import { litRemplacement } from '../src/lineage.js';
 import { cheminAutorise, projetPour } from '../src/projects.js';
 import { chargeDirectives } from '../src/directives.js';
 import { cheminProtege, CODE_FICHIER_PROTEGE, MESSAGE_FICHIER_PROTEGE } from '../src/protection.js';
-import { contributorNickname, contributorLabel, stampFragmentAuthor } from '../src/contributor.js';
+import { ANONYME, cadreImage, contributorNickname, contributorLabel, nommeParPseudo, stampFragmentAuthor } from '../src/contributor.js';
 import { cleanContributionMarkup, cssViolation, SON } from '../src/sandbox.js';
 import { decodePhoto, examineImage, genereImage, MODELE_IMAGE, reencodeImage, signatureValide, signeImage } from '../src/images.js';
-import { documentFragment, IMAGE_LOCALE } from '../src/frame.js';
+import { documentFragment } from '../src/frame.js';
 
 function readBody(req) {
   if (req.body) return Promise.resolve(typeof req.body === 'string' ? JSON.parse(req.body) : req.body);
@@ -48,7 +48,6 @@ function refusFichiers(fichiers, cheminPermis) {
   return null;
 }
 
-const echappe = texte => texte.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 function erreursAuditPubliques(erreurs) {
   return erreurs.map(({ kind }) => ({
@@ -415,12 +414,12 @@ export default async function handler(req, res) {
           if (!examen.approuve) {
             return send(res, 200, { step: 'image-audit', decision: 'rejected', directivesSource: directives.source, trace, message: examen.motif });
           }
-          const name = examen.name || String(demande.intention).slice(0, 40);
+          const name = directives.nomPseudo ? nickname || ANONYME : examen.name || String(demande.intention).slice(0, 40);
+          const caption = directives.nomPseudo ? '' : examen.caption;
           fragment = {
             name,
-            html: `<figure><img src="${IMAGE_LOCALE}" alt="${echappe(name)}"><figcaption>${echappe(examen.caption)}</figcaption></figure>`,
-            css: 'figure{margin:0;height:100%;position:relative}img{width:100%;height:100%;object-fit:cover}figcaption{position:absolute;inset:auto 0 0;padding:.5em;background:#000a;color:#fff;font:14px system-ui}',
-            caption: examen.caption,
+            ...cadreImage(name, caption),
+            caption,
             supersedes: [],
           };
         } else fragment = await genereFragment({
@@ -451,7 +450,7 @@ export default async function handler(req, res) {
           }));
       }
       const suffixe = Math.random().toString(16).slice(2, 6);
-      const baseFinale = `contributions/${slugifie(fragment.name) || 'contribution'}-${suffixe}`;
+      const baseFinale = `contributions/${(!directives.nomPseudo && slugifie(fragment.name)) || 'contribution'}-${suffixe}`;
       const meta = {
         name: fragment.name,
         createdAt: new Date().toISOString(),
@@ -586,6 +585,7 @@ export default async function handler(req, res) {
         return file;
       }),
     };
+    if (projet.mode === 'fragment' && directives.nomPseudo) contribution = nommeParPseudo(contribution, nickname);
     if (projet.mode === 'fragment' && !estApercu && contribution.files.some(file => /\.(?:html|css)$/.test(file.path))) {
       contribution = stampFragmentAuthor(contribution, await contributorLabel(nickname, cle));
     }

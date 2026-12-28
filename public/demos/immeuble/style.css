@@ -6,7 +6,7 @@ h1{margin:0;font-size:clamp(20px,3vw,32px)}
 .flat{padding:0;border:0;aspect-ratio:4/3;overflow:hidden;background:#101a30;border-radius:2px;box-shadow:0 5px 0 #7c3529}
 .flat img{width:100%;height:100%;object-fit:cover;display:block;transition:scale .3s}.flat:hover img{scale:1.04}
 .empty{color:#7f92bd;font-size:28px}.empty:hover,.empty[aria-pressed=true]{color:#1c2a4a;background:var(--accent)}
-#flat{padding:0;max-width:min(720px,calc(100vw - 24px));overflow:auto}#flat img{width:100%;display:block}#flat h2{margin:14px 18px 2px}#flat p{margin:0 18px 6px}#flat small{display:block;margin:0 18px 16px;color:var(--muted)}
+#flat{padding:0;max-width:min(720px,calc(100vw - 24px));overflow:auto}#flat img{width:100%;display:block}#flat h2{margin:14px 18px}
 #flat form{position:absolute;top:8px;right:8px}#flat form .button{width:40px;padding:0;font-size:20px}
 @media(max-width:600px){.building{gap:8px;padding:8px}}
 
