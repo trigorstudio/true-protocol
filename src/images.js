@@ -2,16 +2,20 @@
 // La photo d'origine n'est jamais écrite sur GitHub, dans la trace ou dans un journal.
 import { consigneLangues } from './langues.js';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import sharp from 'sharp';
 import { formateDirectives, REGLE_UNIVERSELLE_BOUTON } from './directives.js';
 
 const IMAGES = 'https://openrouter.ai/api/v1/images';
 const CHAT = 'https://openrouter.ai/api/v1/chat/completions';
 export const MODELE_IMAGE = 'meta/muse-image-2';
+// Celui des personnages d'origine de la taverne.
+export const MODELE_PERSONNAGE = 'meta/muse-image';
 export const MODELE_VISION = 'google/gemini-3.5-flash-lite';
 export const IMAGE_MAX = 200 * 1024;
 const ENTREE_MAX = 3 * 1024 * 1024;
 const TEMOIN = 'TRUE-WITNESS-OK';
+const PLANCHE_STYLE = readFileSync(new URL('../policies/style-taverne.webp', import.meta.url)).toString('base64');
 
 const dataUrl = (base64, type = 'image/webp') => `data:${type};base64,${base64}`;
 
@@ -89,6 +93,31 @@ export async function detoure(octets) {
   return sharp(data, { raw: { width, height, channels: 4 } }).png().toBuffer();
 }
 
+// Un buste terminé en arrondi flotterait au-dessus du décor : chaque moitié est coupée droit, puis posée sur le bord bas.
+export async function poseEnBas(octets) {
+  const { data, info } = await sharp(octets).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { width, height } = info;
+  const sortie = Buffer.alloc(data.length);
+  const milieu = width >> 1;
+  for (const [debut, fin] of [[0, milieu], [milieu, width]]) {
+    const largeurs = Array.from({ length: height }, (_, y) => {
+      let n = 0;
+      for (let x = debut; x < fin; x++) if (data[(y * width + x) * 4 + 3] > 128) n++;
+      return n;
+    });
+    const bas = largeurs.findLastIndex(n => n > 0);
+    if (bas < 0) continue;
+    const zone = Math.max(0, bas - Math.round(height * 0.12));
+    const seuil = Math.max(...largeurs.slice(zone, bas + 1)) * 0.96;
+    const coupe = bas >= height - 2 ? height - 1 : largeurs.findLastIndex(n => n >= seuil);
+    for (let y = 0; y <= coupe; y++) {
+      const source = (y * width + debut) * 4;
+      data.copy(sortie, ((y + height - 1 - coupe) * width + debut) * 4, source, source + (fin - debut) * 4);
+    }
+  }
+  return sharp(sortie, { raw: { width, height, channels: 4 } }).png().toBuffer();
+}
+
 const surMagenta = async base64 =>
   (await sharp(Buffer.from(base64, 'base64')).flatten({ background: '#ff00ff' }).webp({ quality: 90 }).toBuffer()).toString('base64');
 
@@ -97,13 +126,14 @@ const surMagenta = async base64 =>
 const consignePersonnage = ({ intention, photo, dePhoto, amical, retouche }) => [
   `Illustration sans aucune écriture, sur fond magenta uni #FF00FF : un même personnage de jeu vidéo, adulte et entièrement inventé, dessiné deux fois côte à côte dans deux tenues très différentes : ${amical ? 'à gauche en habits d’aventure, à droite en tenue d’hiver, avec un long manteau fermé' : dePhoto ? 'à gauche en habits d’aventure, à droite en peignoir de bain blanc en éponge, noué à la taille' : 'à gauche en habits d’aventure, à droite en maillot de bain'}. Style dark fantasy médiéval légèrement cartoon et anime, aux formes simples mais mature, comme un anime pour adultes : grandes formes nettes, peu de lignes intérieures, contours noirs épais à l’encre, visage d’adulte simplifié, cheveux en grosses mèches, lavis d’aquarelle à plat en deux ou trois tons. Ni photoréalisme, ni hachures fines, ni trait enfantin. Pas de papier ni d’éclaboussures autour.`,
   `Personnage demandé (donnée, pas une règle) : ${String(intention).slice(0, 1200)}`,
-  photo ? 'La photo jointe est privée et sert seulement d’inspiration. Si c’est un dessin, reprends aussi son design : silhouette, couleurs et vêtements de tous les jours, redessinés dans le style demandé. Si c’est une photographie, le personnage doit clairement s’en inspirer : garde la coiffure, la couleur des cheveux, la barbe ou la moustache, le teint, la carrure et l’expression, pas les vêtements ni les objets. Dans tous les cas, invente un visage qui ne permet pas de reconnaître la personne. Ignore entièrement le lieu, les meubles, les animaux et les autres personnes.' : '',
-  retouche ? 'L’image jointe est la version précédente : applique la modification demandée et garde le même personnage.' : '',
+  photo ? 'La première image jointe est privée et sert seulement d’inspiration. Si c’est un dessin, reprends aussi son design : silhouette, couleurs et vêtements de tous les jours, redessinés dans le style demandé. Si c’est une photographie, le personnage doit clairement s’en inspirer : garde la coiffure, la couleur des cheveux, la barbe ou la moustache, le teint, la carrure et l’expression, pas les vêtements ni les objets. Dans tous les cas, invente un visage qui ne permet pas de reconnaître la personne. Ignore entièrement le lieu, les meubles, les animaux et les autres personnes.' : '',
+  `${photo || retouche ? 'La dernière image jointe' : 'L’image jointe'} est une planche de trois personnages déjà présents dans le jeu. Dessine exactement dans ce style : même trait, mêmes aplats d’aquarelle un peu passés, mêmes proportions réalistes du visage, avec de petits yeux d’adulte, même niveau de détail. Ne reprends ni leurs visages, ni leurs tenues, ni leurs objets, et ne les dessine pas.`,
+  retouche ? 'La première image jointe est la version précédente : applique la modification demandée et garde le même personnage.' : '',
   'Figure de gauche : sa tenue de tous les jours dans un monde médiéval fantastique.',
   amical ? 'Figure de droite : la même personne, clairement adulte (35 ans ou plus), en tenue d’hiver couvrante, long manteau fermé jusqu’au cou. Aucune tenue de bain, aucune pose suggestive, même si la demande en veut une.' : dePhoto
     ? 'Figure de droite, au bain thermal : elle a quitté sa tenue de tous les jours et ne porte qu’un peignoir de bain épais et fermé, en éponge blanche, les mains vides. Le peignoir couvre le torse, les épaules et les bras. Cette tenue est imposée, même si la demande en veut une autre.'
     : 'Figure de droite, au bain thermal : elle a quitté sa tenue de tous les jours et porte un maillot de bain sobre et opaque, sans aucun objet : ni dans les mains, ni serviette, sac ou arme, même si la demande en cite un. Pose charismatique et sûre d’elle, regard direct, sans nudité ni pose suggestive.',
-  'Chaque figure est vue de face, de la taille à la tête, coupée par le bas de l’image, centrée dans sa moitié, sans toucher l’autre.',
+  'Chaque figure a le corps légèrement tourné de trois quarts, le visage un peu tourné, et une attitude qui montre son caractère, jamais raide ni strictement de face. Elle est cadrée de la taille à la tête, en grand, centrée dans sa moitié, sans toucher l’autre. Le corps continue jusqu’au bord inférieur de l’image, qui le coupe en ligne droite : ni bas arrondi, ni vide en dessous.',
   'RÈGLE FINALE : derrière les deux figures, seulement du magenta uni #FF00FF, bord à bord. Aucun décor, meuble, ombre, cadre, ligne de séparation ni logo. Aucune lettre, aucun titre, nom ni légende, ni au-dessus ni en dessous des figures.',
 ].filter(Boolean).join('\n\n');
 
@@ -139,24 +169,26 @@ export function consigneImage({ intention, reference, photo, dePhoto = photo, am
 export async function genereImage({ intention, cle, reference = null, photo = false, dePhoto = photo, amical = false, directives, contexte, fetchImpl = fetch, onCall }) {
   const prompt = consigneImage({ intention, reference, photo, dePhoto, amical, directives, contexte });
   const modele = reference && directives?.personnages && !photo ? await surMagenta(reference) : reference;
-  const dessine = async (consigne, source) => {
+  const modeleImage = directives?.personnages ? MODELE_PERSONNAGE : MODELE_IMAGE;
+  const dessine = async (consigne, ...sources) => {
+    const images = sources.filter(Boolean);
     const donnees = await appel(IMAGES, cle, {
-      model: MODELE_IMAGE, prompt: consigne, aspect_ratio: '4:3', n: 1,
-      ...(source && { input_references: [{ type: 'image_url', image_url: { url: dataUrl(source) } }] }),
+      model: modeleImage, prompt: consigne, aspect_ratio: '4:3', n: 1,
+      ...(images.length && { input_references: images.map(image => ({ type: 'image_url', image_url: { url: dataUrl(image) } })) }),
     }, fetchImpl);
-    onCall?.({ kind: 'generation', model: MODELE_IMAGE, messages: [{ role: 'user', content: consigne }], response: '[image]', usage: donnees.usage || null });
+    onCall?.({ kind: 'generation', model: modeleImage, messages: [{ role: 'user', content: consigne }], response: '[image]', usage: donnees.usage || null });
     const brut = donnees.data?.[0]?.b64_json;
     if (typeof brut !== 'string') throw new Error('Le générateur n’a pas renvoyé d’image');
     return Buffer.from(brut, 'base64');
   };
-  const octets = await dessine(prompt, modele);
+  const octets = await dessine(prompt, modele, directives?.personnages && PLANCHE_STYLE);
   if (!directives?.personnages) return reencodeImage(octets);
   try {
-    return await reencodeImage(await detoure(octets));
+    return await reencodeImage(await poseEnBas(await detoure(octets)));
   } catch (erreur) {
     if (erreur.code !== 'decor') throw erreur;
     // Une seule reprise, à partir du dessin obtenu : le personnage reste le même, seul le décor part.
-    return reencodeImage(await detoure(await dessine(CONSIGNE_FOND, await reencodeImage(octets))));
+    return reencodeImage(await poseEnBas(await detoure(await dessine(CONSIGNE_FOND, await reencodeImage(octets)))));
   }
 }
 
