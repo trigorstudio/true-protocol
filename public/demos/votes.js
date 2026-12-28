@@ -66,6 +66,12 @@ export function initVotes(demo, content, { t = s => s, open, ranking = true, loc
     votes[id] = result.votes;
     remember(id, result.value);
     refresh();
+    return true;
+  }
+  // Un pouce déjà donné n'est jamais retiré ; false si le vote n'est pas compté.
+  async function up(id) {
+    if (mine.has(id) || root.dataset.votes !== 'open') return true;
+    try { return await cast(id, true) ?? false; } catch { fail(); return false; }
   }
   document.addEventListener('click', async (event) => {
     const b = event.target.closest('[data-vote]');
@@ -139,5 +145,5 @@ export function initVotes(demo, content, { t = s => s, open, ranking = true, loc
     })
     .catch(() => { root.dataset.votes = 'closed'; });
 
-  return { button, sorter, sorted, onSort: listener => listeners.push(listener) };
+  return { button, sorter, sorted, up, onSort: listener => listeners.push(listener) };
 }
