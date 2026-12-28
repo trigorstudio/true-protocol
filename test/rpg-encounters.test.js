@@ -54,9 +54,9 @@ test('chaque heure impose trois personnages, communs à tous et différents de l
 });
 test('un personnage publié avec TRUE rejoint la taverne ; une contribution sans fiche reste à part', () => {
   const [c, ...rest] = contributedCharacters([
-    { slug: 'ada-1f', name: 'Ada', image: 'https://example.test/a.webp', personnage: { role: 'Forgeronne', greeting: 'Bonsoir.', personality: 'Franche', treasure: 'Le marteau', treasureDescription: 'Il chante.' } },
+    { slug: 'ada-1f', name: 'Ada', image: 'https://example.test/a.webp', relique: 'https://example.test/r.webp', personnage: { role: 'Forgeronne', greeting: 'Bonsoir.', personality: 'Franche', treasure: 'Le marteau', treasureDescription: 'Il chante.' } },
     { slug: 'vieux', name: 'Vieux', html: '' },
   ]);
   assert.equal(rest.length, 0);
-  assert.deepEqual([c.id, c.vote, c.greeting, c.treasure.name], ['ada-1f', 'ajout/ada-1f', 'Bonsoir.', 'Le marteau']);
+  assert.deepEqual([c.id, c.vote, c.greeting, c.treasure.name, c.treasure.image], ['ada-1f', 'ajout/ada-1f', 'Bonsoir.', 'Le marteau', 'https://example.test/r.webp']);
 });

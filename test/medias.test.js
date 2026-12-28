@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { formateDirectives, parseDirectives } from '../src/directives.js';
 import sharp from 'sharp';
-import { adaptePersonnage, consigneImage, detoure, examineImage, genereImage } from '../src/images.js';
+import { adaptePersonnage, consigneImage, dessineRelique, detoure, examineImage, genereImage, poseEnBas } from '../src/images.js';
 import { valideFragment } from '../src/generateur.js';
 import { cadreImage, nommeParPseudo } from '../src/contributor.js';
 
@@ -139,10 +139,50 @@ test('un décor dessiné derrière le personnage déclenche une seule reprise, �
   assert.equal(typeof reussi.image, 'string');
   assert.equal(reussi.corps.length, 2);
   assert.match(reussi.corps[0].input_references[0].image_url.url, /UEhPVE8=/);
+  assert.equal(reussi.corps[0].input_references.length, 2);
+  assert.match(reussi.corps[0].prompt, /La dernière image jointe est une planche/);
+  assert.equal(reussi.corps[0].model, 'meta/muse-image');
+  assert.equal(reussi.corps[1].input_references.length, 1);
   assert.doesNotMatch(JSON.stringify(reussi.corps[1]), /UEhPVE8=/);
   const rate = await essaie([decor, decor]);
   assert.match(rate.image.message, /décor derrière le personnage/);
   assert.equal(rate.corps.length, 2);
+});
+
+test('un buste arrondi qui flotte est coupé droit et posé sur le bord bas', async () => {
+  const largeur = 200, hauteur = 150, data = Buffer.alloc(largeur * hauteur * 4);
+  for (const centre of [50, 150]) for (let x = centre - 40; x < centre + 40; x++) {
+    const bas = 130 - Math.round(((x - centre) / 40) ** 2 * 10);
+    for (let y = 20; y <= bas; y++) data[(y * largeur + x) * 4 + 3] = 255;
+  }
+  const flottant = await sharp(data, { raw: { width: largeur, height: hauteur, channels: 4 } }).png().toBuffer();
+  const pose = await sharp(await poseEnBas(flottant)).raw().toBuffer();
+  const opaques = y => Array.from({ length: 100 }, (_, x) => pose[(y * largeur + x) * 4 + 3]).filter(a => a > 128).length;
+  assert.ok(opaques(hauteur - 1) >= 76);
+  assert.equal(opaques(20), 0);
+  assert.deepEqual(await sharp(await poseEnBas(await poseEnBas(flottant))).raw().toBuffer(), pose);
+});
+
+test('la relique est dessinée sur fond transparent, et un dessin raté ou refusé ne bloque pas le personnage', async () => {
+  const directives = parseDirectives(md('- **Contributions** : personnages'));
+  const dessin = (await portrait('#ff00ff')).toString('base64');
+  const essaie = async (decision, b64 = dessin) => {
+    const corps = [];
+    const image = await dessineRelique({ personnage: { treasure: 'Slip doré', treasureDescription: 'Tissé d’or.' }, cle: 'k', directives, fetchImpl: async (url, { body }) => {
+      corps.push(JSON.parse(body));
+      return Response.json(url.endsWith('/images') ? { data: [{ b64_json: b64 }] }
+        : { choices: [{ message: { content: JSON.stringify({ decision, reason: 'ok TRUE-WITNESS-OK' }) } }] });
+    } });
+    return { image, corps };
+  };
+  const { image, corps } = await essaie('approve');
+  assert.match(corps[0].prompt, /Slip doré\. Tissé d’or\./);
+  assert.doesNotMatch(corps[1].messages[0].content, /deux fois le même personnage/);
+  const meta = await sharp(Buffer.from(image, 'base64')).metadata();
+  assert.deepEqual([meta.width, meta.height, meta.hasAlpha], [512, 512, true]);
+  assert.equal((await essaie('reject')).image, null);
+  assert.equal((await essaie('approve', 'AAAA')).image, null);
+  assert.equal(await dessineRelique({ personnage: {}, cle: 'k', directives, fetchImpl: () => assert.fail() }), null);
 });
 
 test('les conseils au contributeur sont lus, bornés et séparés des règles envoyées à l’IA', () => {

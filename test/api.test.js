@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import workHandler from '../api/work.js';
 import directivesHandler, { resumeUneLigne } from '../api/directives.js';
 import openRouterAuthHandler from '../api/openrouter-auth.js';
+import sharp from 'sharp';
+import { publishedFragments } from '../api/demo-content.js';
 import { projetPour, normaliseRepoGithub } from '../src/projects.js';
 
 function mockResponse() {
@@ -1034,4 +1036,70 @@ test('api/work refuse la version sexualisée d’un personnage enfant et audite 
   await demande();
   assert.ok(envoyes.length > 1);
   assert.ok(envoyes[1].includes('Garance, 38 ans') && !envoyes[1].includes('chaperon'));
+});
+
+test('un personnage publié avec sa relique : aperçu, signature, fusion automatique et lecture par la taverne', async (t) => {
+  configureJeton(t);
+  const repo = 'alice/ma-taverne';
+  const depot = `https://api.github.com/repos/${repo}`;
+  const shaBase = 'a'.repeat(40);
+  const ecrits = new Map();
+  let dessins = 0;
+  let shaTete = shaBase;
+  const dessin = (await sharp({ create: { width: 80, height: 60, channels: 3, background: '#ff00ff' } })
+    .composite([{ input: { create: { width: 30, height: 40, channels: 3, background: '#202020' } }, left: 25, top: 20 }]).png().toBuffer()).toString('base64');
+  t.mock.method(globalThis, 'fetch', async (url, options = {}) => {
+    const body = options.body ? JSON.parse(options.body) : {};
+    if (url.endsWith('/api/v1/images')) { dessins++; return Response.json({ data: [{ b64_json: dessin }] }); }
+    if (url.endsWith('/decisions')) return Response.json({ answers: { approve: { type: 'noul', noul: 0.95 } } });
+    if (url.startsWith('https://openrouter.ai/')) {
+      return Response.json({ choices: [{ message: { content: JSON.stringify({
+        connu: false, enfant: false, sexuel: false, intention: '', decision: 'approve', risks: [], reason: 'ok TRUE-WITNESS-OK',
+        name: 'Ada', caption: 'Une forgeronne.', personnage: { role: 'Forgeronne', treasure: 'Slip doré' },
+      }) } }] });
+    }
+    const reply = (value, status = 200) => ({ ok: status < 400, status, text: async () => JSON.stringify(value) });
+    if (url === `${depot}/contents/true.md`) {
+      return reply({ type: 'file', sha: 'd'.repeat(40), content: Buffer.from(`${Buffer.from(TRUE_MD_TEST, 'base64')}\n- **Contributions** : personnages\n- **Images** : réinterprétées (fichier, caméra)\n`).toString('base64') });
+    }
+    if (url === depot) return reply({ default_branch: 'main' });
+    if (url === `${depot}/git/ref/heads/main`) return reply({ object: { sha: shaBase } });
+    if (url === `${depot}/git/refs`) return reply({}, 201);
+    if (url.startsWith(`${depot}/contents/`)) {
+      if (options.method !== 'PUT') return reply({}, 404);
+      const parent = shaTete;
+      ecrits.set(url.slice(`${depot}/contents/`.length), Buffer.from(body.content, 'base64').toString('utf8'));
+      shaTete = String(ecrits.size).repeat(40);
+      return reply({ commit: { sha: shaTete, parents: [{ sha: parent }] } }, 201);
+    }
+    if (url === `${depot}/pulls`) return reply({ number: 1, head: { ref: body.head, sha: shaTete }, base: { ref: body.base, sha: shaBase } }, 201);
+    if (url === `${depot}/compare/${shaBase}...${shaTete}`) return reply({ files: [...ecrits.keys()].map(filename => ({ filename, status: 'added' })) });
+    if (url === `${depot}/pulls/1/merge`) return reply({ merged: true });
+    return assert.fail(`appel inattendu : ${url}`);
+  });
+  const envoie = async (body) => {
+    const res = mockResponse();
+    await workHandler({ method: 'POST', headers: { 'x-openrouter-key': 'test' }, body: { projectId: repo, ...body } }, res);
+    assert.equal(res.statusCode, 200, JSON.stringify(res.value).slice(0, 600));
+    return res.value;
+  };
+  const apercu = await envoie({ intention: 'Une forgeronne', preview: true });
+  assert.equal(apercu.preview, true, apercu.message);
+  assert.equal(dessins, 2);
+  assert.match(apercu.document, /class="relique"><img src="data:image\/webp;base64,/);
+  const retouche = await envoie({ intention: 'plus souriante', preview: true, previousContribution: apercu.contribution });
+  assert.equal(retouche.preview, true, retouche.message);
+  assert.equal(dessins, 3);
+  const falsifiee = structuredClone(apercu.contribution);
+  falsifiee.files.find(f => f.path.endsWith('-relique.webp')).content = dessin;
+  const res = mockResponse();
+  await workHandler({ method: 'POST', headers: { 'x-openrouter-key': 'test' }, body: { projectId: repo, contribution: falsifiee } }, res);
+  assert.match(res.value.message, /ne vient pas d’un aperçu TRUE/);
+  const publie = await envoie({ contribution: apercu.contribution });
+  assert.equal(publie.fusionnee, true, publie.motif);
+  assert.equal(publie.lane, 'green');
+  const [ada, ...reste] = publishedFragments(ecrits, { repo });
+  assert.equal(reste.length, 0);
+  assert.match(ada.relique, /\/ada-[a-f0-9]+-relique\.webp$/);
+  assert.equal(ada.image, ada.relique.replace('-relique', ''));
 });
