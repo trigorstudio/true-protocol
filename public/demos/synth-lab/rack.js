@@ -1,6 +1,6 @@
 // Une case sans note enregistrée garde une note par défaut : un petit arpège pour la basse, DO pour les autres claviers.
 const BASS_LINE = [0, 0, 2, 0, 4, 0, 2, 0];
-const isNote = n => Number.isInteger(n) && n >= 0 && n < 8;
+export const isNote = n => Number.isInteger(n) && n >= 0 && n < 8;
 export class Rack {
   constructor(catalog) {
     this.catalog = catalog;
@@ -17,6 +17,10 @@ export class Rack {
     return true;
   }
   remove(id) { this.muted.delete(id); return this.selected.delete(id); }
+  restore(widgets, muted) {
+    if (Array.isArray(widgets)) widgets.forEach(id => this.add(id));
+    if (Array.isArray(muted)) for (const id of muted) if (this.selected.has(id)) this.muted.add(id);
+  }
   loadPatterns(patterns = {}, notes = {}) {
     this.patterns = Object.fromEntries(this.catalog.map(i => [i.id, [...new Set(
       (Array.isArray(patterns?.[i.id]) ? patterns[i.id] : []).filter(s => Number.isInteger(s) && s >= 0 && s < 16)
