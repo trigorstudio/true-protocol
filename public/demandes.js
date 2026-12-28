@@ -40,6 +40,7 @@ window.TrueDemandes = (() => {
   };
   const ERREURS = {
     'request-rejected': ['Suggestion refusée.', 'Suggestion refused.', 'Sugerencia rechazada.', 'Vorschlag abgelehnt.', 'Sugestão recusada.', '提案は受け付けられませんでした。'],
+    'code-forbidden': ['Les liens et le code ne sont pas acceptés. Décrivez votre idée avec des mots.', 'Links and code are not accepted. Describe your idea in words.', 'No se aceptan enlaces ni código. Describe tu idea con palabras.', 'Links und Code sind nicht erlaubt. Beschreibe deine Idee in Worten.', 'Links e código não são aceitos. Descreva sua ideia com palavras.', 'リンクとコードは使えません。アイデアを言葉で説明してください。'],
     'invalid-request': ['Écrivez une suggestion de 5 à 800 caractères.', 'Write a suggestion of 5 to 800 characters.', 'Escribe una sugerencia de 5 a 800 caracteres.', 'Schreibe einen Vorschlag mit 5 bis 800 Zeichen.', 'Escreva uma sugestão de 5 a 800 caracteres.', '5〜800文字で提案を書いてください。'],
     'openrouter-refused': ['OpenRouter a refusé la clé, ou elle n’a plus de crédit.', 'OpenRouter refused the key, or it has no credit left.', 'OpenRouter rechazó la clave o no le queda saldo.', 'OpenRouter hat den Schlüssel abgelehnt oder das Guthaben ist aufgebraucht.', 'O OpenRouter recusou a chave ou ela está sem crédito.', 'OpenRouterにキーが拒否されたか、残高がありません。'],
     'translation-failed': ['La vérification a échoué. Réessayez.', 'The check failed. Try again.', 'La verificación falló. Inténtalo de nuevo.', 'Die Prüfung ist fehlgeschlagen. Versuche es erneut.', 'A verificação falhou. Tente de novo.', '確認に失敗しました。もう一度お試しください。'],
