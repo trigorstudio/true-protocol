@@ -24,7 +24,6 @@ function stopPreview(){
   clearInterval(previewed?.timer);previewed=undefined;
   document.querySelectorAll('[data-preview][aria-pressed="true"]').forEach(b=>{b.setAttribute('aria-pressed','false');b.textContent=`▶ ${t('Écouter')}`;});
 }
-<<<<<<< HEAD
 // The keyboard sits on the C nearest to the instrument's own pitch.
 const noteFrequency=(i,index)=>261.626*Math.pow(2,Math.round(Math.log2(clamp(i.frequency,30,4000,261.626)/261.626))+(notes[index]-60)/12);
 const stepFrequency=(i,at)=>i.kind==='tone'?noteFrequency(i,rack.note(i.id,at)):undefined;
@@ -46,14 +45,6 @@ function chooseNote(id,index){
 }
 // Sixteen steps of the widget alone: its own steps in the rack, the first preset's in the catalog.
 async function preview(id,inRack=false){
-||||||| 9e974d4
-// Sixteen steps of the widget alone, with the pattern it has in the first preset.
-async function preview(id){
-=======
-const stepFrequency=(i,at)=>i.id==='bass'?clamp(i.frequency,30,4000,65.4)*Math.pow(2,[0,0,3,0,7,0,3,0][Math.floor(at/2)]/12):undefined;
-// Sixteen steps of the widget alone: its own steps in the rack, the first preset's in the catalog.
-async function preview(id,inRack=false){
->>>>>>> origin/main
   const again=previewed?.id===id;stopPreview();if(again)return;
   const i=data.instruments.find(i=>i.id===id);if(!i)return;
   if(inRack&&!rack.patterns[id]?.length){$('#audio-status').textContent=t('Coche des cases pour les écouter');return;}
