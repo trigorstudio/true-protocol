@@ -11,8 +11,9 @@ import { salleVisible } from '../public/demos/donjon/salle.js';
 import { fichePersonnage } from '../src/images.js';
 
 export const demos = new Set(['sandbox-2d', 'dark-fantasy-rpg', 'synth-lab', 'creature', 'immeuble', 'explique-autrement', 'donjon']);
-const maxArchive = 48 * 1024 * 1024;
+const maxArchive = 192 * 1024 * 1024;
 const maxFile = 256 * 1024;
+const maxImage = 2 * 1024 * 1024;
 const fragment = /^contributions\/([-a-z0-9][a-z0-9,_-]*)\.(html|css|js|json|webp)$/;
 
 export function contributionFiles(archive) {
@@ -28,7 +29,7 @@ export function contributionFiles(archive) {
     if (!Number.isSafeInteger(size) || size < 0 || start + size > tar.length) throw Error('Invalid archive');
     const path = name.slice(name.indexOf('/') + 1);
     if ((header[156] === 48 || header[156] === 0) && (path === 'data.json' || path === 'true.md' || fragment.test(path))) {
-      if (size > maxFile) throw Error('Demo file too large');
+      if (size > (path.endsWith('.webp') ? maxImage : maxFile)) throw Error('Demo file too large');
       files.set(path, path.endsWith('.webp') ? '' : tar.toString('utf8', start, start + size));
     }
     offset = start + Math.ceil(size / 512) * 512;
