@@ -10,7 +10,7 @@ import creature from '../public/demos/creature/translations.js';
 import building from '../public/demos/immeuble/translations.js';
 import explain from '../public/demos/explique-autrement/translations.js';
 import { textesSalle } from '../src/verificateur.js';
-import seconds from '../public/demos/5-secondes/translations.js';
+import seconds from '../public/demos/5-seconds/translations.js';
 import dungeon from '../public/demos/donjon/translations.js';
 
 const demos = [
@@ -24,7 +24,7 @@ const demos = [
   ['immeuble', building, data => data.rooms.flatMap(r => [r.name, r.caption])],
   ['explique-autrement', explain, data => data.concepts.flatMap(c => [c.name, ...c.cards.map(card => card.text ?? card.caption)])],
   ['donjon', dungeon, data => data.salles.flatMap(textesSalle)],
-  ['5-secondes', seconds, data => data.jeux.map(j => j.nom)],
+  ['5-seconds', seconds, data => data.jeux.map(j => j.nom)],
 ];
 
 for (const [demo, rows, content] of demos) {

@@ -4,14 +4,14 @@ import { compareContributions } from '../src/lineage.js';
 import { documentFragment } from '../src/frame.js';
 import { cleanContributionMarkup } from '../src/sandbox.js';
 import { parseDirectives } from '../src/directives.js';
-import { litJeu } from '../public/demos/5-secondes/jeu.js';
+import { litJeu } from '../public/demos/5-seconds/jeu.js';
 import { litInstrument } from '../src/instruments.js';
 import { textesPublies } from '../src/langues.js';
 import { ouvreSalle } from '../src/secret-salle.js';
 import { salleVisible } from '../public/demos/donjon/salle.js';
 import { fichePersonnage } from '../src/images.js';
 
-export const demos = new Set(['sandbox-2d', 'dark-fantasy-rpg', 'synth-lab', 'creature', 'immeuble', 'explique-autrement', 'donjon', '5-secondes']);
+export const demos = new Set(['sandbox-2d', 'dark-fantasy-rpg', 'synth-lab', 'creature', 'immeuble', 'explique-autrement', 'donjon', '5-seconds']);
 const maxArchive = 192 * 1024 * 1024;
 const maxFile = 256 * 1024;
 const maxImage = 2 * 1024 * 1024;

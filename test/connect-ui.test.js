@@ -404,7 +404,7 @@ test('la galerie propose huit démos statiques, leurs sources et les six langues
   const demosPage = readFileSync(new URL('../public/demos/index.html', import.meta.url), 'utf8');
   assert.match(demosPage, /href="\/" data-i18n="backHome" data-language-link/);
   const cards = [...demosPage.matchAll(/<article>([\s\S]+?)<\/article>/g)].map(match => match[1]);
-  const slugs = ['sandbox-2d', 'dark-fantasy-rpg', 'synth-lab', 'creature', 'immeuble', 'explique-autrement', 'donjon', '5-secondes'];
+  const slugs = ['sandbox-2d', 'dark-fantasy-rpg', 'synth-lab', 'creature', 'immeuble', 'explique-autrement', 'donjon', '5-seconds'];
   assert.equal(cards.length, slugs.length);
   for (const [index, slug] of slugs.entries()) {
     const dir = new URL(`../public/demos/${slug}/`, import.meta.url);

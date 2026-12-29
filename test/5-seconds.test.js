@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import workHandler from '../api/work.js';
-import { avance, hasard, litJeu, nouvellePartie, valideJeu } from '../public/demos/5-secondes/jeu.js';
-import { verifieJeu } from '../public/demos/5-secondes/robot.js';
+import { avance, hasard, litJeu, nouvellePartie, valideJeu } from '../public/demos/5-seconds/jeu.js';
+import { verifieJeu } from '../public/demos/5-seconds/robot.js';
 import { parseDirectives } from '../src/directives.js';
 import { decrisJeu, genereJeu } from '../src/minijeux.js';
 
 const regles = readFileSync(new URL('../examples/true.md', import.meta.url), 'utf8').replace('- **Votes** : oui', '- **Votes** : oui\n- **Contributions** : mini-jeux');
-const { jeux } = JSON.parse(readFileSync(new URL('../public/demos/5-secondes/data.json', import.meta.url)));
+const { jeux } = JSON.parse(readFileSync(new URL('../public/demos/5-seconds/data.json', import.meta.url)));
 const chat = valideJeu({
   nom: 'Attrape le chat', consigne: { fr: 'Attrape le chat !', en: 'Catch the cat!', es: '¡Atrapa al gato!', de: 'Fang die Katze!', pt: 'Pegue o gato!', ja: '猫をつかまえろ！' },
   regle: 'toucher', cible: '🐱', fond: 'rose', nombre: 1, vitesse: 2, mouvement: 'saute',

@@ -9,24 +9,24 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const t = translator(messages);
 translatePage(t);
-const contenu = await loadDemoContent('5-secondes');
+const contenu = await loadDemoContent('5-seconds');
 const jeux = new Map([
   ...contenu.data.jeux.map(jeu => [`depart/${jeu.id}`, { jeu }]),
   ...contenu.contributions.filter(c => c.jeu).map(c => [`ajout/${c.slug}`, { jeu: c.jeu, auteur: String(c.author ?? '').replace('contributeur-web', '') }]),
 ]);
-const votes = initVotes('5-secondes', contenu, {
+const votes = initVotes('5-seconds', contenu, {
   t,
   open: (item, demande) => { if (!jeux.has(item.id)) return false; if (!demande) lance([item.id]); return true; },
 });
 
 const terrain = $('#terrain'), hud = $('#hud'), consigne = $('#consigne'), ecran = $('#ecran');
 const ctx = terrain.getContext('2d');
-const VIES = 3, RECORD = '5-secondes.record', FIN = '5-secondes.fin';
+const VIES = 3, RECORD = '5-seconds.record', FIN = '5-seconds.fin';
 const lis = (stock, cle) => { try { return JSON.parse(stock().getItem(cle)); } catch { return null; } };
 const garde = (stock, cle, valeur) => { try { stock().setItem(cle, JSON.stringify(valeur)); } catch {} };
 const local = () => localStorage, session = () => sessionStorage;
 
-let muet = lis(local, '5-secondes.muet') === true, audio = null;
+let muet = lis(local, '5-seconds.muet') === true, audio = null;
 function bip(notes, type = 'square', pas = .08) {
   if (muet) return;
   audio ??= new AudioContext();
@@ -238,7 +238,7 @@ function montreSon() {
 }
 boutonSon.type = 'button';
 boutonSon.className = 'button son';
-boutonSon.onclick = () => { muet = !muet; garde(local, '5-secondes.muet', muet); montreSon(); };
+boutonSon.onclick = () => { muet = !muet; garde(local, '5-seconds.muet', muet); montreSon(); };
 montreSon();
 $('#language-picker').before(boutonSon);
 

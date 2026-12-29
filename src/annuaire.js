@@ -6,7 +6,7 @@ import { Refus } from './demandes.js';
 const API = 'https://api.github.com';
 const TITRE_PROJET = 'TRUE vote · projet';
 const ETIQUETTE = 'true-projet';
-const DEMO = /^trigorstudio\/true-preview-(sandbox-2d|dark-fantasy-rpg|synth-lab|creature|immeuble|explique-autrement|donjon|5-secondes)$/;
+const DEMO = /^trigorstudio\/true-preview-(sandbox-2d|dark-fantasy-rpg|synth-lab|creature|immeuble|explique-autrement|donjon|5-seconds)$/;
 const LIGNE = /^\s*[-*•]\s*\**\s*Appara[iî]tre dans l[’' ]appli TRUE\s*\**\s*:.*$/im;
 const DUREE = 60_000;
 

@@ -54,7 +54,7 @@ La page `/demos/` présente huit projets sans mot de passe. À chaque ouverture,
 | La maison des voisins | [true-preview-immeuble](https://github.com/trigorstudio/true-preview-immeuble) |
 | Explique-le autrement | [true-preview-explique-autrement](https://github.com/trigorstudio/true-preview-explique-autrement) |
 | Le donjon de tous les dangers | [true-preview-donjon](https://github.com/trigorstudio/true-preview-donjon) |
-| 5 secondes | [true-preview-5-secondes](https://github.com/trigorstudio/true-preview-5-secondes) |
+| 5 secondes | [true-preview-5-seconds](https://github.com/trigorstudio/true-preview-5-seconds) |
 
 Les huit projets et leurs illustrations originales sont sous licence GNU AGPL-3.0-only ; chaque copie conserve son fichier `LICENSE`. Pour actualiser une copie, reporter ses fichiers statiques dans `public/demos/`, dont les sprites SVG déjà générés pour le RPG.
 

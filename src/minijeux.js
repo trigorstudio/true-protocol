@@ -1,7 +1,7 @@
 // Un mini-jeu de « 5 secondes » : l'IA choisit des réglages bornés, le jeu les exécute et un robot l'essaie. Aucun code n'est généré.
 import { formateDirectives } from './directives.js';
-import { DUREE, FONDS, LANGUES, valideJeu } from '../public/demos/5-secondes/jeu.js';
-import { verifieJeu } from '../public/demos/5-secondes/robot.js';
+import { DUREE, FONDS, LANGUES, valideJeu } from '../public/demos/5-seconds/jeu.js';
+import { verifieJeu } from '../public/demos/5-seconds/robot.js';
 
 const CHAT = 'https://openrouter.ai/api/v1/chat/completions';
 const MODELE = 'deepseek/deepseek-v4.1-flash-1214';
