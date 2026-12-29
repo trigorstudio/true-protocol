@@ -1,3 +1,4 @@
+import { oublie } from '../src/cache.js';
 import { signale } from '../src/signalements.js';
 import { enMarque, prendPlace } from '../src/limite.js';
 import { reviewContribution } from '../src/index.js';
@@ -860,6 +861,7 @@ export default async function handler(req, res) {
       cheminPermis,
       fusionAuto: directives.fusionAuto !== false && process.env.TRUE_AUTO_MERGE !== 'non',
     });
+    if (resultat.fusionnee) await oublie('ajouts', projet.repo);
 
     return send(res, 200, {
       decision: verdict.decision,
