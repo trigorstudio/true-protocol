@@ -13,7 +13,7 @@ import { cheminAutorise, projetPour } from '../src/projects.js';
 import { chargeDirectives } from '../src/directives.js';
 import { cheminProtege, CODE_FICHIER_PROTEGE, MESSAGE_FICHIER_PROTEGE } from '../src/protection.js';
 import { contributorId, estDe, floorToken, livesHere, ANONYME, cadreImage, contributorNickname, contributorLabel, nommeParPseudo, stampFragmentAuthor } from '../src/contributor.js';
-import { textesTraduits } from '../src/langues.js';
+import { nomLangue, textesTraduits } from '../src/langues.js';
 import { fetchPublicArchive, demoContent } from './demo-content.js';
 import { installe, porteLibre, voisinsDeLEtage } from '../public/demos/immeuble/etages.js';
 import { cleanContributionMarkup, cssViolation, SON } from '../src/sandbox.js';
@@ -220,6 +220,7 @@ export default async function handler(req, res) {
     }
   }
 
+  const langue = nomLangue(demande.langue);
   let contribution = demande.contribution;
   let cellule = null;
   let sceneApercu = [];
@@ -438,7 +439,8 @@ export default async function handler(req, res) {
           },
           files: [{ path: 'prompt.json', content: textePrompt }],
         },
-        { policy: politique, openRouterKey: cle, directives, auditMode: 'prompt', hostContext: contexteAudit, onCall: enregistreAppel('audit-prompt') },
+        { policy: politique, openRouterKey: cle, directives, auditMode: 'prompt',
+          langue, hostContext: contexteAudit, onCall: enregistreAppel('audit-prompt') },
       );
       enregistreAudit('audit-prompt', auditPrompt);
       const signalement = !demande.previousContribution && (auditPrompt.reviews || []).find(r => r.signalement)?.signalement;
@@ -519,7 +521,7 @@ export default async function handler(req, res) {
           if (precedenteSure && actuelle?.decor === salle.decor) image = imagePrecedente.content;
           else {
             image = await genereImage({ intention: salle.decor, cle, directives, contexte: null, onCall: enregistreAppel('generation') });
-            const examen = await examineImage({ image, intention: salle.decor, cle, directives, onCall: enregistreAppel('audit-image') });
+            const examen = await examineImage({ image, intention: salle.decor, cle, directives, langue, onCall: enregistreAppel('audit-image') });
             if (!examen.approuve) {
               return send(res, 200, { step: 'image-audit', decision: 'rejected', directivesSource: directives.source, trace, message: examen.motif });
             }
@@ -550,7 +552,7 @@ export default async function handler(req, res) {
             onCall: enregistreAppel('generation'),
           });
           const examen = await examineImage({
-            image, intention: demande.intention, cle, directives,
+            image, intention: demande.intention, cle, directives, langue,
             reinterpretee: reinterpretee || (Boolean(photo) && !directe),
             dePhoto,
             amical,
@@ -752,7 +754,7 @@ export default async function handler(req, res) {
         if (directives.images === 'reinterpretees') throw Error('Cette image ne vient pas d’un aperçu TRUE : recommencez depuis la photo.');
         file.content = await reencodeImage(Buffer.from(file.content, 'base64'));
         const examen = await examineImage({
-          image: file.content, intention: contribution.manifest?.intention || '', cle, directives,
+          image: file.content, intention: contribution.manifest?.intention || '', cle, directives, langue,
           onCall: enregistreAppel('audit-image'),
         });
         if (!examen.approuve) return send(res, 200, { step: 'image-audit', decision: 'rejected', trace, message: examen.motif });
@@ -786,6 +788,7 @@ export default async function handler(req, res) {
       }
     }
     const verdict = await reviewContribution(contribution, {
+      langue,
       policy: politique,
       openRouterKey: cle,
       directives,

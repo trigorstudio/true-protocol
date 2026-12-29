@@ -64,7 +64,7 @@ test('la home expose l’installation et la présentation du protocole', () => {
   assert.match(home, /<true-connect demo="true"><\/true-connect>/);
   assert.match(home, /<div class="widget-trigger">\s*<div class="arrow-note">[^\n]*Ajoutez ce module à votre projet<\/span><\/div>\s*<true-connect demo="true"><\/true-connect>\s*<\/div>\s*<svg class="widget-preview-arrow"[^>]* aria-hidden="true">[\s\S]*?<\/svg>\s*<iframe class="widget-preview" src="\/connect\.html\?demo=1&amp;leger=1"[^>]* sandbox="allow-scripts" inert><\/iframe>/);
   assert.equal(/publictest_true/.test(home), false, 'la home ne doit pas exposer le dépôt de test dans le widget');
-  assert.match(home, /id="open-true-config"[^>]*>\s*<span class="site-brand-label"><img src="\/logo\.svg"[^>]*alt=""><span[^>]*>Installez TRUE Protocole sur un projet déjà existant<\/span><\/span>\s*<\/button>/);
+  assert.match(home, /id="open-true-config"[^>]*>\s*<span class="site-brand-label"><img src="\/logo\.svg"[^>]*alt=""><span[^>]*>Installez TRUE Protocol sur un projet déjà existant<\/span><\/span>\s*<\/button>/);
   assert.match(home, /<div class="footer-brand">\s*<strong class="site-brand-label"><img src="\/logo\.svg"[^>]*alt=""><span><span class="title-true">TRUE<\/span> protocol<\/span><\/strong>/);
   assert.match(home, /id="true-config-modal"/);
   assert.match(home, /github-icon/);
@@ -381,7 +381,7 @@ test('la home présente la vérification et l’audit payé par le contributeur 
   assert.equal([...home.matchAll(/<svg class="pipeline-icon pipeline-rejected"[^>]+aria-label="Rejet"/g)].length, 3);
   assert.match(home, /Si une des vérifications échoue ou que la production n'arrive pas à accomplir la tâche, <span class="pipeline-rejected"[^>]*>la contribution est rejetée<\/span> et rien n'est publié\./);
   assert.match(home, /<span class="pipeline-verification"[^>]*>TRUE vérifie la demande, la production et le résultat,<\/span>/);
-  assert.doesNotMatch(home, /manifesto|Pourquoi les agents IA ont besoin de TRUE Protocole\?/);
+  assert.doesNotMatch(home, /manifesto|Pourquoi les agents IA ont besoin de TRUE Protocol\?/);
   assert.ok(Object.keys(translations).every(key => !/^story(?:Title|[1-4])$/.test(key)));
   assert.doesNotMatch(home, /Gemini Decision|DeepSeek V4\.1 Flash/);
   assert.match(home, /class="hero-topbar"/);
@@ -451,7 +451,7 @@ test('la fenêtre de contribution est générique : aucun champ de projet, seule
   assert.equal(/<select/.test(connectPage), false, 'aucun menu déroulant');
   assert.match(connectPage, /id="ctx-zone"/, 'le contexte du projet est affiché s’il est fourni');
   assert.match(connectPage, /Prompt du contributeur/);
-  assert.match(connectPageScript, /JSON\.stringify\(\{ projectId, protocol: 'TRUE\/0\.1', intention, context: contexte,\s+hostContext: contexteHote\(\), preview, \.\.\.demandeImage\(\), \.\.\.attribution\(\) \}\)/);
+  assert.match(connectPageScript, /JSON\.stringify\(\{ projectId, protocol: 'TRUE\/0\.1', langue: langueConseils, intention, context: contexte,\s+hostContext: contexteHote\(\), preview, \.\.\.demandeImage\(\), \.\.\.attribution\(\) \}\)/);
   assert.match(connectPageScript, /repoNormalise\.toLowerCase\(\) === repoHistorique \? 'publictest_true' : repoNormalise/);
   assert.match(connectEmbed, /getAttribute\('context'\)/, 'le site hôte passe ses données en paramètre');
 });

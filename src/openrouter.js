@@ -38,8 +38,10 @@ export class OpenRouterReviewer {
     decisionModel = null,
     permissivite = 'strict',
     approveThreshold = 0.8,
+    langue = 'français',
     onCall = null
   } = {}) {
+    this.langue = langue;
     this.key = key;
     this.fetcher = fetcher;
     this.model = model;
@@ -162,7 +164,7 @@ export class OpenRouterReviewer {
         ? 'Réponds uniquement en JSON {"decision":"approve|reject|doubt","risks":[],"remarks":[],"acceptablePrompt":"...","reason":"..."}. Réserve risks aux risques bloquants et violations des règles. Place les précisions de mise en œuvre et les suggestions non bloquantes dans remarks. Évalue l’intention, pas un cahier des charges : l’agent peut choisir le nom, le récit, le dessin et les détails techniques. Si hostContext.cell est fourni, la position est connue. Si hostContext.concept est fourni, une remarque ou précision sans sujet explicite porte sur ce concept. ' + QUESTION_CONCEPT + ' N’abaisse pas la confiance pour ces détails. Remplis toujours acceptablePrompt, même si tu approuves, car un second contrôle peut refuser : réécris l’intention, dans sa langue et en 600 signes au plus, à la première personne ou à l’impératif, comme une demande que ce projet accepterait. Garde son idée et ses précisions, et ne change que ce qui enfreint une règle. Laisse une chaîne vide si aucune version proche n’est acceptable.'
         : 'Réponds uniquement en JSON {"decision":"approve|reject|doubt","risks":[],"reason":"..."}.',
       langueSignalement ? CONSIGNE_SIGNALEMENT(langueSignalement) : null,
-      'En cas de refus ou de doute, indique dans reason le motif concret en une seule phrase courte et concise en français, sans formule générique.',
+      `En cas de refus ou de doute, indique dans reason le motif concret en une seule phrase courte et concise en ${this.langue}, sans formule générique.`,
       `Ta réponse doit contenir exactement le témoin ${witnessToken} dans reason, après la phrase.`
     ].filter(Boolean).join('\n\n');
     const content = await this.complete([
