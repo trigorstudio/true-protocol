@@ -18,12 +18,12 @@ export class Refus extends Error {
 
 // Les caractères invisibles ou qui inversent le sens de lecture peuvent cacher un ordre : ils sont retirés.
 const INVISIBLES = /[\u00ad\u200b\u200e\u200f\u202a-\u202e\u2060-\u206f\ufeff\u{e0000}-\u{e007f}]/gu;
-const propre = (valeur, max) => (typeof valeur === 'string'
+export const propre = (valeur, max) => (typeof valeur === 'string'
   ? valeur.replace(INVISIBLES, '').replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f]/g, ' ').trim().slice(0, max) : '');
 // Ni code ni lien dans une suggestion, quel que soit l'avis de l'IA.
 const CODE = /<[/!?]?[a-z][^<>]*>|<!--|```|\$\{|\{\{|\b(?:java|vb)script\s*:|\bdata\s*:\s*\w+\/|[a-z][a-z\d+.-]*:\/\/|\bwww\.|\bon[a-z]+\s*=\s*["'\w]/i;
 // Dans l'issue, le texte d'un visiteur ne peut ni notifier un compte, ni citer une issue, ni créer un lien ou une image.
-const enMarkdown = texte => texte
+export const enMarkdown = texte => texte
   .replace(/[@#]/g, '$&\u200b').replace(/\bgh-(?=\d)/gi, '$&\u200b')
   .replace(/[\\`*_{}[\]<>()!|~&]/g, c => `&#${c.charCodeAt(0)};`)
   .replace(/:\/\//g, ':\u200b//').replace(/www\./gi, 'www\u200b.')

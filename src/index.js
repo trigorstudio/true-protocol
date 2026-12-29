@@ -84,6 +84,7 @@ export async function reviewContribution(contribution, options = {}) {
     try {
       const textVerdict = await reviewer.moderateTexts(texts, witnessToken, moderationInstructions, {
         greenPrompt, hostContext: auditMode === 'prompt' ? options.hostContext : undefined,
+        langueSignalement: auditMode === 'prompt' ? directives?.langueCreateur || 'fr' : undefined,
       });
       reviews.push({ kind: 'text-moderation', model, ...textVerdict, decision: promptDecision(textVerdict, greenPrompt) });
     } catch (error) {

@@ -1496,12 +1496,17 @@
       const result = await response.json().catch(() => ({}));
       const estOkApercu = response.ok && result.decision === 'approved' && result.preview && result.contribution;
       const estOkPub = response.ok && Boolean(result.pullRequest);
+      const signale = result.signalement && demandes?.signalement(result.signalement.statut);
+      const estSignale = result.signalement?.statut === 'envoye';
+      if (signale) result.message = signale.message;
       ajouteHistorique({
         date: new Date().toISOString(),
         mode: apercuAvant ? 'Aperçu' : 'Envoi direct',
         intention,
-        kind: estOkApercu || estOkPub ? 'ok' : 'error',
-        label: estOkApercu
+        kind: estOkApercu || estOkPub || estSignale ? 'ok' : 'error',
+        label: estSignale
+          ? signale?.label ?? 'Signalé'
+          : estOkApercu
           ? 'Aperçu prêt'
           : result.fusionnee
             ? 'Accepté & fusionné'
@@ -1518,6 +1523,8 @@
       if (estOkApercu) {
         afficheApercu(result);
         setStatus(result.message || 'Aperçu prêt : confirmez pour publier ou annulez.', 'ok');
+      } else if (result.signalement) {
+        setStatus(result.message, estSignale ? 'ok' : 'error');
       } else {
         traiterPublication(response, result);
         if (result.decision === 'rejected') demandes?.propose(true, typeof result.promptAcceptable === 'string' ? result.promptAcceptable : '');
