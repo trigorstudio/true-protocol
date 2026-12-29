@@ -6,7 +6,7 @@ export const translations = {
   language: ['Site language', 'Idioma del sitio', 'Sprache der Website', 'Idioma do site', 'サイトの言語'],
   lightTheme: ['Light mode', 'Modo claro', 'Heller Modus', 'Modo claro', 'ライトモード'],
   tagline: ['Your users are contributors', 'Tus usuarios son colaboradores', 'Ihre Nutzer sind Mitwirkende', 'Seus usuários são colaboradores', 'ユーザーはコントリビューターです'],
-  intro: ['Add TRUE to your project so your users can contribute by covering the cost of the evaluation.', 'Añade TRUE a tu proyecto para que tus usuarios puedan contribuir asumiendo el coste de la evaluación.', 'Fügen Sie TRUE zu Ihrem Projekt hinzu, damit Ihre Nutzer dazu beitragen können und die Kosten der Prüfung übernehmen.', 'Adicione TRUE ao seu projeto para que seus usuários possam contribuir assumindo o custo da avaliação.', 'プロジェクトに TRUE を追加すると、ユーザーが評価の費用を負担して貢献できます。'],
+  intro: ['Your users improve your project, with their own AI tokens.', 'Tus usuarios mejoran tu proyecto con sus propios tokens de IA.', 'Ihre Nutzer verbessern Ihr Projekt – mit ihren eigenen KI-Tokens.', 'Seus usuários melhoram seu projeto com os próprios tokens de IA.', 'ユーザーが自分の AI トークンで、あなたのプロジェクトを良くしていきます。'],
   integration: ['TRUE widget integration', 'Integración del componente TRUE', 'Einbindung des TRUE-Widgets', 'Integração do componente TRUE', 'TRUE ウィジェットの組み込み'],
   addWidget: ['Add this widget to your project', 'Añade este componente a tu proyecto', 'Binden Sie dieses Widget in Ihr Projekt ein', 'Adicione este componente ao seu projeto', 'このウィジェットをプロジェクトに追加'],
   previewTitle: ['Contribution window preview', 'Vista previa de la ventana de contribución', 'Vorschau des Beitragsfensters', 'Prévia da janela de contribuição', '投稿ウィンドウのプレビュー'],

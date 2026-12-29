@@ -1453,3 +1453,10 @@ button.image-pick { color: inherit; background: none; font: inherit; }
 [data-theme="light"] :is(.repo-badge, .mode-toggle, .connect-tabs button, .demande-vote):focus-visible { outline-color: var(--light-brand); }
 [data-theme="light"] .permissivite-bulle { background: #fff; border-color: var(--light-border); color: var(--light-ink); }
 [data-theme="light"] .permissivite-badge:focus-visible { outline-color: var(--light-brand); }
+
+/* Sur téléphone, les démos passent avant l'installation. */
+@media (max-width: 640px) {
+  .hero:has(> .accueil-demos) { display: flex; flex-direction: column; }
+  .hero:has(> .accueil-demos) > * { width: 100%; min-width: 0; box-sizing: border-box; }
+  .hero > .accueil-demos ~ section, .hero:has(> .accueil-demos) > .integration-preview { order: 1; }
+}
