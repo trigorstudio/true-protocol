@@ -179,6 +179,8 @@ TRUE écrit par défaut avec une **GitHub App installable** (`app.yml`) :
 2. l'**installer** sur le dépôt contributeur (ou sur tous) ;
 3. renseigner deux variables côté Vercel : `TRUE_GITHUB_APP_ID` et `TRUE_GITHUB_APP_PRIVATE_KEY` (la clé privée `.pem`, les `\n` échappés sont acceptés).
 
+Vercel ne déploie que `main` (`git.deploymentEnabled` dans `vercel.json`) : le compte gratuit est limité à 100 déploiements par jour.
+
 Pour ajouter le `true.md` préparé dans le configurateur lors de l’installation :
 
 1. Dans les paramètres de la GitHub App, ajoutez `https://true-protocol.vercel.app/github/callback` aux **Callback URLs**, en première position, et cochez **Request user authorization (OAuth) during installation**. GitHub utilise alors la Callback URL, pas le champ Setup URL.
