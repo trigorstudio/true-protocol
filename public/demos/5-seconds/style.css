@@ -37,3 +37,6 @@ h1,h2,p{margin:0}
 .join{white-space:nowrap}
 .apercu :is(.demo-back,.project-contribution){display:none}
 @media(max-height:480px){.ecran{gap:9px}.button.primary{padding:7px 26px}}
+.souvenir{position:fixed;inset:auto;margin:0;padding:8px;width:236px;border:3px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);text-align:center;pointer-events:none}
+.souvenir canvas{display:block;width:100%;aspect-ratio:1;border-radius:7px}
+.souvenir p{margin-top:6px;font-weight:800;line-height:1.2}

@@ -2,7 +2,6 @@
 export default [
   ["5 secondes", "5 seconds", "5 segundos", "5 Sekunden", "5 segundos", "5秒"],
   ["Inventez un mini-jeu", "Invent a mini-game", "Inventa un minijuego", "Erfinde ein Minispiel", "Invente um minijogo", "ミニゲームを作る"],
-  ["Une consigne, 5 secondes, et ça accélère. Les joueurs inventent les mini-jeux.", "One order, 5 seconds, and it keeps speeding up. Players invent the mini-games.", "Una orden, 5 segundos, y cada vez más rápido. Los jugadores inventan los minijuegos.", "Eine Anweisung, 5 Sekunden, und es wird immer schneller. Die Spieler erfinden die Minispiele.", "Uma ordem, 5 segundos, e cada vez mais rápido. Os jogadores inventam os minijogos.", "指示はひとつ、制限時間は5秒、どんどん速くなる。ミニゲームはプレイヤーが作ります。"],
   ["Jouer", "Play", "Jugar", "Spielen", "Jogar", "プレイ"],
   ["Rejouer", "Play again", "Jugar otra vez", "Nochmal spielen", "Jogar de novo", "もう一度"],
   ["{0} mini-jeux", "{0} mini-games", "{0} minijuegos", "{0} Minispiele", "{0} minijogos", "ミニゲーム {0}個"],

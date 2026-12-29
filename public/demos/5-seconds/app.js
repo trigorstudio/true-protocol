@@ -2,7 +2,7 @@ import { translatePage, translator } from '../i18n.js';
 import { apercu, loadDemoContent } from '../live-content.js';
 import { language } from '../navigation.js';
 import { initVotes } from '../votes.js';
-import { avance, DUREE, FONDS, nouvellePartie } from './jeu.js';
+import { avance, DUREE, FONDS, instantane, nouvellePartie } from './jeu.js';
 import messages from './translations.js';
 
 const $ = s => document.querySelector(s);
@@ -14,13 +14,14 @@ const jeux = new Map([
   ...contenu.data.jeux.map(jeu => [`depart/${jeu.id}`, { jeu }]),
   ...contenu.contributions.filter(c => c.jeu).map(c => [`ajout/${c.slug}`, { jeu: c.jeu, auteur: String(c.author ?? '').replace('contributeur-web', '') }]),
 ]);
+// Lu avant initVotes, qui retire ces paramètres de l'adresse.
+const retour = new URL(location.href).searchParams;
 const votes = initVotes('5-seconds', contenu, {
   t,
   open: (item, demande) => { if (!jeux.has(item.id)) return false; if (!demande) lance([item.id]); return true; },
 });
 
 const terrain = $('#terrain'), hud = $('#hud'), consigne = $('#consigne'), ecran = $('#ecran');
-const ctx = terrain.getContext('2d');
 const VIES = 3, RECORD = '5-seconds.record', FIN = '5-seconds.fin';
 const lis = (stock, cle) => { try { return JSON.parse(stock().getItem(cle)); } catch { return null; } };
 const garde = (stock, cle, valeur) => { try { stock().setItem(cle, JSON.stringify(valeur)); } catch {} };
@@ -63,9 +64,9 @@ terrain.addEventListener('keydown', (e) => {
 addEventListener('keyup', (e) => { touches.delete(e.key); if (e.key === ' ') entree.bas = false; });
 addEventListener('blur', () => { touches.clear(); entree.bas = false; });
 
-function dessine(partie) {
-  const cote = Math.round(terrain.clientWidth * devicePixelRatio);
-  if (terrain.width !== cote) terrain.width = terrain.height = cote;
+function dessine(partie, toile = terrain) {
+  const ctx = toile.getContext('2d'), cote = Math.round(toile.clientWidth * devicePixelRatio);
+  if (toile.width !== cote) toile.width = toile.height = cote;
   ctx.setTransform(cote / 100, 0, 0, cote / 100, 0, 0);
   ctx.fillStyle = FONDS[partie.jeu.fond];
   ctx.fillRect(0, 0, 100, 100);
@@ -85,7 +86,7 @@ function dessine(partie) {
     ctx.fillText(o.emoji, 0, 6);
     ctx.restore();
   }
-  if (clavier && !['eviter', 'attraper'].includes(partie.jeu.regle)) {
+  if (toile === terrain && clavier && !['eviter', 'attraper'].includes(partie.jeu.regle)) {
     ctx.strokeStyle = '#17131f';
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -98,6 +99,36 @@ function dessine(partie) {
   ctx.fillStyle = reste < .3 ? '#ff4b3e' : '#fff';
   ctx.fillRect(1, 96.5, 98 * reste, 2.5);
 }
+
+const souvenir = document.createElement('div');
+souvenir.className = 'souvenir';
+souvenir.popover = 'manual';
+souvenir.setAttribute('aria-hidden', 'true');
+souvenir.innerHTML = '<canvas></canvas><p></p>';
+document.body.append(souvenir);
+const ligneDe = cible => cible.closest?.('.joues li, .vote-ranking li');
+function montreSouvenir(ligne) {
+  const jeu = jeux.get(ligne?.querySelector('[data-vote]')?.dataset.vote)?.jeu;
+  if (!jeu) { cacheSouvenir(); return; }
+  souvenir.lastChild.textContent = jeu.consigne[language] ?? jeu.consigne.fr;
+  souvenir.showPopover();
+  dessine(instantane(jeu), souvenir.firstChild);
+  const r = ligne.getBoundingClientRect(), { offsetWidth: l, offsetHeight: h } = souvenir;
+  const cote = r.right + 12 + l <= innerWidth ? r.right + 12 : r.left - 12 - l;
+  const dessus = r.top - 8 - h;
+  const [x, y] = cote >= 8 ? [cote, r.top + r.height / 2 - h / 2] : [r.left + (r.width - l) / 2, dessus >= 8 ? dessus : r.bottom + 8];
+  souvenir.style.left = `${Math.max(8, x)}px`;
+  souvenir.style.top = `${Math.max(8, Math.min(innerHeight - h - 8, y))}px`;
+}
+function cacheSouvenir() { souvenir.hidePopover(); }
+document.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') montreSouvenir(ligneDe(e.target)); });
+document.documentElement.addEventListener('pointerleave', cacheSouvenir);
+document.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) montreSouvenir(ligneDe(e.target)); });
+// Sans survol, toucher une ligne montre l'image ; toucher ailleurs la referme.
+document.addEventListener('click', (e) => { montreSouvenir(ligneDe(e.target)); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cacheSouvenir(); });
+document.addEventListener('scroll', cacheSouvenir, true);
+document.addEventListener('close', cacheSouvenir, true);
 
 let numero = 0;
 const attends = (ms, jeton) => new Promise((resolve, reject) => { setTimeout(() => (jeton === numero ? resolve() : reject(jeton)), ms); });
@@ -204,7 +235,7 @@ const bouton = (action, texte, classe = '') => `<button type="button" class="but
 
 function accueil() {
   const record = lis(local, RECORD);
-  montreEcran(`<h1>${esc(t('5 secondes'))}</h1><p>${esc(t('Une consigne, 5 secondes, et ça accélère. Les joueurs inventent les mini-jeux.'))}</p>${bouton('jouer', 'Jouer', 'primary')}<p>${esc(t('{0} mini-jeux', jeux.size))}${record > 0 ? ` · ${esc(t('Record : {0}', record))}` : ''}</p>`);
+  montreEcran(`<h1>${esc(t('5 secondes'))}</h1>${bouton('jouer', 'Jouer', 'primary')}<p>${esc(t('{0} mini-jeux', jeux.size))}${record > 0 ? ` · ${esc(t('Record : {0}', record))}` : ''}</p>`);
 }
 
 function fin({ score, joues, seul, repris }) {
@@ -243,7 +274,7 @@ montreSon();
 $('#language-picker').before(boutonSon);
 
 const nouveau = apercu && contenu.contributions.at(-1);
-const retour = new URL(location.href).searchParams, partieFinie = lis(session, FIN);
+const partieFinie = lis(session, FIN);
 if (nouveau?.jeu) {
   document.documentElement.classList.add('apercu');
   dernier = [`ajout/${nouveau.slug}`];
