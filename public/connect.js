@@ -116,6 +116,8 @@
     style.textContent = `
       true-connect{display:inline-block;font-family:Inter,system-ui,sans-serif}
       .true-connect-button{display:inline-flex;align-items:center;gap:.5rem;border:1px solid #69f0c8;background:linear-gradient(135deg,#11271f,#173f34);color:#effff9;border-radius:12px;padding:.85rem 1.05rem;font-weight:750;font-size:1rem;cursor:pointer;box-shadow:0 0 0 1px rgba(121,255,225,.12),0 12px 30px rgba(0,0,0,.25)}
+      .true-connect-button--light{border-color:#086653;background:#fff;color:#132b35;box-shadow:0 6px 18px rgba(20,50,60,.14)}
+      .true-connect-button--light .true-connect-logo{fill:#086653}
       .true-connect-button:hover{filter:brightness(1.12)}
       .true-connect-logo{flex:none}
       .true-connect-news{position:fixed;z-index:2147483000;top:12px;left:50%;transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:calc(100vw - 24px);display:flex;align-items:center;gap:.6rem;padding:.55rem .65rem .55rem .85rem;border:1px solid #69f0c8;border-radius:14px;background:#11271f;color:#effff9;font:650 .9rem/1.3 Inter,system-ui,sans-serif;box-shadow:0 12px 34px rgba(0,0,0,.4)}
@@ -136,9 +138,10 @@
   }
 
   class TrueConnect extends HTMLElement {
-    static observedAttributes = ['label', 'cell', 'concept', 'anchor', 'project', 'repo', 'demo', 'render'];
+    static observedAttributes = ['label', 'cell', 'concept', 'anchor', 'project', 'repo', 'demo', 'render', 'data-theme'];
 
     attributeChangedCallback(name) {
+      if (name === 'data-theme') this.appliqueTheme();
       if (name === 'label' && this.labelElement) this.labelElement.textContent = this.labelText();
       if (['cell', 'concept', 'anchor'].includes(name)) {
         for (const fenetre of fenetres) {
@@ -151,6 +154,16 @@
         this.refreshScene(true);
         this.refreshHistory(true);
       }
+    }
+
+    // L'attribut data-theme du site hôte passe avant le réglage « Thème » de true.md.
+    theme() {
+      const choix = this.getAttribute('data-theme');
+      return choix === 'light' || choix === 'dark' ? choix : this.themeProjet;
+    }
+
+    appliqueTheme() {
+      if (this.button) this.button.className = `true-connect-button${this.theme() === 'light' ? ' true-connect-button--light' : ''}`;
     }
 
     labelText() {
@@ -203,7 +216,7 @@
         this.history.hidden = true;
         this.historyItems = [];
         this.historyCursor = null;
-        this.connues = this.publiees = undefined;
+        this.connues = this.publiees = this.themeProjet = undefined;
         this.ajouts = 0;
         this.ajoutsSuite = false;
         afficheNouveautes();
@@ -225,9 +238,11 @@
           return;
         }
         if (!response.ok) return;
-        const { items, next } = await response.json();
+        const { items, next, theme } = await response.json();
         if (request.signal.aborted || !Array.isArray(items) || !items.every(item =>
           typeof item?.slug === 'string' && typeof item?.name === 'string' && typeof item?.author === 'string')) return;
+        if (theme === 'light' || theme === 'dark') this.themeProjet = theme;
+        this.appliqueTheme();
         const [heading, loadMore, anonymous] = this.historyLabels();
         if (more) {
           const known = new Set(this.historyItems.map(item => item.slug));
@@ -327,7 +342,7 @@
       const button = document.createElement('button');
       this.button = button;
       button.type = 'button';
-      button.className = 'true-connect-button';
+      this.appliqueTheme();
       this.labelElement = document.createElement('span');
       this.labelElement.textContent = this.labelText();
       button.append(createLogo(), this.labelElement);
@@ -340,10 +355,11 @@
         if (this.lang) params.set('lang', this.lang);
         if (demo) {
           params.set('demo', '1');
-          if (this.getAttribute('data-theme') === 'light') params.set('theme', 'light');
         }
         else if (projet) params.set('project', projet);
         else if (repo) params.set('repo', repo);
+        const theme = this.theme();
+        if (theme === 'light' || (theme && !demo)) params.set('theme', theme);
         if (contexte) params.set('ctx', contexte);
         if (!demo) params.set('hostOrigin', window.location.origin);
         if (camera && !demo) params.set('camera', '1');

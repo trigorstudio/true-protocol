@@ -9,7 +9,7 @@
     const sources = { fichier: a('fichier'), camera: a('camera'), ia: a('ia') && !reinterpretees };
     return {
       images: reinterpretees ? 'reinterpretees' : photo || sources.ia ? 'oui' : 'non',
-      sources, javascript: a('javascript'), sons: a('javascript') && a('sons'), apercu: a('apercu'), texteImages: a('texte'),
+      sources, javascript: a('javascript'), sons: a('javascript') && a('sons'), apercu: a('apercu'), theme: a('clair') ? 'light' : 'dark', texteImages: a('texte'),
     };
   }
 
@@ -19,7 +19,7 @@
   const listeConseils = texte => texte.split('\n').map(ligne => ligne.replace(/^\s*(?:\d+[.)]|[-*•])\s*/, '').trim().slice(0, 160)).filter(Boolean).slice(0, 8);
 
   function genereTrueMd(nature = '', nom = 'Mon projet', coches = undefined, promptDefaut = '', conseils = '', exemples = []) {
-    const { images, sources, javascript, sons, apercu, texteImages } = lisFormats(coches);
+    const { images, sources, javascript, sons, apercu, theme, texteImages } = lisFormats(coches);
     const prompt = promptDefaut.trim().replace(/\s+/g, ' ');
     const etapes = listeConseils(conseils);
     const noms = { fichier: 'fichier', camera: 'caméra', ia: 'IA' };
@@ -41,6 +41,7 @@
       `- **JavaScript** : ${ouiNon(javascript)}`,
       `- **Sons** : ${ouiNon(sons)}`,
       `- **Aperçu avant ajout** : ${ouiNon(apercu)}`,
+      `- **Thème** : ${theme === 'light' ? 'clair' : 'sombre'}`,
       `- **Apparaître dans l’appli TRUE** : ${ouiNon((coches ?? FORMATS).includes('liste'))}`,
       `- **Texte dans les images** : ${ouiNon(texteImages)}`,
       `- **Langue du créateur** : ${langueCreateur()}`,

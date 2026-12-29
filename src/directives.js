@@ -140,7 +140,7 @@ function codeLangue(valeur) {
 }
 
 function parseMedias(lignes) {
-  const medias = { images: 'oui', sources: { fichier: true, camera: true, ia: true }, javascript: true, sons: true, apercu: true, votes: true, liste: null, texteImages: false, survol: false, presence: false, nomPseudo: false, personnages: false, instruments: false, parEtage: false, langues: [], langueCreateur: 'fr', verificateur: null, promptDefaut: '', exempleSuggestion: '' };
+  const medias = { images: 'oui', sources: { fichier: true, camera: true, ia: true }, javascript: true, sons: true, apercu: true, votes: true, theme: null, liste: null, texteImages: false, survol: false, presence: false, nomPseudo: false, personnages: false, instruments: false, parEtage: false, langues: [], langueCreateur: 'fr', verificateur: null, promptDefaut: '', exempleSuggestion: '' };
   for (const ligne of lignes) {
     const [cle, valeur] = cleDirective(ligne);
     if (cle === 'javascript') medias.javascript = parseBooleen(valeur) !== false;
@@ -152,6 +152,7 @@ function parseMedias(lignes) {
     if (cle === 'reactions au survol') medias.survol = parseBooleen(valeur) === true;
     if (cle === 'nom des contributions') medias.nomPseudo = /\bpseudo\b/.test(normaliseTexte(valeur));
     if (cle === 'une contribution par personne et par etage') medias.parEtage = /^oui\b/.test(normaliseTexte(valeur));
+    if (cle === 'theme') medias.theme = /^(clair|light)\b/.test(normaliseTexte(valeur)) ? 'light' : /^(sombre|dark)\b/.test(normaliseTexte(valeur)) ? 'dark' : null;
     if (cle === 'langue du createur') medias.langueCreateur = codeLangue(valeur);
     if (cle === 'langues des textes') medias.langues = [...new Set(valeur.toLowerCase().match(/\b[a-z]{2}\b/g) ?? [])].slice(0, 6);
     if (cle === 'verificateur' && parseBooleen(valeur) !== false) {
