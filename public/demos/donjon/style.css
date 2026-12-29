@@ -1,6 +1,8 @@
 :root{--bg:#0d0a10;--panel:#1a1420f2;--line:#57465f;--ink:#f7eedd;--muted:#c3b3a6;--accent:#f0a94b;--sang:#e2574c;--vie:#7fd08a;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+body{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+input,textarea{-webkit-user-select:text;user-select:text}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:var(--accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
