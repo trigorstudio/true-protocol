@@ -1,5 +1,6 @@
 import { languages } from '../site-translations.js';
 import { language } from './navigation.js';
+import { frais, noteChangement } from './fraicheur.js';
 import { sortItems, voteItems } from './vote-items.js';
 import { errors, labels } from './votes-translations.js';
 
@@ -65,6 +66,7 @@ export function initVotes(demo, content, { t = s => s, open, ranking = true, loc
     if (!response.ok) { fail(result.error); return; }
     votes[id] = result.votes;
     remember(id, result.value);
+    noteChangement();
     refresh();
     return true;
   }
@@ -131,11 +133,11 @@ export function initVotes(demo, content, { t = s => s, open, ranking = true, loc
     url.searchParams.delete('voted');
     url.searchParams.delete('vote-error');
     history.replaceState(null, '', url);
-    if (known.has(voted)) { remember(voted, true); announce(say('counted')); }
+    if (known.has(voted)) { remember(voted, true); noteChangement(); announce(say('counted')); }
     if (error) fail(error);
   }
 
-  fetch(`/api/votes?demo=${encodeURIComponent(demo)}`, { cache: 'no-store' })
+  fetch(`/api/votes?demo=${encodeURIComponent(demo)}${frais()}`)
     .then(response => { if (!response.ok) throw Error(); return response.json(); })
     .then((result) => {
       root.dataset.votes = result.open ? 'open' : 'closed';

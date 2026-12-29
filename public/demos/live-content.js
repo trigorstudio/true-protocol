@@ -1,3 +1,4 @@
+import { frais } from './fraicheur.js';
 import { litJeu } from './5-seconds/jeu.js';
 import { estVisible } from './donjon/salle.js';
 
@@ -44,8 +45,7 @@ export async function loadDemoContent(demo, fetchImpl = fetch) {
 }
 async function chargeContenu(demo, fetchImpl) {
   try {
-    const response = await fetchImpl(`/api/demo-content?demo=${encodeURIComponent(demo)}`, {
-      cache: 'no-store',
+    const response = await fetchImpl(`/api/demo-content?demo=${encodeURIComponent(demo)}${frais()}`, {
       signal: AbortSignal.timeout(6500),
     });
     if (!response.ok) throw Error('Live demo unavailable');

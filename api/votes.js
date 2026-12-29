@@ -1,4 +1,5 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes, randomUUID } from 'node:crypto';
+import { garde, oublie } from '../src/cache.js';
 import { demoContent, demos, fetchPublicArchive, projectRules } from './demo-content.js';
 import { echangeCode, github, json, send } from './install-true-md.js';
 import { voteItems } from '../public/demos/vote-items.js';
@@ -107,9 +108,11 @@ export function createVotesHandler({ fetchImpl = fetch, env = process.env, archi
     if ([403, 404].includes(reaction.status)) throw new Refus(503, 'issues-permission');
     const { id } = await json(reaction);
     const nouveau = reaction.status === 201;
+    if (value && nouveau) await oublie('votes', repo);
     if (value) return { item, value, votes: urne.votes + (nouveau ? 1 : 0) };
     const retrait = await github(fetchImpl, token, `${chemin}/${id}`, 'DELETE');
     if (!retrait.ok) throw new Error('GitHub API error');
+    await oublie('votes', repo);
     return { item, value, votes: urne.votes - (nouveau ? 0 : 1) };
   }
 
@@ -243,8 +246,9 @@ export function createVotesHandler({ fetchImpl = fetch, env = process.env, archi
       if (!demos.has(demo)) return send(res, 404, { error: 'unknown-demo' });
       try {
         const { repo, ouvert, ids } = await lit(demo);
+        const compte = ouvert && await urnes(await appelApp(repo), repo);
+        garde(res, 'votes', repo);
         if (!ouvert) return send(res, 200, { open: false, votes: {} });
-        const compte = await urnes(await appelApp(repo), repo);
         return send(res, 200, { open: true,
           votes: Object.fromEntries([...compte].filter(([id]) => ids.has(id)).map(([id, urne]) => [id, urne.votes])) });
       } catch (erreur) { return refuse(res, erreur); }

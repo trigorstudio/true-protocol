@@ -148,6 +148,7 @@ test('api/work : la salle passe le vérificateur à l’aperçu, et une salle mo
   globalThis.fetch = async (url, { method = 'GET', body } = {}) => {
     const adresse = String(url);
     if (adresse.includes('/contents/true.md')) return Response.json({ type: 'file', content: Buffer.from(directives).toString('base64') });
+    if (adresse.includes('/pulls?')) return Response.json([]);
     if (adresse.endsWith('/true-preview-donjon')) return Response.json({ default_branch: 'main' });
     if (adresse.endsWith('/git/ref/heads/main')) return Response.json({ object: { sha: 'a'.repeat(40) } });
     if (method === 'PUT' && adresse.includes('/contents/')) {

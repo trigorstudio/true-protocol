@@ -16,6 +16,7 @@
   },
   "license": "AGPL-3.0-only",
   "dependencies": {
+    "@vercel/functions": "3.12.0",
     "parse5": "8.1.1",
     "sharp": "0.35.6"
   }

@@ -52,7 +52,7 @@ export function messageDeCommit(contribution, verdict) {
 
 // Ouvre la pull request et la fusionne si le verdict est favorable et la voie verte.
 export async function ouvreEtFusionne({
-  repo, contribution, verdict, token, cheminPermis, fetchImpl = fetch, fusionAuto,
+  repo, contribution, verdict, token, cheminPermis, fetchImpl = fetch, fusionAuto, marque,
 }) {
   if (!/^[\w.-]+\/[\w.-]+$/.test(repo || '')) throw new Error('Dépôt cible invalide');
   if (!token) throw new Error('Jeton GitHub absent');
@@ -134,6 +134,7 @@ export async function ouvreEtFusionne({
         commitmentTexte(verdict),
         '',
         `Fichiers : ${[...chemins].map((chemin) => `\`${chemin}\``).join(', ')}`,
+        ...(marque ? ['', marque] : []),
       ].join('\n'),
     }),
   }, fetchImpl);

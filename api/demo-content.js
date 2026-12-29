@@ -10,6 +10,7 @@ import { textesPublies } from '../src/langues.js';
 import { ouvreSalle } from '../src/secret-salle.js';
 import { salleVisible } from '../public/demos/donjon/salle.js';
 import { fichePersonnage } from '../src/images.js';
+import { garde } from '../src/cache.js';
 
 export const demos = new Set(['sandbox-2d', 'dark-fantasy-rpg', 'synth-lab', 'creature', 'immeuble', 'explique-autrement', 'donjon', '5-seconds']);
 const maxArchive = 192 * 1024 * 1024;
@@ -148,7 +149,9 @@ export default async function handler(req, res) {
   }
   try {
     const repo = `trigorstudio/true-preview-${demo}`;
-    return res.end(JSON.stringify(demoContent(await fetchPublicArchive(repo), repo)));
+    const corps = JSON.stringify(demoContent(await fetchPublicArchive(repo), repo));
+    garde(res, 'ajouts', repo);
+    return res.end(corps);
   } catch {
     res.statusCode = 502;
     return res.end('{}');

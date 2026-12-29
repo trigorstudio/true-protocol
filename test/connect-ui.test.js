@@ -624,7 +624,7 @@ test('the generic widget refreshes the sandboxed scene after a merge from its po
     fetch: async (url, options) => {
       const params = new URL(url).searchParams;
       assert.equal(params.get('project'), 'owner/repo');
-      assert.equal(options.cache, 'no-store');
+      assert.equal(options.cache, undefined);
       if (params.get('view') === 'history') {
         const older = params.get('before') === 'last';
         return Response.json({
