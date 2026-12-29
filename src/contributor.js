@@ -20,7 +20,7 @@ export async function contributorId(key, fetchImpl = fetch) {
   return typeof id === 'string' && id.length <= 200 ? id : '';
 }
 
-const publicNumber = id => {
+export const publicNumber = id => {
   const digest = createHash('sha256').update(`true-protocol:openrouter-user:v1:${id}`).digest();
   return (digest.readBigUInt64BE() % 1000000000000n).toString().padStart(12, '0');
 };

@@ -1033,7 +1033,7 @@ test('api/work refuse la version sexualisée d’un personnage enfant et audite 
   const refus = await demande();
   assert.equal(refus.decision, 'rejected');
   assert.match(refus.message, /version sexualisée/);
-  assert.equal(envoyes.length, 1);
+  assert.ok(envoyes.length > 1 && envoyes.every(corps => !corps.includes('Garance')), 'le message d’origine est audité, au cas où il signale un contenu, puis refusé');
   avis.sexuel = false;
   await demande();
   assert.ok(envoyes.length > 1);

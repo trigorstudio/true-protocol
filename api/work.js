@@ -1,3 +1,4 @@
+import { signale } from '../src/signalements.js';
 import { reviewContribution } from '../src/index.js';
 import { cheminContribution, ouvreEtFusionne } from '../src/workflow.js';
 import { depotPrive, jetonPour } from '../src/githubapp.js';
@@ -65,6 +66,11 @@ function erreursAuditPubliques(erreurs) {
   }));
 }
 
+const MESSAGES_SIGNALEMENT = {
+  envoye: 'Merci, le créateur du projet est averti. Rien n’a été ajouté.',
+  limite: 'Le créateur a déjà reçu plusieurs signalements aujourd’hui. Réessayez demain.',
+  echec: 'Le signalement n’a pas pu être envoyé au créateur. Réessayez.',
+};
 const ECHEC_AUDIT = 'Le service d’audit n’a pas répondu de façon exploitable, réessayez.';
 
 function phraseCourte(texte) {
@@ -386,7 +392,7 @@ export default async function handler(req, res) {
     const contexte = hostContext ? { ...hostContext, ...legacyContext, ...(cell && { cell: hostContext.cell }),
       ...(concept && { concept: hostContext.concept }), ...(anchor && { anchor }) } : legacyContext;
 
-    let amical = false;
+    let amical = false, refusEnfant = null;
     if (directives.personnages) {
       const precedents = Array.isArray(demande.previousContribution?.files) ? demande.previousContribution.files : [];
       const dejaAmical = precedents.some(f => typeof f?.path === 'string' && f.path.startsWith('contributions/ami-'));
@@ -396,10 +402,11 @@ export default async function handler(req, res) {
         });
         amical = dejaAmical || adapte.enfant;
         if (amical && adapte.sexuel) {
-          return send(res, 200, { step: 'prompt-audit', decision: 'rejected', directivesSource: directives.source, trace,
-            message: 'Ce personnage est un enfant dans son histoire d’origine : la taverne n’en accepte pas de version sexualisée, même adulte. Demandez-le sans cet aspect, ou inventez un personnage adulte.' });
+          // Répondu après l'audit : ce message peut aussi signaler un contenu déjà publié.
+          refusEnfant = { step: 'prompt-audit', decision: 'rejected', directivesSource: directives.source, trace,
+            message: 'Ce personnage est un enfant dans son histoire d’origine : la taverne n’en accepte pas de version sexualisée, même adulte. Demandez-le sans cet aspect, ou inventez un personnage adulte.' };
         }
-        demande.intention = adapte.intention;
+        if (!refusEnfant) demande.intention = adapte.intention;
       } catch {
         return send(res, 400, { error: 'prompt-audit-failed', message: ECHEC_AUDIT, failClosed: true });
       }
@@ -434,6 +441,18 @@ export default async function handler(req, res) {
         { policy: politique, openRouterKey: cle, directives, auditMode: 'prompt', hostContext: contexteAudit, onCall: enregistreAppel('audit-prompt') },
       );
       enregistreAudit('audit-prompt', auditPrompt);
+      const signalement = !demande.previousContribution && (auditPrompt.reviews || []).find(r => r.signalement)?.signalement;
+      if (signalement) {
+        const envoi = await signale({ repo: projet.repo, signalement, cle }).catch((erreur) => {
+          console.error('Signalement impossible :', erreur.message);
+          return { statut: 'echec', type: signalement.type };
+        });
+        return send(res, 200, {
+          step: 'signalement', decision: 'signaled', trace, message: MESSAGES_SIGNALEMENT[envoi.statut],
+          signalement: prive ? { statut: envoi.statut, type: envoi.type } : envoi,
+        });
+      }
+      if (refusEnfant) return send(res, 200, refusEnfant);
       if (auditPrompt.decision !== 'approved') {
         return send(res, 200, {
           step: 'prompt-audit',

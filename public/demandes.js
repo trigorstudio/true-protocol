@@ -25,6 +25,10 @@ window.TrueDemandes = (() => {
     connexion: ['Vous êtes le créateur ? Connectez-vous avec GitHub', 'Are you the creator? Sign in with GitHub', '¿Eres el creador? Conéctate con GitHub', 'Bist du der Ersteller? Mit GitHub anmelden', 'Você é o criador? Entre com o GitHub', '作成者の方はGitHubでログイン'],
     attente: ['Terminez la connexion dans la fenêtre GitHub.', 'Finish signing in in the GitHub window.', 'Termina la conexión en la ventana de GitHub.', 'Schließe die Anmeldung im GitHub-Fenster ab.', 'Conclua o acesso na janela do GitHub.', 'GitHubのウィンドウでログインを完了してください。'],
     bloquee: ['Le navigateur a bloqué la fenêtre GitHub. Autorisez-la puis réessayez.', 'The browser blocked the GitHub window. Allow it and try again.', 'El navegador bloqueó la ventana de GitHub. Permítela e inténtalo de nuevo.', 'Der Browser hat das GitHub-Fenster blockiert. Erlaube es und versuche es erneut.', 'O navegador bloqueou a janela do GitHub. Permita-a e tente de novo.', 'ブラウザがGitHubのウィンドウをブロックしました。許可してからもう一度お試しください。'],
+    signalement_envoye: ['Merci, le créateur du projet est averti. Rien n’a été ajouté.', 'Thank you, the project creator has been notified. Nothing was added.', 'Gracias, el creador del proyecto ha sido avisado. No se ha añadido nada.', 'Danke, der Ersteller des Projekts wurde benachrichtigt. Es wurde nichts hinzugefügt.', 'Obrigado, o criador do projeto foi avisado. Nada foi adicionado.', 'ありがとうございます。プロジェクトの作成者に通知しました。何も追加されていません。'],
+    signalement_limite: ['Le créateur a déjà reçu plusieurs signalements aujourd’hui. Réessayez demain.', 'The creator has already received several reports today. Try again tomorrow.', 'El creador ya ha recibido varios avisos hoy. Inténtalo de nuevo mañana.', 'Der Ersteller hat heute bereits mehrere Meldungen erhalten. Versuche es morgen erneut.', 'O criador já recebeu vários avisos hoje. Tente de novo amanhã.', '作成者は本日すでに複数の報告を受け取っています。明日もう一度お試しください。'],
+    signalement_echec: ['Le signalement n’a pas pu être envoyé au créateur. Réessayez.', 'The report could not be sent to the creator. Try again.', 'No se pudo enviar el aviso al creador. Inténtalo de nuevo.', 'Die Meldung konnte nicht an den Ersteller gesendet werden. Versuche es erneut.', 'Não foi possível enviar o aviso ao criador. Tente de novo.', '作成者に報告を送信できませんでした。もう一度お試しください。'],
+    signale: ['Signalé', 'Reported', 'Avisado', 'Gemeldet', 'Avisado', '報告済み'],
     proposer: ['En faire une suggestion', 'Turn it into a suggestion', 'Convertirlo en sugerencia', 'Als Vorschlag senden', 'Transformar em sugestão', '提案として送る'],
     variante: ['Obtenir un prompt acceptable', 'Get an acceptable prompt', 'Obtener un prompt aceptable', 'Zulässigen Prompt anzeigen', 'Obter um prompt aceitável', '受け入れられるプロンプトを見る'],
     varianteTitre: ['Prompt proposé selon les règles du projet', 'Suggested prompt that follows the project rules', 'Prompt propuesto según las reglas del proyecto', 'Vorgeschlagener Prompt nach den Projektregeln', 'Prompt sugerido segundo as regras do projeto', 'プロジェクトのルールに沿った提案'],
@@ -315,6 +319,7 @@ window.TrueDemandes = (() => {
       // Appelé quand true.md est lu, donc après que la fenêtre a pu changer le texte gris de l'onglet « Contribuer ».
       exemple: (texte) => { exemple = texte || ''; if (champ.placeholder !== dit('champ')) placeholder = champ.placeholder; invite(); },
       propose: refuse,
+      signalement: statut => ({ label: dit('signale'), message: dit(`signalement_${statut}`) }),
     };
   }
   return { demarre };
