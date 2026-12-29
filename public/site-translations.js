@@ -156,5 +156,12 @@ export const translations = {
   setup3: ['Click {0}: TRUE automatically adds {1} to your repository. If the file already exists, TRUE opens a pull request.', 'Haz clic en {0}: TRUE añade {1} automáticamente a tu repositorio. Si el archivo ya existe, TRUE abre una pull request.', 'Klicken Sie auf {0}: TRUE fügt {1} automatisch zu Ihrem Repository hinzu. Ist die Datei bereits vorhanden, öffnet TRUE einen Pull Request.', 'Clique em {0}: o TRUE adiciona {1} automaticamente ao seu repositório. Se o arquivo já existir, o TRUE abre um pull request.', '{0} をクリックすると、TRUE が {1} をリポジトリに自動追加します。ファイルがすでにある場合はプルリクエストを作成します。'],
   projectNature: ['Project purpose', 'Propósito del proyecto', 'Zweck des Projekts', 'Propósito do projeto', 'プロジェクトの目的'],
   projectNatureHint: ['E.g. A sandbox for testing 2D games', 'Ej. Un entorno de pruebas para juegos 2D', 'Z. B. Eine Testumgebung für 2D-Spiele', 'Ex.: Um ambiente de testes para jogos 2D', '例：2D ゲームのテスト環境'],
+  demoSandboxTitle: ['The Garden of Little Worlds', 'El jardín de los pequeños mundos', 'Der Garten der kleinen Welten', 'O jardim dos pequenos mundos', '小さな世界の庭'],
+  demoRpgTitle: ['The Relic Tavern', 'La taberna de las reliquias', 'Die Taverne der Relikte', 'A taverna das relíquias', '秘宝の酒場'],
+  demoCreatureTitle: ['The Creature', 'La Criatura', 'Die Kreatur', 'A Criatura', 'いきもの'],
+  demoBuildingTitle: ['The Neighbors’ House', 'La casa de los vecinos', 'Das Haus der Nachbarn', 'A casa dos vizinhos', 'ご近所さんの家'],
+  demoExplainTitle: ['Explain It Differently', 'Explícalo de otra forma', 'Erklär es anders', 'Explique de outro jeito', '別の言い方で'],
+  demoDungeonTitle: ['The Dungeon of All Dangers', 'La mazmorra de todos los peligros', 'Das Verlies aller Gefahren', 'A masmorra de todos os perigos', '危険だらけのダンジョン'],
+  demoFiveTitle: ['5 seconds', '5 segundos', '5 Sekunden', '5 segundos', '5秒'],
   widgetButton: ['Contribute with TRUE Protocol', 'Contribuir con TRUE Protocol', 'Mit TRUE Protocol beitragen', 'Contribuir com TRUE Protocol', 'TRUE Protocol で貢献'],
 };
