@@ -243,8 +243,9 @@ export function createVotesHandler({ fetchImpl = fetch, env = process.env, archi
       if (!demos.has(demo)) return send(res, 404, { error: 'unknown-demo' });
       try {
         const { repo, ouvert, ids } = await lit(demo);
+        const compte = ouvert && await urnes(await appelApp(repo), repo);
+        res.setHeader('vercel-cdn-cache-control', 's-maxage=60, stale-while-revalidate=60');
         if (!ouvert) return send(res, 200, { open: false, votes: {} });
-        const compte = await urnes(await appelApp(repo), repo);
         return send(res, 200, { open: true,
           votes: Object.fromEntries([...compte].filter(([id]) => ids.has(id)).map(([id, urne]) => [id, urne.votes])) });
       } catch (erreur) { return refuse(res, erreur); }

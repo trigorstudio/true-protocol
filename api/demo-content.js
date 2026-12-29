@@ -148,7 +148,9 @@ export default async function handler(req, res) {
   }
   try {
     const repo = `trigorstudio/true-preview-${demo}`;
-    return res.end(JSON.stringify(demoContent(await fetchPublicArchive(repo), repo)));
+    const corps = JSON.stringify(demoContent(await fetchPublicArchive(repo), repo));
+    res.setHeader('Vercel-CDN-Cache-Control', 's-maxage=60, stale-while-revalidate=60');
+    return res.end(corps);
   } catch {
     res.statusCode = 502;
     return res.end('{}');

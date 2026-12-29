@@ -12,6 +12,16 @@
     if (!popup.closed) popup.postMessage({ type: 'true:host-cell', ...contexte }, scriptOrigin);
   }
 
+  // Les listes sont gardées une minute par le CDN : après un ajout ou un vote, ce navigateur demande une copie neuve.
+  const FRAIS = 'true:frais';
+  let dernierAjout = 0;
+  try { dernierAjout = Number(localStorage.getItem(FRAIS)) || 0; } catch {}
+  function noteAjout() {
+    dernierAjout = Date.now();
+    try { localStorage.setItem(FRAIS, dernierAjout); } catch {}
+  }
+  const frais = () => Date.now() - dernierAjout < 180_000 ? { frais: dernierAjout } : {};
+
   const hotes = new Set();
   let annonce;
   let annonceReduite = false;
@@ -228,10 +238,10 @@
       const timeout = setTimeout(() => request.abort(), 6500);
       this.historyMore.disabled = true;
       try {
-        const params = new URLSearchParams({ project, view: 'history' });
+        const params = new URLSearchParams({ project, view: 'history', ...frais() });
         if (more) params.set('before', this.historyCursor);
         const response = await fetch(`${scriptOrigin}/api/contributions?${params}`, {
-          cache: 'no-store', signal: request.signal, credentials: 'omit',
+          signal: request.signal, credentials: 'omit',
         });
         if (response.status === 409 && more && !request.signal.aborted) {
           this.refreshHistory();
@@ -288,8 +298,8 @@
       this.sceneRequest = request;
       const timeout = setTimeout(() => request.abort(), 6500);
       try {
-        const response = await fetch(`${scriptOrigin}/api/contributions?${new URLSearchParams({ project })}`, {
-          cache: 'no-store', signal: request.signal, credentials: 'omit',
+        const response = await fetch(`${scriptOrigin}/api/contributions?${new URLSearchParams({ project, ...frais() })}`, {
+          signal: request.signal, credentials: 'omit',
         });
         if (!response.ok) return;
         const { contributions } = await response.json();
@@ -411,6 +421,7 @@
     if (data.type === 'true:host-ready' && fenetre) envoieContexte(fenetre);
     if (data.type === 'true:engagee' && fenetre) fenetre.engagee = true;
     if (data.type === 'true:merged') {
+      noteAjout();
       const widgets = fenetre ? [fenetre.widget] : [...document.querySelectorAll('true-connect')];
       for (const widget of widgets) {
         (widget.publiees ??= new Set()).add(data.numero);

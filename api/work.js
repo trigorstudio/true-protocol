@@ -1,4 +1,5 @@
 import { signale } from '../src/signalements.js';
+import { enMarque, prendPlace } from '../src/limite.js';
 import { reviewContribution } from '../src/index.js';
 import { cheminContribution, ouvreEtFusionne } from '../src/workflow.js';
 import { depotPrive, jetonPour } from '../src/githubapp.js';
@@ -219,6 +220,20 @@ export default async function handler(req, res) {
       });
     }
   }
+
+  // Contrôlé avant toute dépense de génération, puis inscrit dans la pull request.
+  let placeDuJour = null;
+  const refusLimite = async (token) => {
+    if (placeDuJour || !token) return null;
+    try {
+      placeDuJour = await prendPlace({ repo: projet.repo, cle, jeton: token });
+    } catch (erreur) {
+      console.error('Limite d’ajouts illisible :', erreur.message);
+      return [503, { error: 'limit-check-failed', decision: 'rejected', failClosed: true, trace, message: 'Impossible de vérifier le nombre d’ajouts du jour. Réessayez dans un instant.' }];
+    }
+    return placeDuJour ? null
+      : [429, { error: 'daily-limit', decision: 'rejected', trace, message: 'Vous avez atteint la limite d’ajouts du jour pour ce projet. Revenez demain.' }];
+  };
 
   const langue = nomLangue(demande.langue);
   let contribution = demande.contribution;
@@ -475,6 +490,9 @@ export default async function handler(req, res) {
     } catch {
       return send(res, 400, { error: 'prompt-audit-failed', message: ECHEC_AUDIT, failClosed: true });
     }
+
+    const refus = await refusLimite(jetonLecture);
+    if (refus) return send(res, ...refus);
 
     if (projet.mode === 'fragment') {
       const existants = await lireContributionsActives({
@@ -787,6 +805,10 @@ export default async function handler(req, res) {
         if (!estDe(meta, auteur)) throw Error('Seul le créateur d’un ajout peut le remplacer.');
       }
     }
+    if (!estApercu) {
+      const refus = await refusLimite(jeton);
+      if (refus) return send(res, ...refus);
+    }
     const verdict = await reviewContribution(contribution, {
       langue,
       policy: politique,
@@ -834,6 +856,7 @@ export default async function handler(req, res) {
       contribution,
       verdict,
       token: jeton,
+      marque: enMarque(placeDuJour),
       cheminPermis,
       fusionAuto: directives.fusionAuto !== false && process.env.TRUE_AUTO_MERGE !== 'non',
     });

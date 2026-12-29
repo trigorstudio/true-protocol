@@ -30,6 +30,10 @@ function mockResponse() {
   };
 }
 
+// La limite du jour lit l'identifiant OpenRouter et les pull requests récentes avant chaque publication.
+const mockFetch = (t, reponse) => t.mock.method(globalThis, 'fetch', async (url, options) =>
+  /\/pulls\?state=all&/.test(String(url)) ? Response.json([]) : reponse(url, options));
+
 test('api/work exige la clé OpenRouter du contributeur', async () => {
   const res = mockResponse();
   await workHandler({ method: 'POST', headers: {}, body: { repo: 'a/b', prompt: 'ajoute x' } }, res);
@@ -173,7 +177,7 @@ for (const fusion of ['oui', 'non']) {
     const decisions = [];
     const instructionsDecision = [];
     const depot = 'https://api.github.com/repos/trigorstudio/publictest_true';
-    t.mock.method(globalThis, 'fetch', async (url, options) => {
+    mockFetch(t, async (url, options) => {
       const corps = options.body ? JSON.parse(options.body) : {};
       if (url.startsWith('https://openrouter.ai/')) {
         if (url.endsWith('/decisions')) {
@@ -232,7 +236,7 @@ test('api/work refuse en fail-closed si le dépôt n’a pas de fichier true.md'
   configureJeton(t);
   const depot = 'https://api.github.com/repos/trigorstudio/publictest_true';
   const urls = [];
-  t.mock.method(globalThis, 'fetch', async (url) => {
+  mockFetch(t, async (url) => {
     urls.push(url);
     if (url === `${depot}/contents/true.md`) {
       return { ok: false, status: 404, text: async () => JSON.stringify({ message: 'Not Found' }) };
@@ -256,7 +260,7 @@ test('api/work refuse en fail-closed (invalid-true-md) si true.md omet PEGI ou l
   configureJeton(t);
   const depot = 'https://api.github.com/repos/trigorstudio/publictest_true';
   const incomplet = Buffer.from('# Page noire\n\n## Nature du projet\nUne toile collaborative.\n', 'utf8').toString('base64');
-  t.mock.method(globalThis, 'fetch', async (url) => {
+  mockFetch(t, async (url) => {
     if (url === `${depot}/contents/true.md`) {
       return { ok: true, status: 200, text: async () => JSON.stringify({ type: 'file', sha: 'e'.repeat(40), content: incomplet }) };
     }
@@ -294,7 +298,7 @@ test('api/work charge la scène existante pour la synergie et enregistre buildsO
     ['contributions/chat-cosmonaute-6e50.css', '.cat{width:130px}.helmet{border-radius:50%}'],
   ]);
 
-  t.mock.method(globalThis, 'fetch', async (url, options = {}) => {
+  mockFetch(t, async (url, options = {}) => {
     const corps = options.body ? JSON.parse(options.body) : {};
     if (url.startsWith('https://openrouter.ai/')) {
       if (url.endsWith('/key')) {
@@ -400,7 +404,7 @@ test('api/work arrête avant génération si le prompt est refusé face à true.
   configureJeton(t);
   const depot = 'https://api.github.com/repos/trigorstudio/publictest_true';
   const appels = [];
-  t.mock.method(globalThis, 'fetch', async (url, options) => {
+  mockFetch(t, async (url, options) => {
     appels.push(url);
     if (url === `${depot}/contents/true.md`) {
       return { ok: true, status: 200, text: async () => JSON.stringify({ type: 'file', sha: 'd'.repeat(40), content: TRUE_MD_TEST }) };
@@ -438,7 +442,7 @@ test('api/work arrête avant génération si le prompt est refusé face à true.
 test('api/work applique les formats de true.md avant tout appel payant', async (t) => {
   configureJeton(t);
   let reglages;
-  t.mock.method(globalThis, 'fetch', async (url) => {
+  mockFetch(t, async (url) => {
     if (!url.endsWith('/contents/true.md')) return assert.fail(`appel inattendu : ${url}`);
     const md = `${Buffer.from(TRUE_MD_TEST, 'base64').toString('utf8')}\n${reglages}\n`;
     return { ok: true, status: 200, text: async () => JSON.stringify({ type: 'file', sha: 'd'.repeat(40), content: Buffer.from(md).toString('base64') }) };
@@ -464,7 +468,7 @@ test('api/work applique les formats de true.md avant tout appel payant', async (
 test('l’audit d’une retouche reçoit la demande d’origine', async (t) => {
   configureJeton(t);
   const audits = [];
-  t.mock.method(globalThis, 'fetch', async (url, options) => {
+  mockFetch(t, async (url, options) => {
     if (url.endsWith('/contents/true.md')) {
       return { ok: true, status: 200, text: async () => JSON.stringify({ type: 'file', sha: 'd'.repeat(40), content: TRUE_MD_TEST }) };
     }
@@ -499,13 +503,14 @@ test('api/work laisse passer « une balançoire » en voie verte si les remarque
   let generations = 0;
   const clarification = 'à ne pas confondre avec la sympathie';
   const concept = { id: 'empathy', name: 'Empathie' };
-  t.mock.method(globalThis, 'fetch', async (url, options) => {
+  mockFetch(t, async (url, options) => {
     if (url === `${depot}/contents/true.md`) {
       return { ok: true, status: 200, text: async () => JSON.stringify({ type: 'file', content: directives }) };
     }
     if (url === `${depot}/contents/contributions`) {
       return { ok: true, text: async () => '[]' };
     }
+    if (url.endsWith('/api/v1/key')) return Response.json({ data: { creator_user_id: 'ada' } });
     const body = JSON.parse(options.body);
     if (url.endsWith('/decisions')) {
       const prompt = body.state.texts.some(({ path }) => path === 'prompt.json');
@@ -601,7 +606,7 @@ test('api/work laisse passer « une balançoire » en voie verte si les remarque
 test('api/work explique les refus sans motif fiable par le problème détecté, le doute ou l’échec technique', async (t) => {
   const cleFictive = 'cle-fictive-a-ne-pas-exposer';
   let scenario;
-  t.mock.method(globalThis, 'fetch', async (url, options) => {
+  mockFetch(t, async (url, options) => {
     if (url === 'https://api.github.com/repos/trigorstudio/publictest_true/contents/true.md') {
       return { ok: true, status: 200, text: async () => JSON.stringify({ type: 'file', sha: 'd'.repeat(40), content: TRUE_MD_TEST }) };
     }
@@ -657,7 +662,7 @@ test('api/work en mode preview audite avec true.md et renvoie la contribution sa
 
   const depot = 'https://api.github.com/repos/trigorstudio/publictest_true';
   const appels = [];
-  t.mock.method(globalThis, 'fetch', async (url, options = {}) => {
+  mockFetch(t, async (url, options = {}) => {
     appels.push({ url, method: options.method || 'GET' });
     if (url === `${depot}/contents/true.md`) {
       return { ok: true, status: 200, text: async () => JSON.stringify({ type: 'file', sha: 'd'.repeat(40), content: TRUE_MD_TEST }) };
@@ -693,7 +698,7 @@ test('api/work en mode preview audite avec true.md et renvoie la contribution sa
 
 test('api/work refuse les fichiers HTML/CSS non sûrs envoyés pour confirmation', async (t) => {
   configureJeton(t, 'oui');
-  t.mock.method(globalThis, 'fetch', async (url, options) => {
+  mockFetch(t, async (url, options) => {
     assert.equal(url, 'https://api.github.com/repos/trigorstudio/publictest_true/contents/true.md');
     assert.equal(options.method ?? 'GET', 'GET');
     return { ok: true, status: 200, text: async () => JSON.stringify({ type: 'file', sha: 'd'.repeat(40), content: TRUE_MD_TEST }) };
@@ -726,7 +731,7 @@ test('api/work confirme et publie une contribution issue d’un aperçu sans la 
   let appelsGeneration = 0;
   const depot = 'https://api.github.com/repos/trigorstudio/publictest_true';
 
-  t.mock.method(globalThis, 'fetch', async (url, options) => {
+  mockFetch(t, async (url, options) => {
     const corps = options.body ? JSON.parse(options.body) : {};
     if (url.startsWith('https://openrouter.ai/')) {
       if (url.endsWith('/decisions')) {
@@ -821,7 +826,7 @@ test('api/directives renvoie le résumé en 1 ligne, PEGI, drapeaux et détails 
   ].join('\n');
 
   let markdown = trueMd;
-  t.mock.method(globalThis, 'fetch', async (url) => {
+  mockFetch(t, async (url) => {
     assert.equal(url, 'https://api.github.com/repos/trigorstudio/publictest_true/contents/true.md');
     return {
       ok: true,
@@ -866,7 +871,7 @@ test('api/openrouter-auth échange un code PKCE contre une clé OpenRouter sans 
   assert.equal(resInvalide.statusCode, 400);
 
   let appel = null;
-  t.mock.method(globalThis, 'fetch', async (url, options) => {
+  mockFetch(t, async (url, options) => {
     appel = { url, body: JSON.parse(options.body) };
     return {
       ok: true,
@@ -924,7 +929,7 @@ test('projetPour accepte directement un lien GitHub ou owner/repo avec politique
     '- Discrimination / haine : non',
   ].join('\n');
   let urlLue = '';
-  t.mock.method(globalThis, 'fetch', async (url) => {
+  mockFetch(t, async (url) => {
     urlLue = String(url);
     return {
       ok: true,
@@ -956,7 +961,7 @@ for (const optOut of [false, true]) {
     const files = [];
     let shaTete = shaBase;
     let mergeCalls = 0;
-    t.mock.method(globalThis, 'fetch', async (url, options) => {
+    mockFetch(t, async (url, options) => {
       const body = options.body ? JSON.parse(options.body) : {};
       if (url.startsWith('https://openrouter.ai/')) {
         if (url.endsWith('/decisions')) {
@@ -1011,7 +1016,7 @@ test('api/work refuse la version sexualisée d’un personnage enfant et audite 
   configureJeton(t);
   let avis;
   const envoyes = [];
-  t.mock.method(globalThis, 'fetch', async (url, options = {}) => {
+  mockFetch(t, async (url, options = {}) => {
     if (url.endsWith('/contents/true.md')) {
       const md = `${Buffer.from(TRUE_MD_TEST, 'base64').toString('utf8')}\n- **Contributions** : personnages\n`;
       return { ok: true, status: 200, text: async () => JSON.stringify({ type: 'file', sha: 'd'.repeat(40), content: Buffer.from(md).toString('base64') }) };
@@ -1050,7 +1055,7 @@ test('un personnage publié avec sa relique : aperçu, signature, fusion automat
   let shaTete = shaBase;
   const dessin = (await sharp({ create: { width: 80, height: 60, channels: 3, background: '#ff00ff' } })
     .composite([{ input: { create: { width: 30, height: 40, channels: 3, background: '#202020' } }, left: 25, top: 20 }]).png().toBuffer()).toString('base64');
-  t.mock.method(globalThis, 'fetch', async (url, options = {}) => {
+  mockFetch(t, async (url, options = {}) => {
     const body = options.body ? JSON.parse(options.body) : {};
     if (url.endsWith('/api/v1/images')) { dessins++; return Response.json({ data: [{ b64_json: dessin }] }); }
     if (url.endsWith('/decisions')) return Response.json({ answers: { approve: { type: 'noul', noul: 0.95 } } });

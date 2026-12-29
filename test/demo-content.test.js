@@ -48,11 +48,12 @@ test('all demos use uncached default-branch archives and the sandbox renders pub
   for (const demo of demos) {
     const content = await loadDemoContent(demo, async (url, options) => {
       assert.equal(url, `/api/demo-content?demo=${demo}`);
-      assert.equal(options.cache, 'no-store');
+      assert.equal(options.cache, undefined);
       const headers = new Headers();
       const res = { setHeader: (key, value) => headers.set(key, value), end: body => new Response(body, { status: res.statusCode, headers }) };
       const response = await handler({ url, method: 'GET' }, res);
       assert.equal(response.headers.get('Cache-Control'), 'no-store');
+      assert.match(response.headers.get('Vercel-CDN-Cache-Control'), /s-maxage=60/);
       return response;
     });
     assert.equal(content.contributions.length, demo === 'sandbox-2d' ? 3 : 0);

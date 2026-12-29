@@ -33,12 +33,14 @@ export default async function handler(req, res) {
       }
       const items = history.slice(start, start + 10);
       const next = start + items.length < history.length ? items.at(-1).slug : null;
+      res.setHeader('Vercel-CDN-Cache-Control', 's-maxage=60, stale-while-revalidate=60');
       return res.end(JSON.stringify({ items, next, theme: themeDe(files) }));
     }
     const contributions = publishedFragments(files, { repo: project.repo })
       .map(({ slug, html, css, document, scripts }) => ({ slug, html, css, ...(document && { document, scripts }) }));
     const body = JSON.stringify({ repo: project.repo, contributions });
     if (Buffer.byteLength(body) > 4 * 1024 * 1024) throw Error('Contribution scene too large');
+    res.setHeader('Vercel-CDN-Cache-Control', 's-maxage=60, stale-while-revalidate=60');
     return res.end(body);
   } catch {
     res.statusCode = 502;
