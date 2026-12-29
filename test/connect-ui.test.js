@@ -284,12 +284,12 @@ test('le configurateur présente un champ facultatif, la case de l’appli, les 
   assert.deepEqual([...modal.matchAll(/<(input|textarea)\b([^>]*)>/g)].map(match => match[1]), Array(8).fill('input'));
   assert.match(modal, /Nature du projet<\/span>\s*<input id="cfg-nature" type="text"[^>]*placeholder="Ex\. [^"]+"/);
   assert.doesNotMatch(modal.match(/<input id="cfg-nature"[^>]*>/)[0], /\brequired\b/);
-  assert.match(modal, /id="cfg-install-app" href="\/api\/create-project\?install" data-i18n="installApp">Installer sur GitHub<\/a>\s*<ol class="setup-steps">/);
+  assert.match(modal, /id="cfg-install-app" href="\/api\/create-project\?install" data-i18n="installApp">Installer sur GitHub<\/a>\s*<button [^>]*id="cfg-install-save" type="button" hidden[^>]*>[^<]+<\/button>\s*<ol class="setup-steps" id="cfg-setup-steps">/);
   assert.doesNotMatch(modal, /cfg-output|cfg-download|data-copy-target|<pre\b/);
   const regles = id => home.match(new RegExp(`id="${id}">([\\s\\S]*?)</fieldset>`))[1].replace(/(?:cfg-)?rules-flags/g, '');
   assert.equal(regles('cfg-rules'), regles('new-project-rules'), 'l’installation propose les mêmes règles que la création');
   assert.doesNotMatch(configuratorScript, /createObjectURL/);
-  const etapes = modal.match(/<ol class="setup-steps">([\s\S]*?)<\/ol>/)?.[1];
+  const etapes = modal.match(/<ol class="setup-steps"[^>]*>([\s\S]*?)<\/ol>/)?.[1];
   assert.equal([...etapes.matchAll(/<li\b/g)].length, 3);
   assert.match(etapes, /Choisissez votre compte GitHub\./);
   assert.match(etapes, /Only select repositories<\/strong>, cochez votre dépôt \(ex\. Preview Sandbox 2D\)/);
@@ -310,7 +310,7 @@ test('le configurateur conserve true.md, valide le retour OAuth et envoie le dé
     }
     const ids = new Map([
       'open-true-config', 'footer-install', 'true-config-modal', 'cfg-nature', 'cfg-install-app',
-      'cfg-install-repo', 'cfg-install-choice', 'cfg-install-result',
+      'cfg-install-repo', 'cfg-install-choice', 'cfg-install-result', 'cfg-existing', 'cfg-listed', 'cfg-install-save',
     ].map(id => [id, element()]));
     const modal = ids.get('true-config-modal');
     modal.showModal = () => { modal.open = true; };
@@ -334,6 +334,7 @@ test('le configurateur conserve true.md, valide le retour OAuth et envoie le dé
 
   const click = { preventDefault() {} };
   const home = render('https://true.example/');
+  home.get('cfg-listed').checked = true;
   home.get('cfg-nature').value = 'Un bac à sable pour les jeux 2D';
   assert.equal(home.get('footer-install').listeners.click, home.get('open-true-config').listeners.click);
   home.get('footer-install').listeners.click(click);
@@ -371,6 +372,26 @@ test('le configurateur conserve true.md, valide le retour OAuth et envoie le dé
   assert.equal(picker.hidden, true);
   assert.deepEqual(calls[1], ['/api/install-true-md', { installToken: 'signed', repo: 'owner/two', content }]);
   assert.equal(callback.get('cfg-install-result').hidden, false);
+
+  storage.set(key, JSON.stringify({ state: 'installation-state', content, nature: '' }));
+  const existing = render('https://true.example/github/callback?code=good&installation_id=1&state=installation-state', [
+    Response.json({
+      ok: true, needsEdit: true, repo: 'owner/one', sha: 'old', installToken: 'edit',
+      settings: { pegi: 16, permissivite: 'yolo', liste: true, violence: 'cartoon' },
+    }),
+    Response.json({ ok: true, action: 'pr', prUrl: 'https://github.com/owner/one/pull/1' }),
+  ]);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(existing.get('cfg-existing').hidden, false);
+  assert.equal(existing.get('cfg-listed').checked, true);
+  assert.equal(calls.length, 3, 'rien n’est envoyé avant la validation des réglages');
+  await existing.get('cfg-install-save').listeners.click();
+  const [, sent] = calls[3];
+  assert.equal(sent.installToken, 'edit');
+  assert.equal(sent.repo, 'owner/one');
+  assert.equal(sent.sha, 'old');
+  assert.equal(sent.settings.liste, true);
+  assert.equal(existing.messages.find(node => node.dataset.state === 'pr').hidden, false);
 });
 
 test('la home présente la vérification et l’audit payé par le contributeur sans carte explicative', () => {

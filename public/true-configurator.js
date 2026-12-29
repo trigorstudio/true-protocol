@@ -598,7 +598,28 @@
     const messages = document.querySelectorAll('#cfg-install-status [data-state]');
     const rules = initRules('cfg-rules');
     const rulesZone = document.getElementById('cfg-rules');
+    const listedInput = document.getElementById('cfg-listed');
+    const saveButton = document.getElementById('cfg-install-save');
+    const newOnly = ['cfg-nature-field', 'cfg-setup-steps', 'cfg-install-app'].map(id => document.getElementById(id)).filter(Boolean);
+    const TOLERANCES = { strict: 'Strict', modere: 'Modéré', yolo: 'YOLO' };
     let selection;
+    let edition;
+
+    function reglagesChoisis() {
+      const { pegi, permissivite, violence, permis } = rules.get();
+      return {
+        pegi, permissivite: Object.keys(TOLERANCES).find(nom => TOLERANCES[nom] === permissivite), liste: listedInput?.checked === true,
+        violence: { oui: true, non: false }[violence] ?? violence, ...Object.fromEntries(CASES.map(nom => [nom, permis.includes(nom)])),
+      };
+    }
+
+    function afficheReglages(settings) {
+      rules.set({
+        pegi: settings.pegi, permissivite: TOLERANCES[settings.permissivite],
+        violence: { true: 'oui', false: 'non' }[settings.violence] ?? settings.violence, permis: CASES.filter(nom => settings[nom] === true),
+      });
+      if (listedInput) listedInput.checked = settings.liste;
+    }
 
     function show(state) {
       for (const message of messages) message.hidden = message.dataset.state !== state;
@@ -606,13 +627,18 @@
       result.hidden = true;
       natureInput.disabled = state === 'pending' || state === 'selection';
       if (rulesZone) rulesZone.disabled = natureInput.disabled;
+      if (listedInput) listedInput.disabled = natureInput.disabled;
+      const existing = document.getElementById('cfg-existing');
+      if (existing) existing.hidden = state !== 'edit';
+      if (saveButton) saveButton.hidden = state !== 'edit';
+      for (const element of newOnly) element.hidden = ['edit', 'pr', 'unchanged'].includes(state) || Boolean(edition && state === 'pending');
     }
 
     installButton.addEventListener('click', event => {
       event.preventDefault();
       try {
         const nature = natureInput.value.trim();
-        const listed = document.getElementById('cfg-listed')?.checked !== false;
+        const listed = listedInput?.checked !== false;
         const content = genereTrueMd(nature, undefined, FORMATS.filter(format => listed || format !== 'liste'), '', '', [], rules.get());
         if (new TextEncoder().encode(content).length > 64 * 1024) {
           show('error');
@@ -652,7 +678,17 @@
           show('selection');
           return;
         }
-        if (!['pr', 'created'].includes(data.action)) throw new Error('Invalid installation result');
+        if (data.needsEdit) {
+          edition = { installToken: data.installToken, content: payload.content, repo: data.repo, sha: data.sha };
+          afficheReglages(data.settings);
+          const name = document.getElementById('cfg-existing-repo');
+          if (name) name.textContent = data.repo;
+          show('edit');
+          document.getElementById('cfg-existing')?.scrollIntoView?.({ block: 'nearest' });
+          return;
+        }
+        edition = null;
+        if (!['pr', 'created', 'unchanged'].includes(data.action)) throw new Error('Invalid installation result');
         show(data.action);
         const url = new URL(data.prUrl || data.url);
         if (url.origin === 'https://github.com') {
@@ -670,6 +706,10 @@
       const payload = { ...selection, repo: choice.value };
       selection = null;
       return install(payload);
+    });
+
+    saveButton?.addEventListener('click', () => {
+      if (edition) return install({ ...edition, settings: reglagesChoisis() });
     });
 
     const url = new URL(window.location.href);
