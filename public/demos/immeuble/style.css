@@ -12,7 +12,7 @@ h1{margin:0;font-size:clamp(20px,3vw,32px)}
 /* L'appui dépasse de la fenêtre, qui coupe son contenu : il est donc dessiné par la case. */
 .flat::after{content:"";position:absolute;left:calc(var(--x) - 3%);top:calc(var(--y) + var(--h) - 1px);width:calc(var(--w) + 6%);height:12px;background:url(appui.webp) center/100% 100%;filter:drop-shadow(0 5px 4px #3a140d99)}
 .window{--iw:130;--ih:130;position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);overflow:hidden;display:grid;place-items:center;background:#1b160b linear-gradient(160deg,#33402f,#1b160b 70%);border:9px solid #e6cb98;border-image:url(cadre.webp) 34 stretch;box-shadow:0 3px 9px #3a140d99}
-.window :is(img,canvas){position:absolute;max-width:none;width:calc(var(--iw)*1%);height:calc(var(--ih)*1%);left:calc(var(--px)*(100 - var(--iw))*.01%);top:calc(var(--py)*(100 - var(--ih))*.01%);object-fit:cover;transition:left .35s ease-out,top .35s ease-out}
+.window img{position:absolute;max-width:none;width:calc(var(--iw)*1%);height:calc(var(--ih)*1%);left:calc(var(--px)*(100 - var(--iw))*.01%);top:calc(var(--py)*(100 - var(--ih))*.01%);object-fit:cover;transition:left .35s ease-out,top .35s ease-out}
 /* Montants, puis reflets de la vitre. */
 .window::before,.window::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none}
 .window::before{--v:url(montant.webp);background:var(--v) 50%/6px 100% no-repeat}
@@ -25,6 +25,6 @@ h1{margin:0;font-size:clamp(20px,3vw,32px)}
 #flat{padding:0;max-width:min(720px,calc(100vw - 24px));overflow:auto}#flat img{width:100%;max-height:calc(100dvh - 170px);object-fit:contain;display:block}#flat h2{margin:14px 18px}
 #flat form{position:absolute;top:8px;right:8px}#flat form .button{width:40px;padding:0;font-size:20px}
 @media(max-width:600px){.building{gap:8px;padding:8px}.window{border-width:6px}.flat::after{height:8px}.empty .window{font-size:22px}}
-@media(prefers-reduced-motion:reduce){.window :is(img,canvas),.window::after{transition:none}}
+@media(prefers-reduced-motion:reduce){.window img,.window::after{transition:none}}
 
 #flat .votes{margin:0 18px 16px}#flat .votes:empty{display:none}

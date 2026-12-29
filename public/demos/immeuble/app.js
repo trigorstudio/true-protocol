@@ -2,7 +2,6 @@ import { $, esc, loadData } from './common.js';
 import { translatePage, translator } from '../i18n.js';
 import { PORTES as doors, fenetre, installe, plan } from './etages.js';
 import { initVotes } from '../votes.js';
-import { creeRelief } from './relief.js';
 import messages from './translations.js';
 
 const t = translator(messages);
@@ -25,7 +24,6 @@ for (let y = top; y >= 0; y--) for (let x = 0; x < doors; x++) {
 const building = $('#building');
 building.innerHTML = html;
 // L'image va d'un bord à l'autre quand la souris traverse la fenêtre : 0 et 100 calent ses bords sur ceux de la vitre.
-const relief = creeRelief();
 const glisse = matchMedia('(prefers-reduced-motion:reduce)');
 building.querySelectorAll('.window img').forEach(img => {
   const vitre = img.parentElement, porte = vitre.parentElement;
@@ -44,9 +42,8 @@ building.querySelectorAll('.window img').forEach(img => {
     const x = part(event.clientX, r.left, r.width), y = part(event.clientY, r.top, r.height);
     vitre.style.setProperty('--px', x);
     vitre.style.setProperty('--py', y);
-    relief.suit(img, x / 50 - 1, y / 50 - 1);
   });
-  porte.addEventListener('pointerleave', () => { vitre.style.removeProperty('--px'); vitre.style.removeProperty('--py'); relief.quitte(); });
+  porte.addEventListener('pointerleave', () => { vitre.style.removeProperty('--px'); vitre.style.removeProperty('--py'); });
 });
 building.onclick = event => {
   const button = event.target.closest('[data-door]');
