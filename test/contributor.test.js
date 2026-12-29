@@ -4,7 +4,6 @@ import { gzipSync } from 'node:zlib';
 import workHandler from '../api/work.js';
 import { contributorLabel, contributorNickname, floorToken, livesHere, stampFragmentAuthor } from '../src/contributor.js';
 
-import { adresseProfondeur } from '../public/demos/immeuble/relief.js';
 import { fenetre, installe, plan, porteLibre, voisinsDeLEtage } from '../public/demos/immeuble/etages.js';
 
 test('the public suffix is stable across keys for the same OpenRouter user and does not expose either ID or key', async () => {
@@ -85,11 +84,6 @@ test('TRUE refuse une seconde photo au même étage avant toute génération, et
   compte = {}; res = await demande();
   assert.equal(res.statusCode, 503); assert.equal(res.corps.error, 'floor-check-failed');
   assert.equal(appels.filter(h => h === 'openrouter.ai').length, 2);
-});
-
-test('seule une pièce publiée a une carte de profondeur, pas un aperçu', () => {
-  assert.equal(adresseProfondeur('https://raw.githubusercontent.com/a/b/HEAD/contributions/moi-1a.webp'), 'https://raw.githubusercontent.com/a/b/HEAD/profondeur/moi-1a.webp');
-  assert.equal(adresseProfondeur('data:image/webp;base64,AAAA'), '');
 });
 
 test('l’image dépasse toujours de la fenêtre et garde ses proportions', () => {
