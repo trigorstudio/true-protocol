@@ -193,14 +193,16 @@ function parseClassification(lignes) {
   let pegi = null;
   let permissivite = 'strict';
   const drapeaux = {};
+  const rangs = {};
 
-  for (const ligne of lignes) {
+  for (const [rang, ligne] of lignes.entries()) {
     const propre = ligne.replace(/^\s*[-*•]\s*/, '').replace(/\*\*/g, '').trim();
     if (!propre) continue;
     const sep = propre.indexOf(':');
     if (sep === -1) {
       if (pegi === null && /\bpegi\b/i.test(propre)) {
         pegi = parsePegi(propre);
+        if (pegi !== null) rangs.pegi = rang;
       }
       continue;
     }
@@ -208,6 +210,7 @@ function parseClassification(lignes) {
     const valeur = propre.slice(sep + 1).trim();
 
     if (cle === 'permissivite') {
+      rangs.permissivite = rang;
       const niveau = normaliseTexte(valeur);
       if (niveau === 'yolo') permissivite = 'yolo';
       else if (['modere', 'moderate'].includes(niveau)) permissivite = 'modere';
@@ -217,7 +220,10 @@ function parseClassification(lignes) {
 
     if (/pegi|age|public|classification/.test(cle)) {
       const detecte = parsePegi(valeur);
-      if (detecte !== null) pegi = detecte;
+      if (detecte !== null) {
+        pegi = detecte;
+        rangs.pegi = rang;
+      }
       continue;
     }
 
@@ -225,11 +231,14 @@ function parseClassification(lignes) {
     if (idDrapeau) {
       const niveau = idDrapeau === 'violence' && normaliseTexte(valeur) === 'cartoon'
         ? 'cartoon' : parseBooleen(valeur);
-      if (niveau !== null) drapeaux[idDrapeau] = niveau;
+      if (niveau !== null) {
+        drapeaux[idDrapeau] = niveau;
+        rangs[idDrapeau] = rang;
+      }
     }
   }
 
-  return { pegi, permissivite, drapeaux };
+  return { pegi, permissivite, drapeaux, rangs };
 }
 
 export function parseDirectives(markdown) {
@@ -351,6 +360,89 @@ export function parseDirectives(markdown) {
     structuree,
     hasPriorities: Boolean(primordiales || secondaires || interdictions),
   };
+}
+
+// Mêmes lignes que parseDirectives : la section « Public et modération », sinon tout le fichier.
+function rangsClassification(lignes) {
+  const rangs = [];
+  let categorie = null;
+  let titre = false;
+  let vuSection = false;
+  for (const [rang, ligne] of lignes.entries()) {
+    const entete = /^(#{1,6})\s+(.+?)\s*#*$/.exec(ligne.trimEnd());
+    if (entete && entete[1].length === 1 && !titre && !vuSection) titre = true;
+    else if (entete) {
+      vuSection = true;
+      categorie = classeSection(entete[2]);
+    } else if (categorie === 'classification') rangs.push(rang);
+  }
+  return rangs.length ? rangs : [...lignes.keys()];
+}
+
+function analyseReglages(lignes) {
+  const portee = rangsClassification(lignes);
+  const { pegi, permissivite, drapeaux, rangs } = parseClassification(portee.map(rang => lignes[rang]));
+  const places = Object.fromEntries(Object.entries(rangs).map(([nom, rang]) => [nom, portee[rang]]));
+  let liste = null;
+  for (const [rang, ligne] of lignes.entries()) {
+    const [cle, valeur] = cleDirective(ligne);
+    if (cle !== 'apparaitre dans l appli true') continue;
+    liste = parseBooleen(valeur);
+    places.liste = rang;
+  }
+  return { valeurs: { pegi, permissivite, liste, ...drapeaux }, places };
+}
+
+/** Réglages lus même dans un true.md incomplet ; un réglage absent prend la valeur la plus stricte. */
+export function lisReglages(markdown) {
+  const { valeurs } = analyseReglages(String(markdown).split('\n'));
+  return {
+    pegi: valeurs.pegi ?? 7,
+    permissivite: valeurs.permissivite,
+    liste: valeurs.liste === true,
+    ...Object.fromEntries(DRAPEAUX_CONTENU.map(({ id }) => [id, valeurs[id] ?? false])),
+  };
+}
+
+/** Change seulement les lignes des réglages différents, ajoute ceux qui manquent et garde le reste du fichier tel quel. */
+export function modifieReglages(markdown, reglages) {
+  const lignes = String(markdown).split('\n');
+  const { valeurs, places } = analyseReglages(lignes);
+  const fin = lignes.some(ligne => ligne.endsWith('\r')) ? '\r' : '';
+  const ouiNon = valeur => (valeur === true ? 'oui' : valeur === false ? 'non' : valeur);
+  const champs = [
+    ['pegi', 'PEGI', String],
+    ['permissivite', 'Permissivité', valeur => ({ strict: 'Strict', modere: 'Modéré', yolo: 'YOLO' })[valeur]],
+    ['liste', 'Apparaître dans l’appli TRUE', ouiNon],
+    ...DRAPEAUX_CONTENU.map(({ id, libelle }) => [id, libelle, ouiNon]),
+  ];
+  const voulus = { ...lisReglages(markdown), ...reglages };
+  const ajouts = [];
+  for (const [nom, libelle, ecris] of champs) {
+    const rang = places[nom];
+    const valeur = ecris(voulus[nom]);
+    if (rang === undefined) {
+      const facultatif = nom === 'permissivite' ? voulus[nom] === 'strict' : nom === 'liste' && !voulus[nom];
+      if (!facultatif) ajouts.push(`- **${libelle}** : ${valeur}${fin}`);
+    } else if (valeurs[nom] !== voulus[nom] && !(nom === 'liste' && !valeurs[nom] && !voulus[nom])) {
+      lignes[rang] = lignes[rang].includes(':')
+        ? lignes[rang].replace(/^([^:]*:\**)\s*.*?(\s*)$/, (_, debut, suite) => `${debut} ${valeur}${suite}`)
+        : lignes[rang].replace(/\b(?:3|7|12|16|18)\b|tout\s+public/i, valeur);
+    }
+  }
+  const derniere = Math.max(-1, ...Object.entries(places).filter(([nom]) => nom !== 'liste').map(([, rang]) => rang));
+  if (ajouts.length && derniere >= 0) {
+    if (derniere === lignes.length - 1) lignes.push('');
+    lignes.splice(derniere + 1, 0, ...ajouts);
+  } else if (ajouts.length) {
+    if (lignes.at(-1).trim()) lignes.push(fin);
+    lignes.push(`## Public et modération (obligatoire)${fin}`, fin, ...ajouts, '');
+  }
+  const texte = lignes.join('\n');
+  parseDirectives(texte);
+  const obtenus = lisReglages(texte);
+  if (champs.some(([nom]) => obtenus[nom] !== voulus[nom])) throw new Error('Réglages de true.md non modifiables automatiquement.');
+  return texte;
 }
 
 function formateClassification(pegi, drapeaux) {

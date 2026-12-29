@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { generateKeyPairSync } from 'node:crypto';
 import test from 'node:test';
 import { createInstallHandler } from '../api/install-true-md.js';
+import { lisReglages, modifieReglages, parseDirectives } from '../src/directives.js';
 
 const { privateKey } = generateKeyPairSync('rsa', {
   modulusLength: 2048,
@@ -48,7 +49,7 @@ function setup({ repos = [repo], listStatus = 200, existing = false, envVars = e
     assert.ok(url.startsWith(github + '/repos/owner/project'));
     if (path === '') return Response.json({ id: repo.id, default_branch: 'main' });
     if (path === '/contents/true.md?ref=main') {
-      return existing ? Response.json({ type: 'file', sha: 'old-sha' }) : Response.json({}, { status: 404 });
+      return existing ? Response.json({ type: 'file', sha: 'old-sha', encoding: 'base64', content: Buffer.from(existing).toString('base64'), html_url: fileUrl }) : Response.json({}, { status: 404 });
     }
     if (path === '/contents/true.md' && method === 'PUT') return Response.json({ content: { html_url: fileUrl } });
     if (path === '/git/ref/heads/main') return Response.json({ object: { sha: 'default-sha' } });
@@ -101,17 +102,70 @@ test('installation : ajoute true.md sur la branche par défaut du seul dépôt a
   });
 });
 
-test('installation : un fichier existant est modifié sur une nouvelle branche et soumis en PR', async () => {
-  const { calls, post } = setup({ existing: true });
-  assert.deepEqual(await post(auth), { status: 200, body: { ok: true, action: 'pr', repo: repo.full_name, prUrl } });
+const drapeaux = ['Grossièretés', 'Violence', 'Peur / horreur', 'Sexualisation', 'Pornographie', 'Drogues / alcool', 'Jeux d’argent', 'Discrimination / haine'];
+const existant = `# Mon jeu
+
+Texte libre : à garder.
+
+## Public et modération (obligatoire)
+
+- **PEGI :** 16 (ados)
+- **Permissivité** : YOLO
+- **Images** : non
+${drapeaux.map(nom => `- **${nom}** : ${nom === 'Violence' ? 'cartoon' : 'non'}`).join('\n')}
+
+## Interdictions
+
+- Violence : jamais envers les chats.
+`;
+const reglages = {
+  pegi: 16, permissivite: 'yolo', liste: false, grossierete: false, violence: 'cartoon', peur: false,
+  sexualisation: false, pornographie: false, drogues: false, jeux_argent: false,
+};
+
+test('installation : un true.md existant montre ses réglages, puis une PR ne change que les lignes choisies', async () => {
+  const { calls, post } = setup({ existing: existant });
+  const { status, body } = await post(auth);
+  assert.equal(status, 200);
+  assert.equal(body.needsEdit, true);
+  assert.deepEqual(body.settings, reglages);
+  assert.ok(calls.every(({ url, method }) => method !== 'PUT' && !url.endsWith('/git/refs') && !url.endsWith('/pulls')));
+
+  const edit = { installToken: body.installToken, content: auth.content, repo: body.repo, sha: body.sha };
+  assert.deepEqual((await post({ ...edit, settings: reglages })).body, { ok: true, action: 'unchanged', repo: repo.full_name, url: fileUrl });
+  assert.equal((await post({ ...edit, settings: { ...reglages, pornographie: true } })).status, 400);
+  assert.equal((await post({ ...edit, settings: { ...reglages, pegi: 9 } })).status, 400);
+  assert.equal((await post({ ...edit, sha: 'stale', settings: { ...reglages, pegi: 12 } })).body.needsEdit, true);
+  assert.equal((await post({ ...auth, sha: body.sha, settings: reglages })).status, 400);
+  assert.ok(calls.every(({ method }) => method !== 'PUT'));
+
+  const result = await post({ ...edit, settings: { ...reglages, pegi: 12, peur: true } });
+  assert.deepEqual(result, { status: 200, body: { ok: true, action: 'pr', repo: repo.full_name, prUrl } });
   const [ref, put, pr] = calls.slice(-3);
   const branch = pr.body.head;
   assert.match(branch, /^true\/update-true-md-\d+/);
   assert.deepEqual(ref.body, { ref: 'refs/heads/' + branch, sha: 'default-sha' });
-  assert.deepEqual(put.body, {
-    message: 'Update true.md (TRUE Protocol)', branch, sha: 'old-sha', content: Buffer.from(auth.content).toString('base64'),
-  });
+  assert.equal(put.body.sha, 'old-sha');
+  assert.equal(put.body.branch, branch);
+  assert.equal(Buffer.from(put.body.content, 'base64').toString(), existant
+    .replace('- **PEGI :** 16 (ados)', '- **PEGI :** 12').replace('- **Peur / horreur** : non', '- **Peur / horreur** : oui'));
   assert.equal(pr.body.base, 'main');
+});
+
+test('réglages : un true.md incomplet ou sans section est complété sans perdre son texte', () => {
+  const partiel = '# Jeu\r\n\r\n## Classification\r\n\r\n- PEGI 12\r\n- Violence : oui\r\n\r\n## Conseils\r\n\r\n1. Un chat.\r\n';
+  const complet = modifieReglages(partiel, { pegi: 16, liste: true });
+  assert.ok(complet.startsWith('# Jeu\r\n\r\n## Classification\r\n\r\n- PEGI 16\r\n- Violence : oui\r\n- **Apparaître'));
+  assert.ok(complet.endsWith('\r\n\r\n## Conseils\r\n\r\n1. Un chat.\r\n'));
+  assert.doesNotMatch(complet, /[^\r]\n/);
+  assert.equal(parseDirectives(complet).liste, true);
+  assert.equal(parseDirectives(complet).drapeaux.violence, true);
+
+  const libre = '# Notes\n\nUn jardin partagé.';
+  const ajoute = modifieReglages(libre, { ...reglages, permissivite: 'modere' });
+  assert.ok(ajoute.startsWith(libre + '\n\n## Public et modération (obligatoire)\n'));
+  assert.equal(parseDirectives(ajoute).permissivite, 'modere');
+  assert.equal(modifieReglages(existant, lisReglages(existant)), existant);
 });
 
 test('installation : le sélecteur signe les dépôts et le contenu et n’échange le code qu’une fois', async t => {

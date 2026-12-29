@@ -199,7 +199,11 @@
       <button class="cfg-close" id="close-true-config" type="button" data-i18n="close">Fermer</button>
     </div>
     <div class="cfg-body">
-      <label class="cfg-field">
+      <div class="cfg-existing" id="cfg-existing" role="status" hidden>
+        <strong id="cfg-existing-repo"></strong>
+        <p data-i18n="installExisting">Ce dépôt a déjà un true.md. Voici ses réglages actuels : changez ceux que vous voulez, le reste du fichier ne bouge pas.</p>
+      </div>
+      <label class="cfg-field" id="cfg-nature-field">
         <span data-i18n="projectNature">Nature du projet</span>
         <input id="cfg-nature" type="text" maxlength="500" data-i18n-placeholder="projectNatureHint" placeholder="Ex. Un bac à sable pour tester des jeux 2D">
       </label>
@@ -244,10 +248,11 @@
         <p class="muted" data-i18n="rulesHelp">L’âge choisi reste prioritaire. La discrimination et la haine sont toujours interdites.</p>
       </fieldset>
       <a class="button primary" id="cfg-install-app" href="/api/create-project?install" data-i18n="installApp">Installer sur GitHub</a>
-      <ol class="setup-steps">
+      <button class="button primary" id="cfg-install-save" type="button" hidden data-i18n="installSave">Proposer ces changements sur GitHub</button>
+      <ol class="setup-steps" id="cfg-setup-steps">
         <li data-i18n="setup1">Choisissez votre compte GitHub.</li>
         <li data-i18n="setup2">Dans <strong lang="en">Only select repositories</strong>, cochez votre dépôt (ex. Preview Sandbox 2D).</li>
-        <li data-i18n="setup3">Cliquez sur <strong lang="en">Install</strong> : TRUE ajoute automatiquement <code>true.md</code> à votre dépôt. Si le fichier existe déjà, TRUE ouvre une demande de fusion.</li>
+        <li data-i18n="setup3">Cliquez sur <strong lang="en">Install</strong> : TRUE ajoute automatiquement <code>true.md</code> à votre dépôt. Si le fichier existe déjà, TRUE affiche ses réglages et ne change que ceux que vous modifiez.</li>
       </ol>
       <div id="cfg-install-status" aria-live="polite">
         <p hidden data-state="pending" data-i18n="installPending">Installation de true.md en cours…</p>
@@ -255,7 +260,8 @@
         <p hidden data-state="authorization" data-i18n="installAuthorization">Autorisation GitHub invalide ou droits d’écriture insuffisants. Relancez l’installation depuis ce bouton.</p>
         <p hidden data-state="unavailable" data-i18n="installUnavailable">L’installation automatique n’est pas configurée.</p>
         <p hidden data-state="created" data-i18n="installCreated">true.md a été ajouté au dépôt sélectionné.</p>
-        <p hidden data-state="pr" data-i18n="installPr">Le fichier existait déjà. Une demande de fusion a été ouverte.</p>
+        <p hidden data-state="pr" data-i18n="installPr">Une demande de fusion est ouverte avec vos seuls changements. Fusionnez-la sur GitHub pour les appliquer.</p>
+        <p hidden data-state="unchanged" data-i18n="installUnchanged">Aucun changement : votre true.md reste tel quel.</p>
         <a id="cfg-install-result" hidden target="_blank" rel="noopener noreferrer" data-i18n="installView">Voir sur GitHub</a>
       </div>
       <form id="cfg-install-repo" hidden>
@@ -370,7 +376,7 @@
       </div>
       <div class="project-preview">
         <strong data-i18n="formatsWindow">La fenêtre que verront vos visiteurs</strong>
-        <iframe id="new-project-window" class="project-window" src="/connect.html?demo=1" title="Aperçu de la fenêtre de contribution" data-i18n-title="previewTitle" sandbox="allow-scripts" inert></iframe>
+        <iframe id="new-project-window" class="project-window" title="Aperçu de la fenêtre de contribution" data-i18n-title="previewTitle" sandbox="allow-scripts" inert></iframe>
       <fieldset class="project-formats" id="new-project-formats">
         <legend data-i18n="formatsTitle">Ce que les visiteurs peuvent ajouter</legend>
         <div role="group" aria-labelledby="formats-images">

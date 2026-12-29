@@ -1,4 +1,5 @@
 import { createHash, createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
+import { DRAPEAUX_CONTENU, lisReglages, modifieReglages, NIVEAUX_PEGI } from '../src/directives.js';
 import { jetonPourInstallation } from '../src/githubapp.js';
 
 const api = 'https://api.github.com';
@@ -10,9 +11,17 @@ const validRepo = value => typeof value === 'string' && /^[\w.-]+\/[\w.-]+$/.tes
 const digest = content => createHash('sha256').update(content).digest('base64url');
 const sign = (payload, secret) => createHmac('sha256', secret).update('true-install-v1.').update(payload).digest();
 
-function createSession(installation_id, repos, content, secret) {
+const flags = DRAPEAUX_CONTENU.map(({ id }) => id).filter(id => id !== 'discrimination');
+const validSettings = value => Boolean(value) && typeof value === 'object'
+  && NIVEAUX_PEGI.includes(value.pegi) && ['strict', 'modere', 'yolo'].includes(value.permissivite)
+  && typeof value.liste === 'boolean'
+  && flags.every(id => typeof value[id] === 'boolean' || (id === 'violence' && value[id] === 'cartoon'))
+  && (value.pornographie !== true || value.pegi === 18);
+const pickSettings = value => Object.fromEntries(['pegi', 'permissivite', 'liste', ...flags].map(id => [id, value[id]]));
+
+function createSession(installation_id, repos, content, secret, minutes = 5) {
   const payload = Buffer.from(JSON.stringify({
-    installation_id, repos, exp: Date.now() + 5 * 60 * 1000, contentDigest: digest(content),
+    installation_id, repos, exp: Date.now() + minutes * 60 * 1000, contentDigest: digest(content),
   })).toString('base64url');
   return payload + '.' + sign(payload, secret).toString('base64url');
 }
@@ -62,7 +71,7 @@ export async function echangeCode({ fetchImpl, clientId, secret, code }) {
   return typeof token === 'string' && token ? token : null;
 }
 
-async function writeFile({ fetchImpl, appId, clePrivee, installationId, target, content }) {
+async function writeFile({ fetchImpl, appId, clePrivee, installationId, target, content, settings, sha }) {
   const token = await jetonPourInstallation({ appId, clePrivee, installationId, repoId: target.id, fetchImpl });
   const request = (...args) => github(fetchImpl, token, ...args);
   const base = '/repos/' + target.name;
@@ -81,11 +90,18 @@ async function writeFile({ fetchImpl, appId, clePrivee, installationId, target, 
 
   const previous = await json(response);
   if (previous.type !== 'file' || !previous.sha) throw new Error('true.md is not a file');
+  if (previous.encoding !== 'base64' || typeof previous.content !== 'string') throw new Error('true.md is unreadable');
+  const current = Buffer.from(previous.content, 'base64').toString('utf8');
+  if (!settings || sha !== previous.sha) {
+    return { ok: true, needsEdit: true, repo: target.name, sha: previous.sha, settings: pickSettings(lisReglages(current)) };
+  }
+  const updated = modifieReglages(current, pickSettings(settings));
+  if (updated === current) return { ok: true, action: 'unchanged', repo: target.name, url: previous.html_url };
   const defaultRef = await json(await request(base + '/git/ref/heads/' + repo.default_branch.split('/').map(encodeURIComponent).join('/')));
   const branch = 'true/update-true-md-' + Date.now() + '-' + randomUUID().slice(0, 8);
   await json(await request(base + '/git/refs', 'POST', { ref: 'refs/heads/' + branch, sha: defaultRef.object.sha }));
   await json(await request(filePath, 'PUT', {
-    message: 'Update true.md (TRUE Protocol)', content: encoded, sha: previous.sha, branch,
+    message: 'Update true.md (TRUE Protocol)', content: Buffer.from(updated).toString('base64'), sha: previous.sha, branch,
   }));
   const pr = await json(await request(base + '/pulls', 'POST', {
     title: 'Update true.md (TRUE Protocol)', head: branch, base: repo.default_branch,
@@ -101,10 +117,11 @@ export function createInstallHandler({ fetchImpl = fetch, env = process.env } = 
     const [clientId, secret, appId, clePrivee] = envKeys.map(key => env[key]);
     let body;
     try { body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body; } catch {}
-    const { code, installToken, installation_id, content, repo } = body || {};
+    const { code, installToken, installation_id, content, repo, settings, sha } = body || {};
     if (!code && !installToken) return send(res, 401, { error: 'authorization-required' });
     if (typeof content !== 'string' || !content.trim() || Buffer.byteLength(content) > 64 * 1024
-      || (repo !== undefined && !validRepo(repo))) return send(res, 400, { error: 'invalid-request' });
+      || (repo !== undefined && !validRepo(repo))
+      || (settings !== undefined && (!installToken || !validSettings(settings) || typeof sha !== 'string'))) return send(res, 400, { error: 'invalid-request' });
 
     try {
       let installationId;
@@ -146,7 +163,8 @@ export function createInstallHandler({ fetchImpl = fetch, env = process.env } = 
 
       const target = repo ? repos.find(item => item.name === repo) : repos[0];
       if (!target) return send(res, 403, { error: 'repository-forbidden' });
-      const result = await writeFile({ fetchImpl, appId, clePrivee, installationId, target, content });
+      const result = await writeFile({ fetchImpl, appId, clePrivee, installationId, target, content, settings, sha });
+      if (result.needsEdit) result.installToken = createSession(installationId, [target], content, secret, 30);
       return send(res, 200, result);
     } catch {
       return send(res, 502, { error: 'github-install-failed' });

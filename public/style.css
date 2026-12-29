@@ -375,6 +375,9 @@ a { color: #9ecbff; }
 :is(#cfg-install-status, #new-project-status, #new-project-form) p { margin: 0; }
 #new-project-status:not(:has(:not([hidden]))),
 #cfg-install-status:not(:has(:not([hidden]))) { display: none; }
+:is(#cfg-nature-field, #cfg-install-app, #cfg-install-save, #cfg-setup-steps, .cfg-existing)[hidden] { display: none; }
+.cfg-existing { padding: .75rem .9rem; border: 1px solid #2b5f52; border-radius: 10px; background: #0f2a26; }
+.cfg-existing p { margin: .25rem 0 0; }
 #cfg-install-repo:not([hidden]) {
   display: flex;
   flex-wrap: wrap;
