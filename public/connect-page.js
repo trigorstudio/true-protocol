@@ -1503,7 +1503,7 @@
   if (estDemo) {
     const notice = document.getElementById('demo-notice');
     notice.textContent = traduire('demoNotice', notice.textContent);
-    notice.hidden = false;
+    notice.hidden = window.parent !== window;
     // Le formulaire de création montre en direct les champs que le futur projet autorise.
     window.addEventListener?.('message', event => {
       if (event.source === window.parent && event.data?.type === 'true:demo-formats') appliqueFormats(event.data.formats);
