@@ -53,14 +53,14 @@ function show(concept) {
   $('#cards').querySelectorAll('iframe').forEach((frame, i) => anime(frame, made[i]));
   $('.scroll').scrollTop = 0;
   $('true-connect').setAttribute('concept', JSON.stringify({ id: concept.id, name: nom(concept) }));
-  $('#concepts').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === concept.id)));
+  $('#concepts .tabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === concept.id)));
 }
 
 const onglets = () => concepts.map(c => `<button data-id="${esc(c.id)}">${esc(nom(c))}</button>`).join('');
 $('#concepts').innerHTML = `<span class="tabs">${onglets()}</span>`
-  + `<form><input maxlength="60" placeholder="${esc(t('Autre concept…'))}" aria-label="${esc(t('Autre concept…'))}"></form>`;
+  + `<form><label for="new-concept">${esc(t('Ajouter un concept'))} <span aria-hidden="true">→</span></label><input id="new-concept" required maxlength="60" placeholder="${esc(t('Autre concept…'))}"><button class="true-connect-button"><img src="/logo.svg" alt="" width="20" height="20"><span>${esc($('true-connect').getAttribute('label') ?? 'Contribuer avec TRUE Protocol')}</span></button></form>`;
 $('#concepts').onclick = event => {
-  const concept = concepts.find(c => c.id === event.target.closest('button')?.dataset.id);
+  const concept = concepts.find(c => c.id === event.target.closest('.tabs button')?.dataset.id);
   if (concept) show(concept);
 };
 $('#concepts form').onsubmit = event => {
@@ -82,7 +82,6 @@ $('#card-language').onchange = event => {
 };
 const ajouteConcept = () => { const champ = $('#concepts input'); champ.scrollIntoView({ inline: 'nearest', block: 'nearest' }); champ.focus(); };
 const ajouteExplication = () => $('true-connect').open?.();
-$('#add-concept').onclick = ajouteConcept;
 $('#add-explanation').onclick = ajouteExplication;
 
 const decouverte = $('#discover'), bobine = decouverte.querySelector('.reel');
