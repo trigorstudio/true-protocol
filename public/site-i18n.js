@@ -161,4 +161,4 @@ export function initSiteLanguage(doc, browser) {
   }
 }
 
-if (typeof document !== 'undefined' && document.getElementById('site-language')) initSiteLanguage(document, window);
+if (typeof document !== 'undefined' && document.getElementById('site-language') && document.querySelector('[data-i18n]')) initSiteLanguage(document, window);

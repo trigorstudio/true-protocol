@@ -1,4 +1,5 @@
 import { translations } from '/site-translations.js';
+import { initLanguagePicker } from '/site-i18n.js';
 import { langues, phrases, textes } from './textes.js';
 
 const integree = window.self !== window.top;
@@ -161,7 +162,12 @@ const vues = {
 
 function rendu() {
   document.documentElement.lang = langue;
-  $('langue').value = langue;
+  choisitDrapeau(langue);
+  for (const [id, cle, francais] of [['theme-toggle', 'lightTheme', 'Mode clair'], ['site-language', 'language', 'Langue du site']]) {
+    const texte = translations[cle][langues.indexOf(langue) - 1] ?? francais;
+    $(id).setAttribute('aria-label', id === 'site-language' ? `${texte} : ${$('language-value').textContent}` : texte);
+    $(id).title = texte;
+  }
   $('onglets').replaceChildren(...[['decouvrir', '◎'], ['miens', '☰'], ['plus', '+']].map(([nom, signe]) => {
     const bouton = creer('button', { type: 'button', onclick: () => { onglet = nom; rendu(); scrollTo(0, 0); } }, creer('span', { ariaHidden: 'true' }, signe), dit(nom));
     if (nom === onglet) bouton.setAttribute('aria-current', 'page');
@@ -170,11 +176,22 @@ function rendu() {
   $('vue').replaceChildren(...(projets && moi ? vues[onglet]() : [note('chargement')]));
 }
 
-$('langue').onchange = (evenement) => {
-  langue = evenement.target.value;
+const choisitDrapeau = initLanguagePicker(document, (choix) => {
+  langue = choix;
   try { localStorage.setItem('true-site-language', langue); } catch {}
   rendu();
+});
+function theme(clair) {
+  document.documentElement.dataset.theme = clair ? 'light' : 'dark';
+  $('theme-toggle').setAttribute('aria-pressed', String(clair));
+  document.querySelector('meta[name="theme-color"]').content = clair ? '#f2f7f6' : '#090b10';
+}
+$('theme-toggle').onclick = () => {
+  const clair = document.documentElement.dataset.theme !== 'light';
+  theme(clair);
+  try { localStorage.setItem('true-site-theme', clair ? 'light' : 'dark'); } catch {}
 };
+try { theme(localStorage.getItem('true-site-theme') === 'light'); } catch {}
 addEventListener('storage', evenement => { if (['true.github-connecte', 'true.projets'].includes(evenement.key)) charge(); });
 rendu();
 charge();
