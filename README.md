@@ -200,7 +200,7 @@ Pour ajouter le `true.md` préparé dans le configurateur lors de l’installati
 2. Vérifiez que l’application dispose des permissions dépôt **Contents: Read and write** et **Pull requests: Read and write**.
 3. Sur Vercel, ajoutez `TRUE_GITHUB_APP_CLIENT_ID` et `TRUE_GITHUB_APP_CLIENT_SECRET` en plus des deux variables précédentes, puis redéployez. Le Client ID OAuth n’est pas l’App ID. Utilisez un secret client et une clé privée de cette même application.
 
-Pour que le bouton « Créez votre projet TRUE Protocole » crée le dépôt sur le compte du visiteur, accordez
+Pour que le bouton « Créez votre projet TRUE Protocol » crée le dépôt sur le compte du visiteur, accordez
 aussi à l'app la permission de dépôt **Repository creation** en écriture. `/api/create-project` utilise le
 jeton du visiteur, jamais conservé, pour créer le dépôt, public ou privé, puis y
 écrire `true.md`. Un dépôt public reçoit aussi une page `index.html` avec le bouton TRUE. GitHub exige les

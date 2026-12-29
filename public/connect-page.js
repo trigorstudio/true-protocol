@@ -66,9 +66,10 @@
   if (!lang && !estDemo) {
     try { lang = window.localStorage.getItem('true-site-language'); } catch {}
   }
-  const locale = estDemo && languesApercu && Object.hasOwn(languesApercu, lang) ? languesApercu[lang] : null;
+  const locale = languesApercu && Object.hasOwn(languesApercu, lang) ? languesApercu[lang] : null;
   const langueConseils = languesApercu && Object.hasOwn(languesApercu, lang) ? lang : 'fr';
   const traduire = (cle, francais) => locale?.[cle] ?? francais;
+  const phrase = window.TruePhrases?.pour(langueConseils) ?? (texte => texte);
   let titreProjet = '';
   const texteContribution = (cle, francais) => languesApercu?.[langueConseils]?.[cle] ?? francais;
   const brutParam = estDemo ? '' : (params.get('project') || params.get('repo') || '');
@@ -259,6 +260,7 @@
   const directivesZone = document.getElementById('directives-zone');
   const directivesSummary = document.getElementById('directives-summary');
   const directivesBadges = document.getElementById('directives-badges');
+  directivesBadges?.setAttribute?.('aria-label', phrase('PEGI, permissivité et drapeaux de contenu'));
   const directivesDetails = document.getElementById('directives-details');
   const directivesToggle = document.getElementById('directives-toggle');
 
@@ -269,12 +271,14 @@
     if (previewModeInput) previewModeInput.checked = false;
   }
   if (locale) {
-    document.documentElement.lang = lang;
+    if (document.documentElement) document.documentElement.lang = lang;
     document.title = locale.heading;
-    document.getElementById('connect-heading').textContent = locale.heading;
-    document.getElementById('connect-loading-label').textContent = locale.loading;
+    const entete = document.getElementById('connect-heading');
+    if (entete) entete.textContent = locale.heading;
+    const chargement = document.getElementById('connect-loading-label');
+    if (chargement) chargement.textContent = locale.loading;
     promptElement.placeholder = locale.prompt;
-    promptElement.setAttribute('aria-label', locale.prompt);
+    promptElement.setAttribute?.('aria-label', locale.prompt);
   }
   if (!estDemo && previewModeInput) {
     try {
@@ -465,7 +469,7 @@
   let apercuEnAttente = null;
   let apercuUrl = null;
 
-  repoElement.textContent = estDemo ? traduire('repo', 'votre dépôt GitHub') : repo || projectId || 'projet non configuré';
+  repoElement.textContent = estDemo ? traduire('repo', 'votre dépôt GitHub') : repo || projectId || phrase('projet non configuré');
 
   function renderKeyZone(editing = false) {
     keyZone.textContent = '';
@@ -568,12 +572,12 @@
   }
 
   function setStatus(message, kind = '') {
-    statusElement.textContent = message;
+    statusElement.textContent = phrase(message);
     statusElement.className = `status ${kind}`;
   }
 
   function messageResultat(result, fallback) {
-    const message = result.message || result.error || fallback;
+    const message = phrase(result.message || result.error || fallback);
     if (result.step !== 'prompt-audit' || result.decision !== 'rejected') return message;
     const traduireConseil = (cle, francais) => languesApercu?.[langueConseils]?.[cle] ?? francais;
     const audit = result.trace?.audits?.find(entry => entry.step === 'audit-prompt');
@@ -667,12 +671,12 @@
       const d = await r.json().catch(() => ({}));
       if (hostCell) return;
       if (d.libre) {
-        zone.textContent = 'Case libre : personne ne l’a encore prise.';
+        zone.textContent = phrase('Case libre : personne ne l’a encore prise.');
         zone.hidden = false;
       } else if (d.cellule) {
-        zone.textContent = `Case déjà occupée — ${d.cellule.type || 'case'}`
+        zone.textContent = phrase(`Case déjà occupée — ${d.cellule.type || 'case'}`
           + `${d.cellule.variant ? ' / ' + d.cellule.variant : ''}`
-          + `${d.cellule.note ? ' : ' + d.cellule.note : ''}. On ne la remplace pas.`;
+          + `${d.cellule.note ? ' : ' + d.cellule.note : ''}. On ne la remplace pas.`);
         zone.hidden = false;
       }
     } catch (error) { /* silencieux : l'état n'est qu'une aide */ }
@@ -688,7 +692,7 @@
 
   function afficheDirectives(data) {
     if (!directivesZone || !directivesSummary || !directivesBadges || !directivesDetails) return;
-    const principale = data.directivePrincipale || data.titre || 'Directives du projet (true.md)';
+    const principale = phrase(data.directivePrincipale || data.titre || 'Directives du projet (true.md)');
     directivesSummary.textContent = principale;
     directivesSummary.title = principale;
 
@@ -708,18 +712,18 @@
       const permissivite = document.createElement('span');
       permissivite.className = `permissivite-badge ${data.permissivite}`;
       const [nom, explication] = niveaux.get(data.permissivite);
-      permissivite.textContent = nom;
+      permissivite.textContent = phrase(nom);
       permissivite.tabIndex = 0;
       const bulle = document.createElement('span');
       bulle.className = 'permissivite-bulle';
       bulle.role = 'tooltip';
-      bulle.textContent = explication;
+      bulle.textContent = phrase(explication);
       permissivite.append(bulle);
       badges.push(permissivite);
     }
     const drapeaux = Array.isArray(data.drapeaux) ? data.drapeaux : [];
     const permis = (d) => d.autorise || d.niveau === 'cartoon';
-    const libelle = (d) => (d.niveau === 'cartoon' ? `${d.libelle} (cartoon)` : d.libelle);
+    const libelle = (d) => phrase(d.niveau === 'cartoon' ? `${d.libelle} (cartoon)` : d.libelle);
     const autorises = drapeaux.filter(permis);
     const interdits = drapeaux.filter((d) => !permis(d));
     if (autorises.length) {
@@ -732,13 +736,13 @@
       if (interdits.length) {
         const reste = document.createElement('span');
         reste.className = 'flag-badge off';
-        reste.textContent = `✕ ${interdits.length} interdit${interdits.length > 1 ? 's' : ''}`;
+        reste.textContent = `✕ ${phrase(`${interdits.length} interdit${interdits.length > 1 ? 's' : ''}`)}`;
         badges.push(reste);
       }
     } else if (drapeaux.length) {
       const aucun = document.createElement('span');
       aucun.className = 'flag-badge off';
-      aucun.textContent = `0/${drapeaux.length} drapeaux autorisés`;
+      aucun.textContent = phrase(`0/${drapeaux.length} drapeaux autorisés`);
       badges.push(aucun);
     }
     directivesBadges.replaceChildren(...badges);
@@ -768,9 +772,9 @@
       const bloc = document.createElement('div');
       bloc.className = 'directives-section';
       const h = document.createElement('strong');
-      h.textContent = titre;
+      h.textContent = phrase(titre);
       const p = document.createElement('p');
-      p.textContent = propre;
+      p.textContent = propre.split('\n').map(phrase).join('\n');
       bloc.append(h, p);
       blocs.push(bloc);
     }
@@ -779,7 +783,7 @@
     if (directivesToggle) {
       directivesToggle.hidden = blocs.length === 0;
       directivesToggle.setAttribute('aria-expanded', 'false');
-      directivesToggle.textContent = '+ Directives';
+      directivesToggle.textContent = phrase('+ Directives');
     }
     directivesZone.hidden = false;
   }
@@ -825,7 +829,8 @@
       titreProjet = d?.titre || '';
       if (d?.theme && !params.has('theme')) appliqueTheme(d.theme);
       if (d?.images) appliqueFormats(d);
-      demandes?.exemple(d?.langueCreateur === langueConseils ? d.exempleSuggestion : '');
+      const exemple = d?.exempleSuggestion || '';
+      demandes?.exemple(d?.langueCreateur === langueConseils || window.TruePhrases?.connait(exemple) ? phrase(exemple) : '');
       if (d && (d.directivePrincipale || Number.isInteger(d.pegi))) afficheDirectives(d);
     } catch (error) { /* silencieux : le serveur vérifiera true.md à l'envoi */ }
   }
@@ -862,7 +867,7 @@
     liste.hidden = !textes.length;
     liste.replaceChildren(...textes.map(texte => {
       const point = document.createElement('li');
-      point.textContent = texte;
+      point.textContent = phrase(texte);
       return point;
     }));
   }
@@ -870,7 +875,7 @@
   function appliqueFormats({ images, personnages, sources: permises, apercu, promptDefaut: prompt, conseils, theme }) {
     if (estDemo && theme) appliqueTheme(theme);
     afficheConseils(conseils);
-    promptDefaut = prompt || '';
+    promptDefaut = phrase(prompt || '');
     promptElement.placeholder = promptDefaut || locale?.prompt || 'Prompt du contributeur';
     modeImages = images;
     photoFacultative = Boolean(personnages);
@@ -1077,12 +1082,12 @@
       topRow.className = 'history-entry-top';
       const badge = document.createElement('span');
       badge.className = `history-badge ${item.kind || ''}`;
-      badge.textContent = item.label || 'Envoi';
+      badge.textContent = phrase(item.label || 'Envoi');
       const meta = document.createElement('span');
       meta.className = 'history-meta';
       const heure = item.date ? item.date.slice(11, 19) : '';
       const usageTxt = resumeUsage(item.trace?.calls);
-      meta.textContent = [item.mode, heure, usageTxt].filter(Boolean).join(' · ');
+      meta.textContent = [phrase(item.mode), heure, usageTxt].filter(Boolean).join(' · ');
       topRow.append(badge, meta);
       entete.append(topRow);
       if (item.intention) {
@@ -1099,7 +1104,7 @@
       if (item.intention) {
         const lblPrompt = document.createElement('p');
         lblPrompt.className = 'history-label';
-        lblPrompt.textContent = 'Prompt envoyé';
+        lblPrompt.textContent = phrase('Prompt envoyé');
         const txtPrompt = document.createElement('p');
         txtPrompt.className = 'history-text';
         txtPrompt.textContent = item.intention;
@@ -1109,10 +1114,10 @@
       if (item.message) {
         const lblRes = document.createElement('p');
         lblRes.className = 'history-label';
-        lblRes.textContent = 'Résultat';
+        lblRes.textContent = phrase('Résultat');
         const txtRes = document.createElement('p');
         txtRes.className = 'history-text';
-        txtRes.textContent = item.message;
+        txtRes.textContent = phrase(item.message);
         body.append(lblRes, txtRes);
       }
 
@@ -1120,12 +1125,12 @@
       if (audits.length) {
         const lblVerif = document.createElement('p');
         lblVerif.className = 'history-label';
-        lblVerif.textContent = 'Vérification TRUE';
+        lblVerif.textContent = phrase('Vérification TRUE');
         const lignes = [];
         for (const a of audits) {
           const nom = LIBELLES_ETAPES[a.step] || a.step;
-          lignes.push(`${nom} : ${a.decision} (voie ${a.lane})`);
-          if (a.blockers?.length) lignes.push(`  Bloquants : ${a.blockers.join(', ')}`);
+          lignes.push(phrase(`${nom} : ${a.decision} (voie ${a.lane})`));
+          if (a.blockers?.length) lignes.push(`  ${phrase(`Bloquants : ${a.blockers.join(', ')}`)}`);
           for (const r of (a.reviews || [])) {
             const prob = typeof r.decisionProbability === 'number' ? ` · p=${r.decisionProbability.toFixed(2)}` : '';
             lignes.push(`  - [${r.kind}${prob}] ${r.reason || r.decision}`);
@@ -1142,7 +1147,7 @@
         const details = document.createElement('details');
         details.className = 'history-details';
         const summary = document.createElement('summary');
-        summary.textContent = `Voir le détail complet payé (${calls.length} appel${calls.length > 1 ? 's' : ''} IA)`;
+        summary.textContent = phrase(`Voir le détail complet payé (${calls.length} appel${calls.length > 1 ? 's' : ''} IA)`);
         details.append(summary);
 
         for (const call of calls) {
@@ -1150,7 +1155,7 @@
           bloc.className = 'history-call';
           const h = document.createElement('div');
           h.className = 'history-call-head';
-          const nomEtape = LIBELLES_ETAPES[call.step] || call.step || call.kind;
+          const nomEtape = phrase(LIBELLES_ETAPES[call.step]) || call.step || call.kind;
           const u = call.usage;
           const tok = u ? [
             typeof u.prompt_tokens === 'number' ? `in:${u.prompt_tokens}` : '',
@@ -1164,7 +1169,7 @@
           if (promptTxt) {
             const lp = document.createElement('p');
             lp.className = 'history-label';
-            lp.textContent = 'Prompt complet envoyé au modèle';
+            lp.textContent = phrase('Prompt complet envoyé au modèle');
             const pp = document.createElement('pre');
             pp.className = 'history-pre';
             pp.textContent = promptTxt;
@@ -1177,7 +1182,7 @@
           if (repTxt) {
             const lr = document.createElement('p');
             lr.className = 'history-label';
-            lr.textContent = 'Réponse du modèle';
+            lr.textContent = phrase('Réponse du modèle');
             const pr = document.createElement('pre');
             pr.className = 'history-pre';
             pr.textContent = repTxt;
@@ -1243,12 +1248,12 @@
     entete.className = 'preview-header';
     const titre = document.createElement('h2');
     titre.className = 'preview-title';
-    titre.textContent = contribution.manifest?.adds
+    titre.textContent = phrase(contribution.manifest?.adds
       ? `Aperçu : ${contribution.manifest.adds}`
-      : 'Aperçu de votre ajout';
+      : 'Aperçu de votre ajout');
     const meta = document.createElement('span');
     meta.className = 'preview-meta';
-    meta.textContent = `Verdict ${result.decision} · voie ${result.lane}`;
+    meta.textContent = phrase(`Verdict ${result.decision} · voie ${result.lane}`);
     entete.append(titre, meta);
 
     let visuel;
@@ -1257,7 +1262,7 @@
       const stage = document.createElement('div');
       stage.className = 'preview-stage preview-host';
       const iframe = document.createElement('iframe');
-      iframe.title = 'Aperçu dans le projet';
+      iframe.title = phrase('Aperçu dans le projet');
       ecouteHote = event => {
         if (event.source !== iframe.contentWindow || event.origin !== window.location.origin || event.data?.type !== 'true:draft-ready') return;
         const { cell, anchor, concept } = contexteHote() ?? {};
@@ -1279,7 +1284,7 @@
       stage.className = 'preview-stage';
       const iframe = document.createElement('iframe');
       iframe.className = 'preview-frame';
-      iframe.title = 'Aperçu de la contribution';
+      iframe.title = phrase('Aperçu de la contribution');
       iframe.setAttribute('sandbox', 'allow-scripts');
       iframe.addEventListener('load', () => iframe.contentWindow.postMessage(result.document, '*'), { once: true });
       iframe.src = '/preview-frame.html';
@@ -1290,7 +1295,7 @@
       stage.className = 'preview-stage';
       const iframe = document.createElement('iframe');
       iframe.className = 'preview-frame';
-      iframe.title = 'Aperçu de la contribution';
+      iframe.title = phrase('Aperçu de la contribution');
       iframe.setAttribute('sandbox', '');
       iframe.setAttribute('referrerpolicy', 'no-referrer');
       iframe.srcdoc = documentApercu(fichierHtml.content, fichierCss?.content || '', result.scene);
@@ -1305,7 +1310,7 @@
 
     const note = document.createElement('p');
     note.className = 'preview-note';
-    note.textContent = 'Rien n’a encore été envoyé sur le site. Décrivez une modification, ou confirmez pour publier.';
+    note.textContent = phrase('Rien n’a encore été envoyé sur le site. Décrivez une modification, ou confirmez pour publier.');
 
     const actions = document.createElement('div');
     actions.className = 'preview-actions';
@@ -1313,14 +1318,14 @@
     confirmer.id = 'confirm-work';
     confirmer.type = 'button';
     confirmer.className = 'work-button';
-    confirmer.textContent = 'Confirmer l’ajout';
+    confirmer.textContent = phrase('Confirmer l’ajout');
     confirmer.addEventListener('click', confirmerApercu);
 
     const annuler = document.createElement('button');
     annuler.id = 'cancel-preview';
     annuler.type = 'button';
     annuler.className = 'cancel-button';
-    annuler.textContent = 'Annuler';
+    annuler.textContent = phrase('Annuler');
     annuler.addEventListener('click', () => {
       effaceApercu();
       setStatus('Aperçu annulé : rien n’a été envoyé.', '');
@@ -1330,18 +1335,18 @@
     const editInput = document.createElement('textarea');
     editInput.id = 'modify-prompt';
     editInput.className = 'preview-edit-input';
-    editInput.setAttribute('aria-label', 'Modification à apporter');
-    editInput.placeholder = 'Décrivez la modification à apporter à cet aperçu…';
+    editInput.setAttribute('aria-label', phrase('Modification à apporter'));
+    editInput.placeholder = phrase('Décrivez la modification à apporter à cet aperçu…');
     const editApply = document.createElement('button');
     editApply.id = 'apply-modify';
     editApply.type = 'button';
     editApply.className = 'modify-button';
-    editApply.textContent = 'Modifier';
+    editApply.textContent = phrase('Modifier');
     editApply.addEventListener('click', () => modifierApercu(editInput.value));
 
     const ou = document.createElement('span');
     ou.className = 'preview-or';
-    ou.textContent = 'ou';
+    ou.textContent = phrase('ou');
     actions.append(editApply, ou, confirmer);
     previewZone.replaceChildren(entete, visuel, note, editInput, actions, annuler);
     previewZone.hidden = false;
@@ -1368,7 +1373,7 @@
         headers: { 'content-type': 'application/json', 'x-openrouter-key': openRouterKey },
         body: JSON.stringify({
           projectId,
-          protocol: 'TRUE/0.1',
+          protocol: 'TRUE/0.1', langue: langueConseils,
           intention: modif,
           previousContribution: apercuEnAttente.contribution,
           context: contexte,
@@ -1423,7 +1428,7 @@
         headers: { 'content-type': 'application/json', 'x-openrouter-key': openRouterKey },
         body: JSON.stringify({
           projectId,
-          protocol: 'TRUE/0.1',
+          protocol: 'TRUE/0.1', langue: langueConseils,
           contribution: apercuEnAttente.contribution,
           context: contexte,
           ...attribution(),
@@ -1490,7 +1495,7 @@
       const response = await fetch('/api/work', {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-openrouter-key': openRouterKey },
-        body: JSON.stringify({ projectId, protocol: 'TRUE/0.1', intention, context: contexte,
+        body: JSON.stringify({ projectId, protocol: 'TRUE/0.1', langue: langueConseils, intention, context: contexte,
           hostContext: contexteHote(), preview, ...demandeImage(), ...attribution() })
       });
       const result = await response.json().catch(() => ({}));
@@ -1663,7 +1668,7 @@
       const ouvert = directivesDetails.hidden;
       directivesDetails.hidden = !ouvert;
       directivesToggle.setAttribute('aria-expanded', String(ouvert));
-      directivesToggle.textContent = ouvert ? '− Réduire' : '+ Directives';
+      directivesToggle.textContent = phrase(ouvert ? '− Réduire' : '+ Directives');
     });
   }
   window.addEventListener?.('beforeunload', libereApercuUrl);

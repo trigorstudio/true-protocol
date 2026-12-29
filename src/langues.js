@@ -1,6 +1,10 @@
 // « Langues des textes » : TRUE écrit chaque explication dans toutes les langues du projet, à côté du dessin.
 const TAILLE = 300;
 
+// Langue des motifs affichés au visiteur ; une valeur inconnue revient au français.
+const LANGUES_FENETRE = { fr: 'français', en: 'anglais', es: 'espagnol', de: 'allemand', pt: 'portugais', ja: 'japonais' };
+export const nomLangue = code => typeof code === 'string' && Object.hasOwn(LANGUES_FENETRE, code) ? LANGUES_FENETRE[code] : LANGUES_FENETRE.fr;
+
 export function textesTraduits(valeur, langues) {
   const textes = {};
   for (const langue of langues) {

@@ -61,6 +61,7 @@ export async function reviewContribution(contribution, options = {}) {
     decisionModel: verificationModels?.decision,
     permissivite: directives?.permissivite,
     approveThreshold: policy.escalation?.approveThreshold,
+    langue: options.langue,
     fetcher: options.fetcher,
     onCall: options.onCall
   });
