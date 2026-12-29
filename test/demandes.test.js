@@ -76,6 +76,7 @@ test('une demande est vérifiée, traduite, relue, puis publiée telle quelle un
   for (let i = 0; i < 2; i++) assert.equal((await poste({ action: 'publier', jeton: relue.body.jeton })).body.demande.numero, 1);
   assert.equal(issues.length, 1);
   assert.match(issues[0].body, /^> Allarga la griglia\n\n\*\*Texte écrit par un visiteur\.[\s\S]+\*\*Message original \(en\)\*\*\n\n> Make the grid larger/);
+  assert.match(issues[0].body, /\n\n@ada, une suggestion attend votre avis\.\n/);
   const { demandes, admin } = await liste();
   assert.equal(admin, false);
   assert.deepEqual([demandes[0].textes.ja, demandes[0].original, demandes[0].auteur, demandes[0].statut], [textes.ja, 'Make the grid larger', 'Zoé', 'ouverte']);
