@@ -264,6 +264,7 @@
   if (estDemo) {
     document.body.classList.add('connect-page--demo');
     if (window.parent !== window) document.body.classList.add('connect-page--embedded-demo');
+    if (params.get('leger') === '1') document.body.classList.add('connect-page--leger');
     if (previewModeInput) previewModeInput.checked = false;
   }
   if (locale) {
@@ -1513,20 +1514,23 @@
     if (connectLoader) connectLoader.hidden = true;
     if (connectContent) connectContent.hidden = false;
     const embeddedDemo = estDemo && window.parent !== window;
-    const popup = window.parent === window && window.opener && typeof window.resizeTo === 'function';
+    const popup = window.parent === window && window.opener && typeof window.resizeBy === 'function';
     if ((!embeddedDemo && !popup) || typeof ResizeObserver !== 'function') return;
     const shell = document.querySelector('.connect-shell');
+    let ajustement;
+    // Brave fausse outerHeight : on corrige donc l'écart entre la page visible et son contenu.
+    const ajuste = () => {
+      const ecart = Math.min(window.screen.availHeight, Math.ceil(shell.getBoundingClientRect().height)) - document.documentElement.clientHeight;
+      if (Math.abs(ecart) > 1) window.resizeBy(0, ecart);
+    };
     new ResizeObserver(() => {
       const height = Math.ceil(shell.getBoundingClientRect().height);
       if (embeddedDemo) {
         window.parent.postMessage({ type: 'true:demo-height', height }, '*');
         return;
       }
-      const chrome = Math.max(0, window.outerHeight - window.innerHeight);
-      const target = Math.min(window.screen.availHeight, height + chrome);
-      if (target > 0 && Math.abs(window.outerHeight - target) > 1) {
-        window.resizeTo(window.outerWidth, target);
-      }
+      clearTimeout(ajustement);
+      ajustement = setTimeout(() => { ajuste(); ajustement = setTimeout(ajuste, 300); }, 60);
     }).observe(shell);
   }
 
