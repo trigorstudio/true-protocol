@@ -1,7 +1,7 @@
 :root{--bg:#f4f1e8;--panel:#fff;--line:#1b1b1b;--ink:#1b1b1b;--muted:#5d5a52;--accent:#e4572e;color-scheme:light}
 .demo-viewport .project-body{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:10px;width:min(100%,1180px);margin:auto}
-#concepts{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:3px}
-#concepts button{border:0;background:none;padding:8px 12px;border-radius:99px;white-space:nowrap;color:var(--muted)}#concepts button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#concepts{display:flex;align-items:center;gap:8px 20px;min-width:0}.tabs{display:flex;flex-wrap:nowrap;gap:6px;flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;padding:3px}#concepts form{display:flex;align-items:center;gap:10px;flex:none;margin-left:auto}#concepts label{font-size:14px;font-weight:600;white-space:nowrap}
+#concepts .tabs button{border:0;background:none;padding:8px 12px;border-radius:99px;white-space:nowrap;color:var(--muted)}#concepts .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #concepts input{border:0;border-bottom:1px solid var(--muted);border-radius:0;width:140px;padding:8px 4px}
 h1{margin:0;font-size:clamp(32px,7vw,72px);font-weight:700;letter-spacing:-.04em;line-height:1}
 .scroll{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
@@ -17,13 +17,13 @@ html:not([data-votes=open]) .card footer:not(:has(small)){display:none}
 
 .demo-viewport .project-body{grid-template-rows:auto auto auto minmax(0,1fr) auto}
 h1{font-size:clamp(20px,3vw,30px);letter-spacing:-.02em}h2{margin:0;font-size:clamp(32px,6vw,64px);letter-spacing:-.04em;line-height:1.05}
-.concept-head h2{margin-right:auto}.tabs{display:flex;gap:6px}.card-language select{background:none;border-radius:99px;padding:7px 10px}
+.concept-head h2{margin-right:auto}.card-language select{background:none;border-radius:99px;padding:7px 10px}
 .made p{margin:0;padding:12px 16px}
 .demo-viewport .project-contribution{display:flex;align-items:center;justify-content:flex-end;gap:12px}
 .join{text-align:right;font-size:14px;color:var(--muted)}.join button{padding:2px 0;border:0;background:none;color:var(--ink);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 @media(max-width:600px){.concept-head{flex-wrap:wrap}.concept-head h2{flex-basis:100%}.demo-viewport .project-contribution{flex-wrap:wrap;row-gap:6px}.join{flex-basis:100%;font-size:13px}}
 .apercu :is(.demo-back,h1,#concepts,.contribution,.vote-sort,.card footer){display:none!important}.apercu .cards{columns:1}
-.tabs{flex:none}
+@media(max-width:900px){#concepts{flex-wrap:wrap}.tabs{flex-basis:100%}#concepts form{flex:1 1 100%;margin:0}#concepts input{flex:1;min-width:0}}@media(max-width:600px){#concepts form{flex-wrap:wrap;row-gap:6px}#concepts label{font-size:13px}#concepts form button{margin-left:auto}}
 
 .titre{display:flex;align-items:center;justify-content:space-between;gap:12px}.titre .button{min-height:36px;padding:6px 16px;border-radius:99px;background:var(--ink);color:var(--bg);font-weight:600}.apercu .titre{display:none}
 .demo-viewport #discover{width:100%;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:var(--bg);color:var(--ink);overflow:hidden}
