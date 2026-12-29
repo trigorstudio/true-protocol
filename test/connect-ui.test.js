@@ -279,9 +279,9 @@ test('la hauteur de l’aperçu suit uniquement les mesures valides de son ifram
   assert.deepEqual(heights, [['--widget-preview-height', '258px'], ['--widget-preview-height', '362px']]);
 });
 
-test('le configurateur présente un seul champ facultatif, le lien GitHub et trois étapes', () => {
+test('le configurateur présente un champ facultatif, la case de l’appli, le lien GitHub et trois étapes', () => {
   const modal = home.match(/<dialog[^>]*id="true-config-modal"[^>]*>([\s\S]*?)<\/dialog>/)?.[1];
-  assert.deepEqual([...modal.matchAll(/<(input|textarea)\b([^>]*)>/g)].map(match => match[1]), ['input']);
+  assert.deepEqual([...modal.matchAll(/<(input|textarea)\b([^>]*)>/g)].map(match => match[1]), ['input', 'input']);
   assert.match(modal, /Nature du projet<\/span>\s*<input id="cfg-nature" type="text"[^>]*placeholder="Ex\. [^"]+"/);
   assert.doesNotMatch(modal.match(/<input id="cfg-nature"[^>]*>/)[0], /\brequired\b/);
   assert.match(modal, /id="cfg-install-app" href="\/api\/create-project\?install" data-i18n="installApp">Installer sur GitHub<\/a>\s*<ol class="setup-steps">/);
@@ -392,11 +392,11 @@ test('la home présente la vérification et l’audit payé par le contributeur 
   assert.match(home, /data-i18n="footerDescription">Transparent Review User Evaluation — convertissez vos utilisateurs en contributeurs<\/p>/);
 });
 
-test('le pied de page propose GitHub, le configurateur puis les démos', () => {
+test('le pied de page propose GitHub, le configurateur, les démos puis l’appli', () => {
   const installation = /<a\b[^>]*href="\/api\/create-project\?install"[^>]*>/;
   const pied = home.match(/<nav class="footer-links"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
   assert.match(home, installation);
-  assert.match(pied, /^\s*<a href="https:\/\/github\.com\/trigorstudio\/true-protocol">GitHub<\/a>\s*<button id="footer-install" type="button" aria-haspopup="dialog" data-i18n="install">Installer<\/button>\s*<a href="\/demos\/" data-i18n="demos" data-language-link>Démos<\/a>\s*$/);
+  assert.match(pied, /^\s*<a href="https:\/\/github\.com\/trigorstudio\/true-protocol">GitHub<\/a>\s*<button id="footer-install" type="button" aria-haspopup="dialog" data-i18n="install">Installer<\/button>\s*<a href="\/demos\/" data-i18n="demos" data-language-link>Démos<\/a>\s*<a href="\/app\/" data-i18n="appTitle" data-language-link>L’appli TRUE<\/a>\s*$/);
   assert.equal(translations.install[0], 'Install');
 });
 

@@ -16,7 +16,7 @@ import contributionsHandler from '../api/contributions.js';
 
 const root = new URL('../public', import.meta.url).pathname;
 const port = Number(process.env.PORT || 4173);
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 
 function bodyAdapter(req) {
   return new Promise((resolve) => {
@@ -60,7 +60,7 @@ createServer(async (req, res) => {
   }
   const pathname = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   const callback = pathname === '/github/callback';
-  const demoPage = /^\/demos(?:\/(?:sandbox-2d|dark-fantasy-rpg|synth-lab|creature|immeuble|explique-autrement|donjon))?\/?$/.test(pathname);
+  const demoPage = /^\/app\/?$/.test(pathname) || /^\/demos(?:\/(?:sandbox-2d|dark-fantasy-rpg|synth-lab|creature|immeuble|explique-autrement|donjon))?\/?$/.test(pathname);
   const requested = normalize(join(root, pathname === '/' || callback ? 'index.html' : demoPage ? join(pathname, 'index.html') : pathname));
   if (!requested.startsWith(root) || !existsSync(requested) || !statSync(requested).isFile()) {
     res.writeHead(404); return res.end('Not found');

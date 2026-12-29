@@ -95,6 +95,7 @@
       <a href="https://github.com/trigorstudio/true-protocol">GitHub</a>
       <button id="footer-install" type="button" aria-haspopup="dialog" data-i18n="install">Installer</button>
       <a href="/demos/" data-i18n="demos" data-language-link>Démos</a>
+      <a href="/app/" data-i18n="appTitle" data-language-link>L’appli TRUE</a>
     </nav>
   </div>
 </footer>
@@ -110,6 +111,7 @@
         <span data-i18n="projectNature">Nature du projet</span>
         <input id="cfg-nature" type="text" maxlength="500" data-i18n-placeholder="projectNatureHint" placeholder="Ex. Un bac à sable pour tester des jeux 2D">
       </label>
+      <label class="cfg-listed"><input type="checkbox" id="cfg-listed" checked> <span data-i18n="appListed">Apparaître dans l’appli, pour trouver des contributeurs (dépôts publics seulement)</span></label>
       <a class="button primary" id="cfg-install-app" href="/api/create-project?install" data-i18n="installApp">Installer sur GitHub</a>
       <ol class="setup-steps">
         <li data-i18n="setup1">Choisissez votre compte GitHub.</li>
@@ -182,6 +184,10 @@
           <label><input type="checkbox" data-format="javascript" checked> <span data-i18n="formatJs">JavaScript</span></label>
           <label><input type="checkbox" data-format="sons" checked> <span data-i18n="formatSounds">Sons produits en JavaScript</span></label>
           <label><input type="checkbox" data-format="apercu" checked> <span data-i18n="formatPreview">Aperçu avant ajout</span></label>
+        </div>
+        <div role="group" aria-labelledby="formats-app">
+          <strong id="formats-app" data-i18n="appTitle">L’appli TRUE</strong>
+          <label><input type="checkbox" data-format="liste" checked> <span data-i18n="appListed">Apparaître dans l’appli, pour trouver des contributeurs (dépôts publics seulement)</span></label>
         </div>
       </fieldset>
       <p class="muted" data-i18n="testHelp">Testez vos règles : le vrai audit de TRUE juge des demandes d’exemple, payées avec votre compte OpenRouter. Cochez celles que vous acceptez. Vos choix sont écrits dans true.md et guident les audits suivants.</p>

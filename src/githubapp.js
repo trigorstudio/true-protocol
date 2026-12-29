@@ -98,6 +98,33 @@ export async function jetonInstallation({
   return jeton.token;
 }
 
+// Tous les dépôts publics où l'app est installée, avec le jeton de leur installation.
+export async function depotsPublics({ fetchImpl = fetch, env = process.env } = {}) {
+  const jwt = creeJwt({ appId: env.TRUE_GITHUB_APP_ID, clePrivee: env.TRUE_GITHUB_APP_PRIVATE_KEY });
+  const pages = async (jeton, chemin, lit) => {
+    const tout = [];
+    for (let page = 1; page <= 10; page++) {
+      const lot = lit(await appelJwt(jeton, `${chemin}?per_page=100&page=${page}`, fetchImpl));
+      tout.push(...lot);
+      if (lot.length < 100) break;
+    }
+    return tout;
+  };
+  const installations = (await pages(jwt, '/app/installations', lot => lot)).filter(i => !i.suspended_at);
+  const depots = [];
+  for (let i = 0; i < installations.length; i += 10) {
+    depots.push(...await Promise.all(installations.slice(i, i + 10).map(async ({ id }) => {
+      // Une installation retirée entre-temps ne doit pas vider la liste.
+      try {
+        const { token } = await demandeJeton(jwt, id, fetchImpl);
+        const trouves = await pages(token, '/installation/repositories', lot => lot.repositories);
+        return trouves.filter(d => !d.private && !d.archived && !d.disabled).map(depot => ({ depot, jeton: token }));
+      } catch { return []; }
+    })));
+  }
+  return depots.flat();
+}
+
 // L'adresse de l'app change avec son nom : elle est lue sur GitHub plutôt qu'écrite dans le site.
 export async function ficheApp({ fetchImpl = fetch, env = process.env } = {}) {
   const { html_url: url, permissions } = await appelJwt(

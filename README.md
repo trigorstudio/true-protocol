@@ -131,6 +131,9 @@ fichier depuis le dépôt cible — jamais depuis le client ni ailleurs — pour
   du contributeur, ou « Anonyme », sans nom ni légende inventés par l’IA ;
 - les **votes** des visiteurs sur les démos : `Votes : oui` (par défaut) ou `non`. Un vote est un 👍 du compte GitHub
   du visiteur sur une issue que l’app TRUE ouvre pour chaque élément. L’app doit avoir le droit **Issues** en écriture ;
+- l’**annuaire** : avec `Apparaître dans l’appli TRUE : oui`, un dépôt public où l’app TRUE est installée apparaît dans
+  [l’appli TRUE](https://true-protocol.vercel.app/app/). La case est cochée à la création. Sans cette ligne, le projet n’est pas listé,
+  sauf les sept démos. Les votes d’un projet sont les 👍 d’une issue de son dépôt, étiquetée `true-projet` ;
 - la **langue du créateur** : `Langue du créateur : français` (par défaut). Dans la fenêtre TRUE, l’onglet « Suggestion »
   filtre et traduit chaque suggestion avec la clé OpenRouter du visiteur, puis l’app TRUE ouvre une issue. Un 👍 vaut
   un vote. Une personne ayant le droit d’écriture sur le dépôt peut la marquer appliquée, retirée ou bannie. Une suggestion

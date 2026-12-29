@@ -140,11 +140,12 @@ function codeLangue(valeur) {
 }
 
 function parseMedias(lignes) {
-  const medias = { images: 'oui', sources: { fichier: true, camera: true, ia: true }, javascript: true, sons: true, apercu: true, votes: true, texteImages: false, survol: false, presence: false, nomPseudo: false, personnages: false, parEtage: false, langues: [], langueCreateur: 'fr', verificateur: null, promptDefaut: '', exempleSuggestion: '' };
+  const medias = { images: 'oui', sources: { fichier: true, camera: true, ia: true }, javascript: true, sons: true, apercu: true, votes: true, liste: null, texteImages: false, survol: false, presence: false, nomPseudo: false, personnages: false, parEtage: false, langues: [], langueCreateur: 'fr', verificateur: null, promptDefaut: '', exempleSuggestion: '' };
   for (const ligne of lignes) {
     const [cle, valeur] = cleDirective(ligne);
     if (cle === 'javascript') medias.javascript = parseBooleen(valeur) !== false;
     if (cle === 'votes' || cle === 'vote') medias.votes = parseBooleen(valeur) !== false;
+    if (cle === 'apparaitre dans l appli true') medias.liste = parseBooleen(valeur);
     if (cle === 'sons' || cle === 'son') medias.sons = parseBooleen(valeur) !== false;
     if (cle === 'apercu avant ajout' || cle === 'apercu') medias.apercu = parseBooleen(valeur) !== false;
     if (cle === 'reactions au personnage') medias.presence = parseBooleen(valeur) === true;
