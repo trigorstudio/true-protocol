@@ -2,6 +2,9 @@ import { reviewContribution } from '../src/index.js';
 import { cheminContribution, ouvreEtFusionne } from '../src/workflow.js';
 import { jetonPour } from '../src/githubapp.js';
 import { genereCase, genereFragment } from '../src/generateur.js';
+import { decrisJeu, genereJeu, textesJeu } from '../src/minijeux.js';
+import { litJeu } from '../public/demos/5-secondes/jeu.js';
+import { verifieJeu } from '../public/demos/5-secondes/robot.js';
 import { decrisInstrument, genereInstrument, litInstrument } from '../src/instruments.js';
 import { lireContributionsActives } from '../src/scene.js';
 import { litRemplacement } from '../src/lineage.js';
@@ -501,6 +504,11 @@ export default async function handler(req, res) {
             intention: demande.intention, cle, directives, actuel: litInstrument(fiche(fichiersPrecedents).instrument), onCall: enregistreAppel('generation'),
           });
           fragment = { name: instrument.name, html: `<p>♪ ${instrument.name.replace(/&/g, '&#38;')}</p>`, css: 'p{margin:0;padding:1em;font:600 24px/1.35 system-ui}', instrument, supersedes: [] };
+        } else if (directives.minijeux) {
+          const jeu = await genereJeu({
+            intention: demande.intention, cle, directives, actuel: litJeu(fiche(fichiersPrecedents).jeu), onCall: enregistreAppel('generation'),
+          });
+          fragment = { name: jeu.nom, html: `<p>${jeu.cible ?? jeu.piege} ${jeu.nom.replace(/&/g, '&#38;')}</p>`, css: 'p{margin:0;padding:1em;font:600 24px/1.35 system-ui}', jeu, supersedes: [] };
         } else if (enImage) {
           const directe = photo && demande.image !== true && !reinterpretee;
           image = directe ? photo : await genereImage({
@@ -579,6 +587,7 @@ export default async function handler(req, res) {
         ...(fragment.personnage ? { personnage: fragment.personnage } : {}),
         ...(fragment.salle ? { salle: fragment.salle } : {}),
         ...(fragment.instrument ? { instrument: fragment.instrument, description: decrisInstrument(fragment.instrument) } : {}),
+        ...(fragment.jeu ? { jeu: fragment.jeu, description: decrisJeu(fragment.jeu) } : {}),
         scope: contexte.scope === 'world' ? 'world' : 'cell',
         author: 'contributeur-web',
         note: String(demande.intention).slice(0, 240),
@@ -691,6 +700,13 @@ export default async function handler(req, res) {
       contribution = { ...contribution, manifest: { ...contribution.manifest, texts: [contribution.manifest?.intention ?? '', ...textesSalle(salle)] } };
     }
     if (directives.instruments && !litInstrument(fiche(contribution.files).instrument)) throw Error('Cette contribution n’est pas un instrument jouable.');
+    if (directives.minijeux) {
+      const jeu = litJeu(fiche(contribution.files).jeu);
+      if (!jeu) throw Error('Cette contribution n’est pas un mini-jeu jouable.');
+      const essai = verifieJeu(jeu);
+      if (!essai.ok) throw Error(`Mini-jeu refusé par le robot, ${essai.motif}`);
+      contribution = { ...contribution, manifest: { ...contribution.manifest, texts: [contribution.manifest?.intention ?? '', ...textesJeu(jeu)] } };
+    }
     const images = contribution.files.filter(file => file.path.endsWith('.webp'));
     const relique = directives.personnages && images.length === 2 && images[1].path === images[0].path.replace(/\.webp$/, '-relique.webp');
     if (images.length > 1 && !relique) throw Error('Une seule image par contribution.');

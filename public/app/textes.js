@@ -43,5 +43,6 @@ const phrases = {
   'synth-lab': ['Quel son allez-vous ajouter au studio ?', 'demoSynthText'], creature: ['Quel morceau allez-vous greffer à cette créature ?', 'demoCreatureText'],
   immeuble: ['Et vous, c’est comment chez vous ?', 'demoBuildingText'], 'explique-autrement': ['Saurez-vous l’expliquer plus simplement ?', 'demoExplainText'],
   donjon: ['Quel piège allez-vous tendre aux prochains joueurs ?', 'demoDungeonText'],
+  '5-secondes': ['Quel mini-jeu allez-vous faire subir aux autres ?', 'demoFiveText'],
 };
 export { langues, textes, phrases };

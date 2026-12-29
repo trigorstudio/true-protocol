@@ -9,7 +9,7 @@
     { "source": "/github/callback", "destination": "/index.html" },
     { "source": "/app", "destination": "/app/index.html" },
     { "source": "/demos", "destination": "/demos/index.html" },
-    { "source": "/demos/:demo(sandbox-2d|dark-fantasy-rpg|synth-lab|creature|immeuble|explique-autrement|donjon)", "destination": "/demos/:demo/index.html" }
+    { "source": "/demos/:demo(sandbox-2d|dark-fantasy-rpg|synth-lab|creature|immeuble|explique-autrement|donjon|5-secondes)", "destination": "/demos/:demo/index.html" }
   ],
   "functions": {
     "api/review.js": {

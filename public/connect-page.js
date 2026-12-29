@@ -820,7 +820,7 @@
 
   // Ces démos savent dessiner un ajout dans leur propre page : on le montre à sa vraie place.
   const pageApercu = projet => {
-    const demo = /(?:^|\/)true-preview-(creature|sandbox-2d|explique-autrement|donjon)$/.exec(projet)?.[1];
+    const demo = /(?:^|\/)true-preview-(creature|sandbox-2d|explique-autrement|donjon|5-secondes)$/.exec(projet)?.[1];
     return demo && /(?:^|\/)trigorstudio\//.test(projet) ? `/demos/${demo}` : '';
   };
   let ecouteHote = null;
@@ -1254,7 +1254,7 @@
         try { meta = JSON.parse(lit('.json')) ?? {}; } catch { /* aperçu sans fiche */ }
         iframe.contentWindow.postMessage({ type: 'true:draft', contribution: {
           slug: fichierHtml.path.replace(/^contributions\/|\.html$/g, ''), name: contribution.manifest?.adds || '',
-          html: fichierHtml.content, css: fichierCss?.content || '', cell, anchor, concept, texts: meta.texts, textOnly: meta.textOnly, salle: meta.salle, instrument: meta.instrument,
+          html: fichierHtml.content, css: fichierCss?.content || '', cell, anchor, concept, texts: meta.texts, textOnly: meta.textOnly, salle: meta.salle, instrument: meta.instrument, jeu: meta.jeu,
           image: lit('.webp') && `data:image/webp;base64,${lit('.webp')}`, document: result.document,
         } }, window.location.origin);
       };
