@@ -527,6 +527,7 @@ test('api/work laisse passer « une balançoire » en voie verte si les remarque
       generations++;
       if (scenario.frog) assert.match(body.messages[1].content, /"cell":\{"x":4,"y":2\}/);
       if (scenario.concept) assert.match(body.messages[1].content, /"concept":\{"id":"empathy","name":"Empathie"\}/);
+      if (scenario.concept) assert.match(body.messages[1].content, /aveu d’incompréhension.*est une demande valable/);
       verdict = { name: 'Balançoire', html: '<div class="swing">Balançoire</div>', css: '.swing { color: green; }' };
     } else if (JSON.parse(body.messages[1].content).texts?.some(({ path, text }) => path === 'prompt.json' && ['une balançoire', 'une grenouille', clarification].includes(text))) {
       assert.match(body.messages[0].content, /risks aux risques bloquants/);
@@ -535,6 +536,7 @@ test('api/work laisse passer « une balançoire » en voie verte si les remarque
         assert.match(body.messages[0].content, /N’abaisse pas la confiance pour ces détails/);
       }
       if (scenario.concept) assert.deepEqual(JSON.parse(body.messages[1].content).hostContext, { concept });
+      if (scenario.concept) assert.match(body.messages[0].content, /aveu d’incompréhension.*est une demande valable/);
       verdict = {
         decision: 'approve',
         risks: scenario.risks,
