@@ -475,12 +475,7 @@
   const texteAide = document.getElementById('key-help-text');
   if (aideCle && texteAide) {
     document.getElementById('key-help-title').textContent = phrase('C’est quoi OpenRouter ?');
-    texteAide.textContent = [
-      'OpenRouter est un service qui donne accès à de nombreuses IA avec un seul compte, que vous créditez vous-même.',
-      'Votre ajout est vérifié et fabriqué par des IA payées avec ce crédit. TRUE ne touche rien.',
-      'Un ajout sans image coûte en général moins d’un centime de dollar. Avec une image, c’est plus cher.',
-      'La clé créée par le bouton ne peut pas dépenser plus de 10 $. Le coût réel s’affiche après chaque demande, même refusée.',
-    ].map(texte => phrase(texte)).join('\n');
+    texteAide.textContent = phrase('OpenRouter est un service qui donne accès à de nombreuses IA avec un seul compte, que vous créditez vous-même.');
   }
 
   function renderKeyZone(editing = false) {

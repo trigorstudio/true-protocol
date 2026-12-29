@@ -47,9 +47,8 @@ test('une phrase à trous est traduite avec son contenu, et un texte inconnu res
 
 test('la fenêtre explique OpenRouter et affiche le coût réel, traduits', () => {
   const fenetre = lire('public/connect-page.js');
-  const aide = [...fenetre.slice(fenetre.indexOf('texteAide.textContent = [')).split('].map')[0].matchAll(/'([^']{20,})'/g)].map(([, texte]) => texte);
-  assert.equal(aide.length, 4);
-  assert.deepEqual(aide.filter(texte => !connait(texte)), []);
+  const [, aide] = fenetre.match(/texteAide\.textContent = phrase\('([^']+)'\)/);
+  assert.ok(connait(aide));
   assert.match(lire('public/connect.html'), /id="key-help"/);
   assert.match(lire('public/connect.html'), /id="cost"/);
   assert.equal(pour('en')('Coût de cette demande : $0.0033, payé avec votre compte OpenRouter.'), 'Cost of this request: $0.0033, paid with your OpenRouter account.');
