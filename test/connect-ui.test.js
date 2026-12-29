@@ -57,7 +57,7 @@ test('la fenêtre connect hébergée est compacte, sans texte inutile, avec dire
 });
 
 test('la home expose l’installation et la présentation du protocole', () => {
-  assert.match(home, /<p class="eyebrow" data-i18n="tagline">Vos utilisateurs paient pour contribuer à votre projet<\/p>/);
+  assert.match(home, /<p class="eyebrow" data-i18n="tagline">Convertissez vos utilisateurs en contributeurs<\/p>/);
   assert.match(home, /<header class="hero-topbar">\s*<p class="eyebrow"[^>]*>/);
   assert.match(home, /<h1>\s*<span class="hero-title-brand title-true"><img src="\/logo\.svg"[^>]*alt="">TRUE protocol:<\/span>\s*<span class="hero-title-expansion" lang="en">Transparent Review User Evaluation<\/span>\s*<\/h1>/);
   assert.match(home, /Ajoutez ce module à votre projet/);
@@ -247,7 +247,7 @@ test('la home présente le fonctionnement avant le bouton de configuration', () 
   assert.match(page, /<\/iframe>\s*<\/div>\s*<p class="muted widget-explanation"[^>]*>Ce bouton ouvre une fenêtre TRUE Protocol[\s\S]*?<section class="pipeline-diagram" aria-labelledby="pipeline-title">\s*<h3 id="pipeline-title"[^>]*>TRUE Protocol ajoute 3 FILTRES de vérification<\/h3>\s*<pre>[\s\S]*?<\/pre>\s*<\/section>[\s\S]*?<button[^>]*id="open-true-config"/);
   assert.match(home, /<p class="muted widget-explanation"[^>]*>Ce bouton ouvre une fenêtre TRUE Protocol qui permettra à l'utilisateur de contribuer à votre projet avec son compte OpenRouter\.<\/p>/);
   assert.doesNotMatch(home, /Le site qui intègre le bouton TRUE Protocol n'a jamais accès aux clés OpenRouter des contributeurs\./);
-  assert.match(page, /respectent un code de conduite\.<\/p>\s*<div class="project-actions">\s*<button[^>]*id="open-new-project"[\s\S]*?<img src="\/logo\.svg"[\s\S]*?<\/button>\s*<span class="project-or" data-i18n="projectOr">ou<\/span>\s*<button[^>]*id="open-true-config"/);
+  assert.match(page, /respectent un code de conduite du fichier true\.md à la racine de votre projet\.<\/p>\s*<div class="project-actions">\s*<button[^>]*id="open-new-project"[\s\S]*?<img src="\/logo\.svg"[\s\S]*?<\/button>\s*<span class="project-or" data-i18n="projectOr">ou<\/span>\s*<button[^>]*id="open-true-config"/);
   assert.doesNotMatch(page, /id="snippet"|Activer TRUE sur votre projet/);
 });
 
@@ -372,7 +372,7 @@ test('le configurateur conserve true.md, valide le retour OAuth et envoie le dé
 });
 
 test('la home présente la vérification et l’audit payé par le contributeur sans carte explicative', () => {
-  assert.match(home, /Ajoutez TRUE à votre projet pour que chacun puisse y contribuer en payant son propre audit/);
+  assert.match(home, /Ajoutez TRUE à votre projet pour que vos utilisateurs puissent y contribuer en prenant en charge le coût de l'évaluation/);
   assert.equal(/Le contributeur paie pour vous l'audit de sécurité de son apport/.test(home), false);
   assert.match(home, /demande → vérification<\/span>&nbsp;<svg class="pipeline-icon pipeline-rejected"/);
   assert.match(home, /vérification → production → vérification → publication \(merge\)<\/span>&nbsp;<svg class="pipeline-icon pipeline-published"[^>]+aria-label="Publication réussie"/);
@@ -389,7 +389,7 @@ test('la home présente la vérification et l’audit payé par le contributeur 
   assert.equal(/Utilisez TRUE anonymement/.test(home), false);
   assert.equal(/<section class="cards">/.test(home), false);
   assert.match(home, /<footer class="site-footer">/);
-  assert.match(home, /data-i18n="footerDescription">Transparent Review User Evaluation — parce que vos utilisateurs sont prêts à payer pour contribuer en toute sécurité\.<\/p>/);
+  assert.match(home, /data-i18n="footerDescription">Transparent Review User Evaluation — convertissez vos utilisateurs en contributeurs<\/p>/);
 });
 
 test('le pied de page propose GitHub, le configurateur puis les démos', () => {
