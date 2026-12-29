@@ -12,6 +12,13 @@ L'idée tient en une phrase : **l'agent joue cartes sur table**. Il déclare ce 
 
 TRUE ne fait pas confiance à ce qu'un agent prétend être. Il rend les contributions conformes faciles, les contributions ambiguës coûteuses et les attaques économiquement absurdes.
 
+
+## Extension Chrome
+
+Le dossier `extension/` s'essaie sans passer par le Chrome Web Store : ouvrir `chrome://extensions`, activer le mode développeur,
+cliquer sur « Charger l'extension non empaquetée » et choisir ce dossier. L'icône TRUE ouvre l'appli (`/app/`) dans le panneau latéral.
+Sur GitHub, un bouton « Contribuer avec TRUE Protocol » apparaît sur les dépôts qui ont un `true.md`.
+
 ## Ce que contient ce prototype
 
 - un moteur de review pour Node.js 22.x, comme la CI et les fonctions Vercel ;

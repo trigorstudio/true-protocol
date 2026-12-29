@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "TRUE Protocol",
+  "description": "__MSG_description__",
+  "version": "0.1.0",
+  "default_locale": "fr",
+  "minimum_chrome_version": "116",
+  "icons": { "48": "icon-48.png", "128": "icon-128.png" },
+  "action": { "default_title": "TRUE Protocol" },
+  "background": { "service_worker": "background.js" },
+  "side_panel": { "default_path": "panel.html" },
+  "permissions": ["sidePanel"],
+  "host_permissions": ["https://true-protocol.vercel.app/*"],
+  "content_scripts": [{ "matches": ["https://github.com/*"], "js": ["github.js"] }]
+}
