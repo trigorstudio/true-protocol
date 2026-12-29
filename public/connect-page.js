@@ -1217,7 +1217,7 @@
         try { meta = JSON.parse(lit('.json')) ?? {}; } catch { /* aperçu sans fiche */ }
         iframe.contentWindow.postMessage({ type: 'true:draft', contribution: {
           slug: fichierHtml.path.replace(/^contributions\/|\.html$/g, ''), name: contribution.manifest?.adds || '',
-          html: fichierHtml.content, css: fichierCss?.content || '', cell, anchor, concept, texts: meta.texts, textOnly: meta.textOnly, salle: meta.salle,
+          html: fichierHtml.content, css: fichierCss?.content || '', cell, anchor, concept, texts: meta.texts, textOnly: meta.textOnly, salle: meta.salle, instrument: meta.instrument,
           image: lit('.webp') && `data:image/webp;base64,${lit('.webp')}`, document: result.document,
         } }, window.location.origin);
       };

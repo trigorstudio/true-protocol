@@ -2,6 +2,7 @@ import { reviewContribution } from '../src/index.js';
 import { cheminContribution, ouvreEtFusionne } from '../src/workflow.js';
 import { jetonPour } from '../src/githubapp.js';
 import { genereCase, genereFragment } from '../src/generateur.js';
+import { decrisInstrument, genereInstrument, litInstrument } from '../src/instruments.js';
 import { lireContributionsActives } from '../src/scene.js';
 import { litRemplacement } from '../src/lineage.js';
 import { cheminAutorise, projetPour } from '../src/projects.js';
@@ -73,7 +74,7 @@ function phraseCourte(texte) {
   return /[.!?…]$/.test(phrase) ? phrase : `${phrase}.`;
 }
 
-function motifRefus({ blockers, errors, issues, reviews }) {
+function motifRefus({ blockers, errors, issues, reviews }, seuil = 0.8) {
   if (errors.length || blockers.includes('review-unavailable') || blockers.includes('no-review')) {
     return ECHEC_AUDIT;
   }
@@ -85,7 +86,13 @@ function motifRefus({ blockers, errors, issues, reviews }) {
   const probleme = phraseCourte(issues[0]?.message);
   if (probleme) return probleme;
   if (blockers.includes('witness-failed')) return 'La réponse du service d’audit n’a pas pu être vérifiée, réessayez.';
-  if (blockers.some((blocage) => blocage.endsWith(':doubt'))) return 'L’audit n’a pas pu confirmer le respect des règles du projet.';
+  if (blockers.some((blocage) => blocage.endsWith(':doubt'))) {
+    const hesitation = reviews.find(review => review.decision === 'doubt');
+    const score = hesitation?.decisionProbability;
+    const remarque = phraseCourte(hesitation?.riskNotes?.[0]);
+    if (typeof score !== 'number') return 'L’audit n’a pas pu confirmer le respect des règles du projet.';
+    return `L’audit hésite : ${Math.floor(score * 100)} % de confiance, il en faut ${Math.round(seuil * 100)} %.${remarque ? ` Remarque : ${remarque}` : ''}`;
+  }
   return 'L’audit a conclu que la demande ne respecte pas les règles du projet.';
 }
 
@@ -424,7 +431,7 @@ export default async function handler(req, res) {
           errors: erreursAuditPubliques(auditPrompt.errors),
           directivesSource: directives.source,
           trace,
-          message: motifRefus(auditPrompt),
+          message: motifRefus(auditPrompt, politique.escalation?.approveThreshold),
           promptAcceptable: (auditPrompt.reviews || []).find(r => r.witnessOk && r.acceptablePrompt)?.acceptablePrompt || '',
         });
       }
@@ -489,6 +496,11 @@ export default async function handler(req, res) {
             }
           }
           fragment = { name: salle.nom, ...cadreImage(salle.nom), salle, supersedes: [] };
+        } else if (directives.instruments) {
+          const instrument = await genereInstrument({
+            intention: demande.intention, cle, directives, actuel: litInstrument(fiche(fichiersPrecedents).instrument), onCall: enregistreAppel('generation'),
+          });
+          fragment = { name: instrument.name, html: `<p>♪ ${instrument.name.replace(/&/g, '&#38;')}</p>`, css: 'p{margin:0;padding:1em;font:600 24px/1.35 system-ui}', instrument, supersedes: [] };
         } else if (enImage) {
           const directe = photo && demande.image !== true && !reinterpretee;
           image = directe ? photo : await genereImage({
@@ -566,6 +578,7 @@ export default async function handler(req, res) {
         ...(fragment.texts ? { texts: fragment.texts, ...(fragment.textOnly && { textOnly: true }) } : {}),
         ...(fragment.personnage ? { personnage: fragment.personnage } : {}),
         ...(fragment.salle ? { salle: fragment.salle } : {}),
+        ...(fragment.instrument ? { instrument: fragment.instrument, description: decrisInstrument(fragment.instrument) } : {}),
         scope: contexte.scope === 'world' ? 'world' : 'cell',
         author: 'contributeur-web',
         note: String(demande.intention).slice(0, 240),
@@ -677,6 +690,7 @@ export default async function handler(req, res) {
       }
       contribution = { ...contribution, manifest: { ...contribution.manifest, texts: [contribution.manifest?.intention ?? '', ...textesSalle(salle)] } };
     }
+    if (directives.instruments && !litInstrument(fiche(contribution.files).instrument)) throw Error('Cette contribution n’est pas un instrument jouable.');
     const images = contribution.files.filter(file => file.path.endsWith('.webp'));
     const relique = directives.personnages && images.length === 2 && images[1].path === images[0].path.replace(/\.webp$/, '-relique.webp');
     if (images.length > 1 && !relique) throw Error('Une seule image par contribution.');
@@ -735,7 +749,7 @@ export default async function handler(req, res) {
         errors: erreursAuditPubliques(verdict.errors),
         directivesSource: directives.source,
         trace,
-        message: motifRefus(verdict),
+        message: motifRefus(verdict, politique.escalation?.approveThreshold),
       });
     }
 

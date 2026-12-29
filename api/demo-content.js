@@ -4,6 +4,7 @@ import { compareContributions } from '../src/lineage.js';
 import { documentFragment } from '../src/frame.js';
 import { cleanContributionMarkup } from '../src/sandbox.js';
 import { parseDirectives } from '../src/directives.js';
+import { litInstrument } from '../src/instruments.js';
 import { textesPublies } from '../src/langues.js';
 import { ouvreSalle } from '../src/secret-salle.js';
 import { salleVisible } from '../public/demos/donjon/salle.js';
@@ -68,18 +69,20 @@ export function publishedFragments(files, { history = false, repo = '', reponses
       ? `https://raw.githubusercontent.com/${repo}/HEAD/contributions/${nom}.webp` : '';
     const image = lienImage(slug);
     const relique = image && meta?.personnage && lienImage(`${slug}-relique`);
+    const instrument = litInstrument(meta?.instrument);
     const texte = (valeur, max) => typeof valeur === 'string' ? valeur.slice(0, max) : '';
     return {
       slug,
       createdAt,
       supersedes: meta?.supersedes,
-      name: texte(meta?.name, 80) || slug,
+      name: instrument?.name || texte(meta?.name, 80) || slug,
       author: texte(meta?.author, 80),
       caption: texte(meta?.caption, 160),
       ...(meta?.texts && { texts: textesPublies(meta.texts), textOnly: meta.textOnly === true }),
       ...(/^[a-f0-9]{24}$/.test(meta?.resident) && { resident: meta.resident }),
       ...(Number.isSafeInteger(meta?.cell?.x) && Number.isSafeInteger(meta?.cell?.y) && { cell: { x: meta.cell.x, y: meta.cell.y } }),
       ...(typeof meta?.concept?.id === 'string' && { concept: { id: meta.concept.id, name: texte(meta.concept.name, 120) } }),
+      ...(instrument && { instrument }),
       ...(meta?.salle && { salle: lisSalle(meta.salle, reponses) }),
       ...(typeof meta?.anchor === 'string' && { anchor: meta.anchor.slice(0, 340) }),
       ...(image && meta?.personnage && { personnage: fichePersonnage(meta.personnage) }),
