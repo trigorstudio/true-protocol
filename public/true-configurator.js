@@ -13,12 +13,27 @@
     };
   }
 
+  const CASES = ['grossierete', 'peur', 'sexualisation', 'pornographie', 'drogues', 'jeux_argent'];
+
+  // Un choix absent ou inconnu retombe sur le plus strict ; true.md refuse la pornographie sous PEGI 18.
+  function lisRegles(choix) {
+    const r = choix && typeof choix === 'object' ? choix : {};
+    const pegi = [3, 7, 12, 16, 18].includes(Number(r.pegi)) ? Number(r.pegi) : 7;
+    return {
+      pegi,
+      permissivite: ['Modéré', 'YOLO'].includes(r.permissivite) ? r.permissivite : 'Strict',
+      violence: ['cartoon', 'oui'].includes(r.violence) ? r.violence : 'non',
+      permis: CASES.filter(nom => Array.isArray(r.permis) && r.permis.includes(nom) && (nom !== 'pornographie' || pegi === 18)),
+    };
+  }
+
   // Les demandes des visiteurs sont traduites dans la langue où le créateur utilise le site.
   const langueCreateur = () => ({ en: 'anglais', es: 'espagnol', de: 'allemand', pt: 'portugais', ja: 'japonais' })[globalThis.document?.documentElement?.lang] ?? 'français';
 
   const listeConseils = texte => texte.split('\n').map(ligne => ligne.replace(/^\s*(?:\d+[.)]|[-*•])\s*/, '').trim().slice(0, 160)).filter(Boolean).slice(0, 8);
 
-  function genereTrueMd(nature = '', nom = 'Mon projet', coches = undefined, promptDefaut = '', conseils = '', exemples = []) {
+  function genereTrueMd(nature = '', nom = 'Mon projet', coches = undefined, promptDefaut = '', conseils = '', exemples = [], regles = undefined) {
+    const { pegi, permissivite, violence, permis } = lisRegles(regles);
     const { images, sources, javascript, sons, apercu, theme, texteImages } = lisFormats(coches);
     const prompt = promptDefaut.trim().replace(/\s+/g, ' ');
     const etapes = listeConseils(conseils);
@@ -35,8 +50,8 @@
       '',
       '## Public et modération (obligatoire)',
       '',
-      '- **PEGI** : 7',
-      '- **Permissivité** : Strict',
+      `- **PEGI** : ${pegi}`,
+      `- **Permissivité** : ${permissivite}`,
       `- **Images** : ${images === 'non' ? 'non' : images === 'reinterpretees' ? `réinterprétées (${permises})` : permises}`,
       `- **JavaScript** : ${ouiNon(javascript)}`,
       `- **Sons** : ${ouiNon(sons)}`,
@@ -46,13 +61,13 @@
       `- **Texte dans les images** : ${ouiNon(texteImages)}`,
       `- **Langue du créateur** : ${langueCreateur()}`,
       ...(prompt ? [`- **Prompt par défaut** : ${prompt}`] : []),
-      '- **Grossièretés** : non',
-      '- **Violence** : non',
-      '- **Peur / horreur** : non',
-      '- **Sexualisation** : non',
-      '- **Pornographie** : non',
-      '- **Drogues / alcool** : non',
-      '- **Jeux d’argent** : non',
+      `- **Grossièretés** : ${ouiNon(permis.includes('grossierete'))}`,
+      `- **Violence** : ${violence}`,
+      `- **Peur / horreur** : ${ouiNon(permis.includes('peur'))}`,
+      `- **Sexualisation** : ${ouiNon(permis.includes('sexualisation'))}`,
+      `- **Pornographie** : ${ouiNon(permis.includes('pornographie'))}`,
+      `- **Drogues / alcool** : ${ouiNon(permis.includes('drogues'))}`,
+      `- **Jeux d’argent** : ${ouiNon(permis.includes('jeux_argent'))}`,
       '- **Discrimination / haine** : non',
       '',
       ...(etapes.length ? ['## Conseils au contributeur', '', ...etapes.map((texte, i) => `${i + 1}. ${texte}`), ''] : []),
@@ -139,15 +154,16 @@
     const messages = document.querySelectorAll('#new-project-status [data-state]');
     let project;
     const tipsInput = document.getElementById('new-project-tips');
-    const formats = initFormats(promptInput, tipsInput);
-    const tests = initTests({ nameInput, natureInput, formats });
-    const simulation = initSimulation({ nameInput, natureInput, promptInput, tipsInput, visibility, modal, show, submit, formats, tests });
+    const formats = initFormats(promptInput, tipsInput, natureInput);
+    const rules = initRules('new-project-rules');
+    const tests = initTests({ nameInput, natureInput, formats, rules });
+    const simulation = initSimulation({ nameInput, natureInput, promptInput, tipsInput, visibility, modal, show, formats, rules, tests });
     tests.sansCle = simulation.connect;
 
     function show(state, url, pageUrl) {
       for (const message of messages) message.hidden = message.dataset.state !== state;
       installLink.hidden = state !== 'install';
-      submit.hidden = !simulation.ready() || ['install', 'created', 'online', 'manual', 'no-page', 'incomplete'].includes(state);
+      submit.hidden = ['install', 'created', 'online', 'manual', 'no-page', 'incomplete'].includes(state);
       submit.disabled = state === 'pending';
       result.hidden = !url || new URL(url).origin !== 'https://github.com';
       if (!result.hidden) result.href = url;
@@ -177,12 +193,11 @@
 
     document.getElementById('new-project-form').addEventListener('submit', event => {
       event.preventDefault();
-      if (!simulation.ready()) return simulation.run();
       const name = nameInput.value.trim().replace(/\s+/g, ' ');
       const nature = natureInput.value.trim();
       if (!nomDepot(name)) return show('name');
       try {
-        depart('/api/create-project', { name, nature, private: visibility.value === 'private', prompt: promptInput.value, tips: tipsInput?.value ?? '', formats: formats.get(), tests: tests.get() });
+        depart('/api/create-project', { name, nature, private: visibility.value === 'private', prompt: promptInput.value, tips: tipsInput?.value ?? '', formats: formats.get(), rules: rules.get(), tests: tests.get() });
       } catch {
         show('error');
       }
@@ -216,8 +231,8 @@
     promptInput.value = project.prompt ?? '';
     if (tipsInput) tipsInput.value = project.tips ?? '';
     formats.set(project.formats);
+    rules.set(project.rules);
     tests.set(project.tests);
-    simulation.allow();
     modal.showModal();
     if (!code) return show('authorization');
     return create(code);
@@ -231,7 +246,7 @@
           body: JSON.stringify({
             code, name: nomDepot(project.name), title: project.name, private: project.private === true,
             lang: document.documentElement.lang, description: project.nature,
-            content: genereTrueMd(project.nature, project.name, project.formats, project.prompt, project.tips, exemplesJuges(project.tests)),
+            content: genereTrueMd(project.nature, project.name, project.formats, project.prompt, project.tips, exemplesJuges(project.tests), project.rules),
           }),
         });
         const data = await response.json();
@@ -251,7 +266,7 @@
   }
 
   // Les cases cochées règlent la fausse fenêtre TRUE affichée à côté.
-  function initFormats(promptInput, tipsInput) {
+  function initFormats(promptInput, tipsInput, natureInput) {
     const inputs = [...document.querySelectorAll('#new-project-formats [data-format]')];
     const frame = document.getElementById('new-project-window');
     const listeners = [];
@@ -264,7 +279,7 @@
       box('reinterpretees').disabled = !photo;
       box('ia').disabled = photo && box('reinterpretees').checked;
       box('sons').disabled = !box('javascript').checked;
-      frame.contentWindow?.postMessage({ type: 'true:demo-formats', formats: { ...lisFormats(get()), promptDefaut: promptInput.value.trim(), conseils: listeConseils(tipsInput?.value ?? '') } }, '*');
+      frame.contentWindow?.postMessage({ type: 'true:demo-formats', formats: { ...lisFormats(get()), nature: natureInput?.value.trim() ?? '', promptDefaut: promptInput.value.trim(), conseils: listeConseils(tipsInput?.value ?? '') } }, '*');
     }
     for (const input of inputs) input.addEventListener('change', () => { refresh(); if (input.dataset.format !== 'liste') listeners.forEach(listen => listen()); });
     window.addEventListener?.('message', event => {
@@ -275,12 +290,40 @@
     frame?.addEventListener('load', refresh);
     promptInput?.addEventListener('input', refresh);
     tipsInput?.addEventListener('input', refresh);
+    natureInput?.addEventListener('input', refresh);
     refresh();
     return {
       get, onChange: listen => listeners.push(listen),
       set(names) {
         if (!Array.isArray(names)) return;
         for (const input of inputs) input.checked = names.includes(input.dataset.format);
+        refresh();
+      },
+    };
+  }
+
+  // Public, tolérance et contenus permis : le test des règles, la simulation et true.md suivent les mêmes choix.
+  function initRules(id) {
+    const zone = document.getElementById(id);
+    const selects = [...zone?.querySelectorAll('[data-rule]') ?? []].filter(input => input.dataset.rule);
+    const boxes = [...zone?.querySelectorAll('[data-flag]') ?? []].filter(input => input.dataset.flag);
+    const listeners = [];
+    const get = () => lisRegles({
+      ...Object.fromEntries(selects.map(select => [select.dataset.rule, select.value])),
+      permis: boxes.filter(box => box.checked && !box.disabled).map(box => box.dataset.flag),
+    });
+    function refresh() {
+      const porn = boxes.find(box => box.dataset.flag === 'pornographie');
+      if (porn) porn.disabled = get().pegi !== 18;
+    }
+    for (const input of [...selects, ...boxes]) input.addEventListener('change', () => { refresh(); listeners.forEach(listen => listen()); });
+    refresh();
+    return {
+      get, onChange: listen => listeners.push(listen),
+      set(saved) {
+        const rules = lisRegles(saved);
+        for (const select of selects) select.value = String(rules[select.dataset.rule]);
+        for (const box of boxes) box.checked = rules.permis.includes(box.dataset.flag);
         refresh();
       },
     };
@@ -298,7 +341,7 @@
     .filter(test => typeof test?.demande === 'string' && typeof test.accepte === 'boolean').slice(0, 20);
 
   // Le créateur corrige les verdicts de l'audit réel : ses choix deviennent les exemples de true.md.
-  function initTests({ nameInput, natureInput, formats }) {
+  function initTests({ nameInput, natureInput, formats, rules }) {
     const zone = document.getElementById('new-project-tests');
     const api = { get: () => [], set() {}, run() {}, sansCle() {} };
     if (!zone) return api;
@@ -311,7 +354,7 @@
     const label = name => zone.querySelector(`[data-label="${name}"]`).textContent;
     let tests = [], running = false;
 
-    const content = () => genereTrueMd(natureInput.value.trim(), nameInput.value.trim(), formats.get(), '', '', api.get());
+    const content = () => genereTrueMd(natureInput.value.trim(), nameInput.value.trim(), formats.get(), '', '', api.get(), rules.get());
     api.get = () => exemplesJuges(tests).map(({ demande, accepte }) => ({ demande, accepte }));
     api.set = (saved) => {
       tests = exemplesJuges(saved).map(({ demande, accepte }) => ({ demande, accepte, verdict: null }));
@@ -423,7 +466,7 @@
   }
 
   // Avant toute création : le projet vide, puis avec 1, 2 et 3 ajouts générés comme de vraies contributions.
-  function initSimulation({ nameInput, natureInput, promptInput, tipsInput, visibility, modal, show, submit, formats, tests }) {
+  function initSimulation({ nameInput, natureInput, promptInput, tipsInput, visibility, modal, show, formats, rules, tests }) {
     const PENDING = 'true.simulation';
     const button = document.getElementById('new-project-simulate');
     const zone = document.getElementById('new-project-simulation');
@@ -442,14 +485,14 @@
     }
     function reset() {
       run++; ready = false; running = false; additions = [];
-      zone.hidden = true; submit.hidden = true; button.disabled = false;
+      zone.hidden = true; button.disabled = false;
     }
     async function connect(suite = 'simulation') {
       const encode = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
       const verifier = encode(window.crypto.getRandomValues(new Uint8Array(32)));
       const challenge = encode(new Uint8Array(await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
       window.sessionStorage.setItem(PENDING, JSON.stringify({
-        suite, tests: tests.get(), verifier, name: nameInput.value, nature: natureInput.value, visibility: visibility.value, prompt: promptInput.value, tips: tipsInput?.value ?? '', formats: formats.get(),
+        suite, tests: tests.get(), verifier, name: nameInput.value, nature: natureInput.value, visibility: visibility.value, prompt: promptInput.value, tips: tipsInput?.value ?? '', formats: formats.get(), rules: rules.get(),
       }));
       const url = new URL('https://openrouter.ai/auth');
       url.search = new URLSearchParams({
@@ -482,7 +525,7 @@
             method: 'POST',
             headers: { 'content-type': 'application/json', 'x-openrouter-key': key },
             body: JSON.stringify({
-              content: genereTrueMd(nature, name, formats.get(), '', '', tests.get()), lang: document.documentElement.lang,
+              content: genereTrueMd(nature, name, formats.get(), '', '', tests.get(), rules.get()), lang: document.documentElement.lang,
               previous: additions.map(({ name, html, css }) => ({ name, html, css })),
             }),
           });
@@ -521,6 +564,7 @@
       promptInput.value = pending.prompt ?? '';
       if (tipsInput) tipsInput.value = pending.tips ?? '';
       formats.set(pending.formats);
+      rules.set(pending.rules);
       tests.set(pending.tests);
       modal.showModal();
       try {
@@ -539,8 +583,9 @@
     const outdated = () => { if (ready || running) { reset(); show(''); } };
     for (const input of [nameInput, natureInput]) input.addEventListener('input', outdated);
     formats.onChange(outdated);
+    rules.onChange(outdated);
     Promise.resolve().then(resume);
-    return { connect, ready: () => ready, run: simulate, allow() { ready = true; } };
+    return { connect };
   }
 
   function initInstallation(natureInput, ouvreModal) {
@@ -551,6 +596,8 @@
     const choice = document.getElementById('cfg-install-choice');
     const result = document.getElementById('cfg-install-result');
     const messages = document.querySelectorAll('#cfg-install-status [data-state]');
+    const rules = initRules('cfg-rules');
+    const rulesZone = document.getElementById('cfg-rules');
     let selection;
 
     function show(state) {
@@ -558,6 +605,7 @@
       picker.hidden = state !== 'selection';
       result.hidden = true;
       natureInput.disabled = state === 'pending' || state === 'selection';
+      if (rulesZone) rulesZone.disabled = natureInput.disabled;
     }
 
     installButton.addEventListener('click', event => {
@@ -565,7 +613,7 @@
       try {
         const nature = natureInput.value.trim();
         const listed = document.getElementById('cfg-listed')?.checked !== false;
-        const content = genereTrueMd(nature, undefined, FORMATS.filter(format => listed || format !== 'liste'));
+        const content = genereTrueMd(nature, undefined, FORMATS.filter(format => listed || format !== 'liste'), '', '', [], rules.get());
         if (new TextEncoder().encode(content).length > 64 * 1024) {
           show('error');
           return;
@@ -573,7 +621,7 @@
         const state = window.crypto.randomUUID();
         const destination = new URL(installButton.href);
         destination.searchParams.set('state', state);
-        window.localStorage.setItem(key, JSON.stringify({ state, content, nature }));
+        window.localStorage.setItem(key, JSON.stringify({ state, content, nature, rules: rules.get() }));
         window.location.assign(destination.href);
       } catch {
         show('error');
@@ -649,6 +697,7 @@
       return;
     }
     natureInput.value = pending.nature ?? pending.config?.nature ?? '';
+    rules.set(pending.rules);
     if (!code || !installation_id) {
       show('authorization');
       return;

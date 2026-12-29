@@ -118,7 +118,7 @@ test('création : la page garde le projet pendant l’autorisation puis l’inst
   const accueil = render('https://true.example/', { name: 'Page', html: '<i>1</i>', css: '', document: 'isolé' });
   accueil.get('new-project-name').value = 'Mon  Été à deux !';
   accueil.get('new-project-nature').value = 'Un journal';
-  accueil.get('new-project-form').listeners.submit(click);
+  accueil.get('new-project-simulate').listeners.click(click);
   await new Promise(resolve => setTimeout(resolve, 20));
   assert.equal(accueil.window.location.href, 'https://true.example/');
   assert.deepEqual(accueil.visible(), ['simulated']);
@@ -188,4 +188,40 @@ test('les choix du testeur deviennent les exemples de true.md', async () => {
   const md = module.exports.genereTrueMd('Un jardin', 'Jardin', undefined, '', '', [{ demande: 'Un dinosaure\nqui crache du feu', accepte: true }, { demande: 'Un barbare', accepte: false }]);
   assert.deepEqual(parseDirectives(md).exemples, [{ accepte: true, demande: 'Un dinosaure qui crache du feu' }, { accepte: false, demande: 'Un barbare' }]);
   assert.doesNotMatch(module.exports.genereTrueMd('Un jardin', 'Jardin'), /Exemples/);
+});
+
+test('création : le projet part sur GitHub sans simulation ni compte OpenRouter', () => {
+  const page = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  assert.match(page, /<button class="button primary" id="new-project-submit" type="submit" data-i18n="createSubmit">/);
+  const script = readFileSync(new URL('../public/true-configurator.js', import.meta.url), 'utf8');
+  const ids = new Map(), saved = new Map();
+  const element = () => ({ hidden: false, value: '', dataset: {}, listeners: {}, addEventListener(name, handler) { this.listeners[name] = handler; },
+    querySelectorAll: () => [], setAttribute() {}, replaceChildren() {}, append() {} });
+  const get = id => ids.get(id) ?? ids.set(id, element()).get(id);
+  const window = {
+    crypto: { randomUUID: () => 'etat' }, location: { href: 'https://true.example/', assign(url) { this.href = url; } }, history: { replaceState() {} },
+    localStorage: { getItem: () => null, setItem: (k, v) => saved.set(k, v), removeItem() {} }, sessionStorage: { getItem: () => null },
+    fetch() { throw new Error('aucun appel attendu'); },
+  };
+  runInNewContext(script, { window, document: { documentElement: { lang: 'fr' }, getElementById: get, querySelectorAll: () => [], createElement: element }, URL, TextEncoder });
+  get('new-project-name').value = 'Héros du monde';
+  get('new-project-form').listeners.submit({ preventDefault() {} });
+  assert.equal(window.location.href, 'https://true.example/api/create-project?state=etat');
+  assert.equal(JSON.parse(saved.get('true_pending_project')).rules.pegi, 7);
+});
+
+test('création : PEGI, tolérance et contenus permis sont écrits dans true.md, au plus strict en cas de doute', async () => {
+  const { parseDirectives } = await import('../src/directives.js');
+  const module = { exports: {} };
+  runInNewContext(readFileSync(new URL('../public/true-configurator.js', import.meta.url), 'utf8'), { module });
+  const lit = regles => {
+    const { pegi, permissivite, drapeaux } = parseDirectives(module.exports.genereTrueMd('Un essai', 'Essai', undefined, '', '', [], regles));
+    return [pegi, permissivite, drapeaux.violence, Object.keys(drapeaux).filter(nom => nom !== 'violence' && drapeaux[nom]).join()];
+  };
+  const page = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  const cases = [...new Set([...page.matchAll(/data-flag="(\w+)"/g)].map(([, nom]) => nom))];
+  assert.equal(cases.length, 6);
+  assert.deepEqual(lit({ pegi: '18', permissivite: 'YOLO', violence: 'oui', permis: cases }), [18, 'yolo', true, 'grossierete,peur,sexualisation,pornographie,drogues,jeux_argent']);
+  assert.deepEqual(lit({ pegi: 12, permissivite: 'Modéré', violence: 'cartoon', permis: ['peur', 'pornographie', 'discrimination'] }), [12, 'modere', 'cartoon', 'peur']);
+  assert.deepEqual(lit({ pegi: 99, permissivite: 'Tout', violence: '?', permis: 'peur' }), [7, 'strict', false, '']);
 });

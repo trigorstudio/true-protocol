@@ -337,7 +337,7 @@ a { color: #9ecbff; }
 .cfg-shell {
   display: flex;
   flex-direction: column;
-  max-height: 90vh;
+  max-height: calc(90vh - 2px);
 }
 .cfg-head {
   display: flex;
@@ -1343,7 +1343,21 @@ button.image-pick { color: inherit; background: none; font: inherit; }
 .project-formats label:has(:disabled) { opacity: .45; cursor: default; }
 .project-formats input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: #79ffe1; }
 .project-window { width: 100%; height: 22rem; border: 1px solid #2b3c5a; border-radius: 8px; }
+.project-rules > :is(div, p, label:has([data-rule="permissivite"])) { grid-column: 1 / -1; }
+.project-rules > div { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
+.project-rules > div strong { grid-column: 1 / -1; }
+.project-rules .cfg-field { display: flex; align-items: stretch; gap: .3rem; cursor: default; }
+.project-rules .cfg-field select { width: 100%; height: auto; }
+.directives-summary--nature { white-space: normal; overflow-wrap: anywhere; }
+.project-actions-bar { position: sticky; bottom: -1.25rem; z-index: 1; display: grid; gap: .5rem; margin: 0 -1.25rem -1.25rem; padding: .85rem 1.25rem; border-top: 1px solid #26334b; background: #0d1424; }
+@media (max-width: 59.99rem) {
+  .project-fields, .project-preview { display: contents; }
+  .project-preview > :is(strong, iframe, fieldset) { order: -1; }
+  .project-fields > :is(.cfg-field, .project-rules) { order: -2; }
+  .project-actions-bar .muted { display: none; }
+}
 @media (min-width: 60rem) {
+  .project-actions-bar { grid-column: 1 / -1; }
   #new-project-modal { width: min(64rem, calc(100vw - 2rem)); max-width: none; }
   #new-project-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; }
 }
