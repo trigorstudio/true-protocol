@@ -1424,9 +1424,10 @@ button.image-pick { color: inherit; background: none; font: inherit; }
 .appli-cartes article { display: flex; flex-direction: column; gap: .55rem; padding: 1.2rem; }
 .appli-cartes :is(h3, p) { margin: 0; }
 .appli-cartes p { font-size: .94rem; }
-.appli-cartes details { font-size: .88rem; }
-.appli-cartes summary { cursor: pointer; }
-.appli-cartes ol { margin: .5rem 0 0; padding-left: 1.2rem; line-height: 1.5; }
+.appli-cartes .bientot { position: relative; overflow: hidden; }
+.bientot > :not(.bandeau) { opacity: .4; filter: grayscale(1); }
+.bientot .button { cursor: not-allowed; }
+.bandeau { position: absolute; z-index: 1; top: 1.5rem; right: -3rem; width: 12rem; padding: .35rem 0; rotate: 35deg; background: #79ffe1; color: #06110e; font-size: .8rem; font-weight: 800; text-align: center; }
 .appli-cartes .button { margin-top: auto; text-align: center; font-weight: 650; }
 .appli-icone { color: #79ffe1; }
 [data-theme="light"] .appli-icone { color: var(--light-brand); }
