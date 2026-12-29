@@ -57,7 +57,7 @@ test('la fenêtre connect hébergée est compacte, sans texte inutile, avec dire
 });
 
 test('la home expose l’installation et la présentation du protocole', () => {
-  assert.match(home, /<p class="eyebrow" data-i18n="tagline">Convertissez vos utilisateurs en contributeurs<\/p>/);
+  assert.match(home, /<p class="eyebrow" data-i18n="tagline">Vos utilisateurs sont des contributeurs<\/p>/);
   assert.match(home, /<header class="hero-topbar">\s*<p class="eyebrow"[^>]*>/);
   assert.match(home, /<h1>\s*<span class="hero-title-brand title-true"><img src="\/logo\.svg"[^>]*alt="">TRUE protocol:<\/span>\s*<span class="hero-title-expansion" lang="en">Transparent Review User Evaluation<\/span>\s*<\/h1>/);
   assert.match(home, /Ajoutez ce module à votre projet/);
@@ -389,7 +389,7 @@ test('la home présente la vérification et l’audit payé par le contributeur 
   assert.equal(/Utilisez TRUE anonymement/.test(home), false);
   assert.equal(/<section class="cards">/.test(home), false);
   assert.match(home, /<footer class="site-footer">/);
-  assert.match(home, /data-i18n="footerDescription">Transparent Review User Evaluation — convertissez vos utilisateurs en contributeurs<\/p>/);
+  assert.match(home, /data-i18n="footerDescription">Transparent Review User Evaluation — vos utilisateurs sont des contributeurs<\/p>/);
 });
 
 test('le pied de page propose GitHub, le configurateur, les démos puis l’appli', () => {
