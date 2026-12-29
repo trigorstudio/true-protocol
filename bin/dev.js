@@ -16,6 +16,8 @@ import contributionsHandler from '../api/contributions.js';
 
 const root = new URL('../public', import.meta.url).pathname;
 const port = Number(process.env.PORT || 4173);
+const regles = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8')).headers
+  .map(({ source, headers }) => ({ motif: new RegExp(`^${source.replace('/:chemin*', '(?:/.*)?')}$`), headers }));
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 
 function bodyAdapter(req) {
@@ -65,7 +67,7 @@ createServer(async (req, res) => {
   if (!requested.startsWith(root) || !existsSync(requested) || !statSync(requested).isFile()) {
     res.writeHead(404); return res.end('Not found');
   }
-  if (callback) res.setHeader('referrer-policy', 'no-referrer');
+  for (const { motif, headers } of regles) if (motif.test(pathname)) for (const { key, value } of headers) res.setHeader(key, value);
   res.writeHead(200, { 'content-type': types[extname(requested)] || 'text/plain' });
   res.end(readFileSync(requested));
 }).listen(port, () => console.log(`TRUE dev server: http://localhost:${port}/demo.html`));

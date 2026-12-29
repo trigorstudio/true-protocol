@@ -29,17 +29,10 @@
     }
   },
   "headers": [
-    {
-      "source": "/github/callback",
-      "headers": [{ "key": "Referrer-Policy", "value": "no-referrer" }]
-    },
-    {
-      "source": "/connect.html",
-      "headers": [{ "key": "Cache-Control", "value": "no-store, must-revalidate" }]
-    },
-    {
-      "source": "/connect-page.js",
-      "headers": [{ "key": "Cache-Control", "value": "no-store, must-revalidate" }]
-    }
+    {"source": "/github/callback", "headers": [{"key": "Referrer-Policy", "value": "no-referrer"}]},
+    {"source": "/connect.html", "headers": [{"key": "Cache-Control", "value": "no-store, must-revalidate"}]},
+    {"source": "/connect-page.js", "headers": [{"key": "Cache-Control", "value": "no-store, must-revalidate"}]},
+    {"source": "/((?!app(?:/|$)|preview-frame\\.html).*)", "headers": [{"key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://raw.githubusercontent.com; media-src 'self' data: blob:; connect-src 'self' https://openrouter.ai; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"}, {"key": "X-Content-Type-Options", "value": "nosniff"}]},
+    {"source": "/app/:chemin*", "headers": [{"key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://raw.githubusercontent.com; media-src 'self' data: blob:; connect-src 'self' https://openrouter.ai; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self' chrome-extension:"}, {"key": "X-Content-Type-Options", "value": "nosniff"}]}
   ]
 }

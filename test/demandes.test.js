@@ -10,7 +10,7 @@ const exemple = readFileSync(new URL('../examples/true.md', import.meta.url), 'u
 const projet = 'ada/jardin';
 const textes = { fr: 'Agrandis la grille', en: 'Make the grid larger', es: 'Agranda la cuadrícula', de: 'Vergrößere das Raster', pt: 'Aumente a grade', ja: 'グリッドを広げて' };
 
-function setup({ permission = 'read', avis, langue = 'français' } = {}) {
+function setup({ permission = 'read', avis, langue = 'français', prive = false } = {}) {
   const issues = [], calls = [], ia = [];
   let numero = 0;
   const ajoute = (corps, type = 'Bot') => {
@@ -26,6 +26,7 @@ function setup({ permission = 'read', avis, langue = 'français' } = {}) {
     }
     if (url.hostname === 'github.com') return Response.json({ access_token: 'visiteur' });
     const chemin = url.pathname.replace(`/repos/${projet}`, '');
+    if (chemin === '') return Response.json({ private: prive });
     calls.push({ method, chemin, auth: headers.authorization, corps });
     if (chemin === '/user') return Response.json({ login: 'ada' });
     if (chemin === '/contents/true.md') return Response.json({ type: 'file', sha: 'a'.repeat(40), content: Buffer.from(exemple.replace('créateur** : français', `créateur** : ${langue}`)).toString('base64') });
@@ -169,4 +170,12 @@ test('l’exemple de suggestion est propre à chaque projet et facultatif', () =
   assert.equal(parseDirectives(exemple).exempleSuggestion, '');
   const lu = parseDirectives(exemple.replace('- **Votes**', '- **Exemple de suggestion** : « offrir un verre »\n- **Votes**'));
   assert.equal(lu.exempleSuggestion, 'offrir un verre');
+});
+
+test('les suggestions d’un dépôt privé ne sont montrées qu’à ses collaborateurs', async () => {
+  for (const [permission, connecte, visibles] of [['read', false, 0], ['none', true, 0], ['read', true, 1]]) {
+    const { ajoute, liste } = setup({ permission, prive: true });
+    ajoute(ticket());
+    assert.equal((await liste(connecte)).demandes.length, visibles, permission);
+  }
 });

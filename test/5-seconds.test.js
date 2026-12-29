@@ -131,6 +131,7 @@ test('la publication refuse de remplacer le mini-jeu d’une autre personne', as
     url = String(url);
     if (url.includes('codeload')) return new Response(archive);
     if (url.endsWith('/api/v1/key')) return Response.json({ data: { creator_user_id: qui } });
+    if (url.endsWith('contributions/chat-1.json')) return Response.json({ content: Buffer.from(JSON.stringify(publie)).toString('base64') });
     if (url.includes('api.github.com')) return Response.json({ type: 'file', sha: 'a'.repeat(40), content: Buffer.from(regles).toString('base64') }, { status: url.includes('true.md') ? 200 : 404 });
     if (url.endsWith('/decisions')) return Response.json({ answers: { approve: { type: 'noul', noul: 0.93 } } });
     const { messages } = JSON.parse(body);

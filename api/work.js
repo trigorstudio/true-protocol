@@ -1,12 +1,12 @@
 import { reviewContribution } from '../src/index.js';
 import { cheminContribution, ouvreEtFusionne } from '../src/workflow.js';
-import { jetonPour } from '../src/githubapp.js';
+import { depotPrive, jetonPour } from '../src/githubapp.js';
 import { genereCase, genereFragment } from '../src/generateur.js';
 import { decrisJeu, genereJeu, textesJeu } from '../src/minijeux.js';
 import { litJeu } from '../public/demos/5-seconds/jeu.js';
 import { verifieJeu } from '../public/demos/5-seconds/robot.js';
 import { decrisInstrument, genereInstrument, litInstrument } from '../src/instruments.js';
-import { lireContributionsActives } from '../src/scene.js';
+import { lireContributionsActives, lireTexteGithub } from '../src/scene.js';
 import { litRemplacement } from '../src/lineage.js';
 import { cheminAutorise, projetPour } from '../src/projects.js';
 import { chargeDirectives } from '../src/directives.js';
@@ -217,6 +217,7 @@ export default async function handler(req, res) {
   let contribution = demande.contribution;
   let cellule = null;
   let sceneApercu = [];
+  let prive = true;
   const trace = {
     intention: String(demande.intention || contribution?.manifest?.intention || '').trim(),
     projectId: demande.projectId,
@@ -225,7 +226,9 @@ export default async function handler(req, res) {
     audits: [],
   };
   const enregistreAppel = (step) => (entry) => {
-    trace.calls.push({ step, ...entry });
+    // Les messages envoyés à l'IA contiennent le true.md : ceux d'un projet privé restent sur le serveur.
+    const { messages, ...reste } = entry;
+    trace.calls.push({ step, ...(prive ? reste : entry) });
   };
   const enregistreAudit = (step, resultat) => {
     trace.audits.push({
@@ -268,6 +271,9 @@ export default async function handler(req, res) {
     const refus = refusFichiers(contribution.files, cheminPermis);
     if (refus) return send(res, 400, refus);
   }
+
+  const jetonLecture = jeton || (await jetonPour(projet.repo).catch(() => null))?.jeton || null;
+  prive = await depotPrive(projet.repo, jetonLecture);
 
   // Source unique des directives projet : le fichier `true.md` à la racine du dépôt cible.
   // On n'accepte jamais de directives fournies par le client ou par une autre source.
@@ -328,7 +334,7 @@ export default async function handler(req, res) {
     }
   }
 
-  // Un mini-jeu ne peut être remplacé que par son créateur : contrôlé avant la génération, puis de nouveau à la publication.
+  // Un ajout ne peut être remplacé que par son créateur : contrôlé avant la génération, puis de nouveau à la publication.
   const minijeuxPublies = async () => {
     const { data, contributions } = demoContent(await fetchPublicArchive(projet.repo), projet.repo);
     const id = await contributorId(cle), publies = contributions.filter(c => c.jeu).reverse(), siens = publies.filter(c => estDe(c, id));
@@ -450,19 +456,13 @@ export default async function handler(req, res) {
     }
 
     if (projet.mode === 'fragment') {
-      let jetonLecture = jeton;
-      if (!jetonLecture) {
-        try {
-          jetonLecture = (await jetonPour(projet.repo))?.jeton || null;
-        } catch {
-          jetonLecture = null;
-        }
-      }
       const existants = await lireContributionsActives({
         repo: projet.repo,
         token: jetonLecture,
         garderComplet: estApercu,
       });
+      const auteur = existants.length ? await contributorId(cle).catch(() => '') : '';
+      const remplacables = existants.filter(item => estDe(item, auteur)).map(item => item.slug);
       let fragmentActuel = null;
       let image = null;
       const fichiersPrecedents = Array.isArray(demande.previousContribution?.files) ? demande.previousContribution.files : [];
@@ -556,6 +556,7 @@ export default async function handler(req, res) {
           cle,
           contexte,
           existants,
+          remplacables,
           directives,
           fragmentActuel,
           onCall: enregistreAppel('generation'),
@@ -567,6 +568,8 @@ export default async function handler(req, res) {
           message: `Impossible de construire la contribution : ${error.message}`,
         });
       }
+      // Dernier mot au serveur : l'IA ne peut pas faire disparaître l'ajout d'une autre personne.
+      if (!directives.minijeux) fragment.supersedes = (fragment.supersedes ?? []).filter(slug => remplacables.includes(slug));
       if (estApercu) {
         const remplaces = new Set(Array.isArray(fragment.supersedes) ? fragment.supersedes : []);
         sceneApercu = existants
@@ -716,11 +719,6 @@ export default async function handler(req, res) {
       if (!jeu) throw Error('Cette contribution n’est pas un mini-jeu jouable.');
       const essai = verifieJeu(jeu);
       if (!essai.ok) throw Error(`Mini-jeu refusé par le robot, ${essai.motif}`);
-      const remplaces = litRemplacement(contribution)?.cibles ?? [];
-      if (!estApercu && remplaces.length) {
-        const { siens } = await minijeuxPublies();
-        if (remplaces.some(slug => !siens.some(c => c.slug === slug))) throw Error('Seul le créateur d’un mini-jeu peut le modifier.');
-      }
       contribution = { ...contribution, manifest: { ...contribution.manifest, texts: [contribution.manifest?.intention ?? '', ...textesJeu(jeu)] } };
     }
     const images = contribution.files.filter(file => file.path.endsWith('.webp'));
@@ -760,7 +758,14 @@ export default async function handler(req, res) {
     if (projet.mode === 'fragment' && !estApercu && contribution.files.some(file => /\.(?:html|css)$/.test(file.path))) {
       contribution = stampFragmentAuthor(contribution, await contributorLabel(nickname, cle), resident);
     }
-    litRemplacement(contribution);
+    const remplaces = litRemplacement(contribution)?.cibles ?? [];
+    if (!estApercu && remplaces.length) {
+      const auteur = await contributorId(cle);
+      for (const slug of remplaces) {
+        const meta = JSON.parse(await lireTexteGithub({ repo: projet.repo, chemin: `contributions/${slug}.json`, token: jeton, fetchImpl: fetch }) || '{}');
+        if (!estDe(meta, auteur)) throw Error('Seul le créateur d’un ajout peut le remplacer.');
+      }
+    }
     const verdict = await reviewContribution(contribution, {
       policy: politique,
       openRouterKey: cle,
@@ -792,7 +797,7 @@ export default async function handler(req, res) {
         lane: verdict.lane,
         cost: verdict.cost,
         contribution,
-        scene: sceneApercu,
+        scene: prive ? [] : sceneApercu,
         cellule,
         ...documentApercu(contribution.files),
         directivesSource: directives.source,

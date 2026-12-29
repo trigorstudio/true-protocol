@@ -12,6 +12,10 @@ export const MODELE_IMAGE = 'meta/muse-image-2';
 // Celui des personnages d'origine de la taverne.
 export const MODELE_PERSONNAGE = 'meta/muse-image';
 export const MODELE_VISION = 'google/gemini-3.5-flash-lite';
+// Un visiteur choisit les octets reçus : seuls les décodeurs utiles restent actifs, SVG, HEIF, TIFF et PDF compris dans le refus.
+sharp.block({ operation: ['VipsForeignLoad'] });
+sharp.unblock({ operation: ['VipsForeignLoadJpegBuffer', 'VipsForeignLoadPngBuffer', 'VipsForeignLoadWebpBuffer'] });
+
 // L'aperçu renvoie l'image deux fois, et Vercel limite une réponse à 4,5 Mo.
 export const IMAGE_MAX = 1400 * 1024;
 const ENTREE_MAX = 3 * 1024 * 1024;

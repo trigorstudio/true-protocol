@@ -1,7 +1,7 @@
 // État d'une case : dit si elle est libre et, sinon, ce qu'elle contient déjà.
 // Lecture seule, aucune écriture. Sert à afficher l'état dans la fenêtre de contribution
 // sans imposer de menu déroulant à l'utilisateur.
-import { jetonPour } from '../src/githubapp.js';
+import { depotPrive, jetonPour } from '../src/githubapp.js';
 
 function send(res, status, value) {
   res.setHeader('access-control-allow-origin', '*');
@@ -54,5 +54,5 @@ export default async function handler(req, res) {
   } catch (error) {
     cellule = { note: 'Contenu illisible' };
   }
-  return send(res, 200, { libre: false, cellule, chemin });
+  return send(res, 200, { libre: false, cellule: await depotPrive(repo, jeton) ? null : cellule, chemin });
 }

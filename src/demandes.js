@@ -116,13 +116,15 @@ export function createDemandes({ fetchImpl, appelApp, scelle, descelle, nouvelId
     const { login } = await json(profil);
     const droits = await app(`/repos/${repo}/collaborators/${encodeURIComponent(login)}/permission`);
     const { permission } = droits.ok ? await droits.json() : {};
-    return { connecte: true, login, admin: permission === 'admin' || permission === 'write' };
+    return { connecte: true, login, admin: permission === 'admin' || permission === 'write', lecture: ['admin', 'write', 'read'].includes(permission) };
   }
 
   return {
     async liste(repo, token) {
       const app = await appDe(repo);
-      const [demandes, qui] = await Promise.all([listeDemandes(app, repo), compte(app, repo, token)]);
+      const [demandes, qui, depot] = await Promise.all([listeDemandes(app, repo), compte(app, repo, token), app(`/repos/${repo}`)]);
+      // Les suggestions d'un dépôt privé ne sont montrées qu'à ses collaborateurs.
+      if (!qui.lecture && (!depot.ok || (await depot.json()).private)) return { ...qui, demandes: [] };
       return { ...qui, demandes: demandes.filter(d => qui.admin || d.statut !== 'bannie') };
     },
 

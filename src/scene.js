@@ -47,7 +47,7 @@ export function filtreContributionsActives(liste, masquees = []) {
   return visibles.filter((c) => !remplacees.has(c.slug));
 }
 
-async function lireTexteGithub({ repo, chemin, token, fetchImpl }) {
+export async function lireTexteGithub({ repo, chemin, token, fetchImpl }) {
   try {
     const reponse = await fetchImpl(`${API}/repos/${repo}/contents/${encodeURI(chemin)}`, {
       method: 'GET',
@@ -130,6 +130,7 @@ export async function lireContributionsActives({
         scope: meta.scope === 'world' ? 'world' : 'cell',
         ...(Number.isSafeInteger(meta.cell?.x) && Number.isSafeInteger(meta.cell?.y)
           ? { cell: { x: meta.cell.x, y: meta.cell.y } } : {}),
+        author: String(meta.author || '').slice(0, 80),
         createdAt: typeof meta.createdAt === 'string' ? meta.createdAt : '',
         buildsOn: normaliseSlugs(meta.buildsOn),
         supersedes: normaliseSlugs(meta.supersedes),
@@ -154,6 +155,7 @@ export async function lireContributionsActives({
         name: c.name,
         note: c.note,
         scope: c.scope,
+        author: c.author,
         createdAt: c.createdAt,
         buildsOn: c.buildsOn,
         supersedes: c.supersedes,

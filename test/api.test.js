@@ -289,7 +289,7 @@ test('api/work charge la scène existante pour la synergie et enregistre buildsO
     ['contributions/etoiles-v2.json', JSON.stringify({ name: 'ciel-etoile', note: 'fond étoilé', scope: 'world', createdAt: '2026-12-19T20:00:00Z' })],
     ['contributions/etoiles-v2.html', '<div class="ciel"></div>'],
     ['contributions/etoiles-v2.css', '.ciel{position:absolute;inset:0}'],
-    ['contributions/chat-cosmonaute-6e50.json', JSON.stringify({ name: 'chat-cosmonaute', note: 'un chat cosmonaute qui flotte', scope: 'world', createdAt: '2026-12-19T20:50:00Z' })],
+    ['contributions/chat-cosmonaute-6e50.json', JSON.stringify({ name: 'chat-cosmonaute', author: 'Ada#430227208751', note: 'un chat cosmonaute qui flotte', scope: 'world', createdAt: '2026-12-19T20:50:00Z' })],
     ['contributions/chat-cosmonaute-6e50.html', '<div class="cat"><div class="helmet"></div></div>'],
     ['contributions/chat-cosmonaute-6e50.css', '.cat{width:130px}.helmet{border-radius:50%}'],
   ]);

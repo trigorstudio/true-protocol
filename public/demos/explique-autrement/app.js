@@ -40,6 +40,8 @@ function cardHtml(card) {
 
 function anime(frame, card) {
   frame.setAttribute('sandbox', card.scripts ? 'allow-scripts' : '');
+  // Le site refuse tout script en ligne : un ajout animé tourne dans la page isolée prévue pour lui.
+  if (card.scripts) { frame.onload = () => frame.contentWindow.postMessage(card.document, '*'); frame.src = '/preview-frame.html'; return; }
   frame.srcdoc = card.document ?? `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden}</style><style>${card.css.replace(/<\/style/gi, '<\\/style')}</style>${card.html}`;
 }
 
@@ -93,7 +95,7 @@ const va = (i, behavior = matchMedia('(prefers-reduced-motion:reduce)').matches 
 const visibles = new IntersectionObserver(entrees => entrees.forEach(({ target, isIntersecting }) => {
   const frame = target.querySelector('iframe');
   if (!frame) return;
-  if (isIntersecting) anime(frame, cartes[target.dataset.i].card); else frame.removeAttribute('srcdoc');
+  if (isIntersecting) anime(frame, cartes[target.dataset.i].card); else { frame.onload = null; frame.removeAttribute('src'); frame.removeAttribute('srcdoc'); }
 }), { root: bobine, threshold: .5 });
 function decouvre(depuis = 0) {
   cartes = ordreDecouverte(concepts);
