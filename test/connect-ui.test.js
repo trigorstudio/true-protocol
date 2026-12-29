@@ -258,7 +258,7 @@ test('la hauteur de l’aperçu suit uniquement les mesures valides de son ifram
     contentWindow: {},
     style: { setProperty: (name, value) => heights.push([name, value]) },
   };
-  const script = home.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const script = readFileSync(new URL('../public/apercu-accueil.js', import.meta.url), 'utf8');
   runInNewContext(script, {
     document: {
       querySelector: (selector) => selector === '.widget-preview' ? preview : null,

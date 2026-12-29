@@ -496,7 +496,10 @@
           frame.setAttribute('sandbox', addition.scripts ? 'allow-scripts' : '');
           frame.setAttribute('referrerpolicy', 'no-referrer');
           frame.tabIndex = -1;
-          frame.srcdoc = addition.document;
+          if (addition.scripts) {
+            frame.addEventListener('load', () => frame.contentWindow.postMessage(addition.document, '*'), { once: true });
+            frame.src = '/preview-frame.html';
+          } else frame.srcdoc = addition.document;
           scene.append(frame);
           additions.push(addition);
           display(additions.length);

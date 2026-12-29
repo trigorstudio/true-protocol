@@ -64,6 +64,7 @@ const MARGE_MS = 5 * 60 * 1000;
 
 export function videCache() {
   cache.clear();
+  visibilites.clear();
 }
 
 async function demandeJeton(jwt, installationId, fetchImpl, corps) {
@@ -130,6 +131,20 @@ export async function ficheApp({ fetchImpl = fetch, env = process.env } = {}) {
   const { html_url: url, permissions } = await appelJwt(
     creeJwt({ appId: env.TRUE_GITHUB_APP_ID, clePrivee: env.TRUE_GITHUB_APP_PRIVATE_KEY }), '/app', fetchImpl);
   return { url, permissions };
+}
+
+// Le contenu d'un dépôt privé n'est jamais montré à un visiteur ; sans réponse sûre de GitHub, il est traité comme privé.
+const visibilites = new Map();
+export async function depotPrive(repo, jeton, { fetchImpl = fetch, maintenant = Date.now() } = {}) {
+  if (!jeton) return false;
+  const connue = visibilites.get(repo);
+  if (connue?.expire > maintenant) return connue.prive;
+  let prive = true;
+  try {
+    prive = (await appelJwt(jeton, `/repos/${repo}`, fetchImpl)).private !== false;
+    visibilites.set(repo, { prive, expire: maintenant + 60_000 });
+  } catch { /* privé par défaut */ }
+  return prive;
 }
 
 // Choisit la voie d'authentification disponible : app installable d'abord, jeton fixe ensuite.

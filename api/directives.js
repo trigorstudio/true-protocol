@@ -2,7 +2,7 @@
 // Sert à afficher dans la fenêtre de contribution la directive principale en une ligne,
 // la classification PEGI + drapeaux, et les directives détaillées à déplier.
 import { projetPour } from '../src/projects.js';
-import { jetonPour } from '../src/githubapp.js';
+import { depotPrive, jetonPour } from '../src/githubapp.js';
 import { expliqueRegles } from '../src/minijeux.js';
 import { chargeDirectives, DRAPEAUX_CONTENU } from '../src/directives.js';
 
@@ -51,11 +51,13 @@ export default async function handler(req, res) {
 
   try {
     const directives = await chargeDirectives({ repo: projet.repo, token: jeton });
+    // La fenêtre d'un projet privé garde les réglages dont elle a besoin, jamais le texte du true.md.
+    const prive = await depotPrive(projet.repo, jeton);
     return send(res, 200, {
       projectId,
       repo: projet.repo,
-      titre: directives.titre,
-      directivePrincipale: resumeUneLigne(directives.nature || directives.primordiales || directives.introduction),
+      titre: prive ? '' : directives.titre,
+      directivePrincipale: prive ? 'Projet privé : ses règles complètes ne sont pas affichées.' : resumeUneLigne(directives.nature || directives.primordiales || directives.introduction),
       pegi: directives.pegi,
       permissivite: directives.permissivite,
       // L'illustration d'une salle est toujours générée : aucun réglage d'image à montrer.
@@ -64,17 +66,17 @@ export default async function handler(req, res) {
       personnages: directives.personnages,
       apercu: directives.apercu,
       theme: directives.theme,
-      promptDefaut: directives.promptDefaut,
-      exempleSuggestion: directives.exempleSuggestion,
+      promptDefaut: prive ? '' : directives.promptDefaut,
+      exempleSuggestion: prive ? '' : directives.exempleSuggestion,
       langueCreateur: directives.langueCreateur,
-      conseils: directives.conseils,
+      conseils: prive ? [] : directives.conseils,
       drapeaux: DRAPEAUX_CONTENU.map((drapeau) => ({
         id: drapeau.id,
         libelle: drapeau.libelle,
         autorise: directives.drapeaux[drapeau.id] === true,
         ...(directives.drapeaux[drapeau.id] === 'cartoon' ? { niveau: 'cartoon' } : {}),
       })),
-      details: {
+      details: prive ? {} : {
         ...(directives.minijeux && { regles: expliqueRegles() }),
         nature: directives.nature,
         primordiales: directives.primordiales,
