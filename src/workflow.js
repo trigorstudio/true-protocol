@@ -172,6 +172,14 @@ export async function ouvreEtFusionne({
     }
   }
 
+  // Une mention est le seul moyen de notifier un créateur qui ne suit pas son dépôt.
+  if (!fusionnee) {
+    await appel(token, `${depot}/issues/${demande.number}/comments`, {
+      method: 'POST',
+      body: JSON.stringify({ body: `@${repo.split('/')[0]}, cette contribution attend votre relecture : fusionnez la pull request pour la publier, ou fermez-la pour la refuser.` }),
+    }, fetchImpl).catch((erreur) => console.error('Alerte au créateur impossible :', erreur.message));
+  }
+
   return {
     branche,
     fichier: fichiers.map((f) => f.path).join(', '),

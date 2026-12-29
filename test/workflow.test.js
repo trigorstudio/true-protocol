@@ -30,10 +30,11 @@ const projet = {
 function fauxGitHub({
   caseOccupee = false, fichiers = [{ filename: cheminCase, status: 'added' }],
   shaPR = shaCommit, shaParent = shaBase, statutDiff = 200, statutFusion = 200,
-  contenus = new Map(),
+  contenus = new Map(), statutAlerte = 201,
 } = {}) {
   const journal = [];
   let corpsFusion;
+  const alertes = [];
   const fetchImpl = async (url, options = {}) => {
     const chemin = url.replace('https://api.github.com', '');
     journal.push(`${options.method || 'GET'} ${chemin}`);
@@ -69,9 +70,13 @@ function fauxGitHub({
       corpsFusion = JSON.parse(options.body);
       return repond({ merged: statutFusion === 200 }, statutFusion);
     }
+    if (chemin.endsWith('/issues/42/comments') && options.method === 'POST') {
+      alertes.push(JSON.parse(options.body).body);
+      return repond({}, statutAlerte);
+    }
     return repond({ message: `route inattendue ${chemin}` }, 500);
   };
-  return { fetchImpl, journal, corpsFusion: () => corpsFusion };
+  return { fetchImpl, journal, corpsFusion: () => corpsFusion, alertes };
 }
 
 const contribution = {
@@ -115,6 +120,18 @@ test('une contribution en escalade ouvre la PR sans la fusionner', async () => {
   assert.equal(resultat.fusionnee, false);
   assert.match(resultat.motif, /relecture humaine/);
   assert.equal(journal.some((l) => l.includes('/merge')), false);
+});
+
+test('le créateur est mentionné quand la PR attend sa relecture, jamais quand elle est fusionnée', async () => {
+  const lance = async (verdict, options) => {
+    const github = fauxGitHub(options);
+    const resultat = await ouvreEtFusionne({ ...projet, contribution, verdict, token: 'jeton-de-test', fetchImpl: github.fetchImpl });
+    return { ...resultat, alertes: github.alertes };
+  };
+  assert.deepEqual((await lance(verdictVert)).alertes, []);
+  assert.match((await lance(verdictEscalade)).alertes[0], /^@trigorstudio, /);
+  assert.equal((await lance(verdictVert, { statutFusion: 409 })).alertes.length, 1);
+  assert.equal((await lance(verdictEscalade, { statutAlerte: 403 })).pullRequest.numero, 42, 'une alerte refusée ne perd pas la contribution');
 });
 
 test('un fichier déjà présent est refusé : on ajoute, on ne supprime pas', async () => {

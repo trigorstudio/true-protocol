@@ -133,7 +133,7 @@ fichier depuis le dépôt cible — jamais depuis le client ni ailleurs — pour
   du visiteur sur une issue que l’app TRUE ouvre pour chaque élément. L’app doit avoir le droit **Issues** en écriture ;
 - la **langue du créateur** : `Langue du créateur : français` (par défaut). Dans la fenêtre TRUE, l’onglet « Suggestion »
   filtre et traduit chaque suggestion avec la clé OpenRouter du visiteur, puis l’app TRUE ouvre une issue. Un 👍 vaut
-  un vote. Une personne ayant le droit d’écriture sur le dépôt peut la marquer appliquée, retirée ou bannie. Une suggestion
+  un vote. L’issue mentionne le propriétaire du dépôt, pour que GitHub le notifie, comme chaque pull request à relire. Une personne ayant le droit d’écriture sur le dépôt peut la marquer appliquée, retirée ou bannie. Une suggestion
   bannie disparaît de TRUE, mais son issue fermée reste visible sur GitHub. L’app doit avoir le droit **Issues** en écriture ;
 - l’**exemple de suggestion** (facultatif, 120 caractères), par exemple `Exemple de suggestion : agrandir la grille` : il s’affiche
   en gris dans l’onglet « Suggestion », pour les visiteurs qui utilisent la langue du créateur ;
