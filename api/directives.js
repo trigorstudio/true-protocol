@@ -3,6 +3,7 @@
 // la classification PEGI + drapeaux, et les directives détaillées à déplier.
 import { projetPour } from '../src/projects.js';
 import { jetonPour } from '../src/githubapp.js';
+import { expliqueRegles } from '../src/minijeux.js';
 import { chargeDirectives, DRAPEAUX_CONTENU } from '../src/directives.js';
 
 function send(res, status, value) {
@@ -74,6 +75,7 @@ export default async function handler(req, res) {
         ...(directives.drapeaux[drapeau.id] === 'cartoon' ? { niveau: 'cartoon' } : {}),
       })),
       details: {
+        ...(directives.minijeux && { regles: expliqueRegles() }),
         nature: directives.nature,
         primordiales: directives.primordiales,
         secondaires: directives.secondaires,

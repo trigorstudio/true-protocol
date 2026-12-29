@@ -756,6 +756,7 @@
       blocs.push(grille);
     }
     const sections = [
+      ['Règles de jeu possibles', data.details?.regles],
       ['Directive principale', data.details?.nature],
       ['Priorités primordiales', data.details?.primordiales],
       ['Directives secondaires', data.details?.secondaires],

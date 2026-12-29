@@ -37,7 +37,8 @@ export async function contributorLabel(nickname, key, fetchImpl = fetch) {
 
 // Empreinte valable pour un seul étage : elle ne relie pas entre eux les appartements d'une personne anonyme.
 export const floorToken = (repo, floor, id) => createHash('sha256').update(`true-protocol:floor:v1:${repo}:${floor}:${id}`).digest('hex').slice(0, 24);
-export const livesHere = (rooms, { token, id }) => rooms.some(room => room.resident === token || String(room.author ?? '').endsWith(`#${publicNumber(id)}`));
+export const estDe = (contribution, id) => Boolean(id) && String(contribution.author ?? '').endsWith(`#${publicNumber(id)}`);
+export const livesHere = (rooms, { token, id }) => rooms.some(room => room.resident === token || estDe(room, id));
 
 export const ANONYME = 'Anonyme';
 

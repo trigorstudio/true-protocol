@@ -37,6 +37,11 @@ export function essaie(jeu, graine, rythme = 1) {
     const cible = vise(p, doigt);
     if (cible && jeu.regle === 'reagir') { vu ??= p.t; appui = p.t - vu > REACTION * rythme; }
     else if (cible && jeu.regle === 'arreter') appui = p.t > REACTION && Math.abs(p.heros.x + p.heros.vx * .02 - cible.x) < 4;
+    else if (cible && jeu.regle === 'sauter') {
+      if (attente < 0) appui = p.heros.vol === undefined;
+      const max = VITESSE * PAS, but = p.objets.find(o => o.vivant && o.type === 'cible' && o.y - p.heros.y > -40) ?? cible;
+      doigt.x += Math.max(-max, Math.min(max, (p.heros.vol === undefined ? 50 : but.x) - doigt.x));
+    }
     else if (cible && (attente < 0 || ['eviter', 'attraper'].includes(jeu.regle))) {
       let but = cible;
       // Avec des obstacles, il se place d'abord sur une ligne libre, puis traverse.
