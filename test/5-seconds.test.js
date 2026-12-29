@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import workHandler from '../api/work.js';
-import { avance, hasard, litJeu, nouvellePartie, valideJeu } from '../public/demos/5-seconds/jeu.js';
+import { avance, hasard, instantane, litJeu, nouvellePartie, valideJeu } from '../public/demos/5-seconds/jeu.js';
 import { verifieJeu } from '../public/demos/5-seconds/robot.js';
 import { parseDirectives } from '../src/directives.js';
 import { decrisJeu, genereJeu } from '../src/minijeux.js';
@@ -73,4 +73,13 @@ test('« attrape le chat » donne un mini-jeu jouable, et un mini-jeu truqué n�
   t.after(() => { delete process.env.TRUE_GITHUB_WORK_TOKEN; });
   files.at(-1).content = JSON.stringify({ ...JSON.parse(files.at(-1).content), jeu: impossible });
   assert.match(JSON.stringify(await envoie({ contribution: apercu.contribution })), /refusé par le robot/);
+});
+
+test('l’image d’un mini-jeu le montre en cours, avec ses emojis, et reste la même', () => {
+  for (const jeu of jeux) {
+    const p = instantane(jeu), vus = p.objets.filter(o => o.vivant && o.y > 0 && o.y < 100).map(o => o.emoji);
+    assert.equal(p.issue, null, jeu.id);
+    assert.ok(vus.includes(jeu.regle === 'eviter' || jeu.regle === 'reagir' ? jeu.piege : jeu.cible), jeu.id);
+    assert.deepEqual(instantane(jeu).objets, p.objets);
+  }
 });

@@ -99,6 +99,13 @@ export function nouvellePartie(jeu, random = Math.random) {
   return p;
 }
 
+// Le mini-jeu figé en pleine action, toujours identique : l'image qui aide à s'en souvenir.
+export function instantane(jeu) {
+  const p = nouvellePartie(jeu, hasard(7)), entree = p.heros && { x: p.heros.x, y: p.heros.y };
+  for (let i = 0; i < (jeu.regle === 'attraper' ? 72 : 36); i++) avance(p, 1 / 60, entree);
+  return p;
+}
+
 // Fait avancer la partie de dt secondes. entree : { x, y, bas, appui }, où appui n'est vrai qu'à l'instant du toucher.
 export function avance(p, dt, { x = 50, y = 50, bas = false, appui = false } = {}) {
   if (p.issue) return p;
