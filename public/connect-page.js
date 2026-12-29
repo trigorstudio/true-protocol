@@ -796,10 +796,26 @@
     directivesZone.hidden = false;
   }
 
+  // Dès que le créateur décrit son projet, son texte remplace les exemples qui défilent.
+  let natureDemo = '';
+  function afficheNatureDemo(nature) {
+    if (!estDemo || !directivesSummary || nature === natureDemo) return;
+    natureDemo = nature;
+    if (!nature) { chargeDirectivesProjet(); return; }
+    const prefixe = document.createElement('span');
+    prefixe.className = 'project-ideas-prefix';
+    prefixe.textContent = `${traduire('directive', 'Votre directive:')} `;
+    directivesSummary.className = 'directives-summary directives-summary--nature';
+    directivesSummary.replaceChildren(prefixe, nature);
+    directivesZone.className = 'directives-bar directives-bar--demo';
+    if (directivesToggle) directivesToggle.hidden = true;
+    directivesZone.hidden = false;
+  }
+
   async function chargeDirectivesProjet() {
     if (!directivesZone) return;
     if (estDemo) {
-      if (!directivesSummary) return;
+      if (!directivesSummary || natureDemo) return;
       const exemples = locale?.ideas ?? [
         'une carte de jeu de rôle en monde ouvert',
         'une application collaborative de recherche en sources ouvertes',
@@ -880,8 +896,9 @@
     }));
   }
 
-  function appliqueFormats({ images, personnages, sources: permises, apercu, promptDefaut: prompt, conseils, theme }) {
+  function appliqueFormats({ images, personnages, sources: permises, apercu, promptDefaut: prompt, conseils, theme, nature }) {
     if (estDemo && theme) appliqueTheme(theme);
+    if (typeof nature === 'string') afficheNatureDemo(nature);
     afficheConseils(conseils);
     promptDefaut = phrase(prompt || '');
     promptElement.placeholder = promptDefaut || locale?.prompt || 'Prompt du contributeur';

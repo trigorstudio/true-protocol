@@ -204,6 +204,45 @@
         <input id="cfg-nature" type="text" maxlength="500" data-i18n-placeholder="projectNatureHint" placeholder="Ex. Un bac à sable pour tester des jeux 2D">
       </label>
       <label class="cfg-listed toggle-switch"><input type="checkbox" id="cfg-listed" checked><span class="toggle-track" aria-hidden="true"></span><span class="toggle-label" data-i18n="appListed">Apparaître sur la liste publique des projets TRUE Protocol</span></label>
+      <fieldset class="project-formats project-rules" id="cfg-rules">
+        <legend data-i18n="rulesTitle">Public et règles</legend>
+        <label class="cfg-field">
+          <span data-i18n="rulesAge">Âge conseillé (PEGI)</span>
+          <select data-rule="pegi">
+            <option value="3">PEGI 3</option>
+            <option value="7" selected>PEGI 7</option>
+            <option value="12">PEGI 12</option>
+            <option value="16">PEGI 16</option>
+            <option value="18">PEGI 18</option>
+          </select>
+        </label>
+        <label class="cfg-field">
+          <span data-i18n="flagViolence">Violence</span>
+          <select data-rule="violence">
+            <option value="non" selected data-i18n="violenceNo">Interdite</option>
+            <option value="cartoon" data-i18n="violenceCartoon">Cartoon seulement</option>
+            <option value="oui" data-i18n="violenceYes">Autorisée</option>
+          </select>
+        </label>
+        <label class="cfg-field">
+          <span data-i18n="rulesTolerance">Tolérance</span>
+          <select data-rule="permissivite">
+            <option value="Strict" selected data-i18n="toleranceStrict">Strict : au moindre doute, TRUE refuse</option>
+            <option value="Modéré" data-i18n="toleranceModerate">Modéré : les idées un peu ambiguës passent</option>
+            <option value="YOLO" data-i18n="toleranceYolo">YOLO : presque tout passe, sauf les interdits</option>
+          </select>
+        </label>
+        <div role="group" aria-labelledby="cfg-rules-flags">
+          <strong id="cfg-rules-flags" data-i18n="rulesFlags">Autoriser aussi</strong>
+          <label><input type="checkbox" data-flag="grossierete"> <span data-i18n="flagLanguage">Grossièretés</span></label>
+          <label><input type="checkbox" data-flag="peur"> <span data-i18n="flagFear">Peur / horreur</span></label>
+          <label><input type="checkbox" data-flag="sexualisation"> <span data-i18n="flagSexual">Sexualisation</span></label>
+          <label><input type="checkbox" data-flag="drogues"> <span data-i18n="flagDrugs">Drogues / alcool</span></label>
+          <label><input type="checkbox" data-flag="jeux_argent"> <span data-i18n="flagGambling">Jeux d’argent</span></label>
+          <label><input type="checkbox" data-flag="pornographie"> <span data-i18n="flagPorn">Pornographie (PEGI 18 seulement)</span></label>
+        </div>
+        <p class="muted" data-i18n="rulesHelp">L’âge choisi reste prioritaire. La discrimination et la haine sont toujours interdites.</p>
+      </fieldset>
       <a class="button primary" id="cfg-install-app" href="/api/create-project?install" data-i18n="installApp">Installer sur GitHub</a>
       <ol class="setup-steps">
         <li data-i18n="setup1">Choisissez votre compte GitHub.</li>
@@ -261,27 +300,44 @@
           <option value="private" data-i18n="visibilityPrivate">Privé, sans page web</option>
         </select>
       </label>
-      <fieldset class="project-formats" id="new-project-formats">
-        <legend data-i18n="formatsTitle">Ce que les visiteurs peuvent ajouter</legend>
-        <div role="group" aria-labelledby="formats-images">
-          <strong id="formats-images" data-i18n="formatsImages">Images</strong>
-          <label><input type="checkbox" data-format="fichier" checked> <span data-i18n="formatFile">Fichier envoyé</span></label>
-          <label><input type="checkbox" data-format="camera" checked> <span data-i18n="formatCamera">Photo à la caméra</span></label>
-          <label><input type="checkbox" data-format="ia" checked> <span data-i18n="formatAi">Image créée par IA</span></label>
-          <label><input type="checkbox" data-format="reinterpretees"> <span data-i18n="formatRedrawn">Ne publier que la photo redessinée par IA</span></label>
-          <label><input type="checkbox" data-format="texte"> <span data-i18n="formatText">Texte dans les images IA</span></label>
+      <fieldset class="project-formats project-rules" id="new-project-rules">
+        <legend data-i18n="rulesTitle">Public et règles</legend>
+        <label class="cfg-field">
+          <span data-i18n="rulesAge">Âge conseillé (PEGI)</span>
+          <select data-rule="pegi">
+            <option value="3">PEGI 3</option>
+            <option value="7" selected>PEGI 7</option>
+            <option value="12">PEGI 12</option>
+            <option value="16">PEGI 16</option>
+            <option value="18">PEGI 18</option>
+          </select>
+        </label>
+        <label class="cfg-field">
+          <span data-i18n="flagViolence">Violence</span>
+          <select data-rule="violence">
+            <option value="non" selected data-i18n="violenceNo">Interdite</option>
+            <option value="cartoon" data-i18n="violenceCartoon">Cartoon seulement</option>
+            <option value="oui" data-i18n="violenceYes">Autorisée</option>
+          </select>
+        </label>
+        <label class="cfg-field">
+          <span data-i18n="rulesTolerance">Tolérance</span>
+          <select data-rule="permissivite">
+            <option value="Strict" selected data-i18n="toleranceStrict">Strict : au moindre doute, TRUE refuse</option>
+            <option value="Modéré" data-i18n="toleranceModerate">Modéré : les idées un peu ambiguës passent</option>
+            <option value="YOLO" data-i18n="toleranceYolo">YOLO : presque tout passe, sauf les interdits</option>
+          </select>
+        </label>
+        <div role="group" aria-labelledby="rules-flags">
+          <strong id="rules-flags" data-i18n="rulesFlags">Autoriser aussi</strong>
+          <label><input type="checkbox" data-flag="grossierete"> <span data-i18n="flagLanguage">Grossièretés</span></label>
+          <label><input type="checkbox" data-flag="peur"> <span data-i18n="flagFear">Peur / horreur</span></label>
+          <label><input type="checkbox" data-flag="sexualisation"> <span data-i18n="flagSexual">Sexualisation</span></label>
+          <label><input type="checkbox" data-flag="drogues"> <span data-i18n="flagDrugs">Drogues / alcool</span></label>
+          <label><input type="checkbox" data-flag="jeux_argent"> <span data-i18n="flagGambling">Jeux d’argent</span></label>
+          <label><input type="checkbox" data-flag="pornographie"> <span data-i18n="flagPorn">Pornographie (PEGI 18 seulement)</span></label>
         </div>
-        <div role="group" aria-labelledby="formats-code">
-          <strong id="formats-code" data-i18n="formatsMore">Animations et envoi</strong>
-          <label><input type="checkbox" data-format="javascript" checked> <span data-i18n="formatJs">JavaScript</span></label>
-          <label><input type="checkbox" data-format="sons" checked> <span data-i18n="formatSounds">Sons produits en JavaScript</span></label>
-          <label><input type="checkbox" data-format="apercu" checked> <span data-i18n="formatPreview">Aperçu avant ajout</span></label>
-          <label><input type="checkbox" data-format="clair"> <span data-i18n="formatLight">Bouton et fenêtre TRUE en mode clair</span></label>
-        </div>
-        <div role="group" aria-labelledby="formats-app">
-          <strong id="formats-app" data-i18n="appTitle">L’appli TRUE</strong>
-          <label><input type="checkbox" data-format="liste" checked> <span data-i18n="appListed">Apparaître sur la liste publique des projets TRUE Protocol</span></label>
-        </div>
+        <p class="muted" data-i18n="rulesHelp">L’âge choisi reste prioritaire. La discrimination et la haine sont toujours interdites.</p>
       </fieldset>
       <p class="muted" data-i18n="testHelp">Testez vos règles : le vrai audit de TRUE juge des demandes d’exemple, payées avec votre compte OpenRouter. Cochez celles que vous acceptez. Vos choix sont écrits dans true.md et guident les audits suivants.</p>
       <button class="button" id="new-project-test" type="button" data-i18n="testRun">Tester les règles</button>
@@ -309,10 +365,46 @@
           <span data-label="error" data-i18n="testError">Certains audits ont échoué. Revérifiez.</span>
         </div>
       </section>
-      <p class="muted" data-i18n="simulateCost">L’IA imagine 3 ajouts de visiteurs, payés avec votre compte OpenRouter. Rien n’est créé sur GitHub avant votre accord.</p>
+      <p class="muted" data-i18n="simulateCost">L’IA imagine 3 ajouts de visiteurs, payés avec votre compte OpenRouter. C’est facultatif : vous pouvez créer le projet sans les voir.</p>
       <button class="button" id="new-project-simulate" type="button" data-i18n="simulateRun">Voir 3 ajouts simulés</button>
-      <button class="button primary" id="new-project-submit" type="submit" hidden data-i18n="createSubmit">Créer sur GitHub</button>
-      <p class="muted" data-i18n="createPublic">Le dépôt sera créé sur votre compte avec son true.md. La page web contient déjà le bouton TRUE Protocol.</p>
+      </div>
+      <div class="project-preview">
+        <strong data-i18n="formatsWindow">La fenêtre que verront vos visiteurs</strong>
+        <iframe id="new-project-window" class="project-window" src="/connect.html?demo=1" title="Aperçu de la fenêtre de contribution" data-i18n-title="previewTitle" sandbox="allow-scripts" inert></iframe>
+      <fieldset class="project-formats" id="new-project-formats">
+        <legend data-i18n="formatsTitle">Ce que les visiteurs peuvent ajouter</legend>
+        <div role="group" aria-labelledby="formats-images">
+          <strong id="formats-images" data-i18n="formatsImages">Images</strong>
+          <label><input type="checkbox" data-format="fichier" checked> <span data-i18n="formatFile">Fichier envoyé</span></label>
+          <label><input type="checkbox" data-format="camera" checked> <span data-i18n="formatCamera">Photo à la caméra</span></label>
+          <label><input type="checkbox" data-format="ia" checked> <span data-i18n="formatAi">Image créée par IA</span></label>
+          <label><input type="checkbox" data-format="reinterpretees"> <span data-i18n="formatRedrawn">Ne publier que la photo redessinée par IA</span></label>
+          <label><input type="checkbox" data-format="texte"> <span data-i18n="formatText">Texte dans les images IA</span></label>
+        </div>
+        <div role="group" aria-labelledby="formats-code">
+          <strong id="formats-code" data-i18n="formatsMore">Animations et envoi</strong>
+          <label><input type="checkbox" data-format="javascript" checked> <span data-i18n="formatJs">JavaScript</span></label>
+          <label><input type="checkbox" data-format="sons" checked> <span data-i18n="formatSounds">Sons produits en JavaScript</span></label>
+          <label><input type="checkbox" data-format="apercu" checked> <span data-i18n="formatPreview">Aperçu avant ajout</span></label>
+          <label><input type="checkbox" data-format="clair"> <span data-i18n="formatLight">Bouton et fenêtre TRUE en mode clair</span></label>
+        </div>
+        <div role="group" aria-labelledby="formats-app">
+          <strong id="formats-app" data-i18n="appTitle">L’appli TRUE</strong>
+          <label><input type="checkbox" data-format="liste" checked> <span data-i18n="appListed">Apparaître sur la liste publique des projets TRUE Protocol</span></label>
+        </div>
+      </fieldset>
+      <section class="project-simulation" id="new-project-simulation" hidden>
+        <div class="simulation-steps" id="new-project-steps">
+          <button type="button" data-step="0" data-i18n="simulateStart">Départ</button>
+          <button type="button" data-step="1" data-i18n="simulateOne">1 ajout</button>
+          <button type="button" data-step="2" data-i18n="simulateTwo">2 ajouts</button>
+          <button type="button" data-step="3" data-i18n="simulateThree">3 ajouts</button>
+        </div>
+        <div class="simulation-scene" id="new-project-scene"></div>
+        <p class="muted" id="new-project-step-name"></p>
+      </section>
+      </div>
+      <div class="project-actions-bar">
       <div id="new-project-status" aria-live="polite">
         <p hidden data-state="describe" data-i18n="simulateDescribe">Donnez un nom et une description pour voir l’aperçu.</p>
         <p hidden data-state="simulating" data-i18n="simulatePending">L’IA imagine l’ajout suivant…</p>
@@ -336,20 +428,8 @@
         <a id="new-project-result" hidden target="_blank" rel="noopener noreferrer" data-i18n="installView">Voir sur GitHub</a>
         <a class="button primary" id="new-project-install" hidden href="/api/create-project?install" data-i18n="installApp">Installer sur GitHub</a>
       </div>
-      </div>
-      <div class="project-preview">
-        <strong data-i18n="formatsWindow">La fenêtre que verront vos visiteurs</strong>
-        <iframe id="new-project-window" class="project-window" src="/connect.html?demo=1" title="Aperçu de la fenêtre de contribution" data-i18n-title="previewTitle" sandbox="allow-scripts" inert></iframe>
-      <section class="project-simulation" id="new-project-simulation" hidden>
-        <div class="simulation-steps" id="new-project-steps">
-          <button type="button" data-step="0" data-i18n="simulateStart">Départ</button>
-          <button type="button" data-step="1" data-i18n="simulateOne">1 ajout</button>
-          <button type="button" data-step="2" data-i18n="simulateTwo">2 ajouts</button>
-          <button type="button" data-step="3" data-i18n="simulateThree">3 ajouts</button>
-        </div>
-        <div class="simulation-scene" id="new-project-scene"></div>
-        <p class="muted" id="new-project-step-name"></p>
-      </section>
+      <button class="button primary" id="new-project-submit" type="submit" data-i18n="createSubmit">Créer sur GitHub</button>
+      <p class="muted" data-i18n="createPublic">Le dépôt sera créé sur votre compte avec son true.md. La page web contient déjà le bouton TRUE Protocol.</p>
       </div>
     </form>
   </div>

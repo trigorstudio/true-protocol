@@ -279,13 +279,15 @@ test('la hauteur de l’aperçu suit uniquement les mesures valides de son ifram
   assert.deepEqual(heights, [['--widget-preview-height', '258px'], ['--widget-preview-height', '362px']]);
 });
 
-test('le configurateur présente un champ facultatif, la case de l’appli, le lien GitHub et trois étapes', () => {
+test('le configurateur présente un champ facultatif, la case de l’appli, les règles, le lien GitHub et trois étapes', () => {
   const modal = home.match(/<dialog[^>]*id="true-config-modal"[^>]*>([\s\S]*?)<\/dialog>/)?.[1];
-  assert.deepEqual([...modal.matchAll(/<(input|textarea)\b([^>]*)>/g)].map(match => match[1]), ['input', 'input']);
+  assert.deepEqual([...modal.matchAll(/<(input|textarea)\b([^>]*)>/g)].map(match => match[1]), Array(8).fill('input'));
   assert.match(modal, /Nature du projet<\/span>\s*<input id="cfg-nature" type="text"[^>]*placeholder="Ex\. [^"]+"/);
   assert.doesNotMatch(modal.match(/<input id="cfg-nature"[^>]*>/)[0], /\brequired\b/);
   assert.match(modal, /id="cfg-install-app" href="\/api\/create-project\?install" data-i18n="installApp">Installer sur GitHub<\/a>\s*<ol class="setup-steps">/);
-  assert.doesNotMatch(modal, /cfg-output|cfg-download|data-copy-target|<pre\b|<fieldset\b/);
+  assert.doesNotMatch(modal, /cfg-output|cfg-download|data-copy-target|<pre\b/);
+  const regles = id => home.match(new RegExp(`id="${id}">([\\s\\S]*?)</fieldset>`))[1].replace(/(?:cfg-)?rules-flags/g, '');
+  assert.equal(regles('cfg-rules'), regles('new-project-rules'), 'l’installation propose les mêmes règles que la création');
   assert.doesNotMatch(configuratorScript, /createObjectURL/);
   const etapes = modal.match(/<ol class="setup-steps">([\s\S]*?)<\/ol>/)?.[1];
   assert.equal([...etapes.matchAll(/<li\b/g)].length, 3);
