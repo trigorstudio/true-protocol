@@ -829,6 +829,8 @@ test('la permissivité apparaît après le PEGI avec la couleur de son niveau', 
     assert.equal(pegi.textContent, 'PEGI 7+');
     assert.equal(badge.textContent, libelle);
     assert.equal(badge.className, `permissivite-badge ${permissivite}`);
+    assert.ok(badge.children[0].textContent.startsWith(`${libelle} : `));
+    assert.ok(css.includes('[data-mode="simple"] :is(.permissivite-badge, .flag-badge, .directives-flags-all) { display: none; }'));
     assert.ok(css.includes(`.permissivite-badge.${permissivite} { background: ${couleur}; }`));
   }
 });

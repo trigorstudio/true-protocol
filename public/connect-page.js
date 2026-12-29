@@ -699,11 +699,22 @@
       pegi.textContent = `PEGI ${data.pegi}+`;
       badges.push(pegi);
     }
-    const niveaux = new Map([['yolo', 'YOLO'], ['modere', 'Modéré'], ['strict', 'Strict']]);
+    const niveaux = new Map([
+      ['yolo', ['YOLO', 'YOLO : TRUE accepte presque toutes les idées, sauf celles qui enfreignent clairement une règle obligatoire du projet.']],
+      ['modere', ['Modéré', 'Modéré : TRUE accepte les idées créatives, drôles ou un peu ambiguës, tant qu’elles peuvent raisonnablement respecter les règles du projet.']],
+      ['strict', ['Strict', 'Strict : TRUE n’accepte que les idées clairement conformes aux règles du projet. Au moindre doute, il refuse.']],
+    ]);
     if (niveaux.has(data.permissivite)) {
       const permissivite = document.createElement('span');
       permissivite.className = `permissivite-badge ${data.permissivite}`;
-      permissivite.textContent = niveaux.get(data.permissivite);
+      const [nom, explication] = niveaux.get(data.permissivite);
+      permissivite.textContent = nom;
+      permissivite.tabIndex = 0;
+      const bulle = document.createElement('span');
+      bulle.className = 'permissivite-bulle';
+      bulle.role = 'tooltip';
+      bulle.textContent = explication;
+      permissivite.append(bulle);
       badges.push(permissivite);
     }
     const drapeaux = Array.isArray(data.drapeaux) ? data.drapeaux : [];
