@@ -30,6 +30,8 @@ export const translations = {
   usefulLinks: ['Useful links', 'Enlaces útiles', 'Nützliche Links', 'Links úteis', '関連リンク'],
   install: ['Install', 'Instalar', 'Installieren', 'Instalar', 'インストール'],
   demos: ['Demos', 'Demos', 'Demos', 'Demonstrações', 'デモ'],
+  appTitle: ['The TRUE app', 'La app TRUE', 'Die TRUE-App', 'O app TRUE', 'TRUEアプリ'],
+  appListed: ['Appear in the app, to find contributors (public repositories only)', 'Aparecer en la app para encontrar colaboradores (solo repositorios públicos)', 'In der App erscheinen, um Mitwirkende zu finden (nur öffentliche Repositorys)', 'Aparecer no app para encontrar colaboradores (somente repositórios públicos)', '協力者を見つけるためにアプリに掲載する（公開リポジトリのみ）'],
   home: ['Home', 'Inicio', 'Startseite', 'Início', 'ホーム'],
   backHome: ['← Back to home', '← Volver al inicio', '← Zurück zur Startseite', '← Voltar ao início', '← ホームに戻る'],
   backDemos: ['← Back to demos', '← Volver a las demos', '← Zurück zu den Demos', '← Voltar às demonstrações', '← デモ一覧に戻る'],

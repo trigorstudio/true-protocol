@@ -3,6 +3,7 @@ import { demoContent, demos, fetchPublicArchive, projectRules } from './demo-con
 import { echangeCode, github, json, send } from './install-true-md.js';
 import { voteItems } from '../public/demos/vote-items.js';
 import { ficheApp, jetonPour } from '../src/githubapp.js';
+import { createAnnuaire } from '../src/annuaire.js';
 import { Refus, createDemandes } from '../src/demandes.js';
 import { normaliseRepoGithub, projetPour } from '../src/projects.js';
 import { inscrisScore, litScores } from '../src/scores.js';
@@ -76,6 +77,7 @@ export function createVotesHandler({ fetchImpl = fetch, env = process.env, archi
   };
 
   const demandes = createDemandes({ fetchImpl, appelApp, scelle, descelle, nouvelId: randomUUID });
+  const annuaire = createAnnuaire({ fetchImpl, env, github, json, appelApp });
   const depotDe = (projet) => {
     const repo = projetPour(projet)?.repo ?? normaliseRepoGithub(projet);
     if (!repo) throw new Refus(400, 'unknown-project');
@@ -171,6 +173,11 @@ export function createVotesHandler({ fetchImpl = fetch, env = process.env, archi
       const attendu = descelle(cookies(req)[ATTENTE], secret);
       if (!nonce || !attendu || nonce !== attendu.nonce) return va('/demos/', cookie(ATTENTE, '', '/', 0));
       const { demo, item, lang } = attendu;
+      if (attendu.appli) {
+        const token = p.get('code') ? await echangeCode({ fetchImpl, clientId, secret, code: p.get('code') }).catch(() => null) : null;
+        return va(`/app/?${new URLSearchParams({ lang })}`, cookie(ATTENTE, '', '/', 0),
+          ...(token ? [cookie(SESSION, scelle(token, secret, HUIT_HEURES), '/api/votes', HUIT_HEURES)] : []));
+      }
       if (attendu.fenetre) {
         const token = p.get('code') ? await echangeCode({ fetchImpl, clientId, secret, code: p.get('code') }).catch(() => null) : null;
         return va(`/github-connecte.html?${new URLSearchParams({ lang, ok: token ? 1 : 0 })}`, cookie(ATTENTE, '', '/', 0),
@@ -195,11 +202,11 @@ export function createVotesHandler({ fetchImpl = fetch, env = process.env, archi
 
     if (req.method === 'GET' && p.has('login')) {
       const [demo, item, lang] = [p.get('login'), p.get('item'), p.get('lang')];
-      const fenetre = demo === 'fenetre';
-      if (!fenetre && (!demos.has(demo) || !(TITRE.test(`TRUE vote · ${item}`) || (demo === DONJON && item === SCORE)))) return send(res, 400, { error: 'invalid-request' });
+      const fenetre = demo === 'fenetre', appli = demo === 'appli';
+      if (!fenetre && !appli && (!demos.has(demo) || !(TITRE.test(`TRUE vote · ${item}`) || (demo === DONJON && item === SCORE)))) return send(res, 400, { error: 'invalid-request' });
       if (!clientId || !secret) return send(res, 503, { error: 'votes-unavailable' });
       const nonce = randomBytes(16).toString('base64url');
-      const attente = { nonce, ...(fenetre ? { fenetre } : { demo, item }), lang: /^[a-z]{2}$/.test(lang) ? lang : 'fr' };
+      const attente = { nonce, ...(fenetre ? { fenetre } : appli ? { appli } : { demo, item }), lang: /^[a-z]{2}$/.test(lang) ? lang : 'fr' };
       const depart = new URL('https://github.com/login/oauth/authorize');
       depart.search = new URLSearchParams({ client_id: clientId, state: `vote.${scelle(nonce, secret, 600)}` });
       return va(depart.href, cookie(ATTENTE, scelle(attente, secret, 600), '/', 600));
@@ -220,6 +227,14 @@ export function createVotesHandler({ fetchImpl = fetch, env = process.env, archi
     }
 
     const session = () => secret && descelle(cookies(req)[SESSION], secret);
+    if (req.method === 'GET' && p.has('projets')) {
+      try {
+        if (p.has('miens')) return send(res, 200, await annuaire.miens(session()));
+        const liste = await annuaire.publics();
+        res.setHeader('vercel-cdn-cache-control', 's-maxage=120, stale-while-revalidate=600');
+        return send(res, 200, liste);
+      } catch (erreur) { return refuse(res, erreur); }
+    }
     if (req.method === 'GET' && p.has('projet')) {
       try { return send(res, 200, await demandes.liste(depotDe(p.get('projet')), session())); } catch (erreur) { return refuse(res, erreur); }
     }
@@ -250,6 +265,8 @@ export function createVotesHandler({ fetchImpl = fetch, env = process.env, archi
           preparer: () => demandes.prepare(repo, body, req.headers?.['x-openrouter-key'], secret),
           publier: () => demandes.publie(repo, body.jeton, secret),
           voter: () => demandes.vote(repo, body, session()),
+          'voter-projet': () => annuaire.vote(repo, body.value, session()),
+          lister: () => annuaire.liste(repo, body.value, session()),
           statut: () => demandes.change(repo, body, session()),
         };
         if (!Object.hasOwn(actions, body.action)) throw new Refus(400, 'invalid-request');

@@ -1,5 +1,5 @@
 (() => {
-  const FORMATS = ['fichier', 'camera', 'ia', 'javascript', 'sons', 'apercu'];
+  const FORMATS = ['fichier', 'camera', 'ia', 'javascript', 'sons', 'apercu', 'liste'];
 
   // Formats cochés → réglages lus par la fenêtre TRUE et écrits dans true.md.
   function lisFormats(coches = FORMATS) {
@@ -41,6 +41,7 @@
       `- **JavaScript** : ${ouiNon(javascript)}`,
       `- **Sons** : ${ouiNon(sons)}`,
       `- **Aperçu avant ajout** : ${ouiNon(apercu)}`,
+      `- **Apparaître dans l’appli TRUE** : ${ouiNon((coches ?? FORMATS).includes('liste'))}`,
       `- **Texte dans les images** : ${ouiNon(texteImages)}`,
       `- **Langue du créateur** : ${langueCreateur()}`,
       ...(prompt ? [`- **Prompt par défaut** : ${prompt}`] : []),
@@ -164,6 +165,12 @@
     }
 
     openBtn.addEventListener('click', () => modal.showModal());
+    const page = new URL(window.location.href);
+    if (page.searchParams.has('creer')) {
+      page.searchParams.delete('creer');
+      window.history.replaceState(null, '', page);
+      modal.showModal();
+    }
     document.getElementById('close-new-project').addEventListener('click', () => modal.close());
     modal.addEventListener('click', event => { if (event.target === modal) modal.close(); });
 
@@ -258,7 +265,7 @@
       box('sons').disabled = !box('javascript').checked;
       frame.contentWindow?.postMessage({ type: 'true:demo-formats', formats: { ...lisFormats(get()), promptDefaut: promptInput.value.trim(), conseils: listeConseils(tipsInput?.value ?? '') } }, '*');
     }
-    for (const input of inputs) input.addEventListener('change', () => { refresh(); listeners.forEach(listen => listen()); });
+    for (const input of inputs) input.addEventListener('change', () => { refresh(); if (input.dataset.format !== 'liste') listeners.forEach(listen => listen()); });
     window.addEventListener?.('message', event => {
       if (!frame?.contentWindow || event.source !== frame.contentWindow || event.origin !== 'null') return;
       const height = event.data?.height;
@@ -553,7 +560,8 @@
       event.preventDefault();
       try {
         const nature = natureInput.value.trim();
-        const content = genereTrueMd(nature);
+        const listed = document.getElementById('cfg-listed')?.checked !== false;
+        const content = genereTrueMd(nature, undefined, FORMATS.filter(format => listed || format !== 'liste'));
         if (new TextEncoder().encode(content).length > 64 * 1024) {
           show('error');
           return;

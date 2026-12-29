@@ -1344,3 +1344,5 @@ button.image-pick { color: inherit; background: none; font: inherit; }
 [data-theme="light"] .project-tests small { color: var(--light-ink); }
 .project-test-own { display: flex; gap: .45rem; }
 .project-test-own input { flex: 1; min-width: 0; }
+
+.cfg-listed { display: flex; align-items: baseline; gap: .5rem; margin-block: .75rem; }

@@ -1156,6 +1156,11 @@
     if (result.pullRequest) {
       publiee = true;
       workButton.disabled = true;
+      // « Mes projets », dans l'appli TRUE, relit cette liste sur le même appareil.
+      try {
+        const connus = JSON.parse(window.localStorage.getItem('true.projets')) ?? [];
+        window.localStorage.setItem('true.projets', JSON.stringify([repo, ...connus.filter(r => r !== repo)].slice(0, 200)));
+      } catch {}
       const suite = result.fusionnee ? 'fusionnée' : 'en attente de relecture';
       setStatus(`Verdict ${result.decision} (voie ${result.lane}) — pull request #${result.pullRequest.numero} ${suite}. `
         + (result.fusionnee
