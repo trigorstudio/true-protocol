@@ -31,6 +31,7 @@ export const translations = {
   install: ['Install', 'Instalar', 'Installieren', 'Instalar', 'インストール'],
   demos: ['Demos', 'Demos', 'Demos', 'Demonstrações', 'デモ'],
   appTitle: ['The TRUE app', 'La app TRUE', 'Die TRUE-App', 'O app TRUE', 'TRUEアプリ'],
+  formatLight: ['TRUE button and window in light mode', 'Botón y ventana TRUE en modo claro', 'TRUE-Button und -Fenster im hellen Modus', 'Botão e janela TRUE em modo claro', 'TRUE のボタンとウィンドウをライトモードにする'],
   appListed: ['Appear in the app, to find contributors (public repositories only)', 'Aparecer en la app para encontrar colaboradores (solo repositorios públicos)', 'In der App erscheinen, um Mitwirkende zu finden (nur öffentliche Repositorys)', 'Aparecer no app para encontrar colaboradores (somente repositórios públicos)', '協力者を見つけるためにアプリに掲載する（公開リポジトリのみ）'],
   home: ['Home', 'Inicio', 'Startseite', 'Início', 'ホーム'],
   backHome: ['← Back to home', '← Volver al inicio', '← Zurück zur Startseite', '← Voltar ao início', '← ホームに戻る'],

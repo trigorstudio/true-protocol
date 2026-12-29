@@ -7,6 +7,7 @@
   const CLE_HISTORIQUE = 'true.history.v1';
   const CLE_APERCU = 'true.preview-mode';
   const CLE_PHOTO = 'true.pending-photo';
+  const CLE_MODE = 'true.window-mode';
   const CLE_PSEUDO = 'true.contributor-nickname';
 
   const params = new URLSearchParams(window.location.search);
@@ -57,7 +58,8 @@
     if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(owner) || !/^[A-Za-z0-9._-]{1,100}$/.test(nom) || nom === '.' || nom === '..') return '';
     return `${owner}/${nom}`;
   }
-  if (estDemo && params.get('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light');
+  const appliqueTheme = theme => document.documentElement?.setAttribute?.('data-theme', theme === 'light' ? 'light' : 'dark');
+  if (['light', 'dark'].includes(params.get('theme'))) appliqueTheme(params.get('theme'));
   let lang = params.get('lang');
   const languesApercu = window.TruePreviewTranslations;
   if (!lang && !estDemo) {
@@ -300,7 +302,7 @@
 
   function majImage() {
     if (!imageZone) return;
-    imageZone.hidden = modeImages === 'non';
+    imageZone.hidden = modeImages === 'non' || imagesMasquees();
     document.getElementById('image-toggle').hidden = !sources.ia;
     if (!sources.ia) imageMode.checked = false;
     document.getElementById('photo-pick').hidden = !sources.fichier && !photo;
@@ -424,7 +426,31 @@
     });
     imageMode.addEventListener('change', majImage);
   }
-  const demandeImage = () => ({ ...(photo && { photo, photoSource }), ...(modeImages === 'oui' && imageMode?.checked && { image: true }) });
+  // Le mode simple ne montre que la connexion, le prompt et l'envoi, plus la photo si le projet en part.
+  const modeToggle = document.getElementById('mode-toggle');
+  let simple = !estDemo && Boolean(modeToggle);
+  if (simple) try { simple = window.localStorage.getItem(CLE_MODE) !== 'avance'; } catch {}
+  function appliqueMode() {
+    if (estDemo || !modeToggle) return;
+    document.body.dataset.mode = simple ? 'simple' : 'avance';
+    modeToggle.hidden = false;
+    modeToggle.textContent = simple ? texteContribution('advancedMode', 'Mode avancé') : texteContribution('simpleMode', 'Mode simple');
+    majImage();
+    majModeApercu();
+  }
+  function changeMode(versSimple) {
+    simple = versSimple;
+    if (simple) {
+      demandes?.ouvre('contribuer');
+      fermeCamera();
+    }
+    try { window.localStorage.setItem(CLE_MODE, simple ? 'simple' : 'avance'); } catch {}
+    appliqueMode();
+  }
+  modeToggle?.addEventListener('click', () => changeMode(!simple));
+  // Un champ masqué ne doit rien envoyer.
+  const imagesMasquees = () => simple && modeImages !== 'reinterpretees';
+  const demandeImage = () => imagesMasquees() ? {} : ({ ...(photo && { photo, photoSource }), ...(modeImages === 'oui' && imageMode?.checked && { image: true }) });
   const attribution = () => nicknameInput?.value.trim() ? { nickname: nicknameInput.value.trim() } : {};
   let apercuAvant;
   let apercuEnAttente = null;
@@ -776,6 +802,7 @@
       if (!r.ok) return;
       const d = await r.json().catch(() => null);
       titreProjet = d?.titre || '';
+      if (d?.theme && !params.has('theme')) appliqueTheme(d.theme);
       if (d?.images) appliqueFormats(d);
       demandes?.exemple(d?.langueCreateur === langueConseils ? d.exempleSuggestion : '');
       if (d && (d.directivePrincipale || Number.isInteger(d.pegi))) afficheDirectives(d);
@@ -819,7 +846,8 @@
     }));
   }
 
-  function appliqueFormats({ images, personnages, sources: permises, apercu, promptDefaut: prompt, conseils }) {
+  function appliqueFormats({ images, personnages, sources: permises, apercu, promptDefaut: prompt, conseils, theme }) {
+    if (estDemo && theme) appliqueTheme(theme);
     afficheConseils(conseils);
     promptDefaut = prompt || '';
     promptElement.placeholder = promptDefaut || locale?.prompt || 'Prompt du contributeur';
@@ -834,7 +862,7 @@
   }
 
   function majModeApercu() {
-    apercuAvant = Boolean(previewModeInput?.checked);
+    apercuAvant = !simple && Boolean(previewModeInput?.checked);
     if (previewModeLabel) {
       previewModeLabel.textContent = traduire('preview', 'Aperçu avant ajout');
     }
@@ -1567,6 +1595,7 @@
     });
   }
 
+  appliqueMode();
   workButton.addEventListener('click', work);
   if (repo) {
     demandes = window.TrueDemandes?.demarre({
@@ -1574,7 +1603,11 @@
       cle: () => openRouterKey, pseudo: () => nicknameInput?.value ?? '',
       sansCle: () => traduire('keyNeeded', 'Ajoutez d’abord votre clé OpenRouter ou cliquez sur « Connexion avec OpenRouter ».'),
     }) ?? null;
-    if (ongletRestaure === 'demander') demandes?.ouvre('demander');
+    if (ongletRestaure === 'demander') {
+      demandes?.ouvre('demander');
+      changeMode(false);
+    }
+    document.getElementById('demande-proposer')?.addEventListener?.('click', () => changeMode(false));
   }
   if (previewModeInput) {
     previewModeInput.addEventListener('change', () => {

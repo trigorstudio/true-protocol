@@ -62,6 +62,7 @@ export default async function handler(req, res) {
       sources: directives.sources,
       personnages: directives.personnages,
       apercu: directives.apercu,
+      theme: directives.theme,
       promptDefaut: directives.promptDefaut,
       exempleSuggestion: directives.exempleSuggestion,
       langueCreateur: directives.langueCreateur,

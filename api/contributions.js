@@ -1,5 +1,11 @@
 import { projetPour } from '../src/projects.js';
+import { parseDirectives } from '../src/directives.js';
 import { contributionFiles, fetchPublicArchive, publishedFragments } from './demo-content.js';
+
+// Le bouton suit le thème choisi dans true.md ; un fichier illisible le laisse sombre.
+function themeDe(files) {
+  try { return parseDirectives(files.get('true.md')).theme; } catch { return null; }
+}
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -27,7 +33,7 @@ export default async function handler(req, res) {
       }
       const items = history.slice(start, start + 10);
       const next = start + items.length < history.length ? items.at(-1).slug : null;
-      return res.end(JSON.stringify({ items, next }));
+      return res.end(JSON.stringify({ items, next, theme: themeDe(files) }));
     }
     const contributions = publishedFragments(files, { repo: project.repo })
       .map(({ slug, html, css, document, scripts }) => ({ slug, html, css, ...(document && { document, scripts }) }));

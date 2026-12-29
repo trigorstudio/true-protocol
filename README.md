@@ -138,6 +138,8 @@ fichier depuis le dépôt cible — jamais depuis le client ni ailleurs — pour
   du contributeur, ou « Anonyme », sans nom ni légende inventés par l’IA ;
 - les **votes** des visiteurs sur les démos : `Votes : oui` (par défaut) ou `non`. Un vote est un 👍 du compte GitHub
   du visiteur sur une issue que l’app TRUE ouvre pour chaque élément. L’app doit avoir le droit **Issues** en écriture ;
+- le **thème** du bouton et de la fenêtre TRUE : `Thème : clair` ou `sombre` (par défaut). L’attribut `data-theme="light"` ou
+  `"dark"` de `<true-connect>` passe avant ce réglage. Pour un dépôt privé, le bouton ne peut pas lire `true.md` : mettez l’attribut ;
 - l’**annuaire** : avec `Apparaître dans l’appli TRUE : oui`, un dépôt public où l’app TRUE est installée apparaît dans
   [l’appli TRUE](https://true-protocol.vercel.app/app/). La case est cochée à la création. Sans cette ligne, le projet n’est pas listé,
   sauf les sept démos. Les votes d’un projet sont les 👍 d’une issue de son dépôt, étiquetée `true-projet` ;
