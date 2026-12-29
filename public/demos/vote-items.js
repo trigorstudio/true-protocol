@@ -14,6 +14,7 @@ const depart = {
   creature: data => data.pieces?.map(p => ({ id: p.id, name: p.name, source: p })),
   immeuble: data => data.rooms?.map(r => ({ id: `appart-${r.cell.x}-${r.cell.y}`, name: r.name, source: r })),
   donjon: data => data.salles?.map(s => ({ id: s.id, name: s.nom, source: s })),
+  '5-seconds': data => data.jeux?.map(j => ({ id: j.id, name: j.nom, source: j })),
   'explique-autrement': data => data.concepts?.flatMap(c => c.cards.map(carte => ({
     id: idCarte(c, carte).slice('depart/'.length), name: carte.caption ?? carte.text, source: carte,
   }))),

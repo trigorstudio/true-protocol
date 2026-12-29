@@ -43,7 +43,7 @@ Puis ouvrir `http://localhost:4173/demo.html`.
 
 ## Démos publiques
 
-La page `/demos/` présente sept projets sans mot de passe. À chaque ouverture, elle charge les données et les contributions HTML/CSS/JS et images publiées sur la branche par défaut de chaque dépôt GitHub, sans cache. Les contributions sont isolées dans des iframes sans réseau ; seules celles qui contiennent du JavaScript peuvent exécuter des scripts, sans accès à la page. L’interface, les traductions et les données de repli restent hébergées sur le site ; les révisions ci-dessous indiquent la provenance de ces copies.
+La page `/demos/` présente huit projets sans mot de passe. À chaque ouverture, elle charge les données et les contributions HTML/CSS/JS et images publiées sur la branche par défaut de chaque dépôt GitHub, sans cache. Les contributions sont isolées dans des iframes sans réseau ; seules celles qui contiennent du JavaScript peuvent exécuter des scripts, sans accès à la page. L’interface, les traductions et les données de repli restent hébergées sur le site ; les révisions ci-dessous indiquent la provenance de ces copies.
 
 | Démo | Dépôt et révision |
 | --- | --- |
@@ -54,8 +54,9 @@ La page `/demos/` présente sept projets sans mot de passe. À chaque ouverture,
 | La maison des voisins | [true-preview-immeuble](https://github.com/trigorstudio/true-preview-immeuble) |
 | Explique-le autrement | [true-preview-explique-autrement](https://github.com/trigorstudio/true-preview-explique-autrement) |
 | Le donjon de tous les dangers | [true-preview-donjon](https://github.com/trigorstudio/true-preview-donjon) |
+| 5 secondes | [true-preview-5-seconds](https://github.com/trigorstudio/true-preview-5-seconds) |
 
-Les sept projets et leurs illustrations originales sont sous licence GNU AGPL-3.0-only ; chaque copie conserve son fichier `LICENSE`. Pour actualiser une copie, reporter ses fichiers statiques dans `public/demos/`, dont les sprites SVG déjà générés pour le RPG.
+Les huit projets et leurs illustrations originales sont sous licence GNU AGPL-3.0-only ; chaque copie conserve son fichier `LICENSE`. Pour actualiser une copie, reporter ses fichiers statiques dans `public/demos/`, dont les sprites SVG déjà générés pour le RPG.
 
 Le donjon garde ses meilleurs scores dans une issue de son dépôt : un commentaire par joueur, écrit par l’app TRUE. Le serveur tire l’ordre des salles et juge chaque choix.
 
@@ -142,7 +143,7 @@ fichier depuis le dépôt cible — jamais depuis le client ni ailleurs — pour
   `"dark"` de `<true-connect>` passe avant ce réglage. Pour un dépôt privé, le bouton ne peut pas lire `true.md` : mettez l’attribut ;
 - l’**annuaire** : avec `Apparaître dans l’appli TRUE : oui`, un dépôt public où l’app TRUE est installée apparaît dans
   [l’appli TRUE](https://true-protocol.vercel.app/app/). La case est cochée à la création. Sans cette ligne, le projet n’est pas listé,
-  sauf les sept démos. Les votes d’un projet sont les 👍 d’une issue de son dépôt, étiquetée `true-projet` ;
+  sauf les huit démos. Les votes d’un projet sont les 👍 d’une issue de son dépôt, étiquetée `true-projet` ;
 - la **langue du créateur** : `Langue du créateur : français` (par défaut). Dans la fenêtre TRUE, l’onglet « Suggestion »
   filtre et traduit chaque suggestion avec la clé OpenRouter du visiteur, puis l’app TRUE ouvre une issue. Un 👍 vaut
   un vote. L’issue mentionne le propriétaire du dépôt, pour que GitHub le notifie, comme chaque pull request à relire. Une personne ayant le droit d’écriture sur le dépôt peut la marquer appliquée, retirée ou bannie. Une suggestion

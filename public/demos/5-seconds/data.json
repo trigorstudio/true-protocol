@@ -1,0 +1,220 @@
+{
+  "jeux": [
+    {
+      "id": "moustique",
+      "nom": "Le moustique de 3 h",
+      "consigne": {
+        "fr": "Écrase-le !",
+        "en": "Squash it!",
+        "es": "¡Aplástalo!",
+        "de": "Zerquetsch sie!",
+        "pt": "Esmague!",
+        "ja": "たたけ！"
+      },
+      "regle": "toucher",
+      "cible": "🦟",
+      "fond": "nuit",
+      "nombre": 1,
+      "vitesse": 3,
+      "mouvement": "saute"
+    },
+    {
+      "id": "bain",
+      "nom": "Le chat et le bain",
+      "consigne": {
+        "fr": "Évite l’eau !",
+        "en": "Dodge the water!",
+        "es": "¡Esquiva el agua!",
+        "de": "Weich dem Wasser aus!",
+        "pt": "Desvie da água!",
+        "ja": "水をよけろ！"
+      },
+      "regle": "eviter",
+      "heros": "🐱",
+      "piege": "💧",
+      "fond": "rose",
+      "nombre": 5,
+      "vitesse": 2
+    },
+    {
+      "id": "tartine",
+      "nom": "La tartine",
+      "consigne": {
+        "fr": "Rattrape-la !",
+        "en": "Catch it!",
+        "es": "¡Atrápala!",
+        "de": "Fang ihn!",
+        "pt": "Pegue!",
+        "ja": "受け止めろ！"
+      },
+      "regle": "attraper",
+      "heros": "🍽️",
+      "cible": "🍞",
+      "fond": "orange",
+      "nombre": 2,
+      "vitesse": 2
+    },
+    {
+      "id": "imposteur",
+      "nom": "L’imposteur",
+      "consigne": {
+        "fr": "Trouve le loup !",
+        "en": "Find the wolf!",
+        "es": "¡Encuentra al lobo!",
+        "de": "Finde den Wolf!",
+        "pt": "Ache o lobo!",
+        "ja": "オオカミを探せ！"
+      },
+      "regle": "trouver",
+      "cible": "🐺",
+      "piege": "🐑",
+      "fond": "vert",
+      "nombre": 25,
+      "vitesse": 1
+    },
+    {
+      "id": "reveil",
+      "nom": "Le réveil",
+      "consigne": {
+        "fr": "Tape dessus !",
+        "en": "Smash it!",
+        "es": "¡Dale fuerte!",
+        "de": "Hau drauf!",
+        "pt": "Bata nele!",
+        "ja": "たたきまくれ！"
+      },
+      "regle": "marteler",
+      "cible": "⏰",
+      "fond": "jaune",
+      "nombre": 14,
+      "vitesse": 1
+    },
+    {
+      "id": "parking",
+      "nom": "Le créneau",
+      "consigne": {
+        "fr": "Gare-toi !",
+        "en": "Park it!",
+        "es": "¡Aparca!",
+        "de": "Park ein!",
+        "pt": "Estacione!",
+        "ja": "止めろ！"
+      },
+      "regle": "arreter",
+      "heros": "🚗",
+      "cible": "🅿️",
+      "fond": "bleu",
+      "vitesse": 2
+    },
+    {
+      "id": "courrier",
+      "nom": "Le facteur pressé",
+      "consigne": {
+        "fr": "Poste la lettre !",
+        "en": "Mail the letter!",
+        "es": "¡Echa la carta!",
+        "de": "Wirf den Brief ein!",
+        "pt": "Poste a carta!",
+        "ja": "手紙を出せ！"
+      },
+      "regle": "trainer",
+      "heros": "✉️",
+      "cible": "📮",
+      "piege": "🐕",
+      "fond": "violet",
+      "vitesse": 2,
+      "mouvement": "fixe"
+    },
+    {
+      "id": "feu",
+      "nom": "Au feu vert",
+      "consigne": {
+        "fr": "Attends le vert !",
+        "en": "Wait for green!",
+        "es": "¡Espera el verde!",
+        "de": "Warte auf Grün!",
+        "pt": "Espere o verde!",
+        "ja": "青を待て！"
+      },
+      "regle": "reagir",
+      "piege": "🔴",
+      "cible": "🟢",
+      "fond": "nuit",
+      "vitesse": 2
+    },
+    {
+      "id": "bug",
+      "nom": "Bug en production",
+      "consigne": {
+        "fr": "Corrige les bugs !",
+        "en": "Squash the bugs!",
+        "es": "¡Arregla los bugs!",
+        "de": "Fix die Bugs!",
+        "pt": "Corrija os bugs!",
+        "ja": "バグをつぶせ！"
+      },
+      "regle": "toucher",
+      "cible": "🐛",
+      "piege": "💾",
+      "fond": "vert",
+      "nombre": 4,
+      "vitesse": 2,
+      "mouvement": "rebond"
+    },
+    {
+      "id": "reunion",
+      "nom": "La réunion",
+      "consigne": {
+        "fr": "Évite les appels !",
+        "en": "Dodge the calls!",
+        "es": "¡Esquiva las llamadas!",
+        "de": "Weich den Anrufen aus!",
+        "pt": "Fuja das ligações!",
+        "ja": "電話をよけろ！"
+      },
+      "regle": "eviter",
+      "heros": "😴",
+      "piege": "📞",
+      "fond": "bleu",
+      "nombre": 6,
+      "vitesse": 1
+    },
+    {
+      "id": "cles",
+      "nom": "Où sont mes clés ?",
+      "consigne": {
+        "fr": "Trouve la clé !",
+        "en": "Find the key!",
+        "es": "¡Encuentra la llave!",
+        "de": "Finde den Schlüssel!",
+        "pt": "Ache a chave!",
+        "ja": "鍵を探せ！"
+      },
+      "regle": "trouver",
+      "cible": "🔑",
+      "piege": "🧦",
+      "fond": "orange",
+      "nombre": 20,
+      "vitesse": 1
+    },
+    {
+      "id": "pluie",
+      "nom": "Pluie de pizzas",
+      "consigne": {
+        "fr": "Pizza, pas ananas !",
+        "en": "Pizza, no pineapple!",
+        "es": "¡Pizza sin piña!",
+        "de": "Pizza ohne Ananas!",
+        "pt": "Pizza sem abacaxi!",
+        "ja": "パイナップルはダメ！"
+      },
+      "regle": "attraper",
+      "heros": "😋",
+      "cible": "🍕",
+      "piege": "🍍",
+      "fond": "rouge",
+      "nombre": 3,
+      "vitesse": 1
+    }
+  ]
+}
