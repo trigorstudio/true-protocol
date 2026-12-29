@@ -1,13 +1,13 @@
 // Un mini-jeu est une fiche de réglages bornés. Ces règles servent au jeu, à l'aperçu et au robot qui l'essaie avant publication.
 export const DUREE = 5;
-export const REGLES = ['toucher', 'eviter', 'attraper', 'trouver', 'marteler', 'arreter', 'trainer', 'reagir'];
+export const REGLES = ['toucher', 'eviter', 'attraper', 'trouver', 'marteler', 'arreter', 'trainer', 'reagir', 'sauter'];
 export const MOUVEMENTS = ['fixe', 'glisse', 'rebond', 'saute'];
 export const FONDS = { rouge: '#ff4b3e', orange: '#ff9d2e', jaune: '#ffd93b', vert: '#2fc46b', bleu: '#3a86ff', violet: '#8b4dff', rose: '#ff6fb5', nuit: '#232046' };
 export const LANGUES = ['fr', 'en', 'es', 'de', 'pt', 'ja'];
 const EMOJI = /^(?:\p{Regional_Indicator}{2}|\p{Extended_Pictographic}[\u{1f3fb}-\u{1f3ff}]?\u{fe0f}?(?:\u{200d}\p{Extended_Pictographic}[\u{1f3fb}-\u{1f3ff}]?\u{fe0f}?)*)$/u;
 // Les emojis dont chaque règle a besoin. « trouver » et « reagir » comparent cible et piège : ils doivent différer.
-const BESOINS = { toucher: ['cible'], eviter: ['heros', 'piege'], attraper: ['heros', 'cible'], trouver: ['cible', 'piege'], marteler: ['cible'], arreter: ['heros', 'cible'], trainer: ['heros', 'cible'], reagir: ['piege', 'cible'] };
-const NOMBRES = { toucher: [1, 6], eviter: [2, 8], attraper: [1, 5], trouver: [8, 30], marteler: [5, 20] };
+const BESOINS = { toucher: ['cible'], eviter: ['heros', 'piege'], attraper: ['heros', 'cible'], trouver: ['cible', 'piege'], marteler: ['cible'], arreter: ['heros', 'cible'], trainer: ['heros', 'cible'], reagir: ['piege', 'cible'], sauter: ['heros', 'cible'] };
+const NOMBRES = { toucher: [1, 6], eviter: [2, 8], attraper: [1, 5], trouver: [8, 30], marteler: [5, 20], sauter: [1, 5] };
 
 const texte = (valeur, max) => (typeof valeur === 'string' ? valeur.replace(/[\p{Cc}\p{Cf}<>]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, max).trim() : '');
 const entier = (valeur, min, max) => Math.max(min, Math.min(max, Number.isFinite(valeur) ? Math.round(valeur) : min));
@@ -42,6 +42,7 @@ export function hasard(graine) {
 }
 
 // Le terrain est un carré de 100 sur 100.
+const SOL = 86, hauteur = s => SOL - 280 * s * (1 - s);
 const loin = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 export function nouvellePartie(jeu, random = Math.random) {
   const p = { jeu, t: 0, issue: null, objets: [], compte: 0, but: jeu.nombre ?? 1, random };
@@ -91,6 +92,14 @@ export function nouvellePartie(jeu, random = Math.random) {
     p.heros = pose('heros', jeu.heros, 9, entre(12, 30), entre(20, 80));
     anime(pose('cible', jeu.cible, 11, entre(70, 88), entre(20, 80)));
     if (jeu.piege) for (let i = 0; i < Math.min(2, jeu.vitesse); i++) pose('piege', jeu.piege, 6, entre(42, 58), 24 + 42 * i + entre(0, 8));
+  } else if (jeu.regle === 'sauter') {
+    p.heros = pose('heros', jeu.heros, 8, 50, SOL);
+    p.duree = 2.1 - .2 * jeu.vitesse;
+    // Les cibles sont posées sur un saut possible : en arc aller-retour ou en diagonale.
+    const cote = random() < .5 ? -1 : 1, arc = random() < .5, large = arc ? entre(18, 26) : entre(28, 38);
+    const surLeSaut = s => ({ x: 50 + cote * large * (arc ? Math.sin(Math.PI * s) : s), y: hauteur(s) });
+    for (let i = 1; i <= jeu.nombre; i++) { const { x, y } = surLeSaut(i / (jeu.nombre + 1)); pose('cible', jeu.cible, 6, x, y); }
+    if (jeu.piege) for (let i = 0; i < Math.min(2, jeu.vitesse); i++) pose('piege', jeu.piege, 6, 50 - cote * (22 + 14 * i), 34 + 26 * i);
   } else {
     p.signal = entre(1.2, 3.4);
     p.delai = 1.3 - .2 * jeu.vitesse;
@@ -154,6 +163,21 @@ export function avance(p, dt, { x = 50, y = 50, bas = false, appui = false } = {
       else if (loin(p.objets[1], heros) < 10) gagne();
     }
     if (!bas) heros.tenu = false;
+  }
+  if (jeu.regle === 'sauter') {
+    if (appui) heros.vol ??= 0;
+    if (heros.vol !== undefined) {
+      heros.vol += dt / p.duree;
+      const max = 75 * dt;
+      heros.x = Math.max(6, Math.min(94, heros.x + Math.max(-max, Math.min(max, (x - heros.x) * 8 * dt))));
+      heros.y = hauteur(Math.min(1, heros.vol));
+      for (const o of p.objets) {
+        if (o === heros || !o.vivant || loin(o, heros) >= (o.type === 'cible' ? o.r + heros.r : (o.r + heros.r) * .75)) continue;
+        if (o.type === 'piege') perd();
+        else { o.vivant = false; if (++p.compte >= p.but && !p.issue) gagne(); }
+      }
+      if (heros.vol >= 1 && !p.issue) perd();
+    }
   }
   if (jeu.regle === 'reagir') {
     if (p.t >= p.signal) { p.objets[0].type = 'cible'; p.objets[0].emoji = jeu.cible; }

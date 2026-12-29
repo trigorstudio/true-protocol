@@ -11,7 +11,7 @@ import { litRemplacement } from '../src/lineage.js';
 import { cheminAutorise, projetPour } from '../src/projects.js';
 import { chargeDirectives } from '../src/directives.js';
 import { cheminProtege, CODE_FICHIER_PROTEGE, MESSAGE_FICHIER_PROTEGE } from '../src/protection.js';
-import { contributorId, floorToken, livesHere, ANONYME, cadreImage, contributorNickname, contributorLabel, nommeParPseudo, stampFragmentAuthor } from '../src/contributor.js';
+import { contributorId, estDe, floorToken, livesHere, ANONYME, cadreImage, contributorNickname, contributorLabel, nommeParPseudo, stampFragmentAuthor } from '../src/contributor.js';
 import { textesTraduits } from '../src/langues.js';
 import { fetchPublicArchive, demoContent } from './demo-content.js';
 import { installe, porteLibre, voisinsDeLEtage } from '../public/demos/immeuble/etages.js';
@@ -328,6 +328,13 @@ export default async function handler(req, res) {
     }
   }
 
+  // Un mini-jeu ne peut être remplacé que par son créateur : contrôlé avant la génération, puis de nouveau à la publication.
+  const minijeuxPublies = async () => {
+    const { data, contributions } = demoContent(await fetchPublicArchive(projet.repo), projet.repo);
+    const id = await contributorId(cle), publies = contributions.filter(c => c.jeu).reverse(), siens = publies.filter(c => estDe(c, id));
+    return { siens, autres: [...(data.jeux ?? []).map(j => j.nom), ...publies.filter(c => !siens.includes(c)).map(c => c.jeu.nom)] };
+  };
+
   const imageDemandee = demande.image === true || demande.photo !== undefined;
   let photo = null;
   if (!contribution && !directives.verificateur && projet.mode === 'fragment' && (imageDemandee || directives.images === 'reinterpretees')) {
@@ -505,10 +512,14 @@ export default async function handler(req, res) {
           });
           fragment = { name: instrument.name, html: `<p>♪ ${instrument.name.replace(/&/g, '&#38;')}</p>`, css: 'p{margin:0;padding:1em;font:600 24px/1.35 system-ui}', instrument, supersedes: [] };
         } else if (directives.minijeux) {
-          const jeu = await genereJeu({
-            intention: demande.intention, cle, directives, actuel: litJeu(fiche(fichiersPrecedents).jeu), onCall: enregistreAppel('generation'),
+          // Sans la liste, on peut encore ajouter un mini-jeu, seulement pas en retoucher un.
+          const { siens, autres } = await minijeuxPublies().catch(() => ({ siens: [], autres: [] }));
+          const precedente = fiche(fichiersPrecedents), actuel = litJeu(precedente.jeu);
+          const { jeu, remplace } = await genereJeu({
+            intention: demande.intention, cle, directives, actuel, siens, autres, onCall: enregistreAppel('generation'),
           });
-          fragment = { name: jeu.nom, html: `<p>${jeu.cible ?? jeu.piege} ${jeu.nom.replace(/&/g, '&#38;')}</p>`, css: 'p{margin:0;padding:1em;font:600 24px/1.35 system-ui}', jeu, supersedes: [] };
+          const dejaRemplaces = actuel && Array.isArray(precedente.supersedes) ? siens.map(c => c.slug).filter(slug => precedente.supersedes.includes(slug)) : [];
+          fragment = { name: jeu.nom, html: `<p>${jeu.cible ?? jeu.piege} ${jeu.nom.replace(/&/g, '&#38;')}</p>`, css: 'p{margin:0;padding:1em;font:600 24px/1.35 system-ui}', jeu, supersedes: [...new Set([...dejaRemplaces, ...remplace])] };
         } else if (enImage) {
           const directe = photo && demande.image !== true && !reinterpretee;
           image = directe ? photo : await genereImage({
@@ -705,6 +716,11 @@ export default async function handler(req, res) {
       if (!jeu) throw Error('Cette contribution n’est pas un mini-jeu jouable.');
       const essai = verifieJeu(jeu);
       if (!essai.ok) throw Error(`Mini-jeu refusé par le robot, ${essai.motif}`);
+      const remplaces = litRemplacement(contribution)?.cibles ?? [];
+      if (!estApercu && remplaces.length) {
+        const { siens } = await minijeuxPublies();
+        if (remplaces.some(slug => !siens.some(c => c.slug === slug))) throw Error('Seul le créateur d’un mini-jeu peut le modifier.');
+      }
       contribution = { ...contribution, manifest: { ...contribution.manifest, texts: [contribution.manifest?.intention ?? '', ...textesJeu(jeu)] } };
     }
     const images = contribution.files.filter(file => file.path.endsWith('.webp'));

@@ -41,11 +41,11 @@ test('ne rien faire fait perdre au bout de 5 secondes, toucher un piège aussi',
 const reponse = contenu => Response.json({ choices: [{ message: { content: JSON.stringify(contenu) } }] });
 test('un mini-jeu injouable est renvoyé à l’IA avec le motif du robot', async () => {
   const demandes = [];
-  const jeu = await genereJeu({ intention: 'attrape le chat', cle: 'k', directives: parseDirectives(regles), fetchImpl: async (_, { body }) => {
+  const { jeu, remplace } = await genereJeu({ intention: 'attrape le chat', cle: 'k', directives: parseDirectives(regles), fetchImpl: async (_, { body }) => {
     demandes.push(JSON.parse(body).messages[1].content);
     return reponse(demandes.length === 1 ? impossible : chat);
   } });
-  assert.deepEqual(jeu, chat);
+  assert.deepEqual([jeu, remplace], [chat, []]);
   assert.match(demandes[1], /refusé par le robot, trop difficile/);
 });
 
@@ -82,4 +82,76 @@ test('l’image d’un mini-jeu le montre en cours, avec ses emojis, et reste la
     assert.ok(vus.includes(jeu.regle === 'eviter' || jeu.regle === 'reagir' ? jeu.piege : jeu.cible), jeu.id);
     assert.deepEqual(instantane(jeu).objets, p.objets);
   }
+});
+
+const saut = valideJeu({ ...chat, nom: 'Panda planeur', regle: 'sauter', heros: '🐼', cible: '🪙', piege: '💣', nombre: 5, vitesse: 3 });
+
+test('« sauter » : un seul saut suit la souris et doit prendre toutes les cibles', () => {
+  assert.equal(litJeu({ ...saut, heros: 'panda' }), null);
+  for (const nombre of [1, 3, 5]) for (const vitesse of [1, 2, 3]) assert.ok(verifieJeu({ ...saut, nombre, vitesse }).ok);
+  for (let graine = 1; graine < 30; graine++) {
+    const p = nouvellePartie(saut, hasard(graine)), depart = p.objets.map(o => [o.x, o.y]);
+    for (let i = 0; i < 30; i++) avance(p, 1 / 60, { x: 90, y: 50 });
+    assert.deepEqual(p.objets.map(o => [o.x, o.y]), depart, 'rien ne bouge avant le clic');
+    avance(p, 1 / 60, { x: 50, y: 50, appui: true });
+    while (!p.issue) avance(p, 1 / 60, { x: 50, y: 50, appui: true });
+    assert.equal(p.issue, 'perdu', 'sauter sans viser ne suffit pas');
+  }
+});
+
+test('retoucher un mini-jeu remplace le sien et ses doublons, jamais celui d’un autre', async () => {
+  const siens = [{ slug: 'panda-b', jeu: chat }, { slug: 'panda-a', jeu: chat }, { slug: 'autre', jeu: saut }];
+  const genere = (retour, plus = {}) => genereJeu({ intention: 'refais-le', cle: 'k', directives: parseDirectives(regles), siens, autres: ['Le réveil'], fetchImpl: async () => reponse({ ...saut, ...retour }), ...plus });
+  assert.deepEqual((await genere({ modifie: 'panda-a' })).remplace, ['panda-b', 'panda-a']);
+  assert.deepEqual((await genere({ modifie: 'inconnu' })).remplace, []);
+  assert.deepEqual((await genere({})).remplace, []);
+  await assert.rejects(genere({ protege: 'Le réveil' }), /seul son créateur/);
+});
+
+test('la publication refuse de remplacer le mini-jeu d’une autre personne', async (t) => {
+  const { createHash } = await import('node:crypto');
+  const { gzipSync } = await import('node:zlib');
+  const numero = id => (createHash('sha256').update(`true-protocol:openrouter-user:v1:${id}`).digest().readBigUInt64BE() % 1000000000000n).toString().padStart(12, '0');
+  const fichier = (nom, contenu) => {
+    const corps = Buffer.from(contenu), tete = Buffer.alloc(512);
+    tete.write(`depot-main/${nom}`); tete.write('0000644\0', 100); tete.write(corps.length.toString(8).padStart(11, '0') + '\0', 124);
+    tete.write('        ', 148); tete.write('0', 156); tete.write('ustar\0' + '00', 257);
+    tete.write(tete.reduce((a, b) => a + b, 0).toString(8).padStart(6, '0') + '\0 ', 148);
+    return Buffer.concat([tete, corps, Buffer.alloc((512 - corps.length % 512) % 512)]);
+  };
+  const publie = { name: chat.nom, createdAt: '2026-12-29T20:00:00.000Z', author: `Ada#${numero('ada')}`, jeu: chat, supersedes: [] };
+  const archive = gzipSync(Buffer.concat([
+    fichier('true.md', regles), fichier('data.json', JSON.stringify({ jeux })), fichier('contributions/chat-1.html', '<p>x</p>'),
+    fichier('contributions/chat-1.css', 'p{margin:0}'), fichier('contributions/chat-1.json', JSON.stringify(publie)), Buffer.alloc(1024),
+  ]));
+  let qui = 'ada', demande = '';
+  process.env.TRUE_GITHUB_WORK_TOKEN = 'app';
+  t.after(() => { delete process.env.TRUE_GITHUB_WORK_TOKEN; });
+  t.mock.method(globalThis, 'fetch', async (url, { body } = {}) => {
+    url = String(url);
+    if (url.includes('codeload')) return new Response(archive);
+    if (url.endsWith('/api/v1/key')) return Response.json({ data: { creator_user_id: qui } });
+    if (url.includes('api.github.com')) return Response.json({ type: 'file', sha: 'a'.repeat(40), content: Buffer.from(regles).toString('base64') }, { status: url.includes('true.md') ? 200 : 404 });
+    if (url.endsWith('/decisions')) return Response.json({ answers: { approve: { type: 'noul', noul: 0.93 } } });
+    const { messages } = JSON.parse(body);
+    if (!messages[0].content.startsWith('Tu crées un mini-jeu')) return reponse({ decision: 'approve', risks: [], remarks: [], reason: 'TRUE-WITNESS-OK' });
+    demande = messages[0].content;
+    return reponse({ ...saut, modifie: 'chat-1' });
+  });
+  const envoie = async (body) => {
+    const res = { setHeader() {}, status(c) { this.code = c; return this; }, json(v) { this.body = v; return this; }, end() {} };
+    await workHandler({ method: 'POST', headers: { 'x-openrouter-key': 'sk-or-test' }, body: { projectId: 'trigorstudio/true-preview-5-seconds', intention: 'le chat doit sauter', ...body } }, res);
+    return res.body;
+  };
+  const apercu = await envoie({ preview: true });
+  assert.equal(apercu.decision, 'approved', JSON.stringify(apercu).slice(0, 400));
+  assert.deepEqual(apercu.contribution.manifest.supersedes, ['chat-1']);
+  assert.match(demande, /"slug":"chat-1"/);
+  qui = 'bob';
+  assert.match(JSON.stringify(await envoie({ contribution: apercu.contribution })), /Seul le créateur/);
+  const autre = await envoie({ preview: true });
+  assert.deepEqual(autre.contribution.manifest.supersedes, []);
+  assert.doesNotMatch(demande, /"slug":"chat-1"/);
+  qui = 'ada';
+  assert.doesNotMatch(JSON.stringify(await envoie({ contribution: apercu.contribution })), /Seul le créateur/);
 });
