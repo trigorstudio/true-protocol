@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import sharp from 'sharp';
 import { documentFragment } from '../src/frame.js';
-import { decodePhoto, examineImage, genereImage, reencodeImage, signatureValide, signeImage } from '../src/images.js';
+import { decodePhoto, examineImage, genereImage, IMAGE_MAX, reencodeImage, signatureValide, signeImage } from '../src/images.js';
 import { analyzeFile } from '../src/static.js';
 import { parseDirectives } from '../src/directives.js';
 import { demoContent } from '../api/demo-content.js';
@@ -28,12 +28,12 @@ Un immeuble illustré.
 const photo = await sharp({ create: { width: 1600, height: 1200, channels: 3, background: '#a53' } })
   .withExif({ IFD0: { Artist: 'Camille Durand' } }).jpeg().toBuffer();
 
-test('une photo est réduite, convertie en WebP et perd ses métadonnées', async () => {
+test('une photo garde sa taille, est convertie en WebP et perd ses métadonnées', async () => {
   assert.ok((await sharp(photo).metadata()).exif);
   const sortie = Buffer.from(await reencodeImage(decodePhoto(`data:image/jpeg;base64,${photo.toString('base64')}`)), 'base64');
   const meta = await sharp(sortie).metadata();
   assert.equal(meta.format, 'webp');
-  assert.equal(meta.width, 960);
+  assert.deepEqual([meta.width, meta.height], [1600, 1200]);
   assert.equal(meta.exif, undefined);
   assert.ok(!sortie.includes('Camille'));
   for (const invalide of ['https://x.test/a.png', 'data:image/svg+xml;base64,AAAA', undefined]) assert.throws(() => decodePhoto(invalide));
@@ -117,4 +117,15 @@ test('les démos reçoivent image, script, case et concept des contributions', (
   assert.equal(a.scripts, false);
   assert.equal(b.scripts, true);
   assert.equal(b.concept.id, 'inflation');
+});
+
+test('une image détaillée garde sa taille ; seule une image trop lourde est réduite', async () => {
+  const bruit = (width, height) => sharp({ create: { width, height, channels: 3, background: '#888', noise: { type: 'gaussian', mean: 128, sigma: 40 } } }).png().toBuffer();
+  const taille = async octets => {
+    const sortie = Buffer.from(await reencodeImage(octets), 'base64');
+    assert.ok(sortie.length <= IMAGE_MAX);
+    return (await sharp(sortie).metadata()).width;
+  };
+  assert.equal(await taille(await bruit(1600, 1200)), 1600);
+  assert.ok(await taille(await bruit(4000, 3000)) < 4000);
 });

@@ -8,6 +8,7 @@
   const CLE_APERCU = 'true.preview-mode';
   const CLE_PHOTO = 'true.pending-photo';
   const CLE_MODE = 'true.window-mode';
+  const PHOTO_MAX = 3.9e6;
   const CLE_PSEUDO = 'true.contributor-nickname';
 
   const params = new URLSearchParams(window.location.search);
@@ -319,14 +320,21 @@
     if (photo) photoPreview.src = photo;
   }
 
-  // Réduite dans le navigateur : l'original et ses métadonnées ne quittent pas l'appareil.
+  // Redessinée dans le navigateur : les métadonnées de l'original ne quittent pas l'appareil.
+  // La taille reste celle de la photo, sauf au-delà de 16 millions de pixels ou des 3 Mo acceptés par TRUE.
   function reduitPhoto(source, width, height) {
-    const echelle = Math.min(1, 1280 / Math.max(width, height));
+    let echelle = Math.min(1, Math.sqrt(16e6 / (width * height)));
     const canvas = document.createElement('canvas');
-    canvas.width = Math.round(width * echelle);
-    canvas.height = Math.round(height * echelle);
-    canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height);
-    photo = canvas.toDataURL('image/jpeg', 0.85);
+    do {
+      canvas.width = Math.round(width * echelle);
+      canvas.height = Math.round(height * echelle);
+      canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height);
+      for (const qualite of [0.92, 0.85, 0.75]) {
+        photo = canvas.toDataURL('image/jpeg', qualite);
+        if (photo.length <= PHOTO_MAX) break;
+      }
+      echelle *= 0.8;
+    } while (photo.length > PHOTO_MAX);
     setStatus('');
   }
 
@@ -371,7 +379,7 @@
     cameraShoot.disabled = true;
     setStatus('');
     try {
-      const flux = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 } }, audio: false });
+      const flux = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1920 } }, audio: false });
       if (demande !== cameraDemande) return flux.getTracks().forEach(track => track.stop());
       cameraFlux = flux;
       cameraVideo.srcObject = flux;

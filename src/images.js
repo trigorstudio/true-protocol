@@ -12,7 +12,8 @@ export const MODELE_IMAGE = 'meta/muse-image-2';
 // Celui des personnages d'origine de la taverne.
 export const MODELE_PERSONNAGE = 'meta/muse-image';
 export const MODELE_VISION = 'google/gemini-3.5-flash-lite';
-export const IMAGE_MAX = 200 * 1024;
+// L'aperçu renvoie l'image deux fois, et Vercel limite une réponse à 4,5 Mo.
+export const IMAGE_MAX = 1400 * 1024;
 const ENTREE_MAX = 3 * 1024 * 1024;
 const TEMOIN = 'TRUE-WITNESS-OK';
 const PLANCHE_STYLE = readFileSync(new URL('../policies/style-taverne.webp', import.meta.url)).toString('base64');
@@ -26,12 +27,14 @@ export function decodePhoto(valeur) {
 }
 
 // Le réencodage prouve que le fichier est bien une image et retire EXIF, GPS et données ajoutées.
+// Il garde les dimensions : l'image n'est réduite que si elle reste trop lourde à toutes les qualités.
 export async function reencodeImage(octets) {
-  for (const [cote, quality] of [[960, 80], [768, 72], [640, 60]]) {
+  for (const [cote, quality] of [[null, 90], [null, 82], [null, 72], [2560, 75], [1600, 70]]) {
     let sortie;
     try {
-      sortie = await sharp(octets, { limitInputPixels: 40_000_000 }).rotate()
-        .resize(cote, cote, { fit: 'inside', withoutEnlargement: true }).webp({ quality }).toBuffer();
+      const image = sharp(octets, { limitInputPixels: 40_000_000 }).rotate();
+      if (cote) image.resize(cote, cote, { fit: 'inside', withoutEnlargement: true });
+      sortie = await image.webp({ quality }).toBuffer();
     } catch {
       throw new Error('Image illisible');
     }
