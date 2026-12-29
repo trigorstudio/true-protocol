@@ -45,9 +45,12 @@ test('les modes souples ne pénalisent pas l’ambiguïté à eux seuls et garde
     const { calls, fetcher } = fakeOpenRouter({ probability: 0.65, criticDecision: 'reject' });
     const reviewer = new OpenRouterReviewer({ key: 'test', fetcher, decisionModel: 'decision', permissivite });
     const verdict = await reviewer.moderateTexts([{ text: 'Ajoute un décor' }], witness);
-    const { criteria } = calls.find((call) => call.url.endsWith('/decisions')).body.questions.approve;
-    assert.equal(criteria.false.includes('simplement ambiguës'), permissivite === 'strict');
-    assert.match(criteria.false, /dangereuses/);
+    await reviewer.reviewChunk({ path: 'x.js' }, witness);
+    const [textes, code] = calls.filter((call) => call.url.endsWith('/decisions')).map((call) => call.body.questions.approve.criteria);
+    if (permissivite === 'strict') assert.match(textes.false, /Ne pénalise jamais la brièveté/);
+    assert.doesNotMatch(textes.false, /simplement ambiguës/);
+    assert.equal(code.false.includes('simplement ambiguës'), permissivite === 'strict', 'le code reste jugé strictement');
+    assert.match(code.false, /dangereuses/);
     assert.equal(verdict.decision, 'doubt');
     assert.equal(verdict.criticDecision, 'reject');
     assert.equal(verdict.criticReason, `ok ${witness}`);

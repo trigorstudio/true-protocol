@@ -51,3 +51,5 @@
 .demo-viewport .project-contribution{display:flex;align-items:center;gap:12px}.join{font:13px ui-monospace,monospace;color:var(--accent);text-align:right}
 .catalog-row{flex-wrap:nowrap}#widget-picker{width:min(480px,calc(100vw - 24px));max-width:none}
 @media(max-width:600px){.join{flex:1;min-width:0;font-size:11px}.demo-viewport .studio-footer{flex-wrap:wrap}.demo-viewport .studio-footer .contribution{width:100%}.demo-viewport #audio-status{flex-basis:100%}.demo-viewport #audio-status:empty{display:none}}
+
+.apercu :is(.demo-back,.project-header,.contribution,#add-widget,.widget-header .vote,[data-remove]){display:none!important}

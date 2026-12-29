@@ -617,7 +617,7 @@ test('api/work explique les refus sans motif fiable par le problème détecté, 
   });
   for (const [cas, demande, message] of [
     ['statique', { intention: 'Ajoute des étoiles\u200B' }, 'Caractères Unicode invisibles détectés.'],
-    ['doute', { intention: 'Ajoute des étoiles' }, 'L’audit n’a pas pu confirmer le respect des règles du projet.'],
+    ['doute', { intention: 'Ajoute des étoiles' }, 'L’audit hésite : 65 % de confiance, il en faut 80 %.'],
     ['technique', { intention: 'Ajoute des étoiles' }, 'Le service d’audit n’a pas répondu de façon exploitable, réessayez.'],
     ['contribution', { contribution: { cell: { x: 0, y: 0 }, files: [{ path: 'contributions/ciel.json', content: '{"name":"Étoiles"}' }] } }, 'L’audit a conclu que la demande ne respecte pas les règles du projet.'],
   ]) {

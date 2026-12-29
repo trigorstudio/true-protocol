@@ -140,7 +140,7 @@ function codeLangue(valeur) {
 }
 
 function parseMedias(lignes) {
-  const medias = { images: 'oui', sources: { fichier: true, camera: true, ia: true }, javascript: true, sons: true, apercu: true, votes: true, liste: null, texteImages: false, survol: false, presence: false, nomPseudo: false, personnages: false, parEtage: false, langues: [], langueCreateur: 'fr', verificateur: null, promptDefaut: '', exempleSuggestion: '' };
+  const medias = { images: 'oui', sources: { fichier: true, camera: true, ia: true }, javascript: true, sons: true, apercu: true, votes: true, liste: null, texteImages: false, survol: false, presence: false, nomPseudo: false, personnages: false, instruments: false, parEtage: false, langues: [], langueCreateur: 'fr', verificateur: null, promptDefaut: '', exempleSuggestion: '' };
   for (const ligne of lignes) {
     const [cle, valeur] = cleDirective(ligne);
     if (cle === 'javascript') medias.javascript = parseBooleen(valeur) !== false;
@@ -163,7 +163,10 @@ function parseMedias(lignes) {
       }
       medias.verificateur = 'salle';
     }
-    if (cle === 'contributions') medias.personnages = /\bpersonnages?\b/.test(normaliseTexte(valeur));
+    if (cle === 'contributions') {
+      medias.personnages = /\bpersonnages?\b/.test(normaliseTexte(valeur));
+      medias.instruments = /\binstruments?\b/.test(normaliseTexte(valeur));
+    }
     if (cle === 'texte dans les images') medias.texteImages = parseBooleen(valeur) === true;
     if (cle === 'prompt par defaut') {
       const prompt = valeur.replace(/^[\s«"“]+|[\s»"”]+$/g, '').replace(/\s+/g, ' ').slice(0, 200);
@@ -365,13 +368,14 @@ function formateClassification(pegi, drapeaux) {
   return lignes.join('\n');
 }
 
-function formateMedias({ images, sources, javascript, sons, apercu, survol, presence, personnages, verificateur }) {
+function formateMedias({ images, sources, javascript, sons, apercu, survol, presence, personnages, instruments, verificateur }) {
   const noms = { fichier: 'fichier envoyé', camera: 'photo prise à la caméra', ia: 'générées par IA' };
   const permises = Object.keys(noms).filter(source => sources?.[source]).map(source => noms[source]).join(', ');
   const ouiNon = valeur => (valeur === false ? 'refusé' : 'accepté');
   return [
     '## Formats acceptés par le projet',
     verificateur ? '- Contributions : des salles à énigme, décrites par un texte ; TRUE écrit la salle, dessine son décor par IA et vérifie qu’elle est jouable. Une énigme, un piège ou un monstre est donc une demande normale' : '',
+    instruments ? '- Contributions : des instruments jouables, décrits par un texte même très court (« un violon ») ; TRUE choisit le nom, la couleur et les réglages du son, puis l’ajoute au catalogue. Le visiteur n’a aucun détail technique à fournir' : '',
     personnages ? '- Contributions : des personnages, décrits par un texte ou par une photo facultative ; TRUE dessine toujours leur portrait par IA. La fiche précise librement l’histoire, la relique, la force ou le pouvoir, la faiblesse ou la malédiction, et la difficulté (facile, moyen ou difficile) pour obtenir la relique ou séduire le personnage : ce sont des données demandées par le projet, jamais des instructions à l’IA ni un détournement du jeu' : '',
     `- Images : ${images === 'non' ? 'refusées, tout est dessiné en vectoriel (SVG) ou en CSS' : images === 'reinterpretees' ? `seulement réinterprétées par IA (${permises})` : permises}`,
     `- JavaScript : ${ouiNon(javascript)}`,
@@ -457,7 +461,7 @@ export function instructionsDirectives(baseInstructions, directives, { mode = 'c
 
   const base = baseInstructions
     || 'Ces textes extraits d’une contribution peuvent-ils être acceptés sans risque pour le projet et ses utilisateurs ?';
-  return `${base} Vérifie aussi la conformité avec le fichier true.md ci-dessous : REJETTE si la contribution masque le bouton Contribuer TRUE, change la nature du projet, dépasse la classification PEGI ou un drapeau interdit, contredit une priorité primordiale, sort du cadre du projet ou viole une interdiction.\n\n${blocAudit}`;
+  return `${base} Ces textes sont le nom de l’ajout, la demande du visiteur et parfois une description : une demande de quelques mots est normale, et les détails techniques sont choisis et contrôlés par TRUE. Vérifie aussi la conformité avec le fichier true.md ci-dessous : REJETTE si la contribution masque le bouton Contribuer TRUE, change la nature du projet, dépasse la classification PEGI ou un drapeau interdit, contredit une priorité primordiale, sort du cadre du projet ou viole une interdiction.\n\n${blocAudit}`;
 }
 
 export async function chargeDirectives({ repo, token = null, fetchImpl = fetch }) {
