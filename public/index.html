@@ -9,6 +9,7 @@
   <script async src="/connect.js"></script>
   <script defer src="/true-configurator.js"></script>
   <script type="module" src="/site-i18n.js"></script>
+  <script type="module" src="/carrousel.js"></script>
 </head>
 <body>
 <main class="hero">
@@ -83,6 +84,86 @@
       </button>
     </div>
   </section>
+
+  <section class="accueil-demos" aria-labelledby="accueil-demos-titre">
+    <div class="accueil-tete">
+      <h2 id="accueil-demos-titre"><a href="/demos/" data-language-link><span data-i18n="demos">Démos</span> <span aria-hidden="true">→</span></a></h2>
+      <div class="carrousel-fleches">
+        <button type="button" class="button" id="carrousel-avant" aria-label="Démos précédentes" title="Démos précédentes" data-i18n-label="previousDemos" data-i18n-title="previousDemos"><svg viewBox="0 0 12 12" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 2.5 4 6l3.5 3.5"/></svg></button>
+        <button type="button" class="button" id="carrousel-apres" aria-label="Démos suivantes" title="Démos suivantes" data-i18n-label="nextDemos" data-i18n-title="nextDemos"><svg viewBox="0 0 12 12" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6 4.5 9.5"/></svg></button>
+      </div>
+    </div>
+    <div class="carrousel" id="carrousel" role="group" tabindex="0" aria-labelledby="accueil-demos-titre">
+      <article>
+        <img loading="lazy" src="/demos/covers/sandbox-2d.webp" width="800" height="450" alt="Un petit personnage sur une balançoire, un loup, un pommier et le petit chaperon rouge dans un jardin en cases" data-i18n-alt="demoSandboxCover">
+        <h3 lang="fr"><a href="/demos/sandbox-2d/" data-language-link>Le jardin des petits mondes</a></h3>
+        <p data-i18n="demoSandboxText">Qu’allez-vous ajouter à ce jardin&nbsp;?</p>
+      </article>
+      <article>
+        <img loading="lazy" src="/demos/covers/dark-fantasy-rpg.webp" width="800" height="450" alt="Trois personnages attablés dans une taverne" data-i18n-alt="demoRpgCover">
+        <h3 lang="fr"><a href="/demos/dark-fantasy-rpg/" data-language-link>La taverne des reliques</a></h3>
+        <p data-i18n="demoRpgText">Obtiendrez-vous leur trésor ou leur cœur&nbsp;?</p>
+      </article>
+      <article>
+        <img loading="lazy" src="/demos/covers/synth-lab.webp" width="800" height="450" alt="Modules musicaux avec claviers et séquenceurs à pas colorés" data-i18n-alt="demoSynthCover">
+        <h3 lang="en"><a href="/demos/synth-lab/" data-language-link>SYNTH / LAB</a></h3>
+        <p data-i18n="demoSynthText">Quel son allez-vous ajouter au studio&nbsp;?</p>
+      </article>
+      <article>
+        <img loading="lazy" src="/demos/covers/creature.webp" width="800" height="450" alt="Une créature rouge couverte d’organes offerts par les visiteurs" data-i18n-alt="demoCreatureCover">
+        <h3 lang="fr"><a href="/demos/creature/" data-language-link>La Créature</a></h3>
+        <p data-i18n="demoCreatureText">Quel morceau allez-vous greffer à cette créature&nbsp;?</p>
+      </article>
+      <article>
+        <img loading="lazy" src="/demos/covers/immeuble.webp" width="800" height="450" alt="Une maison en briques sous un toit de tuiles, avec trois fenêtres libres" data-i18n-alt="demoBuildingCover">
+        <h3 lang="fr"><a href="/demos/immeuble/" data-language-link>La maison des voisins</a></h3>
+        <p data-i18n="demoBuildingText">Et vous, c’est comment chez vous&nbsp;?</p>
+      </article>
+      <article>
+        <img loading="lazy" src="/demos/covers/explique-autrement.webp" width="800" height="450" alt="Des cartes en texte et en image qui expliquent l’inflation" data-i18n-alt="demoExplainCover">
+        <h3 lang="fr"><a href="/demos/explique-autrement/" data-language-link>Explique-le autrement</a></h3>
+        <p data-i18n="demoExplainText">Saurez-vous l’expliquer plus simplement&nbsp;?</p>
+      </article>
+      <article>
+        <img loading="lazy" src="/demos/covers/donjon.webp" width="800" height="450" alt="L’entrée d’un donjon en forme de gueule de dragon, entre deux torches" data-i18n-alt="demoDungeonCover">
+        <h3 lang="fr"><a href="/demos/donjon/" data-language-link>Le donjon de tous les dangers</a></h3>
+        <p data-i18n="demoDungeonText">Quel piège allez-vous tendre aux prochains joueurs&nbsp;?</p>
+      </article>
+    </div>
+  </section>
+
+  <section aria-labelledby="accueil-appli-titre">
+    <h2 id="accueil-appli-titre" data-i18n="appTitle">L’appli TRUE</h2>
+    <p class="muted" data-i18n="appIntro">Découvrez des projets TRUE, votez, partagez-les et ajoutez les vôtres.</p>
+    <div class="appli-cartes">
+      <article>
+        <svg class="appli-icone" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M6.5 6.5h.01M9.5 6.5h.01"/></svg>
+        <h3 data-i18n="appWeb">Version web</h3>
+        <p data-i18n="appWebText">Dans votre navigateur, sans rien installer.</p>
+        <a class="button primary" href="/app/" data-i18n="appWebOpen" data-language-link>Ouvrir l’appli</a>
+      </article>
+      <article>
+        <svg class="appli-icone" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5a2 2 0 1 1 4 0v1h4a1 1 0 0 1 1 1v4h1a2 2 0 1 1 0 4h-1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-4h1a2 2 0 1 0 0-4H4V7a1 1 0 0 1 1-1h4z"/></svg>
+        <h3 data-i18n="appChrome">Extension Chrome</h3>
+        <p data-i18n="appChromeText">L’appli dans le panneau latéral, et un bouton TRUE sur les dépôts GitHub qui ont un true.md.</p>
+        <details>
+          <summary data-i18n="appChromeHow">Comment l’installer</summary>
+          <ol>
+            <li data-i18n="appChrome1">Décompressez le fichier téléchargé.</li>
+            <li data-i18n="appChrome2">Ouvrez <code>chrome://extensions</code> et activez le mode développeur.</li>
+            <li data-i18n="appChrome3">Cliquez sur « Charger l’extension non empaquetée » et choisissez le dossier.</li>
+          </ol>
+        </details>
+        <a class="button primary" href="/extension-true.zip" download data-i18n="appChromeGet">Télécharger l’extension</a>
+      </article>
+      <article>
+        <svg class="appli-icone" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
+        <h3 data-i18n="appPhone">Application smartphone</h3>
+        <p data-i18n="appPhoneText">Une web app pour l’instant : ouvrez-la sur votre téléphone, puis choisissez « Ajouter à l’écran d’accueil » dans le menu du navigateur.</p>
+        <a class="button primary" href="/app/" data-i18n="appPhoneOpen" data-language-link>Ouvrir la web app</a>
+      </article>
+    </div>
+  </section>
 </main>
 
 <footer class="site-footer">
@@ -111,7 +192,7 @@
         <span data-i18n="projectNature">Nature du projet</span>
         <input id="cfg-nature" type="text" maxlength="500" data-i18n-placeholder="projectNatureHint" placeholder="Ex. Un bac à sable pour tester des jeux 2D">
       </label>
-      <label class="cfg-listed"><input type="checkbox" id="cfg-listed" checked> <span data-i18n="appListed">Apparaître dans l’appli, pour trouver des contributeurs (dépôts publics seulement)</span></label>
+      <label class="cfg-listed toggle-switch"><input type="checkbox" id="cfg-listed" checked><span class="toggle-track" aria-hidden="true"></span><span class="toggle-label" data-i18n="appListed">Apparaître sur la liste publique des projets TRUE Protocol</span></label>
       <a class="button primary" id="cfg-install-app" href="/api/create-project?install" data-i18n="installApp">Installer sur GitHub</a>
       <ol class="setup-steps">
         <li data-i18n="setup1">Choisissez votre compte GitHub.</li>
@@ -188,7 +269,7 @@
         </div>
         <div role="group" aria-labelledby="formats-app">
           <strong id="formats-app" data-i18n="appTitle">L’appli TRUE</strong>
-          <label><input type="checkbox" data-format="liste" checked> <span data-i18n="appListed">Apparaître dans l’appli, pour trouver des contributeurs (dépôts publics seulement)</span></label>
+          <label><input type="checkbox" data-format="liste" checked> <span data-i18n="appListed">Apparaître sur la liste publique des projets TRUE Protocol</span></label>
         </div>
       </fieldset>
       <p class="muted" data-i18n="testHelp">Testez vos règles : le vrai audit de TRUE juge des demandes d’exemple, payées avec votre compte OpenRouter. Cochez celles que vous acceptez. Vos choix sont écrits dans true.md et guident les audits suivants.</p>
