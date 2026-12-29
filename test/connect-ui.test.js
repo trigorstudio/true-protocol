@@ -372,7 +372,7 @@ test('le configurateur conserve true.md, valide le retour OAuth et envoie le dé
 });
 
 test('la home présente la vérification et l’audit payé par le contributeur sans carte explicative', () => {
-  assert.match(home, /Ajoutez TRUE à votre projet pour que vos utilisateurs puissent y contribuer en prenant en charge le coût de l'évaluation/);
+  assert.match(home, /Vos utilisateurs améliorent votre projet, avec leurs propres tokens IA/);
   assert.equal(/Le contributeur paie pour vous l'audit de sécurité de son apport/.test(home), false);
   assert.match(home, /demande → vérification<\/span>&nbsp;<svg class="pipeline-icon pipeline-rejected"/);
   assert.match(home, /vérification → production → vérification → publication \(merge\)<\/span>&nbsp;<svg class="pipeline-icon pipeline-published"[^>]+aria-label="Publication réussie"/);
