@@ -105,8 +105,9 @@ export function initSiteLanguage(doc, browser) {
     const params = new URLSearchParams({ demo: '1' });
     if (lang !== 'fr') params.set('lang', lang);
     if (theme === 'light') params.set('theme', theme);
-    const src = `/connect.html?${params}`;
-    for (const preview of [frame, doc.getElementById('new-project-window')]) {
+    // L'aperçu de l'accueil est allégé ; celui du formulaire montre tous les champs réglables.
+    for (const [preview, leger] of [[frame, '&leger=1'], [doc.getElementById('new-project-window'), '']]) {
+      const src = `/connect.html?${params}${leger}`;
       if (preview && preview.getAttribute('src') !== src) preview.setAttribute('src', src);
     }
     widget.setAttribute('data-theme', theme);

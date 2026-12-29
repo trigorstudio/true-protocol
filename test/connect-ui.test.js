@@ -62,7 +62,7 @@ test('la home expose l’installation et la présentation du protocole', () => {
   assert.match(home, /<h1>\s*<span class="hero-title-brand title-true"><img src="\/logo\.svg"[^>]*alt="">TRUE protocol:<\/span>\s*<span class="hero-title-expansion" lang="en">Transparent Review User Evaluation<\/span>\s*<\/h1>/);
   assert.match(home, /Ajoutez ce module à votre projet/);
   assert.match(home, /<true-connect demo="true"><\/true-connect>/);
-  assert.match(home, /<div class="widget-trigger">\s*<div class="arrow-note">[^\n]*Ajoutez ce module à votre projet<\/span><\/div>\s*<true-connect demo="true"><\/true-connect>\s*<\/div>\s*<svg class="widget-preview-arrow"[^>]* aria-hidden="true">[\s\S]*?<\/svg>\s*<iframe class="widget-preview" src="\/connect\.html\?demo=1"[^>]* sandbox="allow-scripts" inert><\/iframe>/);
+  assert.match(home, /<div class="widget-trigger">\s*<div class="arrow-note">[^\n]*Ajoutez ce module à votre projet<\/span><\/div>\s*<true-connect demo="true"><\/true-connect>\s*<\/div>\s*<svg class="widget-preview-arrow"[^>]* aria-hidden="true">[\s\S]*?<\/svg>\s*<iframe class="widget-preview" src="\/connect\.html\?demo=1&amp;leger=1"[^>]* sandbox="allow-scripts" inert><\/iframe>/);
   assert.equal(/publictest_true/.test(home), false, 'la home ne doit pas exposer le dépôt de test dans le widget');
   assert.match(home, /id="open-true-config"[^>]*>\s*<span class="site-brand-label"><img src="\/logo\.svg"[^>]*alt=""><span[^>]*>Installez TRUE Protocole sur un projet déjà existant<\/span><\/span>\s*<\/button>/);
   assert.match(home, /<div class="footer-brand">\s*<strong class="site-brand-label"><img src="\/logo\.svg"[^>]*alt=""><span><span class="title-true">TRUE<\/span> protocol<\/span><\/strong>/);
@@ -177,7 +177,7 @@ test('le changement de langue applique les traductions, conserve le formatage et
   assert.match(title.textContent, /Transparent Review User Evaluation/);
   assert.equal(frame.getAttribute('title'), 'Contribution window preview');
   assert.equal(cover.getAttribute('alt'), translations.demoSandboxCover[0]);
-  assert.equal(frame.getAttribute('src'), '/connect.html?demo=1&lang=en');
+  assert.equal(frame.getAttribute('src'), '/connect.html?demo=1&lang=en&leger=1');
   assert.equal(widget.getAttribute('label'), 'Contribute with TRUE Protocol');
   assert.equal(saved.get('true-site-language'), 'en');
   assert.equal(flag.getAttribute('src'), '/flags/gb.svg');
@@ -213,7 +213,7 @@ test('le changement de langue applique les traductions, conserve le formatage et
   assert.equal(setup.textContent, 'Dans Only select repositories, cochez votre dépôt (ex. Preview Sandbox 2D).');
   assert.equal(frame.getAttribute('title'), 'Aperçu');
   assert.equal(cover.getAttribute('alt'), 'Un chat dans le jardin');
-  assert.equal(frame.getAttribute('src'), '/connect.html?demo=1');
+  assert.equal(frame.getAttribute('src'), '/connect.html?demo=1&leger=1');
   assert.equal(widget.getAttribute('label'), 'Contribuer avec TRUE Protocol');
   for (const lang of languages) {
     select.click();
@@ -226,17 +226,17 @@ test('le changement de langue applique les traductions, conserve le formatage et
   assert.equal(doc.documentElement.getAttribute('data-theme'), 'light');
   assert.equal(themeToggle.getAttribute('aria-pressed'), 'true');
   assert.equal(saved.get('true-site-theme'), 'light');
-  assert.equal(frame.getAttribute('src'), '/connect.html?demo=1&lang=ja&theme=light');
+  assert.equal(frame.getAttribute('src'), '/connect.html?demo=1&lang=ja&theme=light&leger=1');
   assert.equal(widget.getAttribute('data-theme'), 'light');
   initSiteLanguage(doc, browser);
   assert.equal(doc.documentElement.getAttribute('data-theme'), 'light');
   select.click();
   options.fr.click();
-  assert.equal(frame.getAttribute('src'), '/connect.html?demo=1&theme=light');
+  assert.equal(frame.getAttribute('src'), '/connect.html?demo=1&theme=light&leger=1');
   themeToggle.click();
   assert.equal(doc.documentElement.getAttribute('data-theme'), 'dark');
   assert.equal(saved.get('true-site-theme'), 'dark');
-  assert.equal(frame.getAttribute('src'), '/connect.html?demo=1');
+  assert.equal(frame.getAttribute('src'), '/connect.html?demo=1&leger=1');
   saved.set('true-site-theme', 'invalid');
   initSiteLanguage(doc, browser);
   assert.equal(doc.documentElement.getAttribute('data-theme'), 'dark');
@@ -1515,28 +1515,29 @@ test('en mode démo, la fenêtre avertit et ne lit aucune clé ni ne s’authent
   assert.equal(location.href, 'https://true-protocol.vercel.app/connect.html' + search);
 
   const tailles = [];
+  const page = { clientHeight: 296 };
   const popup = {
     ...context.window,
     opener: {},
-    outerWidth: 500,
-    innerHeight: 360,
-    outerHeight: 400,
+    outerHeight: 296,
     screen: { availHeight: 700 },
-    resizeTo(width, height) {
-      tailles.push([width, height]);
-      this.innerHeight = height - 40;
-      this.outerHeight = height;
+    resizeBy(largeur, ecart) {
+      tailles.push([largeur, ecart]);
+      page.clientHeight = Math.min(620, page.clientHeight + ecart);
     },
   };
   popup.parent = popup;
   height = 325.2;
-  runInNewContext(connectPageScript, { ...context, window: popup });
-  await new Promise((r) => setTimeout(r, 15));
+  runInNewContext(connectPageScript, { ...context, window: popup, document: { ...context.document, documentElement: page }, setTimeout: (f, ms) => setTimeout(f, ms / 20), clearTimeout });
+  await new Promise((r) => setTimeout(r, 60));
+  assert.deepEqual(tailles, [[0, 30]], 'outerHeight, faussé par Brave, ne sert pas');
   height = 480;
   onResize();
+  onResize();
+  await new Promise((r) => setTimeout(r, 60));
   height = 800;
   onResize();
-  onResize();
-  assert.deepEqual(tailles, [[500, 366], [500, 520], [500, 700]]);
+  await new Promise((r) => setTimeout(r, 60));
+  assert.deepEqual(tailles, [[0, 30], [0, 154], [0, 220], [0, 80]]);
   assert.equal(mesures.length, 2);
 });

@@ -592,9 +592,10 @@ pre { white-space: pre-wrap; background: #080c12; border-radius: 10px; padding: 
 .mode-toggle[hidden] { display: none; }
 .mode-toggle:focus-visible { outline: 2px solid #79ffe1; outline-offset: 1px; }
 [data-theme="light"] .mode-toggle { color: var(--light-muted); }
-[data-mode="simple"] :is(#connect-tabs, #directives-zone, #nickname-zone, #micro, #ctx-zone, #history-toggle, #history-zone, .secure-key-row, .key-row input, .key-separator, .key-options, .connect-actions > .toggle-switch) { display: none; }
-[data-mode="simple"] .connect-actions-right { flex: 1; }
-[data-mode="simple"] :is(#work, .openrouter-connect-btn) { flex: 1; justify-content: center; min-height: 2.6rem; font-size: .92rem; }
+[data-mode="simple"] :is(#connect-tabs, #nickname-zone, #micro, #ctx-zone, #history-toggle, #history-zone, .secure-key-row, .key-row input, .key-separator, .key-options, .connect-actions > .toggle-switch) { display: none; }
+.connect-page--leger :is(#key-zone, #history-toggle, .connect-actions > .toggle-switch) { display: none; }
+:is([data-mode="simple"], .connect-page--leger) .connect-actions-right { flex: 1; }
+:is([data-mode="simple"], .connect-page--leger) :is(#work, .openrouter-connect-btn) { flex: 1; justify-content: center; min-height: 2.6rem; font-size: .92rem; }
 .directives-bar {
   border: 1px solid #24384e;
   background: #0d1522;
