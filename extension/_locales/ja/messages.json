@@ -1,0 +1,11 @@
+{
+  "contribuer": {
+    "message": "TRUE Protocolで貢献する"
+  },
+  "description": {
+    "message": "TRUEプロジェクトを見つけて投票し、GitHubから貢献できます。"
+  },
+  "langue": {
+    "message": "ja"
+  }
+}
