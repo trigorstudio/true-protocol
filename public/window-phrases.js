@@ -52,6 +52,11 @@ approved|approved|aprobado|angenommen|aprovado|承認
 rejected|rejected|rechazado|abgelehnt|recusado|却下
 green|green|verde|grün|verde|グリーン
 review|review|revisión|Prüfung|revisão|要確認
+C’est quoi OpenRouter ?|What is OpenRouter?|¿Qué es OpenRouter?|Was ist OpenRouter?|O que é a OpenRouter?|OpenRouter とは？
+OpenRouter est un service qui donne accès à de nombreuses IA avec un seul compte, que vous créditez vous-même.|OpenRouter is a service that gives access to many AI models with a single account, which you top up yourself.|OpenRouter es un servicio que da acceso a muchas IA con una sola cuenta, que recargas tú.|OpenRouter ist ein Dienst, der mit einem einzigen Konto Zugang zu vielen KI-Modellen bietet. Das Guthaben lädst du selbst auf.|A OpenRouter é um serviço que dá acesso a muitas IAs com uma única conta, que você mesmo recarrega.|OpenRouter は、1つのアカウントで多くの AI を使えるサービスです。残高は自分でチャージします。
+Coût de cette demande : {0}, payé avec votre compte OpenRouter.|Cost of this request: {0}, paid with your OpenRouter account.|Coste de esta petición: {0}, pagado con tu cuenta de OpenRouter.|Kosten dieser Anfrage: {0}, bezahlt über dein OpenRouter-Konto.|Custo deste pedido: {0}, pago com a sua conta OpenRouter.|このリクエストの費用：{0}（あなたの OpenRouter アカウントで支払い済み）
+{0} appel IA|{0} AI call|{0} llamada de IA|{0} KI-Aufruf|{0} chamada de IA|AI 呼び出し {0} 回
+{0} appels IA|{0} AI calls|{0} llamadas de IA|{0} KI-Aufrufe|{0} chamadas de IA|AI 呼び出し {0} 回
 Voir le détail complet payé ({0} appel IA)|Show everything you paid for ({0} AI call)|Ver el detalle completo pagado ({0} llamada de IA)|Alle bezahlten Details anzeigen ({0} KI-Aufruf)|Ver o detalhe completo pago ({0} chamada de IA)|支払った内容の詳細を見る（AI 呼び出し {0} 回）
 Voir le détail complet payé ({0} appels IA)|Show everything you paid for ({0} AI calls)|Ver el detalle completo pagado ({0} llamadas de IA)|Alle bezahlten Details anzeigen ({0} KI-Aufrufe)|Ver o detalhe completo pago ({0} chamadas de IA)|支払った内容の詳細を見る（AI 呼び出し {0} 回）
 Prompt complet envoyé au modèle|Full prompt sent to the model|Petición completa enviada al modelo|Vollständige Anfrage an das Modell|Pedido completo enviado ao modelo|モデルに送った全文

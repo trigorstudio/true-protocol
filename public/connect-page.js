@@ -471,8 +471,16 @@
 
   repoElement.textContent = estDemo ? traduire('repo', 'votre dépôt GitHub') : repo || projectId || phrase('projet non configuré');
 
+  const aideCle = document.getElementById('key-help');
+  const texteAide = document.getElementById('key-help-text');
+  if (aideCle && texteAide) {
+    document.getElementById('key-help-title').textContent = phrase('C’est quoi OpenRouter ?');
+    texteAide.textContent = phrase('OpenRouter est un service qui donne accès à de nombreuses IA avec un seul compte, que vous créditez vous-même.');
+  }
+
   function renderKeyZone(editing = false) {
     keyZone.textContent = '';
+    if (aideCle) aideCle.hidden = estDemo || Boolean(openRouterKey && !editing);
     if (openRouterKey && !editing) {
       const barre = document.createElement('div');
       barre.className = 'secure-key-row';
@@ -1001,10 +1009,20 @@
       if (typeof u.cost === 'number') { totalCost += u.cost; aCost = true; }
     }
     const morceaux = [];
-    if (liste.length) morceaux.push(`${liste.length} appel${liste.length > 1 ? 's' : ''} IA`);
+    if (liste.length) morceaux.push(phrase(`${liste.length} appel${liste.length > 1 ? 's' : ''} IA`));
     if (totalTokens) morceaux.push(`${totalTokens} tokens`);
     if (aCost) morceaux.push(`$${totalCost.toFixed(5)}`);
     return morceaux.join(' · ');
+  }
+
+  function afficheCout(calls) {
+    const zone = document.getElementById('cost');
+    if (!zone) return;
+    const couts = (Array.isArray(calls) ? calls : []).map(c => c?.usage?.cost).filter(c => typeof c === 'number');
+    const total = couts.reduce((somme, c) => somme + c, 0);
+    const montant = new Intl.NumberFormat(langueConseils, { style: 'currency', currency: 'USD', currencyDisplay: 'narrowSymbol', minimumFractionDigits: 2, maximumFractionDigits: total < 0.01 ? 5 : 3 });
+    zone.hidden = !couts.length;
+    zone.textContent = couts.length ? phrase(`Coût de cette demande : ${montant.format(total)}, payé avec votre compte OpenRouter.`) : '';
   }
 
   function majBoutonHistorique() {
@@ -1016,6 +1034,7 @@
   }
 
   function ajouteHistorique(entree) {
+    afficheCout(entree.trace?.calls);
     historique = [entree, ...lireHistorique()].slice(0, 20);
     ecrireHistorique(historique);
     majBoutonHistorique();
