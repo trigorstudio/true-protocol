@@ -9,7 +9,8 @@ function depotAffiche() {
 
 function contientTrueMd(repo) {
   if (!presences.has(repo)) {
-    presences.set(repo, fetch(`/${repo}/blob/HEAD/true.md`, { method: 'HEAD' }).then(r => r.ok, () => { presences.delete(repo); return false; }));
+    // Un dépôt vide répond 200 pour n'importe quel fichier ; seul un fichier présent redirige vers son contenu.
+    presences.set(repo, fetch(`/${repo}/raw/HEAD/true.md`, { method: 'HEAD', redirect: 'manual' }).then(r => r.type === 'opaqueredirect', () => { presences.delete(repo); return false; }));
   }
   return presences.get(repo);
 }

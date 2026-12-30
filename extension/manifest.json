@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "TRUE Protocol",
   "description": "__MSG_description__",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "default_locale": "fr",
   "minimum_chrome_version": "116",
   "icons": { "48": "icon-48.png", "128": "icon-128.png" },
